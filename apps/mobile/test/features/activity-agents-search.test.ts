@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentAccess, AppNotification, WorkingRun } from "@dougbot/client";
-import { resources } from "@dougbot/i18n";
+import type { AgentAccess, AppNotification, WorkingRun } from "@talos/client";
+import { resources } from "@talos/i18n";
 import i18next from "i18next";
 import {
   activitySections,

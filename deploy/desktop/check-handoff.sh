@@ -2,13 +2,13 @@
 set -euo pipefail
 
 version=0.8.40
-directory="${RUNNER_TEMP:?}/dougbot-handoff"
-base="https://github.com/${GITHUB_REPOSITORY:?}/releases/download/dougbot-desktop-v$version"
+directory="${RUNNER_TEMP:?}/talos-handoff"
+base="https://github.com/${GITHUB_REPOSITORY:?}/releases/download/talos-desktop-v$version"
 mkdir -p "$directory"
 checksum=(sha256sum)
 if ! command -v sha256sum >/dev/null; then checksum=(shasum -a 256); fi
 for suffix in "$@"; do
-  name="DougBot_${version}_$suffix"
+  name="TALOS_${version}_$suffix"
   file="$directory/$name"
   case "$suffix" in
     amd64.AppImage) digest=3fe93ff1d914114e512983ca9b5284bad199ddf37d5f10951f4eed2a083241c1 ;;

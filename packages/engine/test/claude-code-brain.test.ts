@@ -15,8 +15,8 @@ import {
   type PubSub,
   type ServerFrame,
   type WireBrainEvent,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type BrainEvent,
   type BrainTurn,

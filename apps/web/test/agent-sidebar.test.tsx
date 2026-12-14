@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -10,8 +10,8 @@ import {
   PICTURE_IDLE_MS,
   PICTURE_WORKING_MS,
   pictureRefreshMs,
-} from "@dougbot/client";
-import { pictureWhen } from "@dougbot/client/lib/agent-computer";
+} from "@talos/client";
+import { pictureWhen } from "@talos/client/lib/agent-computer";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { DM_SIDE_NARROW_QUERY, DM_SIDE_WIDE_QUERY } from "@/hooks/useMembersColumn";
 import { STORAGE_KEYS } from "@/lib/storage";

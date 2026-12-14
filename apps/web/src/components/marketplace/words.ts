@@ -1,5 +1,5 @@
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { type MarketplaceWords, marketplaceWords } from "@dougbot/client/lib/marketplace-words";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { type MarketplaceWords, marketplaceWords } from "@talos/client/lib/marketplace-words";
 import { useTranslation } from "react-i18next";
 
 /** The Marketplace's words live in the shared package, read by the phone too (docs/adr/doug-0114-marketplace-bots-skills.md). */
@@ -8,7 +8,7 @@ export {
   formatMarketplaceParts,
   type MarketplaceWords,
   marketplaceWords,
-} from "@dougbot/client/lib/marketplace-words";
+} from "@talos/client/lib/marketplace-words";
 
 export function useMarketplaceWords(): MarketplaceWords {
   const { i18n } = useTranslation();

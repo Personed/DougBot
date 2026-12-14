@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">Диктовать</string>
   <string name="doug_talk_talk_long">Поговорить с агентом</string>
   <string name="doug_talk_dictate_long">Диктовать агенту</string>
-  <string name="doug_talk_icon_label">DougBot Разговор</string>
+  <string name="doug_talk_icon_label">TALOS Разговор</string>
   <string name="doug_talk_widget_about">Говорите с агентом или диктуйте ему одним касанием.</string>
   <string name="doug_talk_unlock">Разблокируйте, чтобы говорить</string>
 </resources>

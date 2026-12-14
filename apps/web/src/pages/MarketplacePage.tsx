@@ -1,15 +1,6 @@
-import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@dougbot/client";
-import { useImportMarketplaceBot, useMarketplaceCatalog, useSyncMarketplaceOrg } from "@dougbot/client";
-import {
-  Button,
-  EmptyState,
-  FilterToggle,
-  GroupHeading,
-  PageHeader,
-  SearchField,
-  Segmented,
-  Toolbar,
-} from "@dougbot/ui";
+import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@talos/client";
+import { useImportMarketplaceBot, useMarketplaceCatalog, useSyncMarketplaceOrg } from "@talos/client";
+import { Button, EmptyState, FilterToggle, GroupHeading, PageHeader, SearchField, Segmented, Toolbar } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingCards } from "@/components/Loading";

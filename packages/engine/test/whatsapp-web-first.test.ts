@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { grantScopes, type MachineCaller, type MachineStatus, type ToolContext, type ToolDefinition } from "../src";
 import { createBrowserHandoffToolSource } from "../src/browser/handoff";
 import { asksForWhatsAppWeb, isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../src/whatsapp/web-first";

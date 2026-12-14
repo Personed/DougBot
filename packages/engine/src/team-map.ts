@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema } from "@talos/db";
 import { proposeSettings, type SettingsProposalCard } from "./context/proposals";
 import { openPersonAgentDm } from "./dms";
 import { NotFoundError, ValidationError } from "./errors";

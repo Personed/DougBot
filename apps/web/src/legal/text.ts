@@ -1,11 +1,11 @@
-import type { LegalFacts } from "@dougbot/client";
+import type { LegalFacts } from "@talos/client";
 import privacyPt from "../../../../docs/legal/privacidade.pt-BR.md?raw";
 import privacyEn from "../../../../docs/legal/privacy.en.md?raw";
 import termsPt from "../../../../docs/legal/termos.pt-BR.md?raw";
 import termsEn from "../../../../docs/legal/terms.en.md?raw";
 
 /**
- * The DougBot's own Terms of Use and Privacy Policy, for `/termos` and `/privacidade`. The text lives in Markdown
+ * The TALOS's own Terms of Use and Privacy Policy, for `/termos` and `/privacidade`. The text lives in Markdown
  * files under `docs/legal/`, which legal reviewers edit without touching code: each is read here as raw text
  * (`?raw`), so an edit to a `.md` file ships with the next build and no other change.
  *

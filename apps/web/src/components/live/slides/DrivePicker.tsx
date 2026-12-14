@@ -1,5 +1,5 @@
-import { type Artifact, useArtifacts } from "@dougbot/client";
-import { Dialog, DialogBody, EmptyState, SearchField, SkeletonGroup } from "@dougbot/ui";
+import { type Artifact, useArtifacts } from "@talos/client";
+import { Dialog, DialogBody, EmptyState, SearchField, SkeletonGroup } from "@talos/ui";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DrivePreview } from "@/components/drive/DrivePreview";

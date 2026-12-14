@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { connectionActs, personalAllowed } from "@dougbot/client/lib/connected";
+import { connectionActs, personalAllowed } from "@talos/client/lib/connected";
 import { translator } from "./fixtures";
 
 const src = (f: string) => readFileSync(join(import.meta.dir, "../../src", f), "utf8");

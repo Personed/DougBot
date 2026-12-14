@@ -1,7 +1,7 @@
-import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, ProviderError } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { type ModelRequest, ProviderError } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   type BrainEvent,
   type BrainFactory,

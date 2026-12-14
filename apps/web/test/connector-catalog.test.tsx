@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type AccessInput, type ConnectorDef, keys } from "@dougbot/client";
-import { connectedSummary } from "@dougbot/client/lib/connected";
-import { icons } from "@dougbot/ui";
+import { type AccessInput, type ConnectorDef, keys } from "@talos/client";
+import { connectedSummary } from "@talos/client/lib/connected";
+import { icons } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { authKind, searchCatalog } from "@/components/ConnectorCatalog";
@@ -47,7 +47,7 @@ const levels = (inside: HTMLElement, groups: string[]) =>
         .queryAllByRole("radio")
         .find((r) => r.getAttribute("aria-checked") === "true")?.textContent ?? null,
   );
-/** A backend whose catalog also lists Asana as the server does today: its vendor hasn't approved DougBot yet. */
+/** A backend whose catalog also lists Asana as the server does today: its vendor hasn't approved TALOS yet. */
 const withSoonAsana = (state: FakeState) => {
   const api = createFakeApi(state);
   const asana: ConnectorDef = {
@@ -163,7 +163,7 @@ describe("Adicionar conector: one catalog", () => {
     // No grid behind it, not even "Não achou?": the empty state carries the way in.
     expect(names(dialog)).toEqual([]);
     const box = empty() as HTMLElement;
-    // DougBot: the Doug looking around (no pixel agents, IDENTIDADE.md §7).
+    // TALOS: the Doug looking around (no pixel agents, IDENTIDADE.md §7).
     expect(box.querySelector(".ac-empty__art[aria-hidden='true'] .ac-sticker[data-mood='thinking']")).not.toBeNull();
     expect(box.querySelector(".ac-empty__title")?.textContent).toBe("Nenhum app com “zzz”");
     expect(box.querySelector(".ac-empty__text")?.textContent).toBe(
@@ -536,7 +536,7 @@ describe("the connect flow: conectar → conectado; Ajustar → o que faz → qu
     await click(within(flow).getByRole("button", { name: "Continuar no Linear" }));
     await settle(4);
     expect(flow.textContent).toContain(
-      "Linear só deixa entrar apps que aprovou, e o DougBot ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
+      "Linear só deixa entrar apps que aprovou, e o TALOS ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
     );
     // Under our words, the server's: which one refused and why.
     expect(flow.querySelector(".cflow__said")?.textContent).toBe(

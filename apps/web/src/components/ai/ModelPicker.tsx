@@ -1,4 +1,4 @@
-import type { Agent, AgentBrain, AgentBrainInput } from "@dougbot/client";
+import type { Agent, AgentBrain, AgentBrainInput } from "@talos/client";
 import {
   keys,
   useAgentBrain,
@@ -8,15 +8,15 @@ import {
   usePlatformKey,
   useRefreshModels,
   useUpdateAgent,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
 import {
   type EffortLevel,
   effortLevelsOf,
   effortOf,
   effortTextOf,
   modelSetsEffort,
-} from "@dougbot/client/lib/brain-advanced";
+} from "@talos/client/lib/brain-advanced";
 import {
   mayPickModel,
   modelPickerModels,
@@ -27,13 +27,13 @@ import {
   type PickerBefore,
   type PickerModel,
   type PickerTile,
-} from "@dougbot/client/lib/brain-picker";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { modelChoices } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/brain-picker";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { planMeterText } from "@talos/client/lib/plan-usage";
+import { modelChoices } from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   BrainIcon,
   Button,
@@ -48,7 +48,7 @@ import {
   planLine,
   Select,
   UsageRing,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

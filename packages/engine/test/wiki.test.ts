@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { schema } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import {
   appendSourceToWiki,
   appendToSection,

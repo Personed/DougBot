@@ -1,5 +1,5 @@
-import type { Agent, AgentAudience, OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { useAgents, useUpdateRole, useWidenAudience } from "@dougbot/client";
+import type { Agent, AgentAudience, OrgRole, OrgRoles, Person } from "@talos/client";
+import { useAgents, useUpdateRole, useWidenAudience } from "@talos/client";
 import {
   audienceOf,
   audiencePatch,
@@ -7,10 +7,10 @@ import {
   canEditAudience,
   EVERYONE_AUDIENCE,
   roleTalksTo,
-} from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   everyoneOf,
   isEveryone,
@@ -20,7 +20,7 @@ import {
   roleName,
   sortRoles,
   withRow,
-} from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/roles";
 import {
   Button,
   Checkbox,
@@ -33,7 +33,7 @@ import {
   SearchField,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

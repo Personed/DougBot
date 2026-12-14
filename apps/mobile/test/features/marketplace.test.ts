@@ -7,8 +7,8 @@ import type {
   MarketplaceEditableAgent,
   MarketplaceOperationView,
   MarketplaceSkillView,
-} from "@dougbot/client";
-import { marketplaceWords } from "@dougbot/client/lib/marketplace-words";
+} from "@talos/client";
+import { marketplaceWords } from "@talos/client/lib/marketplace-words";
 import { TOOLS } from "../../src/features/chats/all-tools";
 import { dougFound, hasSkill, marketplaceShown } from "../../src/features/marketplace/logic";
 

@@ -1,5 +1,5 @@
-import { ALL_AGENTS, type RunnerFolderGrant } from "@dougbot/adapters/machine-protocol";
-import { Button, Checkbox, Dialog, DialogFooter, Icon, Popover, Segmented } from "@dougbot/ui";
+import { ALL_AGENTS, type RunnerFolderGrant } from "@talos/adapters/machine-protocol";
+import { Button, Checkbox, Dialog, DialogFooter, Icon, Popover, Segmented } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";

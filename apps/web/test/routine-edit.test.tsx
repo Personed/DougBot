@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -115,7 +115,7 @@ describe("Rotinas: editar, duplicar, apagar", () => {
     );
     await click(within(page).getByRole("button", { name: "Fechar detalhes" }));
     await settle(3);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     await settle(3);
     const fresh = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     expect(shownText(fresh)).toContain("Só pede autorização antes de apagar, enviar ou pagar.");
@@ -204,9 +204,9 @@ describe("Rotinas: editar, duplicar, apagar", () => {
     await settle(8);
     const avatar = card("Resumo da semana").querySelector(".ac-avatar--agent") as HTMLElement;
     expect(avatar.getAttribute("data-accessory")).toBe("hat");
-    // DougBot: the agent is its bot drawn by code, its color on the face (IDENTIDADE.md §8).
+    // TALOS: the agent is its bot drawn by code, its color on the face (IDENTIDADE.md §8).
     // Drawn in the page, or its picture at a small size (BotFace: the same drawing, its blurs painted once).
-    expect(avatar.querySelector(".ac-bot > svg, .ac-bot > img.ac-bot__img")).not.toBeNull();
+    expect(avatar.querySelector(".ac-bot > svg, .ac-bot > img.ac-bot__img, .ac-boop > boop-face")).not.toBeNull();
     expect(avatar.style.getPropertyValue("--bot-cor")).toBeTruthy();
   });
 });

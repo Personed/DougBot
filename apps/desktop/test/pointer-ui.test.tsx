@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -104,7 +104,7 @@ describe("Pointer overlay", () => {
         return () => listeners.delete(listener);
       },
     };
-    Object.assign(window, { __dougbotElectron: bridge });
+    Object.assign(window, { __talosElectron: bridge });
     try {
       const host = createElectronHost();
       const seen: string[] = [];
@@ -122,7 +122,7 @@ describe("Pointer overlay", () => {
       expect(seen).toEqual(["quick", "pointing"]);
       expect(listeners.size).toBe(0);
     } finally {
-      Reflect.deleteProperty(window, "__dougbotElectron");
+      Reflect.deleteProperty(window, "__talosElectron");
     }
   });
 

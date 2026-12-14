@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type AccountRunOrigin, and, type Database, type Executor, eq, isNull, schema } from "@dougbot/db";
-import { AUTO_MODEL, isAutoModel, parseCustomModel } from "@dougbot/providers";
+import type { PubSub } from "@talos/adapters";
+import { type AccountRunOrigin, and, type Database, type Executor, eq, isNull, schema } from "@talos/db";
+import { AUTO_MODEL, isAutoModel, parseCustomModel } from "@talos/providers";
 import {
   routineBrainOf as parseRoutineBrain,
   type RoutineBrainSetting as StoredRoutineBrainSetting,

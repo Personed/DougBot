@@ -1,11 +1,11 @@
 /**
  * How fast the house voice answers (docs/adr/doug-0036-house-voice.md), step by step, against the real model.
- * It spends real money (about a cent a run): `vault exec dougbot -- bun packages/engine/eval/voice/latency.ts <audio dir>`.
+ * It spends real money (about a cent a run): `vault exec talos -- bun packages/engine/eval/voice/latency.ts <audio dir>`.
  * The folder holds one raw PCM16 24 kHz mono file per question (`simple-*.pcm`, `work-*.pcm`); with none, `--make` has
  * the model say them first. `TURN='{"type":"server_vad","silence_duration_ms":300}'` tries another turn detection.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { HOUSE_VOICE_URL } from "@dougbot/providers/live-voice";
+import { HOUSE_VOICE_URL } from "@talos/providers/live-voice";
 import { houseOpening, houseSession, houseSessionUpdate } from "../../src/live-voice-house";
 import { agentCallInstructions } from "../../src/live-voice-prompt";
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, setDefaultTimeout, test } from "bun:test";
 import { verify } from "node:crypto";
-import { and, eq, schema } from "@dougbot/db";
-import { aiIncidentsOf, readZip } from "@dougbot/engine";
+import { and, eq, schema } from "@talos/db";
+import { aiIncidentsOf, readZip } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { prepareAuditTrail } from "../src/start";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";

@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import type {
   FunctionTool,
   Response,
@@ -45,15 +44,20 @@ import {
 export function createOpenAIProvider(
   options: { baseURL?: string; maxRetries?: number /** Tests only: scripted transport. */; fetch?: typeof fetch } = {},
 ): ModelProvider {
-  const client = (apiKey: string, organization?: string, project?: string) =>
-    new OpenAI({
-      apiKey,
-      baseURL: options.baseURL,
-      maxRetries: options.maxRetries ?? 2,
-      fetch: options.fetch,
-      organization: organization ?? null,
-      project: project ?? null,
-    });
+  const client = async (apiKey: string, organization?: string, project?: string) => {
+    const openai = await import("openai");
+    return {
+      api: new openai.default({
+        apiKey,
+        baseURL: options.baseURL,
+        maxRetries: options.maxRetries ?? 2,
+        fetch: options.fetch,
+        organization: organization ?? null,
+        project: project ?? null,
+      }),
+      APIError: openai.APIError,
+    };
+  };
 
   return {
     id: "openai",
@@ -71,7 +75,8 @@ export function createOpenAIProvider(
       /** OpenAI took the call and its reply is being read: what fails now broke the reply off. */
       let reading = false;
       try {
-        const stream = client(apiKey, organization, project).responses.stream(
+        const { api, APIError } = await client(apiKey, organization, project);
+        const stream = api.responses.stream(
           {
             model: request.model,
             instructions: systemText(request.system),
@@ -122,9 +127,109 @@ export function createOpenAIProvider(
         const response = await stream.finalResponse();
         // A failed response ends its stream cleanly: read as a reply, it would be an empty one that "worked".
         if (response.status === "failed") {
-          throw new OpenAI.APIError(undefined, response.error ?? undefined, response.error?.message, undefined);
+          throw new APIError(undefined, response.error ?? undefined, response.error?.message, undefined);
         }
         // A stream that just ends hands back what it had so far: never a reply.
+        if (response.status === "in_progress" || response.status === "queued")
+          throw droppedReply("could not read the model's reply: the stream ended early");
+        return fromResponse(response as unknown as Response);
+      } catch (error) {
+        const known = openAIError(error);
+        const mapped = reading && !request.signal?.aborted ? brokenOff(error, known) : known;
+        if (partial.outputChars > 0) mapped.partial = partial;
+        throw mapped;
+      }
+    },
+  };
+}
+
+/**
+ * ChatGPT subscription (Plus/Pro/Team/Enterprise) over the Codex Responses API
+ * (`https://chatgpt.com/backend-api/codex/responses`), authenticated with a
+ * ChatGPT OAuth access token and `chatgpt-account-id` (passed via `workspaceId`).
+ */
+export function createChatGptOAuthProvider(
+  options: { baseURL?: string; maxRetries?: number; fetch?: typeof fetch } = {},
+): ModelProvider {
+  const baseURL = options.baseURL ?? "https://chatgpt.com/backend-api/codex";
+  const client = async (apiKey: string, accountId?: string) => {
+    const openai = await import("openai");
+    const defaultHeaders: Record<string, string> = {
+      "OpenAI-Beta": "responses=experimental",
+      originator: "codex_cli_rs",
+    };
+    if (accountId) defaultHeaders["chatgpt-account-id"] = accountId;
+    return {
+      api: new openai.default({
+        apiKey,
+        baseURL,
+        maxRetries: options.maxRetries ?? 2,
+        fetch: options.fetch,
+        defaultHeaders,
+      }),
+      APIError: openai.APIError,
+    };
+  };
+
+  return {
+    id: "chatgpt",
+    async stream(input, { apiKey, workspaceId, onDelta, onOutput }): Promise<ModelResult> {
+      const request = laidOut(input);
+      const partial: PartialUsage = {
+        inputTokens: null,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        outputTokens: null,
+        outputChars: 0,
+      };
+      const info = MODEL_CATALOG[request.model];
+      const upstreamModel = request.model.startsWith("chatgpt/")
+        ? request.model.slice("chatgpt/".length)
+        : request.model;
+      const effort = request.effort === "none" && info?.leastThinking !== "off" ? "low" : request.effort;
+      let reading = false;
+      try {
+        const { api, APIError } = await client(apiKey, workspaceId);
+        const stream = api.responses.stream(
+          {
+            model: upstreamModel,
+            instructions: systemText(request.system) || "You are a helpful assistant.",
+            input: toInput(request.messages),
+            store: false,
+            include: ["reasoning.encrypted_content"],
+            ...(request.tools && request.tools.length > 0 ? { tools: toTools(request) } : {}),
+            ...(request.outputSchema
+              ? {
+                  text: {
+                    format: {
+                      type: "json_schema" as const,
+                      name: "output",
+                      schema: request.outputSchema,
+                      strict: true,
+                    },
+                  },
+                }
+              : {}),
+            ...(info?.reasoning && effort ? { reasoning: { effort } } : {}),
+          },
+          { signal: request.signal },
+        );
+        stream.on("connect", () => {
+          reading = true;
+        });
+        stream.on("event", (event: ResponseStreamEvent) => {
+          if (event.type === "response.output_item.added" || event.type.endsWith(".delta")) onOutput?.();
+          if (event.type === "response.output_text.delta") {
+            partial.outputChars += event.delta.length;
+            onDelta(event.delta);
+          } else if (event.type === "response.function_call_arguments.delta") {
+            partial.outputChars += event.delta.length;
+          }
+        });
+        const response = await stream.finalResponse();
+        if (response.status === "failed") {
+          throw new APIError(undefined, response.error ?? undefined, response.error?.message, undefined);
+        }
         if (response.status === "in_progress" || response.status === "queued")
           throw droppedReply("could not read the model's reply: the stream ended early");
         return fromResponse(response as unknown as Response);
@@ -242,6 +347,16 @@ function fromResponse(response: Response): ModelResult {
  * What an upstream's raw error says: its text, or the message of its JSON body. Nothing else of a body or a page is
  * shown: a validation error can carry the request back, system prompt included.
  */
+
+type ProviderApiError = Error & { status?: number; code?: string; error?: unknown };
+function isSdkError(error: unknown, name: string): error is ProviderApiError {
+  if (!(error instanceof Error)) return false;
+  for (let current: object | null = error; current; current = Object.getPrototypeOf(current)) {
+    if (current.constructor?.name === name) return true;
+  }
+  return false;
+}
+
 function upstreamWords(raw: unknown) {
   if (typeof raw !== "string") return "";
   if (!/^\s*[{[<]/.test(raw)) return raw;
@@ -258,7 +373,7 @@ function upstreamWords(raw: unknown) {
  * What an error body says. OpenRouter's own message is often only "Provider returned error": the upstream's words are
  * in `metadata.raw`.
  */
-export function saidIn(error: InstanceType<typeof OpenAI.APIError>) {
+export function saidIn(error: ProviderApiError) {
   const body = error.error as { message?: unknown; metadata?: { raw?: unknown } } | undefined;
   const upstream = upstreamWords(body?.metadata?.raw);
   return shortSaid(upstream || (typeof body?.message === "string" ? body.message : "")) || undefined;
@@ -269,9 +384,9 @@ export function saidIn(error: InstanceType<typeof OpenAI.APIError>) {
  * stream, the server's own `server_error`), the same words as a reply that broke off (`ProviderError.dropped`).
  */
 export function brokenOff(error: unknown, mapped: ProviderError): ProviderError {
-  if (error instanceof ProviderError || error instanceof OpenAI.APIUserAbortError) return mapped;
+  if (error instanceof ProviderError || isSdkError(error, "APIUserAbortError")) return mapped;
   if (mapped.status !== undefined) return mapped;
-  const code = error instanceof OpenAI.APIError ? error.code : undefined;
+  const code = isSdkError(error, "APIError") ? error.code : undefined;
   return code && code !== "server_error" ? mapped : droppedReply(mapped.message, mapped.said);
 }
 
@@ -282,7 +397,7 @@ export function brokenOff(error: unknown, mapped: ProviderError): ProviderError 
  */
 export function openAIError(error: unknown): ProviderError {
   if (error instanceof ProviderError) return error;
-  if (error instanceof OpenAI.APIError) {
+  if (isSdkError(error, "APIError")) {
     if (error.code === "insufficient_quota") {
       const said = saidIn(error);
       const why = `no prepaid credit left at the provider (429 insufficient_quota)${said ? `: ${said}` : ""}`;
@@ -294,14 +409,14 @@ export function openAIError(error: unknown): ProviderError {
       if (error.code === "server_error") return new ProviderError("provider error", true);
     }
   }
-  if (error instanceof OpenAI.RateLimitError) return new ProviderError("rate limited by provider", true, 429);
-  if (error instanceof OpenAI.AuthenticationError) return new ProviderError("invalid provider API key", false, 401);
-  if (error instanceof OpenAI.PermissionDeniedError) return deniedError(error.code, saidIn(error));
-  if (error instanceof OpenAI.InternalServerError) return new ProviderError("provider error", true, error.status);
-  if (error instanceof OpenAI.APIConnectionTimeoutError) return new ProviderError("provider timed out", true);
-  if (error instanceof OpenAI.APIConnectionError) return new ProviderError("could not reach provider", true);
-  if (error instanceof OpenAI.APIUserAbortError) return new ProviderError("request aborted", false);
-  if (error instanceof OpenAI.APIError) {
+  if (isSdkError(error, "RateLimitError")) return new ProviderError("rate limited by provider", true, 429);
+  if (isSdkError(error, "AuthenticationError")) return new ProviderError("invalid provider API key", false, 401);
+  if (isSdkError(error, "PermissionDeniedError")) return deniedError(error.code, saidIn(error));
+  if (isSdkError(error, "InternalServerError")) return new ProviderError("provider error", true, error.status);
+  if (isSdkError(error, "APIConnectionTimeoutError")) return new ProviderError("provider timed out", true);
+  if (isSdkError(error, "APIConnectionError")) return new ProviderError("could not reach provider", true);
+  if (isSdkError(error, "APIUserAbortError")) return new ProviderError("request aborted", false);
+  if (isSdkError(error, "APIError")) {
     const what = [error.status ?? "?", error.code].filter(Boolean).join(" ");
     const said = saidIn(error);
     return new ProviderError(
@@ -312,7 +427,7 @@ export function openAIError(error: unknown): ProviderError {
       said,
     );
   }
-  if (error instanceof OpenAI.OpenAIError || error instanceof SyntaxError) {
+  if (isSdkError(error, "OpenAIError") || error instanceof SyntaxError) {
     return new ProviderError(`could not read the model's reply: ${error.message}`, true);
   }
   return new ProviderError(error instanceof Error ? error.message : String(error), false);

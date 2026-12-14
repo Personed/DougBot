@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   applyMemoryReview,
   bumpMemoryReviewEpoch,

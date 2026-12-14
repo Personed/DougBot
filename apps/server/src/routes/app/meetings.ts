@@ -1,35 +1,39 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
-  askMeetingsHistory,
-  cancelScheduledMeeting,
-  generateMeetingFollowUp,
-  generateMeetingStructuredSummary,
-  getMeetingHubRules,
   getMeetingSessionView,
-  getMeetingsInsights,
-  getUpcomingMeetingBriefing,
-  joinScheduledMeeting,
   leaveMeetingSession,
-  listMeetingLibrary,
   listMeetingSessions,
+  type MeetingDeps,
+  meetingSettingsView,
+  startMeetingSession,
+  updateMeetingSettings,
+} from "@talos/engine/meetings";
+import {
+  cancelScheduledMeeting,
+  getMeetingHubRules,
+  joinScheduledMeeting,
+  listMeetingLibrary,
   listUpcomingMeetings,
   MEETING_AUTO_JOIN_MODES,
   MEETING_AUTO_JOIN_OVERRIDES,
-  MEETING_INSIGHT_RANGES,
-  MEETING_SUMMARY_TEMPLATES,
-  type MeetingDeps,
   type MeetingHubDeps,
-  meetingSettingsView,
   scheduleMeeting,
-  searchMeetingHistory,
-  sendMeetingActionItemToProject,
   setScheduledEventAutoJoin,
-  startMeetingSession,
   syncUpcomingMeetings,
   updateMeetingHubRules,
-  updateMeetingSettings,
   updateScheduledMeeting,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/meetings-hub";
+import {
+  askMeetingsHistory,
+  generateMeetingFollowUp,
+  generateMeetingStructuredSummary,
+  getMeetingsInsights,
+  getUpcomingMeetingBriefing,
+  MEETING_INSIGHT_RANGES,
+  MEETING_SUMMARY_TEMPLATES,
+  searchMeetingHistory,
+  sendMeetingActionItemToProject,
+} from "@talos/engine/meetings-insights";
 import {
   type AppDeps,
   body,
@@ -45,7 +49,7 @@ import {
 /**
  * External meeting bot HTTP routes (docs/adr/doug-0126-meeting-bot.md).
  * Lets users inspect readiness, configure workspace policies (STT mode, strict fixed IP,
- * per-platform kill-switches, display name, DougBot logo virtual camera), start a call
+ * per-platform kill-switches, display name, TALOS logo virtual camera), start a call
  * directly from the UI, inspect live transcripts, and stop/leave an active call.
  * The Meetings hub (docs/adr/doug-0127-meetings-hub.md) adds each person's upcoming agenda, scheduling, auto-join
  * rules and the transcripts library; its routes are registered before `/{sessionId}` so their paths win.

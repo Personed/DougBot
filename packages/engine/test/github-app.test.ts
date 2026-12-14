@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHmac, generateKeyPairSync } from "node:crypto";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   appRepoToken,
   appTokenForRepo,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import { and, eq, inArray, rowsOf, schema, sql } from "@talos/db";
 import {
   createSetupToolSource,
   createToolGateway,
@@ -231,9 +231,14 @@ describe("a person's choice", () => {
           from organization_members m where m.org_id = ${f.org.id} and m.user_id = ${f.owner.id}`),
       );
       const { muted: _, ...code } = lodiPrefsOf(shape);
+      const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
       expect({
         shape,
         ...row,
+        weekOff: sqlTrue(row?.weekOff),
+        dayOff: sqlTrue(row?.dayOff),
+        digestOff: sqlTrue(row?.digestOff),
+        remindOff: sqlTrue(row?.remindOff),
         day: Number(row?.day),
         weekHour: Number(row?.weekHour),
         dayHour: Number(row?.dayHour),

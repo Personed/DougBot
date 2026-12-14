@@ -1,4 +1,4 @@
-import type { DocBlock, DocCell, DocParagraph, DocRun } from "@dougbot/live";
+import type { DocBlock, DocCell, DocParagraph, DocRun } from "@talos/live";
 import { DOCX_STYLES, docxCore } from "../docx";
 import { imageSize } from "../image-size";
 import { zip } from "../zip";
@@ -61,7 +61,7 @@ interface Writer {
 function runXml(run: DocRun, w: Writer, extra = ""): string {
   const props = [
     run.link ? '<w:rStyle w:val="Hyperlink"/>' : "",
-    run.code ? '<w:rFonts w:ascii="Martian Mono" w:hAnsi="Martian Mono" w:cs="Martian Mono"/>' : "",
+    run.code ? '<w:rFonts w:ascii="JetBrains Mono" w:hAnsi="JetBrains Mono" w:cs="JetBrains Mono"/>' : "",
     run.bold ? "<w:b/>" : "",
     run.italic ? "<w:i/>" : "",
     run.strike ? "<w:strike/>" : "",

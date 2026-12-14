@@ -1,6 +1,6 @@
 /**
  * Provider-neutral model interface. Only the Model Gateway
- * (`@dougbot/engine`, `createModelGateway`) calls it: no other code talks
+ * (`@talos/engine`, `createModelGateway`) calls it: no other code talks
  * to a model, and API keys never leave the backend.
  */
 
@@ -198,7 +198,7 @@ export interface StreamOptions {
   organization?: string;
   project?: string;
   /**
-   * A workspace's own endpoint the call goes to (`custom` provider, ADR 0146), or DougBot's wallet relay serving a house
+   * A workspace's own endpoint the call goes to (`custom` provider, ADR 0146), or TALOS's wallet relay serving a house
    * key in the provider's own shape (the reserve AI and the navigator, docs/adr/doug-0135-doug-wallet.md §8.5).
    */
   endpoint?: Endpoint;

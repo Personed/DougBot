@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeZimMedia, type FakeZimMedia, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeZimMedia, type FakeZimMedia, type ZimMedia, ZimMediaError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   CREDIT_NANO_USD,
   HOUSE_VOICE_NANO_USD_PER_TOKEN,
   LIVE_VOICE_MODEL,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import {
   createDougWallet,
   createRelayVoice,
@@ -349,7 +349,7 @@ describe("the house voice at the relay", () => {
     const installation = peer();
     const pipe = r.voice.openHouse(started.id, installation);
     if (!pipe) throw new Error("no pipe");
-    // The session's first message, as DougBot's own `houseSession` builds it, sent before the model's socket opened:
+    // The session's first message, as TALOS's own `houseSession` builds it, sent before the model's socket opened:
     // held, then passed on.
     const setupFrame = JSON.stringify(
       houseSessionUpdate({
@@ -366,7 +366,7 @@ describe("the house voice at the relay", () => {
     r.model.say({ type: "session.updated" });
     expect(installation.got).toEqual([JSON.stringify({ type: "session.updated" })]);
 
-    // Ten seconds of a call: billed whether or not audio crossed (DougBot's own site bills the time it ran).
+    // Ten seconds of a call: billed whether or not audio crossed (TALOS's own site bills the time it ran).
     for (let s = 0; s < 10; s++) {
       r.clock.at += 1000;
       pipe.message(audioIn);
@@ -451,7 +451,7 @@ describe("the house voice at the relay", () => {
     expect(relayMuteFrame(true, "call", { type: "session.input_audio.unmute" })).toBe(
       JSON.stringify({ type: RELAY_UNMUTE }),
     );
-    // With the house key here there is no relay; Ouvir and samples are billed muted or not, as on DougBot's own site.
+    // With the house key here there is no relay; Ouvir and samples are billed muted or not, as on TALOS's own site.
     expect(relayMuteFrame(false, "call", mute)).toBeNull();
     expect(relayMuteFrame(true, "sample", mute)).toBeNull();
     expect(relayMuteFrame(true, "call", { type: "session.close" })).toBeNull();
@@ -625,7 +625,7 @@ describe("GPT-Live at the relay", () => {
     ...over,
   });
 
-  test("only the shape DougBot's apps send", () => {
+  test("only the shape TALOS's apps send", () => {
     expect(parseGptLiveRequest(request())).toMatchObject({ voice: "marin", maxSeconds: 3600 });
     expect(parseGptLiveRequest(request({ maxSeconds: 99_999 }))?.maxSeconds).toBe(3600);
     expect(parseGptLiveRequest(request({ tools: [] }))).toBeNull();

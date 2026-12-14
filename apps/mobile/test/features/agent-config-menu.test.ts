@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentAccess, AgentSkill, Routine } from "@dougbot/client";
+import type { AgentAccess, AgentSkill, Routine } from "@talos/client";
 import { agentRoutinesCount, enabledSkillsCount, permissionsSummary } from "../../src/features/agents/logic";
 import { ICONS } from "../../src/ui/icons.data";
 import { translator } from "./fixtures";

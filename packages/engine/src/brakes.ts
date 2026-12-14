@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { PERMISSION_TOOL } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gt, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { PERMISSION_TOOL } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gt, inArray, isNull, or, schema, sql } from "@talos/db";
 import { managesAgent, REACH_COLUMNS } from "./audience";
 import { accountablePerson, messageRoot, type RunAuthority } from "./authority";
 import {

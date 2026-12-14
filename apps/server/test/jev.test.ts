@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { monthStartUtc, sealSecret } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { monthStartUtc, sealSecret } from "@talos/engine";
 import {
   type Browser,
   browser,

@@ -1,4 +1,4 @@
-import { type ChartSpec, chartShares, chartTable, formatChartValue, parseChart } from "@dougbot/client/lib/chart";
+import { type ChartSpec, chartShares, chartTable, formatChartValue, parseChart } from "@talos/client/lib/chart";
 import {
   Button,
   Dialog,
@@ -9,8 +9,8 @@ import {
   paintLineArea,
   useElementWidth,
   widgetTones,
-} from "@dougbot/ui";
-import type { AgentColor } from "@dougbot/ui/boot";
+} from "@talos/ui";
+import type { AgentColor } from "@talos/ui/boot";
 import {
   barCells,
   CHART_CELL,
@@ -20,8 +20,8 @@ import {
   linePoints,
   ringCells,
   smoothPath,
-} from "@dougbot/ui/sky/chart";
-import { chartBlockToWidgetSpec } from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/sky/chart";
+import { chartBlockToWidgetSpec } from "@talos/ui/widgets/spec";
 import {
   type CSSProperties,
   createContext,
@@ -62,7 +62,7 @@ export function ChartOrCode({ text }: { text: string }) {
   return <CodeBlock lang="json" text={text} />;
 }
 
-/** The line's ink and the extra series' tones: the agent's tones, or in DougBot its bot's color (`glassSlices`). */
+/** The line's ink and the extra series' tones: the agent's tones, or in TALOS its bot's color (`glassSlices`). */
 function chartTones(color: AgentColor, dark: boolean) {
   if (PIXEL_ART) return { ink: chartInk(color, dark), slices: chartSlices(color, dark) };
   return { ink: widgetTones(color, dark).stroke, slices: glassSlices(color, dark) };
@@ -70,7 +70,7 @@ function chartTones(color: AgentColor, dark: boolean) {
 
 /**
  * A chart in a message: clean shapes filled with a fine dither
- * in the agent's tones (in DougBot, glass in its bot's color, no dither: `doug.css`). Hover shows a value; "Tabela" flips the card to the same data as a table; full screen
+ * in the agent's tones (in TALOS, glass in its bot's color, no dither: `doug.css`). Hover shows a value; "Tabela" flips the card to the same data as a table; full screen
  * grows out of the card with the chart big and its table under it.
  */
 export function ChartBlock({
@@ -374,7 +374,7 @@ function LineChart({
   const first = points[0] ?? [];
   const at = cursor === null ? undefined : first[cursor];
   const peak = main.indexOf(Math.max(...main));
-  // DougBot's wash under the line, named for `url(#...)`: letters and digits only.
+  // TALOS's wash under the line, named for `url(#...)`: letters and digits only.
   const wash = `cwash${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const start = first[0];
   const end = first[first.length - 1];
@@ -610,7 +610,7 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
 }
 
 /**
- * DougBot's ring: each slice an arc of glass in a tone of the bot's color, a hairline apart, sweeping in once
+ * TALOS's ring: each slice an arc of glass in a tone of the bot's color, a hairline apart, sweeping in once
  * (`doug.css`). Drawn as vectors at the screen's resolution, never cells.
  */
 function GlassRing({ size, shares, slices }: { size: number; shares: number[]; slices: string[] }) {

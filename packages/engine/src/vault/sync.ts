@@ -18,8 +18,8 @@ import {
   VaultSourceError,
   type VaultSourceItem,
   vaultOrigin,
-} from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, lt, not, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, lt, not, or, schema, sql } from "@talos/db";
 import { UUID } from "../authority";
 import { SealedValueError } from "../crypto";
 import { publishVaultChanged } from "../events";

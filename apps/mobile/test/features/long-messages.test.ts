@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fullMessagesOf } from "@dougbot/client/lib/chat-look";
+import { fullMessagesOf } from "@talos/client/lib/chat-look";
 
 const src = (file: string) => readFileSync(join(import.meta.dir, "../../src", file), "utf8");
 
@@ -18,7 +18,7 @@ describe("long messages on the phone", () => {
 
   test("a tall message clips by the rule the web uses, and Ver mais opens it in place for good, kept by the screen", () => {
     const clip = src("features/chat/ClippedMessage.tsx");
-    expect(clip).toContain('import { clippedHeight, LONG_MESSAGE } from "@dougbot/client/lib/message-length"');
+    expect(clip).toContain('import { clippedHeight, LONG_MESSAGE } from "@talos/client/lib/message-length"');
     expect(clip).toContain("const cut = clippedHeight(height);");
     // In place: no sheet, no copy of its own (Copiar stays in the message's menu), and nothing folds it back.
     expect(clip).not.toContain("useSheetIfAny");

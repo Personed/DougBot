@@ -1,7 +1,7 @@
-import type { AgentWork } from "@dougbot/client";
-import { WAIT_WORDS, workLine } from "@dougbot/client/lib/agent-work";
-import { isAuto } from "@dougbot/client/lib/providers";
-import type { WorkItem } from "@dougbot/client/lib/working";
+import type { AgentWork } from "@talos/client";
+import { WAIT_WORDS, workLine } from "@talos/client/lib/agent-work";
+import { isAuto } from "@talos/client/lib/providers";
+import type { WorkItem } from "@talos/client/lib/working";
 import type { TFunction } from "i18next";
 import type { DidLine } from "./logic";
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   type AgentProposalCard,
   agentProposalOf,

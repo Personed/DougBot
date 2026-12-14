@@ -78,5 +78,6 @@ describe("where the agent browsed (meta.browser)", () => {
     expect(steps.map(browserTrailKind).slice(0, 3)).toEqual(["open", "read", "act"]);
     expect(browserTrailKind(s("browser_click", true))).toBe("failed");
     expect(browserTrailKind(s("browser_screenshot"))).toBe("shot");
+    expect(browserTrailKind(s("take_screenshot"))).toBe("shot");
   });
 });

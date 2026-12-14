@@ -1,34 +1,33 @@
-import { eq, schema } from "@dougbot/db";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { eq, schema } from "@talos/db";
+import {
+  CLIENT_NOTE_MAX,
+  clientDecision,
+  clientPortalFileRange,
+  clientPortalFileSize,
+  PORTAL_CONTACT_NAME_MAX,
+  portalClientOfToken,
+} from "@talos/engine/approval-portal-clients";
+import { syncPortalTaskForItem } from "@talos/engine/approval-portal-tasks";
+import { portalLogoKeyOf } from "@talos/engine/avatars";
+import { ConflictError, NotFoundError, ValidationError } from "@talos/engine/errors";
 import {
   addClientMark,
   CLIENT_ATTACHMENT_BYTES,
-  CLIENT_NOTE_MAX,
   CLIENT_REQUEST_ATTACHMENTS,
   CLIENT_VOICE_BYTES,
   type ClientFile,
-  ConflictError,
   clientApprove,
-  clientDecision,
   clientDownload,
   clientGeneralRequest,
   clientNoteFile,
   clientOpenedPost,
   clientPageData,
-  clientPortalFileRange,
-  clientPortalFileSize,
   clientReadNotices,
-  NotFoundError,
-  PORTAL_CONTACT_NAME_MAX,
-  portalClientOfToken,
-  portalLogoKeyOf,
   removeClientMark,
-  STANDING_COLUMNS,
   sendClientMarks,
-  syncPortalTaskForItem,
-  ValidationError,
-  workRefusal,
-} from "@dougbot/engine";
-import type { OpenAPIHono } from "@hono/zod-openapi";
+} from "@talos/engine/portal-client-page";
+import { STANDING_COLUMNS, workRefusal } from "@talos/engine/standing";
 import type { Context } from "hono";
 import { z } from "zod";
 import { requestLimitIp } from "../http/client-ip";

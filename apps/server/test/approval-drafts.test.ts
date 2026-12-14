@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { grantScopes, type ToolSource } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { grantScopes, type ToolSource } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /** Approving an outbound message with edits, over the API (docs/adr/doug-0131-editable-approval-drafts.md). */

@@ -1,4 +1,4 @@
-import { type SQL, sql } from "@dougbot/db";
+import { type SQL, sql } from "@talos/db";
 import { untrustedBlock } from "./untrusted";
 
 /**
@@ -132,7 +132,8 @@ export const isAutoMovedWork = (meta: Record<string, unknown> | null | undefined
   meta?.bodyCode === "work_auto_moved" || isSilentAutoWork(meta);
 
 /** SQL counterpart of `isSilentAutoWork`, left out of conversation previews, unread counts and thread reply lists. */
-export const silentAutoWorkSql = (meta: SQL): SQL => sql`coalesce(${meta}->'longWork'->>'silent', '') = 'true'`;
+export const silentAutoWorkSql = (meta: SQL): SQL =>
+  sql`coalesce(${meta}->'longWork'->'silent' = 'true'::jsonb, false)`;
 
 export interface Notice {
   kind: NoticeKind;

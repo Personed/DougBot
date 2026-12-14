@@ -7,7 +7,7 @@
   `.md` and PDF)
 - Code: engine `packages/engine/src/office/*` (`readXlsx`, `writeXlsx`, `readCsv`, `readXls`, `readPptx`,
   `writePptx`, `docxToHtml`, `slidesPdf`), routes in `apps/server/src/routes/app/live.ts` (`…/preview`,
-  `…/open-as`, export formats), the readers' shared shapes `WorkbookData` and `DeckData` in `@dougbot/live`
+  `…/open-as`, export formats), the readers' shared shapes `WorkbookData` and `DeckData` in `@talos/live`
 
 ## Context
 

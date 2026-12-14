@@ -1,6 +1,6 @@
-import { chipFitsDm, DM_SEARCH_OPS, inDmOnly, parseSearch, searchChipKey } from "@dougbot/client/lib/search-filters";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button } from "@dougbot/ui";
+import { chipFitsDm, DM_SEARCH_OPS, inDmOnly, parseSearch, searchChipKey } from "@talos/client/lib/search-filters";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button } from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { COMPACT_QUERY } from "@/components/NavDrawer";

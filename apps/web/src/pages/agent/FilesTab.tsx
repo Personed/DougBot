@@ -1,9 +1,9 @@
-import type { Artifact, ArtifactKind } from "@dougbot/client";
-import { useArtifacts, useChannels } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, Card, EmptyState, Icon, SearchField, Segmented, Toolbar } from "@dougbot/ui";
+import type { Artifact, ArtifactKind } from "@talos/client";
+import { useArtifacts, useChannels } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { Button, Card, EmptyState, Icon, SearchField, Segmented, Toolbar } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";

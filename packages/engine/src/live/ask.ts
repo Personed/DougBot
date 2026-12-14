@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
 import { type ArtifactDeps, liveFileAccess } from "../artifacts";
 import { openDm } from "../dms";
 import { NotFoundError, ValidationError } from "../errors";

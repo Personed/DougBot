@@ -1,4 +1,4 @@
-import { normalizeRich, type RichParagraph, richText } from "@dougbot/live/rich";
+import { normalizeRich, type RichParagraph, richText } from "@talos/live/rich";
 import {
   cleanChart,
   cleanStyle,
@@ -7,7 +7,7 @@ import {
   isElementType,
   isSlideRole,
   type NewElement,
-} from "@dougbot/live/slides";
+} from "@talos/live/slides";
 import { elementSeed } from "./actions";
 
 /**

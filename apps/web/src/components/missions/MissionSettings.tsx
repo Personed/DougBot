@@ -1,4 +1,4 @@
-import type { CommandApproval, Mission, MissionExecutor } from "@dougbot/client";
+import type { CommandApproval, Mission, MissionExecutor } from "@talos/client";
 import {
   keys,
   useMissionBrain,
@@ -9,11 +9,11 @@ import {
   useSetMissionBrain,
   useSetMissionExecutor,
   useSetResumeTasks,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isAuto } from "@dougbot/client/lib/providers";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isAuto } from "@talos/client/lib/providers";
 import {
   AutonomyPixels,
   Button,
@@ -28,7 +28,7 @@ import {
   SettingsMore,
   SettingsSection,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

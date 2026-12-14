@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, WhatsAppAccount, WhatsAppChat, WhatsAppMessage } from "@dougbot/client";
+import type { ApiClient, WhatsAppAccount, WhatsAppChat, WhatsAppMessage } from "@talos/client";
 import { act, cleanup, within } from "@testing-library/react";
 import { atRule, builtCss, declarations, topLevel } from "./built-css";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

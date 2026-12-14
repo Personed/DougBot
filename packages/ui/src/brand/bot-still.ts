@@ -10,31 +10,31 @@ import {
   ROSTOS_DAS_FORMAS,
   ROSTOS_DO_TIME,
 } from "./bot-figures.gen";
-import DougBot, { type DougBotOpcoes } from "./dougbot-avatar.js";
-import type { AcessorioDoKit, EstadoDoKit, OlhoDoKit } from "./dougbot-avatares.js";
+import TALOS, { type TALOSOpcoes } from "./talos-avatar.js";
+import type { AcessorioDoKit, EstadoDoKit, OlhoDoKit } from "./talos-avatares.js";
 
-const mix = DougBot.mix;
-/** The kit's own ink, white and Doug's head (`dougbot-avatares.js`; `bot-still.test.ts` holds them equal). */
+const mix = TALOS.mix;
+/** The kit's own ink, white and Doug's head (`talos-avatares.js`; `bot-still.test.ts` holds them equal). */
 export const TINTA = "#0A0A0A";
-export const BRANCO = "#F4F6F2";
+export const BRANCO = "#FAFAFA";
 export const CABECA =
   "M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z";
 
-/** Graphite contrast color used for accessories (headset) on a light ground, matching `dougbot-avatares.js`. */
+/** Graphite contrast color used for accessories (headset) on a light ground, matching `talos-avatares.js`. */
 export const GRAFITE = "#17181A";
 /** Under this box size (px/pt), the Doug's head fills his green piece (`LUGAR.perto`). */
 export const PERTO_PX = 60;
 
-/** The Doug's eye centers in the head's 120-box coordinates (`OLHOS_DO_DOUG` in `dougbot-avatares.js`). */
+/** The Doug's eye centers in the head's 120-box coordinates (`OLHOS_DO_DOUG` in `talos-avatares.js`). */
 export const OLHOS_DO_DOUG = { x: [46.6, 73.2] as const, y: 69.6 };
 
-/** The Doug's head placement inside his green piece (`LUGAR` in `dougbot-avatares.js`). */
+/** The Doug's head placement inside his green piece (`LUGAR` in `talos-avatares.js`). */
 export const LUGAR_DO_DOUG = {
   longe: { k: 0.806, y: 58.6 },
   perto: { k: 0.96, y: 60.4 },
 } as const;
 
-/** Classic headset paths in 120-box coordinates (`FONE` in `dougbot-avatares.js`). */
+/** Classic headset paths in 120-box coordinates (`FONE` in `talos-avatares.js`). */
 export const FONE_CLASSICO = {
   arco: "M8 62V54C8 28 30 9 60 9C90 9 112 28 112 54V62",
   conchas: [
@@ -45,7 +45,7 @@ export const FONE_CLASSICO = {
   traco: 5.4,
 };
 
-/** Classic tie paths in 120-box coordinates (`GRAVATA` in `dougbot-avatares.js`). */
+/** Classic tie paths in 120-box coordinates (`GRAVATA` in `talos-avatares.js`). */
 export const GRAVATA_CLASSICA = {
   camisa: "M37 86.5H83L60 114Z",
   gola: "M37 86.5L60 114L83 86.5",
@@ -81,7 +81,7 @@ export interface KitFaceSpec {
 }
 
 /** The face of `bot`, as the kit draws it: the same answer as `kitFaceSpec`, without loading the kit. */
-export function stillFaceSpec(bot: DougBotOpcoes): KitFaceSpec {
+export function stillFaceSpec(bot: TALOSOpcoes): KitFaceSpec {
   if (bot.bot) return ROSTOS_DO_TIME[bot.bot];
   const forma = bot.forma ?? "squircle";
   const base = bot.figura ? ROSTOS_DAS_FIGURAS[bot.figura] : ROSTOS_DAS_FORMAS[forma];
@@ -107,11 +107,11 @@ export function rgbaHex(hex: string, alpha: number): string {
 }
 
 export interface KitPalette {
-  /** Base body color (dimmed toward `#2E3136` when sleeping, matching `dougbot-avatares.js`). */
+  /** Base body color (dimmed toward `#2E3136` when sleeping, matching `talos-avatares.js`). */
   cor: string;
   /** Eye / detail ink (`#0A0A0A`, dimmed when sleeping). */
   tinta: string;
-  /** White highlights (`#F4F6F2`, dimmed when sleeping). */
+  /** White highlights (`#FAFAFA`, dimmed when sleeping). */
   branco: string;
   /** Headset contrast color (white on dark ground, graphite on light ground). */
   contraste: string;
@@ -183,7 +183,7 @@ function staticEyeSvg(
   ink: string,
 ): string {
   const n = (v: number) => Math.round(v * 100) / 100;
-  // Static pose offsets matching `dougbot-avatares.js` states.
+  // Static pose offsets matching `talos-avatares.js` states.
   let gx = 0;
   let gy = 0;
   let squint = 0;

@@ -1,7 +1,7 @@
-import { ApiError, keys, useApi, useWikiAction, useWikiPage, useWikiTree, type WikiPage } from "@dougbot/client";
-import { type AudienceChoice, EVERYONE } from "@dougbot/client/lib/who-sees";
-import { prefixLines, wikiQuery, wrapSelection } from "@dougbot/client/lib/wiki";
-import { diffLines } from "@dougbot/ui/diff";
+import { ApiError, keys, useApi, useWikiAction, useWikiPage, useWikiTree, type WikiPage } from "@talos/client";
+import { type AudienceChoice, EVERYONE } from "@talos/client/lib/who-sees";
+import { prefixLines, wikiQuery, wrapSelection } from "@talos/client/lib/wiki";
+import { diffLines } from "@talos/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePreventRemove } from "expo-router";
 import { useMemo, useRef, useState } from "react";

@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type ApiClient, ApiError } from "@dougbot/client";
-import { fakeMicrophone } from "@dougbot/ui/testing";
+import { type ApiClient, ApiError } from "@talos/client";
+import { fakeMicrophone } from "@talos/ui/testing";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -34,7 +34,7 @@ const open = async (state = seedState({ media: { voiceAvailable: true } }), api 
   await settle(2);
   return { ...r, socket, state, api };
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const row = (id: string) => document.querySelector(`article[data-message-id="${id}"]`) as HTMLElement;
 
 describe("a voice note with typed text and files", () => {

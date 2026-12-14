@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -183,11 +183,11 @@ describe("where Doug's name comes from", () => {
   };
 
   test("its profile card and its page tell it while it keeps its name", async () => {
-    const card = await cardOf(withRightHand(seedState()));
+    const card = await cardOf(withRightHand(seedState(), { name: "Talos", handle: "talos" }));
     expect(card.textContent).toContain(story);
     cleanup();
-    const header = await go(withRightHand(seedState()), `dm/agent/${LODI_ID}`);
-    await click(within(header).getByRole("button", { name: "Perfil de Doug" }));
+    const header = await go(withRightHand(seedState(), { name: "Talos", handle: "talos" }), `dm/agent/${LODI_ID}`);
+    await click(within(header).getByRole("button", { name: "Perfil de Talos" }));
     expect(document.body.textContent).toContain(story);
   });
 

@@ -1,5 +1,5 @@
-import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { catalogModelOf, contextWindowOf } from "@dougbot/providers";
+import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { catalogModelOf, contextWindowOf } from "@talos/providers";
 import { brainOf } from "./brain-settings";
 import {
   type CompactionMode,

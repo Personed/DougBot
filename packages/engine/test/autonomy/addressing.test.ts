@@ -1,5 +1,5 @@
 import { afterEach, expect } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { removeChannelMember, runAuthority } from "../../src";
 import { closeWorlds, world } from "./harness";
 import { assertInvariants } from "./invariants";

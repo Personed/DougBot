@@ -5,7 +5,7 @@ import type {
   DashboardSummary,
   Member,
   OrgRole,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   editorsSummary,
   editorsText,
@@ -14,9 +14,9 @@ import {
   toggleEditRole,
   useMembers,
   useRoles,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
 import {
   HintLine,
   Icon,
@@ -28,7 +28,7 @@ import {
   Radio,
   RadioGroup,
   RoleMark,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";

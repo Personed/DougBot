@@ -1,7 +1,7 @@
-import type { DashboardSummary } from "@dougbot/client";
-import { dashboardAccessOf, editorsInput, useMembers, useShareDashboard } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Locked } from "@dougbot/ui";
+import type { DashboardSummary } from "@talos/client";
+import { dashboardAccessOf, editorsInput, useMembers, useShareDashboard } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Locked } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PersonAvatar } from "@/components/AgentAvatar";

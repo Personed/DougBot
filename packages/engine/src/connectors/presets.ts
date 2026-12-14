@@ -3,10 +3,11 @@ import { canonicalResource } from "./oauth-mcp";
 
 /**
  * One-click connectors: vendors' official remote MCP servers that speak MCP
- * OAuth with Dynamic Client Registration (no app of ours to register). Each
- * was checked (2026-10-15, and 2026-10-28 from GitLab on): the server
- * answers 401 with OAuth, its authorization server publishes a
- * `registration_endpoint` and PKCE S256.
+ * OAuth without an app of ours to register: most by Dynamic Client Registration,
+ * a reviewed one (Devin) by a Client ID Metadata Document. Each was checked
+ * (2026-10-15, and 2026-10-28 from GitLab on): the server answers 401 with
+ * OAuth and its authorization server publishes a `registration_endpoint` and
+ * PKCE S256, unless its own preset's note says how it was checked instead.
  * They connect like any custom MCP server; after the OAuth, our suggested
  * classification (read tools free, writes approved, destructive ones need
  * approval) is applied at once, and admins can change it.
@@ -45,8 +46,16 @@ export interface McpPreset {
    * Postgres user). Every other tool keeps our usual suggestion.
    */
   readTools?: readonly string[];
-  /** The vendor hasn't approved DougBot yet: listed greyed out ("Em breve"), not connectable in one click. */
+  /**
+   * Tools whose calls can consume the connected plan's quota or money, however their input reads: suggested as
+   * approval and kept sensitive. Devin's mixed `session_interact` is here because one input sends work to a metered
+   * session.
+   */
+  costlyTools?: readonly string[];
+  /** The vendor hasn't approved TALOS yet: listed greyed out ("Em breve"), not connectable in one click. */
   soon?: true;
+  /** Hosting/infrastructure control plane: only workspace admins may see, connect or invoke it. */
+  adminOnly?: true;
   /**
    * The Cloud offers OAuth only, no API key: the vendor's terms forbid an app asking its users for their token
    * (Intercom: "Never ask users for their Access Tokens", developers.intercom.com, Authentication). Self-hosted, a
@@ -125,6 +134,26 @@ export function composioToolkitTyped(url: URL) {
 }
 
 export const MCP_PRESETS: readonly McpPreset[] = [
+  {
+    // Cognition's official MCP server (checked 2026-12-13: 401 with OAuth metadata, PKCE S256 and CIMD; Bearer keys
+    // also work, and personal access tokens need `X-Org-Id`). Its sessions are asynchronous software tasks billed in
+    // the connected account's Devin plan, not model completions.
+    id: "devin",
+    category: "dev",
+    label: "Devin",
+    description: "Devin sessions, playbooks, knowledge and schedules from the connected account's plan.",
+    icon: "devin",
+    serverUrl: "https://mcp.devin.ai/mcp",
+    aliases: ["coding agent", "software engineering agent", "devin sessions", "agente de programação"],
+    costlyTools: [
+      "devin_session_create",
+      "devin_session_interact",
+      "devin_schedule_manage",
+      "devin_automation_manage",
+      "devin_review_manage",
+      "devin_code_scan_manage",
+    ],
+  },
   {
     id: "linear",
     category: "product",
@@ -646,6 +675,25 @@ export const MCP_PRESETS: readonly McpPreset[] = [
     description: "The actions you enabled in Zapier MCP.",
     icon: "zapier",
     serverUrl: "https://mcp.zapier.com/api/mcp/mcp",
+  },
+  {
+    id: "composio-for-you",
+    category: "automation",
+    label: "Composio for You",
+    description: "Your apps and actions connected through Composio MCP.",
+    icon: "composio",
+    serverUrl: "https://connect.composio.dev/mcp",
+    aliases: ["composio"],
+  },
+  {
+    id: "vertra",
+    category: "dev",
+    label: "Vertra Cloud",
+    description: "Deploy apps, read logs, manage databases and snapshots on Vertra Cloud.",
+    icon: "vertra",
+    serverUrl: "https://mcp.vertracloud.app/mcp",
+    adminOnly: true,
+    aliases: ["vertra cloud", "vertracloud"],
   },
   {
     id: "canva",

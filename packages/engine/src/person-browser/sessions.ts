@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, type Database, type Executor, eq, gt, inArray, lte, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, type Executor, eq, gt, inArray, lte, rowsOf, schema, sql } from "@talos/db";
 
 /**
  * Sessions of the DougBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11). Each one is the thread

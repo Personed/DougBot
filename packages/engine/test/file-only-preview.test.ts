@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakePushSender } from "@dougbot/adapters";
+import { createFakePushSender } from "@talos/adapters";
 import {
   addChannelMember,
   createFileArtifact,

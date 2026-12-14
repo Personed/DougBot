@@ -7,7 +7,7 @@ import { useTheme } from "./theme";
 
 /**
  * The stage behind every screen of the redesign (rule 9, docs/adr/doug-0057-redesign-vidro-celular.md): OLED black
- * in dark (#070807), ice in light (#EEF0EC), with full-bleed elliptical radial ambient lights (top-left lime-green
+ * in dark (#050505), ice in light (#F4F4F5), with full-bleed elliptical radial ambient lights (top-left lime-green
  * behind header/decisions glass and bottom-right cool silver behind the floating tab bar/composer) feathering to
  * exact zero alpha so no rectangular box boundary ever clips across the screen.
  */

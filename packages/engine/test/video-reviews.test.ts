@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { SpeechEngine } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import type { SpeechEngine } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
 import {
   ARCHIVE_REVIEW_TOOL,
   addReviewNote,
@@ -155,6 +155,9 @@ describe("video review", () => {
     });
     expect(again.created).toBe(false);
     expect(again.review).toMatchObject({ status: "in_review", version: 2, artifactId: v2.id });
+    expect((await listVideoReviews(deps(), f.owner.id, f.org.id))[0]?.earlierFiles).toEqual([
+      { id: v1.id, version: 1 },
+    ]);
 
     const approved = await decideVideoReview(deps(), f.owner.id, f.org.id, sent.review.id, { decision: "approve" });
     expect(approved.status).toBe("approved");

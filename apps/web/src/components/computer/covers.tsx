@@ -1,9 +1,9 @@
-import type { Edition, Machine } from "@dougbot/client";
-import { type CantShow, cantShowLine } from "@dougbot/client/lib/agent-computer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { commandInReason, oneClickTerminal, toolOnCommand } from "@dougbot/client/lib/machines";
-import type { AgentColor } from "@dougbot/ui";
-import { Button } from "@dougbot/ui";
+import type { Edition, Machine } from "@talos/client";
+import { type CantShow, cantShowLine } from "@talos/client/lib/agent-computer";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { commandInReason, oneClickTerminal, toolOnCommand } from "@talos/client/lib/machines";
+import type { AgentColor } from "@talos/ui";
+import { Button } from "@talos/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Cover } from "../browser/Cover";

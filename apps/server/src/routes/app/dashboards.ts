@@ -1,19 +1,17 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { estimateWidgetCost } from "@talos/engine/dashboards/cost";
+import { listPinnableBlocks, pinMessageAsWidget } from "@talos/engine/dashboards/pin";
+import { decideDashboardProposal } from "@talos/engine/dashboards/proposals";
+import { askWidgetChange, refreshWidgetNow } from "@talos/engine/dashboards/refresh";
 import {
-  askWidgetChange,
   confirmWidget,
   createDashboard,
   createWidget,
-  type DashboardDeps,
-  decideDashboardProposal,
   deleteDashboard,
-  estimateWidgetCost,
   getDashboard,
   getOrCreateHome,
   getWidget,
   listDashboards,
-  listPinnableBlocks,
-  pinMessageAsWidget,
-  refreshWidgetNow,
   removeWidget,
   saveDashboardLayout,
   setHomeDashboard,
@@ -21,9 +19,9 @@ import {
   testWidget,
   updateDashboard,
   updateWidget,
-  widgetSuggestions,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/dashboards/service";
+import { widgetSuggestions } from "@talos/engine/dashboards/suggestions";
+import type { DashboardDeps } from "@talos/engine/dashboards/types";
 import {
   type AppDeps,
   aiCheckOf,

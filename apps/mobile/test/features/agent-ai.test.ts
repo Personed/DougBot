@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentBrain, Credential, MachineAccount, PlanUsage } from "@dougbot/client";
-import { accountTitle, ownSignInTitle } from "@dougbot/client/lib/ai-accounts";
-import { setupPlanQuestion } from "@dougbot/client/lib/audience";
-import { CURSOR_KEY_PLAN, geminiPersonal, planOf, planReplies, signInKey } from "@dougbot/client/lib/plans";
-import { markOf } from "@dougbot/ui/brand/marks";
+import type { AgentBrain, Credential, MachineAccount, PlanUsage } from "@talos/client";
+import { accountTitle, ownSignInTitle } from "@talos/client/lib/ai-accounts";
+import { setupPlanQuestion } from "@talos/client/lib/audience";
+import { CURSOR_KEY_PLAN, geminiPersonal, planOf, planReplies, signInKey } from "@talos/client/lib/plans";
+import { markOf } from "@talos/ui/brand/marks";
 import type { TFunction } from "i18next";
 import {
   accountInput,

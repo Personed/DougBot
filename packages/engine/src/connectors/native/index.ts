@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { and, type Database, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gte, isNull, schema, sql } from "@talos/db";
 import {
   ARTIFACT_LIMITS,
   type ArtifactDeps,
@@ -87,6 +87,7 @@ export function createNativeConnectorToolSource(
       const run = await usableConnections(
         ctx,
         all.filter((c) => CONNECTOR_CATALOG[c.connector]?.native && c.status !== "needs_reconnect"),
+        { ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}) },
       );
       return run.connections.flatMap((connection) => {
         const def = CONNECTOR_CATALOG[connection.connector];

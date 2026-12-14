@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AppNotification } from "@dougbot/client";
+import type { AppNotification } from "@talos/client";
 import { cleanup, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
@@ -80,7 +80,7 @@ describe("Esperando você", () => {
     expect(count.classList.contains("places__count--mention")).toBe(false);
   });
 
-  test("one place for all that waits: approvals and proposals count in it, and Pedidos de autorização is a tab of Decisões", async () => {
+  test("one place for all that waits, with links to approvals and proposals", async () => {
     // The seed's two approvals and two proposals, and the inbox's question and secret: each counted once.
     await renderApp(`/org/${ORG_ID}/approvals`, { api: createFakeApi(seedState({ notifications: inbox() })) });
     await settle(10);
@@ -89,9 +89,9 @@ describe("Esperando você", () => {
     // On Pedidos de autorização, a tab of its page, Decisões is the place marked.
     expect(row.getAttribute("aria-current")).toBe("page");
     expect(
-      screen()
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent?.replace(/\s*\d+$/, "")),
+      within(screen().getByRole("navigation", { name: "Decisões" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent?.replace(/\s*\d+$/, "")),
     ).toEqual(["Decisões", "Pedidos de autorização", "Propostas de melhoria"]);
   });
 

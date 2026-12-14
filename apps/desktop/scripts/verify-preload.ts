@@ -205,9 +205,9 @@ function onlyWorlds(file: string, run: Run, names: string[]) {
 {
   const file = "cover.cjs";
   const cover = run(file, {});
-  onlyWorlds(file, cover, ["__dougbotCover"]);
-  const invoke = (cover.worlds.get("__dougbotCover") as { invoke?: Invoke } | undefined)?.invoke;
-  if (typeof invoke !== "function") fail(`${file}: __dougbotCover.invoke is missing.`);
+  onlyWorlds(file, cover, ["__talosCover"]);
+  const invoke = (cover.worlds.get("__talosCover") as { invoke?: Invoke } | undefined)?.invoke;
+  if (typeof invoke !== "function") fail(`${file}: __talosCover.invoke is missing.`);
   else {
     for (const cmd of COVER_COMMANDS) await passes(file, invoke, cover, cmd, CHANNELS.coverInvoke);
     for (const bad of ["runners_list", "this_mac", "local_server_install", "quit_app", "constructor", 7, undefined]) {
@@ -220,8 +220,8 @@ function onlyWorlds(file: string, run: Run, names: string[]) {
 for (const label of APP_WINDOWS) {
   const file = "app.cjs";
   const app = run(file, { [CHANNELS.windowLabel]: label });
-  onlyWorlds(`${file} (${label})`, app, ["__dougbotElectron"]);
-  const bridge = app.worlds.get("__dougbotElectron") as
+  onlyWorlds(`${file} (${label})`, app, ["__talosElectron"]);
+  const bridge = app.worlds.get("__talosElectron") as
     | {
         window?: string;
         invoke?: Invoke;
@@ -282,10 +282,10 @@ for (const label of APP_WINDOWS) {
 {
   const file = "local-app-window.cjs";
   const localWin = run(file, {});
-  onlyWorlds(file, localWin, ["__dougbotLocalApp"]);
-  const bridge = localWin.worlds.get("__dougbotLocalApp") as Record<string, unknown> | undefined;
+  onlyWorlds(file, localWin, ["__talosLocalApp"]);
+  const bridge = localWin.worlds.get("__talosLocalApp") as Record<string, unknown> | undefined;
   for (const fn of ["openChat", "install", "uninstall", "addToDesktop", "removeFromDesktop", "listInstalled"]) {
-    if (typeof bridge?.[fn] !== "function") fail(`${file}: __dougbotLocalApp.${fn} must be a function.`);
+    if (typeof bridge?.[fn] !== "function") fail(`${file}: __talosLocalApp.${fn} must be a function.`);
   }
 }
 

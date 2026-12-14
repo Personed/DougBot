@@ -1,17 +1,17 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, type Database, eq, gt, isNull, like, lte, or, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gt, isNull, like, lte, or, schema, sql } from "@talos/db";
 import { randomToken, safeEqual, sha256 } from "./crypto";
 import { ConflictError, ValidationError } from "./errors";
 
 const { jevRelayTrials, verifications } = schema;
 
 /**
- * The Jev relay's side (docs/adr/doug-0105-jev-courtesy-relay.md), on DougBot's own site (`JEV_RELAY_SERVE`): a
- * DougBot account starts its one courtesy week of Jev for a self-hosted installation, which then calls Jev through
+ * The Jev relay's side (docs/adr/doug-0105-jev-courtesy-relay.md), on TALOS's own site (`JEV_RELAY_SERVE`): a
+ * TALOS account starts its one courtesy week of Jev for a self-hosted installation, which then calls Jev through
  * this server's own key until the week ends. The week is counted here, from the moment it starts, so an installation
  * that changes its copy of the code can't stretch it, and an account (or its address) never gets a second one.
  *
- * 1. The installation's owner is sent to DougBot's consent page (`/jev-cortesia`) with its callback, a state and an S256
+ * 1. The installation's owner is sent to TALOS's consent page (`/jev-cortesia`) with its callback, a state and an S256
  *    challenge. Signed in there, `grantJevTrial` starts the week (or finds it) and keeps a ticket two minutes.
  * 2. The installation trades the ticket server to server (`redeemJevTrialTicket`) with the verifier: one statement takes
  *    it, and the trial gets a new secret, so only the last installation that redeemed one calls with it.

@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@dougbot/ui";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storage } from "@/lib/storage";
@@ -10,7 +10,7 @@ import { storage } from "@/lib/storage";
  * where, and the sessions. Seen once per browser (a per-viewer convenience); the header's "?" opens it again.
  */
 
-const SEEN_KEY = "dougbot.reportabug.tour";
+const SEEN_KEY = "talos.reportabug.tour";
 
 const STEPS: { key: "welcome" | "tell" | "proof" | "pulls" | "sessions"; icon: IconName }[] = [
   { key: "welcome", icon: "agent" },

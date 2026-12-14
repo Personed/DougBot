@@ -1,6 +1,6 @@
 /**
  * The app's own pages (`index.html` for the popover, Welcome, Preferences and the notch; `cover.html` for the main
- * window's cover) are served from the packed app by a scheme of their own, `dougbot-desktop://app/…`, never from
+ * window's cover) are served from the packed app by a scheme of their own, `talos-desktop://app/…`, never from
  * `file://`. The scheme is privileged before the app is ready (`privilegedScheme`, start.ts) and answered by the
  * default session (`installProtocol`):
  *
@@ -18,7 +18,7 @@ import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { api } from "./api";
 import { appRoot } from "./paths";
 
-export const SCHEME = "dougbot-desktop";
+export const SCHEME = "talos-desktop";
 export const HOST = "app";
 
 /** The CSP of the app's own pages. */

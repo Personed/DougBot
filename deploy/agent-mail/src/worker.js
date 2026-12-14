@@ -1,12 +1,12 @@
 /**
- * DougBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
+ * TALOS agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
  *
- * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the DougBot server
- * as one signed request: `POST {DOUGBOT_URL}/api/webhooks/agent-mail`, the raw message as the body. The server keeps
+ * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the TALOS server
+ * as one signed request: `POST {TALOS_URL}/api/webhooks/agent-mail`, the raw message as the body. The server keeps
  * it, and wakes the agent whose address it is. This Worker keeps nothing but a message the server couldn't take yet
  * (in the `PENDING` R2 bucket, tried again every few minutes for three days).
  *
- * Settings: `DOUGBOT_URL` (a var: the server's address) and `DOUGBOT_SECRET` (a secret: the server's
+ * Settings: `TALOS_URL` (a var: the server's address) and `TALOS_SECRET` (a secret: the server's
  * `AGENT_MAIL_SECRET`). Bindings: `PENDING` (R2, optional but set by `install.sh`).
  */
 
@@ -36,21 +36,36 @@ export async function sign(secret, timestamp, delivery, to, body) {
  * Hands one message to the server: `delivered`, `unknown` (no mailbox has the address: bounce it), `refused` (too
  * large) or `failed` (try again later: the server is down, or the secrets don't match yet).
  */
+const warnedLegacy = new Set();
+
+/** TALOS's setting first, then the install's former DougBot name; the deprecation warning names no value. */
+function setting(env, canonical, legacy) {
+  if (env[canonical]) return env[canonical];
+  if (!env[legacy]) return undefined;
+  if (!warnedLegacy.has(legacy)) {
+    warnedLegacy.add(legacy);
+    console.log(`agent mail: ${legacy} is deprecated; use ${canonical}`);
+  }
+  return env[legacy];
+}
+
 export async function deliver(env, { delivery, to, from, raw }, fetcher = fetch) {
-  if (!env.DOUGBOT_URL || !env.DOUGBOT_SECRET) return "failed";
+  const url = setting(env, "TALOS_URL", "DOUGBOT_URL");
+  const secret = setting(env, "TALOS_SECRET", "DOUGBOT_SECRET");
+  if (!url || !secret) return "failed";
   const timestamp = String(Math.floor(Date.now() / 1000));
   let res;
   try {
-    res = await fetcher(`${env.DOUGBOT_URL.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
+    res = await fetcher(`${url.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
       method: "POST",
       headers: {
         "content-type": "message/rfc822",
-        "user-agent": "dougbot-agent-mail/1",
+        "user-agent": "talos-agent-mail/1",
         "x-agent-mail-timestamp": timestamp,
         "x-agent-mail-delivery": delivery,
         "x-agent-mail-to": to,
         "x-agent-mail-from": from ?? "",
-        "x-agent-mail-signature": await sign(env.DOUGBOT_SECRET, timestamp, delivery, to, raw),
+        "x-agent-mail-signature": await sign(secret, timestamp, delivery, to, raw),
       },
       body: raw,
     });
@@ -125,6 +140,6 @@ export default {
 
   /** Only says it runs: nothing is read here. */
   async fetch() {
-    return new Response("DougBot agent mail\n", { headers: { "content-type": "text/plain" } });
+    return new Response("TALOS agent mail\n", { headers: { "content-type": "text/plain" } });
   },
 };

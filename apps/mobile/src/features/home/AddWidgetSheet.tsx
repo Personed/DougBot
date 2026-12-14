@@ -133,8 +133,8 @@ const Option = memo(function Option({
  * A chosen widget's lime rim (`.opt.chosen`), on every side: the glass's own rim is per side, so one border color
  * alone never showed over it.
  */
-const CHOSEN_DARK = "rgba(156, 250, 5, 0.7)";
-const CHOSEN_LIGHT = "#84E407";
+const CHOSEN_DARK = "rgba(217, 119, 6, 0.7)";
+const CHOSEN_LIGHT = "#B45309";
 const chosenRim = (color: string) => ({
   borderWidth: 1.5,
   borderTopColor: color,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: "#9CFA05",
+    backgroundColor: "#D97706",
     alignItems: "center",
     justifyContent: "center",
   },

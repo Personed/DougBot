@@ -11,8 +11,8 @@ import {
   encodeBrowserFrame,
   type RunnerFrame,
   STREAM_CLOSE,
-} from "@dougbot/adapters";
-import { and, eq, inArray, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, inArray, schema } from "@talos/db";
 import { getAgentCached } from "../agents";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { type MachineHub, MachineRequestError } from "../machine-hub";

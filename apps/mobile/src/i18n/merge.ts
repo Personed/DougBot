@@ -1,7 +1,7 @@
-import { brandTree } from "@dougbot/i18n/brand";
-import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale } from "@dougbot/i18n/locale";
-import { fillPluralGaps, type LocaleStrings } from "@dougbot/i18n/plurals";
-import { deepMerge } from "@dougbot/i18n/tree";
+import { brandTree } from "@talos/i18n/brand";
+import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale } from "@talos/i18n/locale";
+import { fillPluralGaps, type LocaleStrings } from "@talos/i18n/plurals";
+import { deepMerge } from "@talos/i18n/tree";
 import { mobileEn } from "./keys.en";
 import { mobilePtBR } from "./keys.pt-BR";
 import de from "./locales/de.json";
@@ -42,7 +42,7 @@ type Strings = Record<string, unknown>;
 type Resources = Record<string, Record<string, Strings>>;
 
 /**
- * The shared resources (`@dougbot/i18n`, i18next shape: locale -> namespace -> strings) with the app's
+ * The shared resources (`@talos/i18n`, i18next shape: locale -> namespace -> strings) with the app's
  * own strings added under `mobile` in every namespace, so `t("mobile.auth.social.failed")` works with
  * whatever namespace the shared package uses. `extra` adds more `mobile.*` strings per locale (the
  * screens' keys); a key a language lacks falls back to English through i18next's `fallbackLng`.
@@ -55,7 +55,7 @@ export function withMobileKeys(
   for (const [locale, namespaces] of Object.entries(resources)) {
     const code = isAppLocale(locale) ? locale : DEFAULT_LOCALE;
     const more = extra[code];
-    // DougBot: the app's own strings leave under this instance's name too (`brandTree`), as the shared ones do.
+    // TALOS: the app's own strings leave under this instance's name too (`brandTree`), as the shared ones do.
     const mobile = brandTree(fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]));
     const merged: Record<string, Strings> = {};
     for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...(strings as Strings), mobile };

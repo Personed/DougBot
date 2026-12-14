@@ -1,5 +1,5 @@
-import type { LIMIT_ICON } from "@dougbot/client/lib/presence";
-import { cx, Icon } from "@dougbot/ui";
+import type { LIMIT_ICON } from "@talos/client/lib/presence";
+import { cx, Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { agentLine, personLine, useAgentPresence, usePersonPresence } from "@/hooks/usePresence";
 import "./presence.css";

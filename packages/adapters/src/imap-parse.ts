@@ -4,7 +4,7 @@
  * mapping. No sockets here, so all of it is unit-tested without a server.
  */
 import type { MessageStructureObject, SearchObject } from "imapflow";
-import { type AddressObject, type EmailAddress, simpleParser } from "mailparser";
+import type { AddressObject, EmailAddress } from "mailparser";
 import { htmlToText } from "./html-text";
 import {
   type MailAddress,
@@ -299,7 +299,9 @@ export async function decodePartText(raw: Uint8Array, node: MessageStructureObje
   const type = node.type.toLowerCase() === "text/html" ? "text/html" : "text/plain";
   const encoding = (node.encoding ?? "7bit").replace(/[^a-z0-9-]/gi, "");
   const head = `Content-Type: ${type}${params}\r\nContent-Transfer-Encoding: ${encoding}\r\n\r\n`;
-  const parsed = await simpleParser(Buffer.concat([Buffer.from(head, "latin1"), Buffer.from(raw)]));
+  const parsed = await (await import("mailparser")).simpleParser(
+    Buffer.concat([Buffer.from(head, "latin1"), Buffer.from(raw)]),
+  );
   if (type === "text/html") return htmlText(typeof parsed.html === "string" ? parsed.html : (parsed.text ?? ""));
   return parsed.text ?? "";
 }
@@ -393,7 +395,10 @@ export async function parseMessage(
   folder: string,
   uidValidity: number,
 ): Promise<MailMessage> {
-  const parsed = await simpleParser(Buffer.from(source), { skipImageLinks: true, skipTextToHtml: true });
+  const parsed = await (await import("mailparser")).simpleParser(Buffer.from(source), {
+    skipImageLinks: true,
+    skipTextToHtml: true,
+  });
   // The HTML part when there is one: it's what people see, and a text/plain part can say something else
   // (hidden instructions). Only mail without HTML falls back to mailparser's text.
   const plain = typeof parsed.html === "string" ? htmlText(parsed.html) : (parsed.text ?? "");

@@ -1,8 +1,8 @@
-import { type DeviceJoinRequest, useMe } from "@dougbot/client";
-import { joinFacts, linkPhase, newComputerOf } from "@dougbot/client/lib/devices";
-import { computerKind, isHandheld, platformOf } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { appPairsWith, pairLink, plainHttpServer } from "@dougbot/client/lib/server";
+import { type DeviceJoinRequest, useMe } from "@talos/client";
+import { joinFacts, linkPhase, newComputerOf } from "@talos/client/lib/devices";
+import { computerKind, isHandheld, platformOf } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { appPairsWith, pairLink, plainHttpServer } from "@talos/client/lib/server";
 import {
   Button,
   ComputerPortrait,
@@ -16,7 +16,7 @@ import {
   ProviderLogo,
   Segmented,
   useNow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -535,7 +535,7 @@ function LinkFlow({
 }
 
 /**
- * "Open the DougBot app": the link to the app on this computer (`href`; null while the link is made, or once it
+ * "Open the TALOS app": the link to the app on this computer (`href`; null while the link is made, or once it
  * ended), offered for as long as the dialog waits, since the person may install the app first. The browser asks
  * before it opens an app, so the words say what to choose.
  */

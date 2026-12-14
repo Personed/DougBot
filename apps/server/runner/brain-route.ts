@@ -24,7 +24,7 @@ import {
   ROUTE_MODELS,
   ROUTE_TIMEOUT_MAX_MS,
   ROUTE_TIMEOUT_MS,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   type AccountFolders,
   type AccountGrant,

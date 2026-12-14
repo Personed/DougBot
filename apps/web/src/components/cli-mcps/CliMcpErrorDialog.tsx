@@ -1,6 +1,6 @@
-import type { CliMcpEngineId, CliMcpServerView } from "@dougbot/client";
-import { CLI_MCP_ENGINE_NAMES } from "@dougbot/client/lib/cli-mcps";
-import { Button, Dialog, DialogBody, DialogFooter } from "@dougbot/ui";
+import type { CliMcpEngineId, CliMcpServerView } from "@talos/client";
+import { CLI_MCP_ENGINE_NAMES } from "@talos/client/lib/cli-mcps";
+import { Button, Dialog, DialogBody, DialogFooter } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /**

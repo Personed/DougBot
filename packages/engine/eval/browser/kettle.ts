@@ -7,7 +7,7 @@
  *
  * Needs TYPESAFE_API_KEY (Jev finds the targets) and `agent-browser` (`AGENT_BROWSER_BIN`).
  */
-import type { BrowserBatchCommand } from "@dougbot/adapters";
+import type { BrowserBatchCommand } from "@talos/adapters";
 import type { BrowserLink } from "../../src/browser/surface";
 import { cli, cliLink, newMeter, sum, writeReport } from "./harness";
 import { runKettle, startKettleShop } from "./kettle-shop";

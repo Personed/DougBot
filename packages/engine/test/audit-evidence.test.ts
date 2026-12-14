@@ -3,7 +3,7 @@ import { createHash, sign as edSign, verify as edVerify, generateKeyPairSync } f
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import {
   allowAuditPurge,
   availableSources,

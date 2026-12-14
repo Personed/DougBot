@@ -1,4 +1,4 @@
-import type { LiveVoice } from "@dougbot/client";
+import type { LiveVoice } from "@talos/client";
 
 /**
  * Whether the composer's live-voice button may start a call now, pure so it is unit-tested: only a server that said the

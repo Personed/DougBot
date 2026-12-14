@@ -1,4 +1,4 @@
-import type { LearnedSkill, Memory, Proposal } from "@dougbot/client";
+import type { LearnedSkill, Memory, Proposal } from "@talos/client";
 import {
   ApiError,
   useDecideProposal,
@@ -7,14 +7,14 @@ import {
   useMemoryAction,
   useProposals,
   useSkillAction,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine, pendingOnAgent, proposalTitle, proposalWhy } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { formatShortDate } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { memoryLine, pendingOnAgent, proposalTitle, proposalWhy } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   Alert,
   Button,
@@ -35,7 +35,7 @@ import {
   Segmented,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

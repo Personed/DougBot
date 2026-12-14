@@ -1,4 +1,4 @@
-import type { DeckData, WorkbookData } from "@dougbot/live";
+import type { DeckData, WorkbookData } from "@talos/live";
 import { readCsv } from "./csv";
 import { OFFICE_LIMITS, officeTooLarge, officeUnreadable, officeUnsupported } from "./limits";
 import { readOds } from "./ods-read";

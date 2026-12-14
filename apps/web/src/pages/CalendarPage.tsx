@@ -1,5 +1,5 @@
-import type { CalendarEvent, CalendarRange, SeriesScope } from "@dougbot/client";
-import { useCalendar, useCalendarAction, useReminderAction, useRoutines } from "@dougbot/client";
+import type { CalendarEvent, CalendarRange, SeriesScope } from "@talos/client";
+import { useCalendar, useCalendarAction, useReminderAction, useRoutines } from "@talos/client";
 import {
   addDays,
   addMinutes,
@@ -20,12 +20,12 @@ import {
   upcomingItems,
   viewDays,
   viewRange,
-} from "@dougbot/client/lib/calendar";
-import { errorText } from "@dougbot/client/lib/errors";
-import { dateOnly, formatTime, joinNames, toYmd } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { runPixelStatus, runPixels } from "@dougbot/client/lib/routine-view";
-import { browserTimezone } from "@dougbot/client/lib/routines";
+} from "@talos/client/lib/calendar";
+import { errorText } from "@talos/client/lib/errors";
+import { dateOnly, formatTime, joinNames, toYmd } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { runPixelStatus, runPixels } from "@talos/client/lib/routine-view";
+import { browserTimezone } from "@talos/client/lib/routines";
 import {
   ApprovalCard,
   Button,
@@ -41,7 +41,7 @@ import {
   Segmented,
   Toolbar,
   useDelayed,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
@@ -63,7 +63,7 @@ import { useOpenParam } from "@/lib/open-param";
 import { useToast } from "@/lib/toast";
 import "./calendar.css";
 
-export { mondayOf } from "@dougbot/client/lib/calendar";
+export { mondayOf } from "@talos/client/lib/calendar";
 
 const VIEWS: CalendarView[] = ["day", "week", "month", "agenda"];
 /** A linked event's day goes with it when its details close. */
@@ -110,7 +110,7 @@ export function CalendarPage({ today: todayProp, day }: { today?: Date; day?: st
   const [today] = useState(() => todayProp ?? new Date());
   const [now, setNow] = useState(() => new Date());
   // A phone's width holds one day's column, not a week of seven unreadable ones.
-  const [view, setView] = useState<CalendarView>(() => (matchesNow(PHONE_QUERY) ? "day" : "week"));
+  const [view, setView] = useState<CalendarView>(() => (matchesNow(PHONE_QUERY) ? "agenda" : "week"));
   // A link to an event (an invitation's email) says its day, so the view starts on its week.
   const [linked, setLinked] = useOpenParam("open", WITH_OPEN);
   const [focus, setFocus] = useState(() => startOfDay(day ? dateOnly(day) : today));
@@ -338,6 +338,9 @@ export function CalendarPage({ today: todayProp, day }: { today?: Date; day?: st
   );
   // The last range stays on screen while the next one loads: its items say nothing about these days.
   const agendaWaits = range.isLoading || range.isPlaceholderData;
+  const nextAppointment = inGrid
+    .filter((item) => item.kind === "event" && sameDay(item.start, focus) && item.end > toView(now))
+    .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
   const agendaEmpty = view === "agenda" && range.isSuccess && !agendaWaits && inGrid.length === 0 && !filtersOff;
   const filterChips = (
     <Toolbar size="sm" label={t("calendar.filters")}>
@@ -359,7 +362,7 @@ export function CalendarPage({ today: todayProp, day }: { today?: Date; day?: st
     <div className="cal-page" data-panel={panel || undefined}>
       <PageHeader
         className="cal-page__header"
-        title={t("calendar.title")}
+        title={t("ux.calendarAgenda")}
         meta={rangeLabel(i18n.language, view, days, focus)}
         metaLive
         actions={
@@ -410,7 +413,10 @@ export function CalendarPage({ today: todayProp, day }: { today?: Date; day?: st
             size="sm"
             value={view}
             onValueChange={setView}
-            options={VIEWS.map((v) => ({ value: v, label: t(`calendar.views.${v}`) }))}
+            options={VIEWS.map((v) => ({
+              value: v,
+              label: v === "agenda" ? t("ux.calendarList") : t(`calendar.views.${v}`),
+            }))}
           />
           {view === "week" && (
             <FilterToggle pressed={businessOnly} onPressedChange={setBusinessOnly}>
@@ -439,6 +445,40 @@ export function CalendarPage({ today: todayProp, day }: { today?: Date; day?: st
       <div className="cal-page__body">
         <div className="cal-page__main">
           {range.isError && !range.data && <ErrorState error={range.error} onRetry={() => void range.refetch()} />}
+          {(view === "day" || view === "week") && !agendaWaits && (
+            <div className="cal-next ac-acts">
+              {nextAppointment ? (
+                <Button
+                  size="sm"
+                  icon="calendar"
+                  onClick={() => {
+                    setView("agenda");
+                    setOpenKey(nextAppointment.key);
+                  }}
+                >
+                  {t("ux.nextCalendarTime", {
+                    time: nextAppointment.start.toLocaleTimeString(i18n.language, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  })}
+                </Button>
+              ) : (
+                view === "day" &&
+                !inGrid.length &&
+                !filtersOff && (
+                  <>
+                    <span className="muted">{t("ux.calendarNoEvents")}</span>
+                    {posts && (
+                      <Button size="sm" onClick={() => newAt(focus)}>
+                        {t("calendar.new")}
+                      </Button>
+                    )}
+                  </>
+                )
+              )}
+            </div>
+          )}
           {(view === "day" || view === "week") && (
             <TimeGrid
               days={days}

@@ -149,7 +149,7 @@ export function DougIcon({ size = DOUG_FACE }: { size?: number }) {
  */
 function DougTexture({ dark }: { dark: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const lime = dark ? "#9CFA05" : "#5A9A00";
+  const lime = dark ? "#D97706" : "#9a7300";
   return (
     <View
       style={StyleSheet.absoluteFill}

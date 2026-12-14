@@ -1,10 +1,10 @@
-import { type AgentComputerFacts, type EntryState, entryButton, surfaceOf } from "@dougbot/client/lib/agent-computer";
-import { type EtaView, etaLine, type SetupView, setupNoticeStatusKey } from "@dougbot/client/lib/computer";
-import { endSentence } from "@dougbot/client/lib/text";
+import { type AgentComputerFacts, type EntryState, entryButton, surfaceOf } from "@talos/client/lib/agent-computer";
+import { type EtaView, etaLine, type SetupView, setupNoticeStatusKey } from "@talos/client/lib/computer";
+import { endSentence } from "@talos/client/lib/text";
 import type { TFunction } from "i18next";
 
 /*
- * The agent's computer on the phone: the web's entry, states and words (`@dougbot/client/lib/agent-computer`,
+ * The agent's computer on the phone: the web's entry, states and words (`@talos/client/lib/agent-computer`,
  * ADR 0065), with what only the phone decides. Pure, so it is unit-tested.
  */
 

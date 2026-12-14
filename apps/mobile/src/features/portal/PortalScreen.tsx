@@ -1,6 +1,6 @@
-import type { PortalClientSummary, PortalPipelineEntry } from "@dougbot/client";
-import { isPortalOff, usePortalOverview, usePortalPipeline } from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
+import type { PortalClientSummary, PortalPipelineEntry } from "@talos/client";
+import { isPortalOff, usePortalOverview, usePortalPipeline } from "@talos/client";
+import { lowerFirst } from "@talos/client/lib/format";
 import {
   isPortalProject,
   type PortalClientStatus,
@@ -11,7 +11,7 @@ import {
   portalStatusWaits,
   portalWhen,
   sortPortalClients,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useMemo, useState } from "react";
@@ -229,7 +229,7 @@ function EmptyLine({ text }: { text: string }) {
 }
 
 /** "Em breve"'s pill: the lime tint under the green that reads as words (5:1 and more in both themes). */
-const SOON_TINT = { dark: "rgba(156, 250, 5, 0.14)", light: "rgba(127, 216, 0, 0.16)" } as const;
+const SOON_TINT = { dark: "rgba(217, 119, 6, 0.14)", light: "rgba(216, 161, 0, 0.16)" } as const;
 
 /**
  * Portal where the approval portal isn't this workspace's (the server keeps it for one workspace, ADR 9001 §18): what
@@ -366,7 +366,7 @@ export function GreenCount({ count }: { count: number }) {
     <View style={[styles.n, scheme === "dark" ? styles.nDark : styles.nLight]}>
       <RNText
         maxFontSizeMultiplier={CHROME_MAX_SCALE}
-        style={[styles.nWord, { color: scheme === "dark" ? "#0A0A0A" : "#1F4A00" }]}
+        style={[styles.nWord, { color: scheme === "dark" ? "#0A0A0A" : "#92400e" }]}
       >
         {count > 99 ? "99+" : String(count)}
       </RNText>
@@ -454,8 +454,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  nDark: { backgroundColor: "#B4F53A" },
-  nLight: { backgroundColor: "rgba(156, 250, 5, 0.55)", borderWidth: 1, borderColor: "#FFFFFF" },
+  nDark: { backgroundColor: "#f5b93a" },
+  nLight: { backgroundColor: "rgba(217, 119, 6, 0.55)", borderWidth: 1, borderColor: "#FFFFFF" },
   nWord: { fontFamily: DB_FONTES.texto700, fontSize: 11 },
   answer: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   thumb: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },

@@ -1,4 +1,4 @@
-import type { ControlAppUse, ControlBrowser, ControlStatus } from "@dougbot/adapters/runner-control";
+import type { ControlAppUse, ControlBrowser, ControlStatus } from "@talos/adapters/runner-control";
 
 /** Preference: a macOS notification when an agent asks for help in its browser (off by default). */
 export const BROWSER_NOTIFY_PREF = "notifyBrowser";

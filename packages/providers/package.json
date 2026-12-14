@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/providers",
+  "name": "@talos/providers",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,5 +21,6 @@
     "openai": "^7.33.0"
   },
   "devDependencies": {},
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "sideEffects": false
 }

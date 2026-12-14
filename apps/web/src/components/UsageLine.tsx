@@ -1,8 +1,8 @@
-import type { UsageSummary } from "@dougbot/client";
-import { useConversationUsage } from "@dougbot/client";
-import { formatInt, formatTokensShort } from "@dougbot/client/lib/format";
-import { formatUsageUsd, usageDetail, usageHasData, usageLine } from "@dougbot/client/lib/usage";
-import { cx, Icon, type IconName, Popover, Tip } from "@dougbot/ui";
+import type { UsageSummary } from "@talos/client";
+import { useConversationUsage } from "@talos/client";
+import { formatInt, formatTokensShort } from "@talos/client/lib/format";
+import { formatUsageUsd, usageDetail, usageHasData, usageLine } from "@talos/client/lib/usage";
+import { cx, Icon, type IconName, Popover, Tip } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

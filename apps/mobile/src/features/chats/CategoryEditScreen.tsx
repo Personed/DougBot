@@ -1,4 +1,4 @@
-import { useSetSidebarView, useSidebarView } from "@dougbot/client";
+import { useSetSidebarView, useSidebarView } from "@talos/client";
 import {
   addFolder,
   byLatest,
@@ -8,8 +8,8 @@ import {
   folderOf,
   renameFolder,
   setFolderItems,
-} from "@dougbot/client/lib/lab-list";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@talos/client/lib/lab-list";
+import { matchesWords } from "@talos/ui/search";
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, TextInput } from "react-native";
@@ -41,7 +41,7 @@ const newFolderId = () => Math.random().toString(36).slice(2, 14);
  * name and what goes in it, every conversation the list shows grouped as Agentes, Grupos and Pessoas, newest first,
  * one tap each (a conversation is in one category at most: one in another says so, and moving it here takes it from
  * there). Editing, the category can also be deleted (its conversations stay in the list). The same categories as the
- * web's tabs (`SidebarView.folders`, the rules of `@dougbot/client/lib/lab-list`), saved on the server.
+ * web's tabs (`SidebarView.folders`, the rules of `@talos/client/lib/lab-list`), saved on the server.
  * `folderId`: the category to edit; none makes one, with `withKey` already in it (a row's "Nova categoria").
  */
 export function CategoryEditScreen({ folderId, withKey }: { folderId?: string; withKey?: ConversationKey }) {

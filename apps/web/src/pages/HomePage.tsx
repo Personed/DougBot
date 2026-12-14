@@ -1,4 +1,4 @@
-import type { AppNotification, Mission, PortalItem, Routine } from "@dougbot/client";
+import type { AppNotification, Mission, PortalItem, Routine } from "@talos/client";
 import {
   useAiStatus,
   useChannels,
@@ -9,13 +9,12 @@ import {
   usePortalToSchedule,
   useRoutines,
   useSetChatPrefs,
-  useSetStart,
   useWorkingRuns,
-} from "@dougbot/client";
-import { canTalk, listsAgent } from "@dougbot/client/lib/audience";
-import { HOME_SECTIONS, type HomeSection } from "@dougbot/client/lib/chat-look";
-import { firstName, relativeTime, upcomingAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { canTalk, listsAgent } from "@talos/client/lib/audience";
+import { HOME_SECTIONS, type HomeSection } from "@talos/client/lib/chat-look";
+import { relativeTime, upcomingAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   HOME_ROWS,
   homeDone,
@@ -23,21 +22,21 @@ import {
   homeWaiting,
   homeWidgetFailures,
   upcomingRoutines,
-} from "@dougbot/client/lib/home";
-import { latestText } from "@dougbot/client/lib/message-body";
-import { waitingParts, waitingText } from "@dougbot/client/lib/missions";
-import { allItems, waitingCardOf, widgetNoticeOf } from "@dougbot/client/lib/notifications";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { dayPart } from "@dougbot/client/lib/welcome";
-import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@dougbot/client/lib/working";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader, Select } from "@dougbot/ui";
+} from "@talos/client/lib/home";
+import { latestText } from "@talos/client/lib/message-body";
+import { waitingParts, waitingText } from "@talos/client/lib/missions";
+import { allItems, waitingCardOf, widgetNoticeOf } from "@talos/client/lib/notifications";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName } from "@talos/client/lib/portal";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@talos/client/lib/working";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { CommandCenterNav } from "@/components/CommandCenterNav";
 import { ErrorState, LoadingCards } from "@/components/Loading";
 import { useMissionsWaitingYou } from "@/components/missions/MissionWaiting";
 import { useNotificationOpener } from "@/components/NotificationOpen";
@@ -148,15 +147,15 @@ export function HomePage() {
   return (
     <div className="page page--list home">
       <PageHeader
-        title={t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: firstName(me.user.name) })}
-        meta={loaded && summary}
+        title={t("ux.dashboardTitle")}
         actions={
           <span className="home-head__acts">
             <HomeCustomize hidden={hidden} />
-            <StartChoice />
           </span>
         }
       />
+
+      <CommandCenterNav orgId={org.id} summary={loaded ? summary : undefined} />
 
       <HomeWidgets />
 
@@ -200,7 +199,7 @@ export function HomePage() {
             </Link>
           )}
 
-          {/* Once per person on this browser: DougBot on their computer and iPhone (doug-0055). */}
+          {/* Once per person on this browser: TALOS on their computer and iPhone (doug-0055). */}
           <Suspense fallback={null}>
             <LazyAppsNudge orgId={org.id} userId={me.user.id} />
           </Suspense>
@@ -338,48 +337,6 @@ export function HomePage() {
       )}
 
       <HomeRoster />
-    </div>
-  );
-}
-
-/** "Ao abrir o app": Início, where I left off, or one of my channels (ADR 0108). */
-function StartChoice() {
-  const { t } = useTranslation();
-  const { org } = useOrg();
-  const channels = useChannels(org.id);
-  const dms = useDms(org.id);
-  const set = useSetStart(org.id);
-  const dmIds = new Set((dms.data ?? []).map((d) => d.channelId));
-  const options = [
-    { value: "home", label: t("home.start.home") },
-    { value: "last", label: t("home.start.last") },
-    ...(channels.data ?? [])
-      .filter((c) => c.isMember && !dmIds.has(c.id))
-      .map((c) => ({ value: `c:${c.id}`, label: `#${c.name}`, group: t("home.start.channels") })),
-  ];
-  const start = org.start;
-  const chosen = start?.page === "channel" ? `c:${start.channelId}` : (start?.page ?? "home");
-  // A channel I'm no longer in opens Início: the choice says so.
-  const value = options.some((o) => o.value === chosen) ? chosen : "home";
-  return (
-    <div className="home-start">
-      <span className="home-start__label" aria-hidden="true">
-        {t("home.start.label")}
-      </span>
-      <Select
-        size="sm"
-        align="end"
-        aria-label={t("home.start.label")}
-        value={value}
-        options={options}
-        onValueChange={(v) =>
-          set.mutate(
-            v.startsWith("c:")
-              ? { page: "channel", channelId: v.slice(2) }
-              : { page: v === "last" ? "last" : "home", channelId: null },
-          )
-        }
-      />
     </div>
   );
 }

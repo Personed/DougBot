@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { LearnedSkill, PlanUsage, Run } from "@dougbot/client";
+import type { LearnedSkill, PlanUsage, Run } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   agentSearch,
@@ -25,9 +25,10 @@ const DESIGN_ID = "00000000-0000-4000-8000-0000000000c9";
 
 /** Ajustes at Visão geral by default: the agent's lean page is `lean-agents.test.tsx`'s (docs/adr/doug-0017-agents-lean.md). */
 const go = async (query = "?tab=overview", state = seedState()) => {
-  const r = await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}${query}`, { api: createFakeApi(state) });
+  const api = createFakeApi(state);
+  const r = await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}${query}`, { api });
   await settle(8);
-  return { ...r, state };
+  return { ...r, api, state };
 };
 const click = async (el: Element) => {
   await act(async () => fireEvent.click(el));
@@ -74,7 +75,7 @@ const updates = (state: ReturnType<typeof seedState>) =>
   state.calls.filter((c) => c.method === "agents.update").map((c) => c.args[2]);
 
 describe("agent page: tabs and the URL", () => {
-  test("Ajustes: five tabs and More; the chosen one goes to ?tab=; a link opens a tab; the memory tab counts the proposal", async () => {
+  test("Ajustes: six tabs and More; the chosen one goes to ?tab=; a link opens a tab; the memory tab counts the proposal", async () => {
     const { router } = await go();
     const tabs = screen().getByRole("tablist", { name: "Seções da Ada" });
     expect(
@@ -108,6 +109,7 @@ describe("agent page: tabs and the URL", () => {
     await openTab(/^Atividade/);
     expect(router.state.location.search).toMatchObject({ tab: "activity" });
     expect(screen().getByRole("searchbox", { name: "Buscar execuções" })).toBeTruthy();
+    expect(screen().queryByRole("tab", { name: /^Tela/ })).toBeNull();
     // The month on top: runs per day as glass bars, the numbers as its legend (from the server's counts).
     const month = screen().getByRole("region", { name: /^O mês de / });
     expect(within(month).getByRole("img", { name: /^142 execuções em / })).toBeTruthy();
@@ -121,6 +123,14 @@ describe("agent page: tabs and the URL", () => {
         .getAttribute("aria-selected"),
     ).toBe("true");
     expect(screen().getByRole("article", { name: "Atualizar como a Ada trabalha" })).toBeTruthy();
+  });
+
+  test("Tela tab is disabled and ?tab=screen falls back cleanly", async () => {
+    const api = createFakeApi(seedState());
+    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=screen`, { api });
+    await settle(10);
+    expect(screen().queryByRole("tab", { name: /^Tela/ })).toBeNull();
+    expect(document.querySelector(".agp-screen__terminal")).toBeNull();
   });
 
   test("the cover with its actions; the face on its edge with the name and @ beside it; Como trabalha in the overview", async () => {
@@ -487,7 +497,7 @@ describe("agent page: who edits what", () => {
     const { state } = await go("?tab=settings", asOwner());
     expect(screen().queryByLabelText("Nome")).toBeNull();
     expect(document.body.textContent).toContain("Você é responsável da Ada");
-    // DougBot: what the owner picks for its face is a photo (the bot comes from its trade).
+    // TALOS: what the owner picks for its face is a photo (the bot comes from its trade).
     expect(screen().getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
     // Its owner edits how it works (ADR 0085 addendum of 2026-11-17): the instructions are theirs to change.
     await openTab(/^Como ele trabalha/);
@@ -873,7 +883,7 @@ describe("agent page: memory and proposals", () => {
   test("one column, and under its cards one link to how memory works", async () => {
     await go("?tab=memory");
     const link = screen().getByRole("link", { name: "Como a memória funciona" });
-    expect(link.getAttribute("href")).toBe("https://dougbot.app/docs/memory");
+    expect(link.getAttribute("href")).toBe("https://talos.app/docs/memory");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link.closest(".agp-cols")?.querySelectorAll(".agp-col")).toHaveLength(1);
     expect(link.closest(".page__note")?.textContent).toBe("Como a memória funciona");

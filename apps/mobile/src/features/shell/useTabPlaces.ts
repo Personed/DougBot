@@ -1,5 +1,5 @@
-import { useVideoReviews } from "@dougbot/client";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+import { useVideoReviews } from "@talos/client";
+import { labShape } from "@talos/client/lib/simple-mode";
 import { useTranslation } from "react-i18next";
 import { usePortalOn, useToSchedule } from "@/features/portal/hooks";
 import { pendingBadge } from "@/features/portal/schedule";

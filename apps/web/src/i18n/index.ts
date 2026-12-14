@@ -1,7 +1,7 @@
-import { type LocaleState, useLocaleSync } from "@dougbot/client/lib/locale-sync";
-import { resources } from "@dougbot/i18n";
-import { BRAND_NAME, brandName, brandTree } from "@dougbot/i18n/brand";
-import { defaultLoadStrings, loadBootStrings, loadRestStrings, loadStrings } from "@dougbot/i18n/load";
+import { type LocaleState, useLocaleSync } from "@talos/client/lib/locale-sync";
+import { resources } from "@talos/i18n";
+import { BRAND_NAME, brandName, brandTree } from "@talos/i18n/brand";
+import { defaultLoadStrings, loadBootStrings, loadRestStrings, loadStrings } from "@talos/i18n/load";
 import {
   type AppLocale,
   appLocale,
@@ -10,7 +10,7 @@ import {
   LOCALE_CODES,
   localeInfo,
   readyLocales,
-} from "@dougbot/i18n/locale";
+} from "@talos/i18n/locale";
 import i18n, { type i18n as I18n, type InitOptions } from "i18next";
 import { useEffect, useState } from "react";
 import { initReactI18next, useTranslation } from "react-i18next";
@@ -28,13 +28,16 @@ export const locales = readyLocales().map((l) => ({ code: l.code, label: l.nativ
  * `escapeValue: false` leaves escaping to React, but `<Trans>` parses the interpolated string first, so a typed
  * `<strong>` would become an element.
  */
-export const TYPED_VALUES = { tOptions: { interpolation: { escapeValue: true } }, shouldUnescape: true };
+export const TYPED_VALUES = {
+  tOptions: { context: undefined, interpolation: { escapeValue: true } },
+  shouldUnescape: true,
+};
 
 /** This browser's language choice: a code, or "auto" (the browser's own). */
 const STORAGE_KEY = "agentes.locale";
 /** "1" while a choice made signed out waits for the next sign-in to reach the server. */
 const PENDING_KEY = "agentes.locale.pending";
-/** The landing's language switch (DougBot), shared with the app's host. */
+/** The landing's language switch (TALOS), shared with the app's host. */
 const LANDING_COOKIE = "agentes_locale";
 
 function browserLanguages(): readonly string[] {

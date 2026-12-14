@@ -1,4 +1,4 @@
-import { useAuthConfig } from "@dougbot/client";
+import { useAuthConfig } from "@talos/client";
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { matchesNow, TOUCH } from "@/hooks/useMatchMedia";

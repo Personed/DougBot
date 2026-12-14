@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import type { ModelRequest } from "@dougbot/providers";
+import type { ModelRequest } from "@talos/providers";
 import {
   createFilePickToolSource,
   drainOutbox,

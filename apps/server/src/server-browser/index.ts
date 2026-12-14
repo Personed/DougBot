@@ -1,5 +1,5 @@
-import type { Config } from "@dougbot/config";
-import type { ServerBrowser } from "@dougbot/engine";
+import type { Config } from "@talos/config";
+import type { ServerBrowser } from "@talos/engine/web-task";
 import { findChromeExecutable } from "../chrome-path";
 import { createServerBrowser, findAgentBrowser } from "./driver";
 import { type BrowserProxyOptions, startBrowserProxy } from "./proxy";

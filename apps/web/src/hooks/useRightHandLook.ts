@@ -1,4 +1,4 @@
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { lookOf } from "@/lib/look";

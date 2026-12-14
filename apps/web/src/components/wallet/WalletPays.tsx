@@ -1,5 +1,5 @@
-import { sayablePrice, type WalletServiceView } from "@dougbot/client";
-import { Button, Icon, SettingNote } from "@dougbot/ui";
+import { sayablePrice, type WalletServiceView } from "@talos/client";
+import { Button, Icon, SettingNote } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CreditsLink } from "./wallet-links";

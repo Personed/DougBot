@@ -143,8 +143,8 @@ describe("read-only calls (allowed at once, no card)", () => {
     expect(bash("agentes-runner computer")).toBe(true);
     expect(bash("agentes-runner computer | head -3")).toBe(true);
     expect(bash("/usr/local/bin/agentes-runner computer")).toBe(true);
-    expect(bash("dougbot-runner computer")).toBe(true);
-    expect(bash("dougbot-runner update")).toBe(false);
+    expect(bash("talos-runner computer")).toBe(true);
+    expect(bash("talos-runner update")).toBe(false);
     for (const command of ["agentes-runner update", "agentes-runner computer --x", "agentes-runner service install"]) {
       expect([command, bash(command)]).toEqual([command, false]);
     }
@@ -195,7 +195,7 @@ describe("read-only calls (allowed at once, no card)", () => {
       "cat .env",
       "cat ~/.aws/credentials",
       "head ~/.agentes-runner/config.json",
-      "head ~/.dougbot-runner/config.json",
+      "head ~/.talos-runner/config.json",
       "find . -name '*.tmp' -delete",
       "find . -exec rm {} ;",
       "sips -s format png a.heic --out a.png",
@@ -502,10 +502,10 @@ describe("secrets are refused to every read tool", () => {
     expect(secretRead("Bash", { command: "cat ~/.ssh/id_rsa" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "head < .env" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "ls -la ~/.agentes-runner" }, scope)).toBe(true);
-    // Its home under DougBot's names (apps/server/runner/names.ts), the same secret.
-    expect(secretRead("Bash", { command: "ls -la ~/.dougbot-runner" }, scope)).toBe(true);
-    expect(secretRead("Read", { file_path: "/home/dougbot/.dougbot-runner/config.json" }, scope)).toBe(true);
-    expect(secretRead("Bash", { command: "cat /home/dougbot/.dougbot-runner/accounts/x/auth.json" }, scope)).toBe(true);
+    // Its home under TALOS's names (apps/server/runner/names.ts), the same secret.
+    expect(secretRead("Bash", { command: "ls -la ~/.talos-runner" }, scope)).toBe(true);
+    expect(secretRead("Read", { file_path: "/home/talos/.talos-runner/config.json" }, scope)).toBe(true);
+    expect(secretRead("Bash", { command: "cat /home/talos/.talos-runner/accounts/x/auth.json" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "cat $(echo ~/.netrc)" })).toBe(true);
     // The server's own computer's token, beside the install's .env, where a Mac's agents work too.
     expect(secretRead("Bash", { command: "cat ../host-computer-token" }, scope)).toBe(true);
@@ -606,7 +606,7 @@ describe("secrets are refused to every read tool", () => {
     expect(hit("cat ~/.ssh/id_rsa")).toBe(true);
     expect(hit("cp /Users/w/.aws/credentials ./c")).toBe(true);
     expect(hit("ls ~/.agentes-runner")).toBe(true);
-    expect(hit("ls ~/.dougbot-runner")).toBe(true);
+    expect(hit("ls ~/.talos-runner")).toBe(true);
     expect(hit("cat src/ssh.ts")).toBe(false);
     expect(hit("git status")).toBe(false);
   });

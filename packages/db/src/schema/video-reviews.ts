@@ -10,7 +10,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -18,7 +18,7 @@ import { organizations } from "./tenancy";
 /**
  * A video an agent made, waiting on the team's review (docs/adr/doug-0007-video-review.md): its versions stack (V1, V2…),
  * people pin notes to a second of a version, and the decision ("approved" or "changes") goes back to the agent in the
- * conversation it sent the video from. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered
+ * conversation it sent the video from. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered
  * migration.
  */
 export const videoReviews = pgTable(

@@ -1,5 +1,5 @@
-// The DougBot app icons (ADR 0179, DougBot's own icons: docs/adr/doug-0010-doug-app-icons.md), drawn by the identity's
-// drawer (dougbot-avatar.js) as SVG: the ready icons, the ones a person makes on their phone and the shipped icon's
+// The TALOS app icons (ADR 0179, TALOS's own icons: docs/adr/doug-0010-doug-app-icons.md), drawn by the identity's
+// drawer (talos-avatar.js) as SVG: the ready icons, the ones a person makes on their phone and the shipped icon's
 // own files all come from here. Pure ESM with no dependency, so the phone draws a picker's preview with it
 // (react-native-svg), Bun writes the committed files with it (resvg) and the phone's build plugin, under Node, draws
 // the made icons with it.
@@ -10,9 +10,9 @@
 // - colors: the brand's green first, then the team's (the identity's other bots), and white.
 // - faces: only his eyes change (the drawer's `olhar`).
 // - pose `front`: in the middle, as the shipped icon; `peek`: big, leaning in from the bottom right corner.
-import DougBot from "./dougbot-avatar.js";
+import TALOS from "./talos-avatar.js";
 
-const mix = DougBot.mix;
+const mix = TALOS.mix;
 
 /** The icon's side: every scene is drawn on this square. */
 export const SIDE = 1024;
@@ -36,14 +36,14 @@ export const ICON_POSES = ["front", "peek"];
 
 /** Each color's glass: the brand's green, then the team's bots' own colors (Kiara, Mark, Rosa, Chess, Junin, Sony). */
 export const ICON_HEX = {
-  green: "#9CFA05",
+  green: "#D97706",
   yellow: "#FACC15",
   orange: "#FB923C",
   pink: "#EC4899",
   violet: "#A78BFA",
   blue: "#60A5FA",
   cyan: "#22D3EE",
-  white: "#F4F6F2",
+  white: "#FAFAFA",
 };
 
 /** Each face as the drawer's `olhar`. */
@@ -83,7 +83,7 @@ const hexOf = (color) => ICON_HEX[color] ?? ICON_HEX.green;
 
 /** A drawing of the Doug's (viewBox 120) as a group: `scale` of the side, its middle at (cx, cy), turned `degrees`. */
 function head(side, scale, cx, cy, degrees, opcoes, id) {
-  const inner = DougBot.avatar({ bot: "doug", tamanho: 120, perto: false, brilho: false, id, ...opcoes })
+  const inner = TALOS.avatar({ bot: "doug", tamanho: 120, perto: false, brilho: false, id, ...opcoes })
     .replace(/^<svg[^>]*>/, "")
     .replace(/<\/svg>$/, "")
     .replace(/<title>[^<]*<\/title>/, "");
@@ -105,11 +105,11 @@ function glass(color) {
   const c = hexOf(color);
   const stops =
     color === "green"
-      ? ["#E2FF98", "#CEFF63", c, "#72D400"]
+      ? ["#FBBF24", "#F59E0B", c, "#92400E"]
       : color === "white"
         ? ["#FFFFFF", "#F7F8F5", "#E9EBE6", "#CFD3CC"]
         : [mix(c, "#ffffff", 0.58), mix(c, "#ffffff", 0.34), c, mix(c, "#000000", 0.2)];
-  const deep = color === "green" ? "#3F8A00" : mix(c, "#000000", color === "white" ? 0.5 : 0.48);
+  const deep = color === "green" ? "#78350F" : mix(c, "#000000", color === "white" ? 0.5 : 0.48);
   return `<defs>
 <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SIDE}"><stop offset="0" stop-color="${stops[0]}"/><stop offset=".3" stop-color="${stops[1]}"/><stop offset=".66" stop-color="${stops[2]}"/><stop offset="1" stop-color="${stops[3]}"/></linearGradient>
 <radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="512" cy="-60" r="620"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -160,7 +160,7 @@ function figure(icon, frame, light, eyes = true) {
   }
   // By day: a wide soft shadow of its shape, and a closer one on the glass under it.
   const shade =
-    icon.color === "white" ? "#3A3D38" : icon.color === "green" ? "#2C4601" : mix(hexOf(icon.color), "#000000", 0.72);
+    icon.color === "white" ? "#3A3D38" : icon.color === "green" ? "#451A03" : mix(hexOf(icon.color), "#000000", 0.72);
   const floor = p.cy + SIDE * p.scale * 0.455;
   const [sx, sy] = at(0.049);
   return (
@@ -237,7 +237,7 @@ export function iconSvg(icon, layer = "whole") {
 
 /**
  * The icon in two layers, for the apps that animate the logo (docs/adr/doug-0060-animations.md): the ground alone and
- * the head with its shadows, without eyes (the apps draw and move the eyes over it, `@dougbot/ui/motion/doug-face`).
+ * the head with its shadows, without eyes (the apps draw and move the eyes over it, `@talos/ui/motion/doug-face`).
  * Laid one over the other with eyes where the drawer puts them, they are `iconSvg(icon)`.
  */
 export function iconParts(icon) {

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNull, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNull, schema } from "@talos/db";
 import { openPersonAgentDm } from "./dms";
 import { publishMessageCreated } from "./events";
 import { insertMessageWithRuns, messageView } from "./messages";

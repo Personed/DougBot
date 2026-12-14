@@ -1,10 +1,7 @@
 import {
-  type ComponentProps,
   type CSSProperties,
   type HTMLAttributes,
-  lazy,
   type Ref,
-  Suspense,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,57 +12,35 @@ import {
 import type { Expression } from "../agent/engine.js";
 import { addLiveAgent, drawLive, type LiveAgent, wakeLiveAgents } from "../agent/live";
 import { PIXEL_ART } from "../brand/doug";
-import DougBot, { type DougBotEstado } from "../brand/dougbot-avatar.js";
-import type { EstadoDoKit } from "../brand/dougbot-avatares.js";
-import { type AgenteParaBot, botDoAgente, corDoBot } from "../brand/dougbot-time";
+import TALOS, { type TALOSEstado } from "../brand/talos-avatar.js";
+import type { EstadoDoKit } from "../brand/talos-avatares.js";
+import { type AgenteParaBot, botDoAgente, corDoBot } from "../brand/talos-time";
 import { cx } from "../cx";
-import { useDocumentFundo } from "../hooks/useDocumentFundo";
 import { initialsOf } from "../names";
 import { recipeOfUrl } from "../person/engine.js";
 import { canDrawPortraits, PersonPortrait } from "../person/PersonPortrait";
 import { type AgentAppearance, appearanceStyle, pickedLook } from "./AgentLook";
 import { breathPhase, markLoaded, watchAvatarMotion } from "./avatar-motion";
+import { BoopFaceAvatar } from "./BoopFaceAvatar";
 import { BotFace } from "./BotFace";
 import { BotPortrait } from "./BotPortrait";
 import { reduced } from "./canvas-kit";
-import { DougLogoImage } from "./Logo";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
-
-/*
- * The avatar kit's living bots (WebGL bodies, about 260 kB) load beside the app's first paint, not inside it. Until
- * they are in, a bot is the still face it starts from (BotFace), in the same box, so nothing moves when it swaps.
- */
-const BotVivo = lazy(() => import("./BotVivo").then((m) => ({ default: m.BotVivo })));
-
-/**
- * A resting face comes alive at the page's first quiet moment, and every face mounted after that (a conversation
- * opened again, a list scrolled) at once: a fixed wait on each mount had every face of a conversation switch pop from
- * still to alive a second and a half later.
- */
-let vivoWarm = false;
-const VIVO_IDLE_MS = 600;
-
-function whenIdle(run: () => void): () => void {
-  const w = globalThis as {
-    requestIdleCallback?: (cb: () => void, opts: { timeout: number }) => number;
-    cancelIdleCallback?: (id: number) => void;
-  };
-  if (typeof w.requestIdleCallback === "function") {
-    const id = w.requestIdleCallback(run, { timeout: VIVO_IDLE_MS });
-    return () => w.cancelIdleCallback?.(id);
-  }
-  const id = setTimeout(run, 0);
-  return () => clearTimeout(id);
-}
 
 function isMacDesktop(): boolean {
   return typeof document !== "undefined" && Boolean(document.documentElement.dataset.desktop);
 }
+
 function isCpuDesktopRenderer(): boolean {
   return typeof document !== "undefined" && document.documentElement.dataset.desktopRenderer === "cpu";
 }
+
+function isHeadlessDom(): boolean {
+  return typeof navigator !== "undefined" && /HappyDOM|jsdom/i.test(navigator.userAgent);
+}
+
 let hardwareWebGL2: boolean | undefined;
-/** Cached check for hardware WebGL2 acceleration; software rasterizers (SwiftShader/llvmpipe) stay on static BotFace. */
+/** Cached check for hardware WebGL2 acceleration; software rasterizers (SwiftShader/llvmpipe) stay on a still face. */
 function hasHardwareWebGL2(): boolean {
   if (hardwareWebGL2 !== undefined) return hardwareWebGL2;
   try {
@@ -91,10 +66,6 @@ function hasHardwareWebGL2(): boolean {
   }
   return hardwareWebGL2;
 }
-function BotVivoWithFundo(props: Omit<ComponentProps<typeof BotVivo>, "fundo">) {
-  const fundo = useDocumentFundo();
-  return <BotVivo {...props} fundo={fundo} />;
-}
 
 export type AvatarKind = "person" | "agent";
 
@@ -111,7 +82,7 @@ export type AgentState = "idle" | "thinking" | "writing" | "waiting" | "sleeping
 export type PhotoMood = "idle" | "working" | "waiting" | "sleeping";
 
 /** The animated photo a bot's state shows: at work it works, asking it waits, asleep it sleeps, else it is available. */
-export function photoMoodOf(estado: DougBotEstado): PhotoMood {
+export function photoMoodOf(estado: TALOSEstado): PhotoMood {
   if (estado === "trabalhando") return "working";
   if (estado === "pedindo") return "waiting";
   if (estado === "dormindo") return "sleeping";
@@ -159,8 +130,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
    */
   framed?: boolean;
   /**
-   * DougBot (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
-   * (`brand/dougbot-time.ts`); left out, the name alone does.
+   * TALOS (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
+   * (`brand/talos-time.ts`); left out, the name alone does.
    */
   who?: AgenteParaBot;
   /**
@@ -190,7 +161,7 @@ const GUESS = { xs: 18, sm: 24, md: 36, lg: 56, xl: 112 } as const;
  * The bot's state from the agent's: at work (thinking or writing, or busy) it works, waiting on a person it asks,
  * asleep or with no AI or out of office it sleeps, else it is available (IDENTIDADE.md §7).
  */
-export function botEstado(state: AgentState, presence: BadgePresence | null | undefined): DougBotEstado {
+export function botEstado(state: AgentState, presence: BadgePresence | null | undefined): TALOSEstado {
   if (state === "thinking" || state === "writing") return "trabalhando";
   if (state === "waiting") return "pedindo";
   if (state === "sleeping") return "dormindo";
@@ -271,9 +242,9 @@ export function agentMonogram(name: string): string {
 
 /** The bot's own shell (IDENTIDADE.md §6), as a clip for a photo: a photo takes the same shape as the drawn bot. */
 function shellOf(bot: ReturnType<typeof botDoAgente>): string {
-  if (bot.bot === "doug") return DougBot.QUADRO;
-  const forma = bot.bot ? DougBot.TIME[bot.bot].forma : bot.forma;
-  return DougBot.CORPOS[(forma === "cabeca" ? "squircle" : forma) ?? "squircle"];
+  if (bot.bot === "doug") return TALOS.QUADRO;
+  const forma = bot.bot ? TALOS.TIME[bot.bot].forma : bot.forma;
+  return TALOS.CORPOS[(forma === "cabeca" ? "squircle" : forma) ?? "squircle"];
 }
 
 /**
@@ -288,7 +259,7 @@ function BotPhoto({
 }: {
   url: string;
   bot: ReturnType<typeof botDoAgente>;
-  estado: DougBotEstado;
+  estado: TALOSEstado;
   onFail: () => void;
 }) {
   const id = `p${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -317,7 +288,7 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
 
 /**
  * One face for everyone. People show their photo, their pixel portrait or initials in a tile, with an optional
- * presence badge on the corner. Agents are their DougBot (IDENTIDADE.md): a glass piece drawn by code, its form
+ * presence badge on the corner. Agents are their TALOS (IDENTIDADE.md): a glass piece drawn by code, its form
  * from its trade, its eyes saying its state; the Doug is a bot's head in a piece of green glass. An agent with a
  * photo shows it cut to its bot's shape. With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
  * agent engine instead.
@@ -362,37 +333,18 @@ export function Avatar({
   }`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key is who it is and how it looks
   const spec = useMemo(() => botDoAgente({ ...(who ?? { name }), look: picked }), [key]);
-  const look: DougBotEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
+  const look: TALOSEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
   // The avatar kit says one state more than the SVG drawer: thinking is its own (eyes up and to the side).
   const vivo: EstadoDoKit = estado ?? (mood === "thinking" ? "pensando" : look);
-  // Alive everywhere it shows (docs/adr/doug-0083-bot-alive.md); when the page holds more faces than glass allows, a
-  // face at work keeps the glass first, then the larger ones.
-  const prioridade =
-    (vivo === "ok" || vivo === "dormindo" ? 0 : 4) + (size === "lg" || size === "xl" ? 2 : size === "xs" ? 0 : 1);
-  // Where a face may not move (the desktop app at rest, a processor-drawn screen) it stands still in its material, the
-  // kit's picture of it (`BotPortrait`); the SVG only where the kit can't draw at all or the face is a dot of text.
-  const svgOnly = staticSvg || !bot || size === "xs" || !canDrawPortraits();
+  // Where a face may not move (the desktop app at rest, a processor-drawn screen) it stands still in its material;
+  // BoopFace is the live face, the kit's portrait/SVG the still one. Headless DOM tests stay on the live element
+  // because their canvas/WebGL surface is intentionally incomplete.
   const stillOnly =
-    !svgOnly &&
+    !staticSvg &&
     parado !== false &&
     (isCpuDesktopRenderer() ||
       (isMacDesktop() && (vivo === "ok" || vivo === "dormindo" || vivo === "pedindo")) ||
-      !hasHardwareWebGL2());
-  const staticFallback = svgOnly || stillOnly;
-  const isTestAct = Boolean((globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT);
-  const deferIdleVivo = !staticFallback && !isTestAct && parado !== false && (vivo === "ok" || vivo === "dormindo");
-  const [idleVivoReady, setIdleVivoReady] = useState(() => !deferIdleVivo || vivoWarm);
-  useEffect(() => {
-    if (idleVivoReady) return;
-    if (!deferIdleVivo || vivoWarm) {
-      setIdleVivoReady(true);
-      return;
-    }
-    return whenIdle(() => {
-      vivoWarm = true;
-      setIdleVivoReady(true);
-    });
-  }, [deferIdleVivo, idleVivoReady]);
+      (!isHeadlessDom() && !hasHardwareWebGL2()));
   const [photoFailed, setPhotoFailed] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new address gets a new try
   useEffect(() => setPhotoFailed(false), [imageUrl]);
@@ -448,25 +400,25 @@ export function Avatar({
       {...rest}
     >
       {bot ? (
-        logo && spec.bot === "doug" && !imageUrl && !canDrawPortraits() ? (
-          // The Doug's own avatar is the official logo (docs/adr/doug-0055-redesign-vidro.md); where a canvas draws, the
-          // kit's Doug is that same green piece, alive (docs/adr/doug-0083-bot-alive.md).
-          <DougLogoImage className="ac-bot ac-bot--logo" />
-        ) : imageUrl && !photoFailed ? (
+        imageUrl && !photoFailed ? (
           <BotPhoto
             url={photoUrl ?? imageUrl}
             bot={spec}
             estado={look}
             onFail={() => (photoUrl !== imageUrl && photoUrl ? setMoodFailed(photoUrl) : setPhotoFailed(true))}
           />
-        ) : canDrawPortraits() && size !== "xs" && !staticFallback && idleVivoReady ? (
-          <Suspense fallback={<BotFace bot={spec} estado={look} guess={GUESS[size]} />}>
-            <BotVivoWithFundo bot={spec} estado={vivo} parado={parado} prioridade={prioridade} guess={GUESS[size]} />
-          </Suspense>
+        ) : staticSvg ? (
+          <BotFace bot={spec} estado={look} guess={GUESS[size]} />
         ) : stillOnly ? (
           <BotPortrait bot={spec} estado={vivo} guess={GUESS[size]} />
         ) : (
-          <BotFace bot={spec} estado={look} guess={GUESS[size]} />
+          <BoopFaceAvatar
+            appearance={appearance}
+            fallbackColor={corDoBot(spec)}
+            state={mood}
+            estado={vivo}
+            size={GUESS[size]}
+          />
         )
       ) : agent ? (
         <AgentBody
@@ -500,7 +452,7 @@ export function Avatar({
       )}
       {presence && (
         // Pixels of 1 px on the small faces, 1.5 px from the profile cards' 56 px up. A bot's face says its state, and
-        // its dot says it to a glance across the list (DougBot, the owner's note of 2026-11-13).
+        // its dot says it to a glance across the list (TALOS, the owner's note of 2026-11-13).
         <span className="ac-avatar__badge" title={presenceLabel}>
           <PresenceBadge presence={presence} size={size === "lg" || size === "xl" ? "lg" : "sm"} />
         </span>

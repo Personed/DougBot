@@ -12,7 +12,7 @@ import { json, type NativeCall, NativeError, type NativeService, type NativeTool
 export const MARKETING_API_VERSION = "v27.0";
 const API = `https://graph.facebook.com/${MARKETING_API_VERSION}`;
 /** Meta asks apps to say who calls; ours is the product, not a person. */
-const USER_AGENT = "dougbot-agent";
+const USER_AGENT = "talos-agent";
 const CAMPAIGN_FIELDS = "id,name,objective,status,effective_status,daily_budget,lifetime_budget,created_time";
 const AD_SET_FIELDS =
   "id,name,campaign_id,status,effective_status,daily_budget,lifetime_budget,optimization_goal,billing_event";

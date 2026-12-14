@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ApprovalPortal, createFakeWhatsAppGateway, type PortalItem, type PortalJob } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { type ApprovalPortal, createFakeWhatsAppGateway, type PortalItem, type PortalJob } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   bringClientNotes,
   createFileArtifact,
@@ -114,7 +114,7 @@ async function world(options: { meta?: boolean } = {}) {
       ).account
     : await createWhatsAppAccount(whatsapp, f.owner.id, f.org.id, { label: "Doug" });
   if (!options.meta) {
-    const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+    const secret = gateway.last("connect")?.token as string;
     await handleWhatsAppEvent(whatsapp, secret, {
       event: "Connected",
       data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Doug" },

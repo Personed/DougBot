@@ -9,14 +9,14 @@ import {
   useTasksUnread,
   useWhatsApp,
   useWhatsAppChats,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ToolTile, toolTilesHere } from "@dougbot/client/lib/places";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { whatsappShown } from "@dougbot/client/lib/whatsapp-shown";
-import { Icon, type IconName, PageHeader } from "@dougbot/ui";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { type ToolTile, toolTilesHere } from "@talos/client/lib/places";
+import { badgeCount } from "@talos/client/lib/unread";
+import { whatsappShown } from "@talos/client/lib/whatsapp-shown";
+import { Icon, type IconName, PageHeader } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalAppsWords } from "@/components/local-apps/words";
 import { useMarketplaceWords } from "@/components/marketplace/words";
@@ -24,6 +24,7 @@ import { useOrg } from "@/components/org-context";
 import { SIDEBAR_TOOLS, useHiddenTools, useLocalAppsOn, useMediaOn } from "@/components/SidebarSetup";
 import { openPalette } from "@/components/shell-events";
 import { WhatsAppMark } from "@/components/whatsapp/WhatsAppMark";
+import { storage, storedStrings } from "@/lib/storage";
 import "./tools.css";
 
 /** All tile ids rendered by Ferramentas, including the iPhone app's Senhas e acessos and Computador. */
@@ -58,7 +59,7 @@ const TILE_TO: Record<ToolsGridId, string> = {
   computer: "/org/$orgId/settings/devices",
 } as Record<ToolsGridId, string>;
 
-/** After the primary tools, under "Mais": the remaining tools from `@dougbot/client`. */
+/** After the primary tools, under "Mais": the remaining tools from `@talos/client`. */
 const MORE = new Set<ToolTile>([
   "kanban",
   "wiki",
@@ -75,7 +76,7 @@ const MOCK_NAMES = new Set<ToolTile>(["routines", "drive", "calendar", "team"]);
 /** How often the tiles' live lines ask again while the page is open (the task manager's own pace is 3 s). */
 const LIVE_MS = 30_000;
 
-/** Computes the primary and secondary tool grids from `@dougbot/client`'s `toolTilesHere` plus workspace access tools. */
+/** Computes the primary and secondary tool grids from `@talos/client`'s `toolTilesHere` plus workspace access tools. */
 export function toolsPageTiles(
   hidden: readonly string[],
   have: { media: boolean; whatsapp: boolean; member: boolean; localApps?: boolean },
@@ -107,8 +108,18 @@ function today() {
  * Agenda, WhatsApp, Painéis, Mídia, Time, Senhas e acessos, Computador); remaining tools sit under "Mais".
  */
 export function ToolsPage() {
+  const { org: workspace } = useOrg();
+  return <WorkspaceTools key={workspace.id} />;
+}
+
+function WorkspaceTools() {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const recentKey = `talos.recent-tools.${org.id}`;
+  const [recent] = useState(() => storedStrings(recentKey));
+  const openTool = (id: ToolsGridId) => {
+    storage.set(recentKey, JSON.stringify([id, ...storedStrings(recentKey).filter((key) => key !== id)].slice(0, 4)));
+  };
   const localApps = useLocalAppsWords();
   const marketplace = useMarketplaceWords();
   const hidden = useHiddenTools();
@@ -151,6 +162,8 @@ export function ToolsPage() {
   const agenda = calendar.data;
   const todayCount = (agenda?.events.length ?? 0) + (agenda?.reminders?.length ?? 0);
   const label = (id: ToolsGridId) => {
+    if (id === "drive") return t("ux.filesTitle");
+    if (id === "team") return t("team.title");
     if (id === "whatsapp") return "WhatsApp";
     if (id === "vault") return t("settings.section.vault");
     if (id === "computer") return t("appsDownload.computer");
@@ -162,6 +175,9 @@ export function ToolsPage() {
     return t(`shell.${id}`);
   };
   const hint = (id: ToolsGridId): string => {
+    if (id === "wiki") return t("ux.wikiGuide");
+    if (id === "memory") return t("ux.memoryGuide");
+    if (id === "drive") return t("ux.filesGuide");
     if ((id === "issues" && tasks.isLoading) || (id === "routines" && routines.isLoading)) return "";
     if (id === "calendar" && calendar.isLoading) return "";
     if (id === "issues")
@@ -189,6 +205,10 @@ export function ToolsPage() {
     if (id === "computer") return "computer";
     return SIDEBAR_TOOLS[id].icon;
   };
+  const recentTiles = recent.flatMap((id) => {
+    const tile = [...first, ...more].find((candidate) => candidate === id);
+    return tile ? [tile] : [];
+  });
   const tile = (id: ToolsGridId) => {
     const count = counts[id] ?? 0;
     return (
@@ -198,6 +218,7 @@ export function ToolsPage() {
           params={{ orgId: org.id } as never}
           className="tools-tile vd-card"
           data-tool={id}
+          onClick={() => openTool(id)}
         >
           <span className="tools-tile__icon">
             {id === "whatsapp" ? <WhatsAppMark size={18} /> : <Icon name={icon(id)} size={18} />}
@@ -226,11 +247,17 @@ export function ToolsPage() {
           </button>
         }
       />
-      <ul className="tools-grid">{first.map(tile)}</ul>
-      {more.length > 0 && (
+      {recentTiles.length > 0 && (
+        <section aria-label={t("ux.recentTools")}>
+          <h2 className="vd-label tools-more">{t("ux.recentTools")}</h2>
+          <ul className="tools-grid">{recentTiles.map(tile)}</ul>
+        </section>
+      )}
+      <ul className="tools-grid">{first.filter((id) => !recentTiles.includes(id)).map(tile)}</ul>
+      {more.some((id) => !recentTiles.includes(id)) && (
         <>
           <h2 className="vd-label tools-more">{t("shell.more")}</h2>
-          <ul className="tools-grid">{more.map(tile)}</ul>
+          <ul className="tools-grid">{more.filter((id) => !recentTiles.includes(id)).map(tile)}</ul>
         </>
       )}
     </div>

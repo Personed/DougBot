@@ -1,5 +1,5 @@
-import type { Channel } from "@dougbot/client";
-import { can, managesChannel } from "@dougbot/client/lib/permissions";
+import type { Channel } from "@talos/client";
+import { can, managesChannel } from "@talos/client/lib/permissions";
 
 /** The person's membership: what they may do (`OrgSummary.permissions`, ADR 0085). */
 type Membership = Parameters<typeof can>[0];

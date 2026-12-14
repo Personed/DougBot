@@ -5,16 +5,16 @@ import {
   handoffScreen,
   screenSteps,
   useBrowserHandoffActions,
-} from "@dougbot/client";
-import { cantShow, cantShowLine, liveSubLine } from "@dougbot/client/lib/agent-computer";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
-import { clockAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { computerKind, isPaused } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { cantShow, cantShowLine, liveSubLine } from "@talos/client/lib/agent-computer";
+import { managesAgent } from "@talos/client/lib/audience";
+import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@talos/client/lib/computer";
+import { clockAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { computerKind, isPaused } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { useSeat } from "@talos/client/lib/seat-context";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useNavigation } from "expo-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

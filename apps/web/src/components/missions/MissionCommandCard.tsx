@@ -1,9 +1,9 @@
-import type { MissionCommandDecision, MissionCommandMeta } from "@dougbot/client";
-import { ApiError, useMission, useMissionAct, useMissionCommands } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime } from "@dougbot/client/lib/format";
-import { executorName } from "@dougbot/client/lib/missions";
-import { Button, Checkbox, Chip, DetailsDialog, DetailsSection, Icon, Skeleton, Tip } from "@dougbot/ui";
+import type { MissionCommandDecision, MissionCommandMeta } from "@talos/client";
+import { ApiError, useMission, useMissionAct, useMissionCommands } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatTime } from "@talos/client/lib/format";
+import { executorName } from "@talos/client/lib/missions";
+import { Button, Checkbox, Chip, DetailsDialog, DetailsSection, Icon, Skeleton, Tip } from "@talos/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

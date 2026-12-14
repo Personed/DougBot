@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { orgTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -4,7 +4,7 @@ import {
   type CliMcpWriteView,
   type MachineMcpsView,
   useAddMachineMcp,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type AddMcpField,
   type AddMcpForm,
@@ -12,8 +12,8 @@ import {
   CLI_MCP_ENGINE_ORDER,
   takenNames,
   validateAddMcpForm,
-} from "@dougbot/client/lib/cli-mcps";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client/lib/cli-mcps";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Alert,
   Button,
@@ -26,7 +26,7 @@ import {
   Input,
   Segmented,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, isNull, lte, or, schema } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, lte, or, schema } from "@talos/db";
 import { ForbiddenError, ValidationError } from "./errors";
 import { can, requireActiveMembership } from "./organizations";
 import { CREATION_ISSUE_STATUSES } from "./portal-task-sync";

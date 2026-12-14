@@ -1,5 +1,5 @@
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Icon, type IconName, matchesWords, SearchSelect, Spinner, Tip } from "@dougbot/ui";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Icon, type IconName, matchesWords, SearchSelect, Spinner, Tip } from "@talos/ui";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";
@@ -355,7 +355,7 @@ function PointerSession({
     if (!destination) return;
     void host
       .pointerOpenChat(destination.server, destination.orgId, destination.agentId, channel, path)
-      .catch(() => setError(pt ? "Não consegui abrir o DougBot." : "Couldn’t open DougBot."));
+      .catch(() => setError(pt ? "Não consegui abrir o TALOS." : "Couldn’t open TALOS."));
   };
   const handoff = async () => {
     if (!destination || !channel || !current) return;
@@ -485,7 +485,7 @@ function PointerSession({
                   size="sm"
                   icon="external"
                   disabled={busy}
-                  aria-label={pt ? "Abrir no DougBot" : "Open in DougBot"}
+                  aria-label={pt ? "Abrir no TALOS" : "Open in TALOS"}
                   onClick={() => openChat()}
                 />
               </>
@@ -514,8 +514,8 @@ function PointerSession({
                 <span>
                   {disconnected
                     ? pt
-                      ? "Entre em um workspace no DougBot."
-                      : "Sign in to a DougBot workspace."
+                      ? "Entre em um workspace no TALOS."
+                      : "Sign in to a TALOS workspace."
                     : tooLong
                       ? pt
                         ? "Use até 4.000 caracteres."

@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appDocsUrl } from "@dougbot/i18n/docs";
+import { appDocsUrl } from "@talos/i18n/docs";
 
 /**
  * The owner's update button (docs/adr/doug-0063-update-from-the-app.md). The server can't replace its own container,
@@ -26,10 +26,10 @@ export const CHANGES_SHOWN = 12;
 export const UPDATE_COMMAND = "docker compose pull && docker compose up -d";
 
 /** On a server held on a version, the same after taking its pin out of .env (`-i.bak` works on Linux and a Mac). */
-export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`;
+export const UNPIN_COMMAND = `sed -i.bak '/^TALOS_IMAGE=/d' .env && ${UPDATE_COMMAND}`;
 
 /**
- * Whether `DOUGBOT_IMAGE` holds a version: a digest, a version tag or an image of this machine, which the updater
+ * Whether `TALOS_IMAGE` holds a version: a digest, a version tag or an image of this machine, which the updater
  * leaves alone (`held` in deploy/updater/update.sh) and `docker compose pull` brings nothing new of.
  */
 export function holdsVersion(image: string | undefined) {
@@ -51,7 +51,7 @@ export function updateGuideUrl(_sourceUrl?: string) {
 export type UpdateHowTo = { guideUrl: string; command: string; pinned?: true };
 
 export function updateHowTo(input: {
-  /** `DOUGBOT_IMAGE`, which a docker-compose install passes to the app with the rest of .env. */
+  /** `TALOS_IMAGE`, which a docker-compose install passes to the app with the rest of .env. */
   image: string | undefined;
   guideUrl?: string | null | undefined;
   command?: string | null | undefined;
@@ -91,7 +91,7 @@ export type ServerUpdateDeps = {
   filesDir: string | undefined;
   commit: string | undefined;
   image: string;
-  /** `DOUGBOT_IMAGE`: the version this install is held on, if any. */
+  /** `TALOS_IMAGE`: the version this install is held on, if any. */
   pinnedImage?: string | undefined;
   /** `SOURCE_URL`: a GitHub repository lists the changes. */
   sourceUrl: string;

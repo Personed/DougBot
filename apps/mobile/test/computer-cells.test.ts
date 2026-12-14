@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COMPUTER_KINDS, COMPUTER_STATES } from "@dougbot/ui/computer/portrait";
+import { COMPUTER_KINDS, COMPUTER_STATES } from "@talos/ui/computer/portrait";
 import { CellRecorder, cellsToSvg, portraitFrame } from "../src/computer/cells";
 
 describe("computer portraits on the phone (cells for Skia)", () => {

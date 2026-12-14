@@ -9,7 +9,7 @@ describe("what the iPhone app leaves out for the App Store", () => {
     expect(saysWhereToPay(true, "ios")).toBe(false);
   });
 
-  test("accounts are not made in the apps on DougBot's own servers, and are anywhere else", () => {
+  test("accounts are not made in the apps on TALOS's own servers, and are anywhere else", () => {
     for (const os of ["ios", "android"]) {
       expect(signUpInApp(os, true)).toBe(false);
       expect(signUpInApp(os, false)).toBe(true);

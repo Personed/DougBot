@@ -1,4 +1,4 @@
-# Design do agentes
+# Design do TALOS
 
 Fonte de verdade visual para o frontend.
 
@@ -12,7 +12,9 @@ Fonte de verdade visual para o frontend.
 - `desktop/`: o papel de parede dos desktops dos agentes (`render.sh` gera os PNGs que o runner leva, ADR 0058 §15).
 
 ## Regras que não podem quebrar
-- Azul (`agent`) só na identidade dos agentes: avatar, símbolo do logo, anel de "trabalhando", cursor de streaming.
+- O bronze marca a identidade do TALOS e a ação principal. Avatares continuam com a cor do agente. Use superfície neutra, texto e ícone de seleção nos filtros.
+- Use os tokens em `packages/ui/src/styles/tokens.css`, `talos-tokens.css` e `vidro.css`. Em desenvolvimento, `/dev/gallery` mostra botões, abas, campos e diálogos nos temas claro e escuro.
+- Use os raios e espaçamentos do componente. Controles de 32 px atendem listas, os de 40 px atendem formulários e os de 48 px ficam para a ação de uma tela inteira. Mantenha o foco visível e a área de toque de 44 px.
 - Cards neutros; estado só em chip com ícone (nunca bolinha, nunca card tingido).
 - Mono só para código.
 - Controles sempre próprios (select, checkbox, radio, menu, diálogo); nada com visual nativo.

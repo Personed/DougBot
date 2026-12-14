@@ -8,13 +8,13 @@ import {
   useRonda,
   useRoutineAction,
   useSetRonda,
-} from "@dougbot/client";
-import { managesRoutinesOf } from "@dougbot/client/lib/audience";
-import { nextLabel } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { modelChoices } from "@dougbot/client/lib/providers";
-import { runOutcome } from "@dougbot/client/lib/routine-view";
-import { Button, Card, Select, SettingNote, SettingRow } from "@dougbot/ui";
+} from "@talos/client";
+import { managesRoutinesOf } from "@talos/client/lib/audience";
+import { nextLabel } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { modelChoices } from "@talos/client/lib/providers";
+import { runOutcome } from "@talos/client/lib/routine-view";
+import { Button, Card, Select, SettingNote, SettingRow } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { ModelSelect, modelOptions } from "@/components/AgentFields";
 import { useOrg } from "@/components/org-context";

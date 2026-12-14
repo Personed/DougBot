@@ -1,4 +1,4 @@
-import type { SnapshotStorage } from "@dougbot/client";
+import type { SnapshotStorage } from "@talos/client";
 
 const DB = "agentes";
 const STORE = "snapshot";

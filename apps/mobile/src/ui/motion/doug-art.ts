@@ -1,6 +1,6 @@
-import { artFrame, type DougArt, SOLTA } from "@dougbot/ui/motion/doug-face";
+import { artFrame, type DougArt, SOLTA } from "@talos/ui/motion/doug-face";
 import { iconParts } from "@/brand/doug-icons.js";
-import DougBot from "@/brand/dougbot-avatar.js";
+import TALOS from "@/brand/talos-avatar.js";
 
 /**
  * The still parts of the Doug the animated face draws its eyes over (docs/adr/doug-0060-animations.md), drawn by the
@@ -29,7 +29,7 @@ export function logoFigure(): string {
 
 export function headArt(dark: boolean): string {
   return once(`head-${dark ? "d" : "l"}`, () =>
-    DougBot.avatar({
+    TALOS.avatar({
       bot: "doug",
       peca: false,
       brilho: false,

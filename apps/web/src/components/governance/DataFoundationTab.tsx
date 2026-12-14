@@ -7,21 +7,10 @@ import {
   useDataFoundation,
   useMembers,
   useSetDataCatalogEntry,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { DATA_CLASSIFICATIONS, dictionaryOf, formatDictionary, retentionOf } from "@dougbot/client/lib/governance";
-import {
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  type ChipTone,
-  Field,
-  Input,
-  Select,
-  SettingNote,
-  Textarea,
-} from "@dougbot/ui";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { DATA_CLASSIFICATIONS, dictionaryOf, formatDictionary, retentionOf } from "@talos/client/lib/governance";
+import { Button, Card, CardHeader, Chip, type ChipTone, Field, Input, Select, SettingNote, Textarea } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

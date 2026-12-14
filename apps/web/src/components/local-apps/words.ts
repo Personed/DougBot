@@ -1,9 +1,9 @@
-import { errorText } from "@dougbot/client/lib/errors";
+import { errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 
 /**
  * Copy for Mini-apps (docs/adr/doug-0133-mini-apps.md), in Portuguese and English with English fallback.
- * All user-facing strings keep the DougBot brand and avoid semicolons.
+ * All user-facing strings keep the TALOS brand and avoid semicolons.
  */
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -68,7 +68,7 @@ const en = {
   connectors: {
     label: (n: number) => plural(n, "connector", "connectors"),
     title: "Connected apps available",
-    note: "Credentials stay on the DougBot server. Calls only run tools you authorized.",
+    note: "Credentials stay on the TALOS server. Calls only run tools you authorized.",
   },
   frame: {
     loading: "Loading mini-app...",
@@ -147,7 +147,7 @@ const pt: typeof en = {
   connectors: {
     label: (n: number) => plural(n, "conector", "conectores"),
     title: "Apps conectados liberados",
-    note: "As credenciais ficam no servidor do DougBot. As chamadas só rodam ferramentas que você autorizou.",
+    note: "As credenciais ficam no servidor do TALOS. As chamadas só rodam ferramentas que você autorizou.",
   },
   frame: {
     loading: "Carregando mini-app...",

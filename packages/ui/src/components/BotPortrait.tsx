@@ -9,8 +9,8 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { opcoesDoBot } from "../brand/bot-kit";
-import type { DougBotEstado, DougBotOpcoes } from "../brand/dougbot-avatar.js";
-import type { EstadoDoKit, FundoDoKit, MaterialDoKit } from "../brand/dougbot-avatares.js";
+import type { TALOSEstado, TALOSOpcoes } from "../brand/talos-avatar.js";
+import type { EstadoDoKit, FundoDoKit, MaterialDoKit } from "../brand/talos-avatares.js";
 import { cx } from "../cx";
 import { useDocumentFundo } from "../hooks/useDocumentFundo";
 import { BotFace } from "./BotFace";
@@ -24,7 +24,7 @@ export interface Portrait {
   height: number;
 }
 
-type Kit = typeof import("../brand/dougbot-avatares.js");
+type Kit = typeof import("../brand/talos-avatares.js");
 
 const MAX_PORTRAITS = 300;
 const LRU_EVICT_COUNT = 32;
@@ -37,7 +37,7 @@ let frame = 0;
 const FRAME_BUDGET_MS = 8;
 
 function loadKit(): Promise<Kit | null> {
-  kitLoading ??= import("../brand/dougbot-avatares.js").then(
+  kitLoading ??= import("../brand/talos-avatares.js").then(
     (m) => m,
     () => null,
   );
@@ -46,7 +46,7 @@ function loadKit(): Promise<Kit | null> {
 
 /** What one portrait is drawn from: who, how it feels, its size, the ground and the screen's density. */
 export function portraitKey(
-  bot: DougBotOpcoes,
+  bot: TALOSOpcoes,
   o: { estado: EstadoDoKit; px: number; fundo: FundoDoKit; material: MaterialDoKit; dpr: number },
 ): string {
   return JSON.stringify([
@@ -97,7 +97,7 @@ function revokePortrait(entry: Portrait | "failed" | undefined): void {
 function drawPortrait(
   k: Kit,
   key: string,
-  bot: DougBotOpcoes,
+  bot: TALOSOpcoes,
   o: { estado: EstadoDoKit; px: number; fundo: FundoDoKit; material: MaterialDoKit },
 ): "async" | Portrait | null {
   if (typeof document === "undefined" || !document.body) return null;
@@ -192,7 +192,7 @@ function drain(): void {
  */
 function portraitFor(
   key: string,
-  bot: DougBotOpcoes,
+  bot: TALOSOpcoes,
   o: { estado: EstadoDoKit; px: number; fundo: FundoDoKit; material: MaterialDoKit },
   onReady: () => void,
 ): { portrait: Portrait | null; stop: () => void } {
@@ -233,7 +233,7 @@ function portraitFor(
 }
 
 /** The SVG drawer's states (the kit's `pensando` is its `trabalhando`). */
-const svgEstado = (e: EstadoDoKit): DougBotEstado => (e === "pensando" ? "trabalhando" : e);
+const svgEstado = (e: EstadoDoKit): TALOSEstado => (e === "pensando" ? "trabalhando" : e);
 
 /**
  * A still bot in its material: the kit's picture of it once drawn, `BotFace` until then. `guess` is the box's size before
@@ -245,7 +245,7 @@ export function BotPortrait({
   guess = 36,
   className,
 }: {
-  bot: DougBotOpcoes;
+  bot: TALOSOpcoes;
   estado?: EstadoDoKit;
   guess?: number;
   className?: string;

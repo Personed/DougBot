@@ -12,8 +12,8 @@ import {
   suggestActors,
   suggestPlaces,
   typingOperator,
-} from "@dougbot/client/lib/search-filters";
-import { cx, Icon, type IconName, Token } from "@dougbot/ui";
+} from "@talos/client/lib/search-filters";
+import { cx, Icon, type IconName, Token } from "@talos/ui";
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

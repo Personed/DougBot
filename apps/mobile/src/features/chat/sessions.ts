@@ -1,4 +1,4 @@
-import { type ApiClient, ApiError } from "@dougbot/client";
+import { type ApiClient, ApiError } from "@talos/client";
 import { readValue, STORED, writeValue } from "@/lib/storage";
 import { fromServer, localOf, localSessions, type SessionsView, withLocal, withLocalStart } from "./sessions-logic";
 
@@ -6,7 +6,7 @@ export * from "./sessions-logic";
 
 /**
  * Nova sessão's calls (docs/adr/doug-0056-conversation-sessions.md, the routes the web ships): the server's sessions
- * through `@dougbot/client` (`api.sessions`, the same as the web's), and only on a server from before them (404 or 405
+ * through `@talos/client` (`api.sessions`, the same as the web's), and only on a server from before them (404 or 405
  * on the conversation's sessions, `sessionsMissing`) the phone's own boundaries per conversation (`sessions-logic.ts`).
  * Any other failure is a failure, said as one: never the older server's way.
  */

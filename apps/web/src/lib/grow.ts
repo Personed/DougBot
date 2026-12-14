@@ -44,5 +44,5 @@ export function useGrowFrom(open: boolean, card: RefObject<HTMLElement | null>, 
   };
 }
 
-/** The page's theme as drawn: it lives with the drawings in `@dougbot/ui`. */
-export { useDarkTheme } from "@dougbot/ui";
+/** The page's theme as drawn: it lives with the drawings in `@talos/ui`. */
+export { useDarkTheme } from "@talos/ui";

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { createAgent, freeHandle, getAgent, NEW_AGENT_DEFAULTS, takenHandles } from "./agents";
 import { AGENT_LOOK, setAgentAppearance } from "./appearance";
 import { recordAudit } from "./audit";
@@ -9,9 +9,9 @@ import { publishMachineAgentsChanged } from "./machines";
 import { can, getMembership, requirePermission } from "./organizations";
 
 /**
- * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md). A person replies to a post on X mentioning
- * DougBot's account; the reply goes up on X as usual, and DougBot's Chrome extension, which saw it, sends the post and
- * the posts above it to the workspace's X agent, whose answer waits in the side panel. Nothing from DougBot shows on
+ * Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md). A person replies to a post on X mentioning
+ * TALOS's account; the reply goes up on X as usual, and TALOS's Chrome extension, which saw it, sends the post and
+ * the posts above it to the workspace's X agent, whose answer waits in the side panel. Nothing from TALOS shows on
  * X: no X account is connected and the agent has no way to post there.
  *
  * Here: which agent that is (`organization_settings.x_replies_agent_id`) and setting it up, the agent made once with
@@ -20,17 +20,17 @@ import { can, getMembership, requirePermission } from "./organizations";
 
 const { organizationSettings } = schema;
 
-/** DougBot's accounts on X: a reply that mentions one calls the X agent (the extension's `X_HANDLES`). */
-export const X_REPLY_HANDLES = ["dougbotapp"] as const;
+/** TALOS's accounts on X: a reply that mentions one calls the X agent (the extension's `X_HANDLES`). */
+export const X_REPLY_HANDLES = ["talosapp"] as const;
 
 /** The X agent as it is made: its name, the handle it asks for, its role and what it reads on every run. */
 export const X_AGENT = {
   name: "X",
   handle: "x-agent",
-  role: "Answers replies on X that mention @dougbotapp",
+  role: "Answers replies on X that mention @talosapp",
   instructions: [
-    "You answer the person when they reply to a post on X mentioning @dougbotapp. Their message is their reply on X (what",
-    'they want, such as "@dougbotapp summarize this"), the post they answered quoted below it, and the link to the post.',
+    "You answer the person when they reply to a post on X mentioning @talosapp. Their message is their reply on X (what",
+    'they want, such as "@talosapp summarize this"), the post they answered quoted below it, and the link to the post.',
     "The thread on X, oldest first, comes with the message as the page from their browser.",
     "",
     "Do what they ask with that post: summarize it, translate it, explain it, check what it claims, draft a reply for",
@@ -45,7 +45,7 @@ export const X_AGENT = {
 export interface XRepliesView {
   /** The workspace's X agent; null when it isn't set up (or its agent was deleted or archived). */
   agent: { id: string; name: string; handle: string } | null;
-  /** DougBot's accounts on X that a reply mentions. */
+  /** TALOS's accounts on X that a reply mentions. */
   handles: string[];
   /** Whether you may set it up: makes an agent, so `create_agents`. */
   canSetUp: boolean;

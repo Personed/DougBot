@@ -10,9 +10,9 @@ export interface EffortSliderStep<V extends string> {
 }
 
 /** The greens the bar's sparks are drawn in, below the top step. */
-const SPARKS = ["#b8f34a", "#7ee36a", "#4fd1a1", "#d9ff8a", "#ffffff"];
+const SPARKS = ["#f3bd4a", "#7ee36a", "#4fd1a1", "#ffd78a", "#ffffff"];
 /** The galaxy's colors, green, white and silver: the squares that twinkle on the bar and the sparks around the brain at the top step. */
-const GALAXY = ["#b8f34a", "#8fdc5c", "#d9ff8a", "#ffffff", "#e4e7e2", "#b9bfb6", "#c7f59a"];
+const GALAXY = ["#f3bd4a", "#dcd45c", "#ffd78a", "#ffffff", "#e4e7e2", "#b9bfb6", "#f5e69a"];
 
 /** A cell's fixed random number (0..1), so a square keeps its color and its rhythm from frame to frame. */
 const hash = (a: number, b: number) => {
@@ -193,8 +193,8 @@ export function drawEffortBar(
   // Around the brain: a soft light that grows with the level, and the night sky's own at the top step.
   const halo = ctx.createRadialGradient(thumb, cy, 0, thumb, cy, b * (0.45 + 0.5 * level + 0.3 * g));
   const pulse = opts.t ? 0.75 + 0.25 * Math.sin(opts.t / (420 - 220 * level)) : 0.85;
-  halo.addColorStop(0, g > 0.5 ? `rgba(236, 255, 214, ${0.6 * pulse})` : `rgba(184, 243, 74, ${0.35 * pulse})`);
-  halo.addColorStop(0.5, g > 0.5 ? `rgba(184, 243, 74, ${0.25 * pulse})` : `rgba(126, 227, 106, ${0.12 * pulse})`);
+  halo.addColorStop(0, g > 0.5 ? `rgba(255, 247, 214, ${0.6 * pulse})` : `rgba(243, 189, 74, ${0.35 * pulse})`);
+  halo.addColorStop(0.5, g > 0.5 ? `rgba(243, 189, 74, ${0.25 * pulse})` : `rgba(126, 227, 106, ${0.12 * pulse})`);
   halo.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = halo;
   ctx.fillRect(thumb - b * 1.3, 0, b * 2.6, H);
@@ -395,12 +395,12 @@ export function EffortSlider<V extends string>({
         if (Math.abs(m.pos - near) < 0.08 && near !== m.landed && Math.abs(m.target - near) < 0.5) {
           m.landed = near;
           const hi = near / Math.max(1, n - 1);
-          m.ripples.push({ x: xOf(near), age: 0, color: m.lit ? "#e9f5dd" : "#9be15d" });
+          m.ripples.push({ x: xOf(near), age: 0, color: m.lit ? "#e9f5dd" : "#e1cf5d" });
           burst(xOf(near), 8 + Math.round(14 * hi), 1.6 + 2.2 * hi, m.lit ? GALAXY : SPARKS);
         }
         if (!wasLit && m.galaxy > 0.5) {
           burst(x, 70, 5, GALAXY);
-          m.ripples.push({ x, age: 0, color: "#ffffff" }, { x, age: -0.25, color: "#b8f34a" });
+          m.ripples.push({ x, age: 0, color: "#ffffff" }, { x, age: -0.25, color: "#f3bd4a" });
         }
         // Now and then at the top step, the brain throws a spark or two on its own.
         if (m.lit && Math.random() < 0.25) burst(x, 1, 2.2, GALAXY);

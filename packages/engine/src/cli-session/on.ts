@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { and, type Database, eq, schema } from "@talos/db";
 
 /** Whether the agent runs as a CLI session (an agent that isn't there reads off). */
 export async function cliSessionOn(db: Pick<Database, "select">, orgId: string, agentId: string): Promise<boolean> {

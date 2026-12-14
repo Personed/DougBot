@@ -1,13 +1,6 @@
-import {
-  channelsQuery,
-  type DougTemplateMember,
-  keys,
-  routinesQuery,
-  type TeamTemplate,
-  useApi,
-} from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { teamFailureText } from "@dougbot/client/lib/team-plan";
+import { channelsQuery, type DougTemplateMember, keys, routinesQuery, type TeamTemplate, useApi } from "@talos/client";
+import { joinNames } from "@talos/client/lib/format";
+import { teamFailureText } from "@talos/client/lib/team-plan";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

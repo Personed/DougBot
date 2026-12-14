@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { CODEX_WINDOWS_PROTOCOL, orgTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { CODEX_WINDOWS_PROTOCOL, orgTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   agentHoldsFor,
   createAgentRuns,

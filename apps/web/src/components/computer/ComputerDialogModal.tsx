@@ -1,21 +1,21 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@talos/client";
 import {
   browserOnlyWhy,
   controlledBy,
   isWaitingHandoff,
   useBrowserHandoffMutations,
   useMachineOutages,
-} from "@dougbot/client";
-import { asksMe, type ComputerSurface, cantShow, liveSubLine, surfaceOf } from "@dougbot/client/lib/agent-computer";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
-import { clockAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { computerKind, isPaused } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, ComputerPortrait, cx, Dialog, Icon, SkyStrip } from "@dougbot/ui";
+} from "@talos/client";
+import { asksMe, type ComputerSurface, cantShow, liveSubLine, surfaceOf } from "@talos/client/lib/agent-computer";
+import { managesAgent } from "@talos/client/lib/audience";
+import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@talos/client/lib/computer";
+import { clockAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { computerKind, isPaused } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { useSeat } from "@talos/client/lib/seat-context";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, ComputerPortrait, cx, Dialog, Icon, SkyStrip } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

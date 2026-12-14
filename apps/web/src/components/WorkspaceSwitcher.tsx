@@ -1,6 +1,6 @@
-import type { ApiClient } from "@dougbot/client";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { DougLogoImage, Icon } from "@dougbot/ui/boot";
+import type { ApiClient } from "@talos/client";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { DougLogoImage, Icon } from "@talos/ui/boot";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -101,7 +101,7 @@ export function SidebarMark({ size, className }: { size?: number; className?: st
 
 /**
  * The workspace switcher on top of a team's sidebar (docs/adr/doug-0055-redesign-vidro.md): the mock's brand block, the
- * logo with the product's name over the workspace's ("DougBot / Estúdio Farol"), "DougBot · N workspaces" in its tip;
+ * logo with the product's name over the workspace's ("TALOS / Estúdio Farol"), "TALOS · N workspaces" in its tip;
  * at a desk's width it has no plate until hovered (vidro.css `.vd-wspill--brand`). A click lists every workspace of
  * every account signed in here (their unread counts, the current one checked) and "Adicionar workspace ou entrar em
  * outra conta". The workspace's own menu (invite, members, settings) stays on the person's menu at the foot. In the

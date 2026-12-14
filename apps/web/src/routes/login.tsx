@@ -1,5 +1,5 @@
-import { authConfigQuery, invitationQuery, meQuery } from "@dougbot/client/boot";
-import { bugInviteAccess, safeRedirect, signInFor } from "@dougbot/client/lib/guards";
+import { authConfigQuery, invitationQuery, meQuery } from "@talos/client/boot";
+import { bugInviteAccess, safeRedirect, signInFor } from "@talos/client/lib/guards";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { fallBackToAccount } from "@/lib/accounts";
 import { AuthPage } from "@/pages/AuthPage";

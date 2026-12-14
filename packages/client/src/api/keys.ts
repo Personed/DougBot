@@ -79,7 +79,7 @@ export const keys = {
     ["org", orgId, "channel", channelId, "thread", rootId] as const,
   approvals: (orgId: string) => ["org", orgId, "approvals"] as const,
   approval: (orgId: string, approvalId: string) => ["org", orgId, "approvals", approvalId] as const,
-  catalog: ["connector-catalog"] as const,
+  catalog: (orgId?: string) => ["connector-catalog", orgId ?? ""] as const,
   connections: (orgId: string) => ["org", orgId, "connections"] as const,
   carrySources: (orgId: string) => ["org", orgId, "carry-sources"] as const,
   agentTwins: (orgId: string, agentId: string) => ["org", orgId, "agent-twins", agentId] as const,
@@ -174,6 +174,7 @@ export const keys = {
   sandbox: (orgId: string) => ["org", orgId, "sandbox"] as const,
   sandboxSettings: (orgId: string) => ["org", orgId, "sandbox", "settings"] as const,
   computer: (orgId: string, agentId: string) => ["org", orgId, "sandbox", "computer", agentId] as const,
+  agentWorkspace: (orgId: string, agentId: string) => ["org", orgId, "sandbox", "workspace", agentId] as const,
   /** Every agent's computer view (prefix of `computer`). */
   computers: (orgId: string) => ["org", orgId, "sandbox", "computer"] as const,
   agentSecrets: (orgId: string, agentId: string) => ["org", orgId, "agent-secrets", agentId] as const,

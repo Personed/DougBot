@@ -13,35 +13,40 @@ import { askedLang, type Lang, parseLang, t } from "./lang";
 import { en } from "./text/en";
 
 /**
- * The one-line installer (install.sh at the repository's root, which calls it INSTALL_URL too). DougBot's: served by
- * dougbot.app, which runs the official DougBot repository's main (docs/adr/doug-0044-dougbot-official-repo.md).
+ * The one-line installer (install.sh at the repository's root, which calls it INSTALL_URL too). TALOS's: served by
+ * talos.app, which runs the official TALOS repository's main (docs/adr/doug-0044-talos-official-repo.md).
  */
-export const INSTALL_URL = "https://dougbot.app/install";
-/** Every instance serves its own build's compose file there; DougBot's follows main, so it can be ahead of `:latest`. */
+export const INSTALL_URL = "https://talos.app/install";
+/** Every instance serves its own build's compose file there; TALOS's follows main, so it can be ahead of `:latest`. */
 export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
-/** `INSTALL_DOCS_URL` in @dougbot/i18n, as text: this MIT package bundles none of the AGPL workspace. */
-export const GUIDE_URL = "https://dougbot.app/docs/install-on-a-server";
-export const ISSUES_URL = "https://github.com/DougBotAPP/dougbot/issues";
+/**
+ * The pre-rebrand install host still serves the same compose while talos.app's public registration and migration
+ * finish (ADR 9009). It is only a bootstrap mirror: the downloaded file itself is the TALOS compose.
+ */
+export const LEGACY_COMPOSE_URL = "https://dougbot.app/install/docker-compose.yml";
+/** `INSTALL_DOCS_URL` in @talos/i18n, as text: this MIT package bundles none of the AGPL workspace. */
+export const GUIDE_URL = "https://talos.app/docs/install-on-a-server";
+export const ISSUES_URL = "https://github.com/TALOSAPP/talos/issues";
 /** The desktop app for Mac and Windows, and the iPhone app's public TestFlight link (doug-0055). */
-export const DOWNLOAD_URL = "https://dougbot.app/download";
+export const DOWNLOAD_URL = "https://talos.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** DougBot's image, published by dougbot.app's update once it runs healthy there (ADR doug-0044). */
-export const IMAGE = "ghcr.io/dougbotapp/dougbot:latest";
+/** TALOS's image, published by talos.app's update once it runs healthy there (ADR doug-0044). */
+export const IMAGE = "ghcr.io/talosapp/talos:latest";
 /**
- * DougBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
- * as `brandText` in @dougbot/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
+ * TALOS: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
+ * as `brandText` in @talos/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
  * as a word, never inside an address (`https://agentes.chat/…`, `ping@agentes.chat`, `app.agentes.chat`).
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "TALOS";
 const UPSTREAM_WORD = /(^|[^\w@./:-])agentes\.chat(?![\w/-]|\.\w)/g;
 export const brandText = (text: string): string =>
   text.replace(UPSTREAM_WORD, (_match, before: string) => `${before}${BRAND_NAME}`);
 /** The compose file's Tailscale serve config is inline (`configs.content`), which Compose reads from 2.23.1 on. */
 export const MIN_COMPOSE = "2.23.1";
-export const DEFAULT_HOSTNAME = "dougbot";
-export const DEFAULT_TAG = "tag:dougbot";
+export const DEFAULT_HOSTNAME = "talos";
+export const DEFAULT_TAG = "tag:talos";
 /** The name the compose file gave the server on the tailnet before the setup wrote one (`TS_HOSTNAME`'s default there). */
 export const LEGACY_HOSTNAME = "agentes";
 export const DEFAULT_TIMEOUT_S = 300;
@@ -82,7 +87,7 @@ export interface Problem {
 // ── Options ─────────────────────────────────────────────────────────────────
 
 export interface Options {
-  /** `--lang`: the language asked for by flag or DOUGBOT_SETUP_LANG (`detectLang` also reads the locale). */
+  /** `--lang`: the language asked for by flag or TALOS_SETUP_LANG (`detectLang` also reads the locale). */
   lang?: Lang;
   network?: (typeof NETWORKS)[number];
   tailscaleKey?: string;
@@ -102,7 +107,7 @@ export interface Options {
   typesafeKey?: string;
   /** `--owner-claim`: the SHA-256 of the owner link's token, as OWNER_CLAIM_SHA256 (doug-0055). */
   ownerClaim?: string;
-  /** `--invite`: the code of the DougBot invitation this install came from, as TELEMETRY_INVITE (the usage report). */
+  /** `--invite`: the code of the TALOS invitation this install came from, as TELEMETRY_INVITE (the usage report). */
   invite?: string;
   /** `--operator-port`: the host port the operator API is published on, 127.0.0.1 only (doug-0055). */
   operatorPort?: string;
@@ -144,14 +149,14 @@ const OPTIONS = {
 
 type OptionName = keyof typeof OPTIONS;
 
-/** `tailscale-key` → `DOUGBOT_SETUP_TAILSCALE_KEY`: every option can come from the environment too. */
-export const envName = (option: string) => `DOUGBOT_SETUP_${option.toUpperCase().replaceAll("-", "_")}`;
+/** `tailscale-key` → `TALOS_SETUP_TAILSCALE_KEY`: every option can come from the environment too. */
+export const envName = (option: string) => `TALOS_SETUP_${option.toUpperCase().replaceAll("-", "_")}`;
 
-/** An option's variable, `DOUGBOT_SETUP_*`, or `AGENTES_SETUP_*` as scripts written before the DougBot name set it. */
+/** An option's variable, `TALOS_SETUP_*`, or `AGENTES_SETUP_*` as scripts written before the TALOS name set it. */
 export const optionEnv = (env: Record<string, string | undefined>, option: string): string | undefined =>
-  env[envName(option)] ?? env[envName(option).replace(/^DOUGBOT_/, "AGENTES_")];
+  env[envName(option)] ?? env[envName(option).replace(/^TALOS_/, "AGENTES_")];
 
-/** Flags first, then `DOUGBOT_SETUP_*` variables; every value checked the way a typed answer is. */
+/** Flags first, then `TALOS_SETUP_*` variables; every value checked the way a typed answer is. */
 export function parseOptions(
   argv: string[],
   env: Record<string, string | undefined>,
@@ -266,7 +271,7 @@ function isOneOf<T extends string>(value: string, list: readonly T[]): value is 
 export const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * A command's output line as the line under a wait shows it: no colors, and no mark of the DougBot look,
+ * A command's output line as the line under a wait shows it: no colors, and no mark of the TALOS look,
  * in its ASCII form too (where the font lacks the marks, they are followed by two spaces).
  */
 export const outputLine = (line: string) =>
@@ -342,7 +347,7 @@ export function httpUrlProblem(url: string): string | null {
 }
 
 /** The name every email is sent under: the server's own default sender's (`SENDER_NAME` in packages/engine/src/email.ts). */
-const SENDER_NAME = "DougBot";
+const SENDER_NAME = "TALOS";
 
 /** A sender at `domain`, as the server's default one reads. */
 export const senderAt = (domain: string) => `${SENDER_NAME} <ping@${domain}>`;
@@ -575,30 +580,37 @@ export function withNetworkProfile(content: string, profile: Profile): string {
   return next.join(",") === current.join(",") ? content : upsertEnv(content, { COMPOSE_PROFILES: next.join(",") });
 }
 
-/** What the compose file needs and the .env lacks: the master secret and the database password. */
+/** What the compose file needs and the .env lacks: the master secret. */
 export function secretEntries(content: string | null): Record<string, string> {
   return {
-    // AGENTES_SECRET is an older install's name for it (packages/config reads both): never a second one beside it.
-    ...(envValue(content, "DOUGBOT_SECRET") || envValue(content, "AGENTES_SECRET")
+    // DOUGBOT_SECRET and AGENTES_SECRET are older installs' names for it (packages/config reads them): never a second one beside them.
+    ...(envValue(content, "TALOS_SECRET") || envValue(content, "DOUGBOT_SECRET") || envValue(content, "AGENTES_SECRET")
       ? {}
-      : { DOUGBOT_SECRET: randomBytes(48).toString("base64") }),
-    // Hex: the compose file puts it inside the database URL.
-    ...(envValue(content, "POSTGRES_PASSWORD") ? {} : { POSTGRES_PASSWORD: randomBytes(24).toString("hex") }),
+      : { TALOS_SECRET: randomBytes(48).toString("base64") }),
+    // Optional sidecars authenticate to the app with a key of their own, never the master secret.
+    ...(envValue(content, "SERVICES_SECRET") || envValue(content, "POSTGRES_PASSWORD")
+      ? {}
+      : { SERVICES_SECRET: randomBytes(24).toString("hex") }),
   };
 }
 
-/** Compose's limit for the app's container when `DOUGBOT_MEMORY` is unset (docker-compose.yml), in bytes. */
-const APP_MEMORY_DEFAULT = 8 * 1024 ** 3;
+/** Compose's limit for the app's container when `TALOS_MEMORY` is unset (docker-compose.yml), in bytes. */
+const APP_MEMORY_DEFAULT = 1024 ** 3;
 
 /**
- * `DOUGBOT_MEMORY` for a machine without room for Compose's default: a limit above the machine's memory never fires, so
+ * `TALOS_MEMORY` for a machine without room for Compose's default: a limit above the machine's memory never fires, so
  * the kernel's OOM killer picks among every process instead of Docker restarting the app alone. Three quarters of the
- * memory, the rest left to Postgres and the system. Nothing when the .env sets it or the default fits.
+ * memory, the rest left to the gateway and the system. Nothing when the .env sets it or the default fits.
  */
 export function memoryEntries(content: string | null, memory: number): Record<string, string> {
-  if (envValue(content, "DOUGBOT_MEMORY") || envValue(content, "AGENTES_MEMORY") || memory >= APP_MEMORY_DEFAULT * 1.25)
+  if (
+    envValue(content, "TALOS_MEMORY") ||
+    envValue(content, "DOUGBOT_MEMORY") ||
+    envValue(content, "AGENTES_MEMORY") ||
+    memory >= APP_MEMORY_DEFAULT * 1.25
+  )
     return {};
-  return { DOUGBOT_MEMORY: `${Math.max(1024, Math.floor((memory * 0.75) / 1024 ** 2))}m` };
+  return { TALOS_MEMORY: `${Math.max(1024, Math.floor((memory * 0.75) / 1024 ** 2))}m` };
 }
 
 /**
@@ -675,7 +687,7 @@ export function withoutTailnet(content: string, before: Record<string, string> |
 
 /**
  * The server's name on the tailnet: the .env's `TS_HOSTNAME`; else, for a server an older compose file put on one,
- * that file's default it joined under (kept, so its address doesn't change); else DougBot's.
+ * that file's default it joined under (kept, so its address doesn't change); else TALOS's.
  */
 export function tailnetHostname(content: string | null, legacy = false): string {
   const set = envValue(content, "TS_HOSTNAME");
@@ -684,8 +696,8 @@ export function tailnetHostname(content: string | null, legacy = false): string 
 }
 
 /** The app's service in the compose file. */
-export const APP_SERVICE = "dougbot";
-/** Its name in the compose files before the DougBot name: an install that still has one keeps it. */
+export const APP_SERVICE = "talos";
+/** Its name in the compose files before the TALOS name: an install that still has one keeps it. */
 export const LEGACY_APP_SERVICE = "agentes";
 export const appServiceOf = (compose: string | null): string =>
   compose !== null &&
@@ -695,16 +707,16 @@ export const appServiceOf = (compose: string | null): string =>
     : APP_SERVICE;
 
 /**
- * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest), never DougBot's: a folder an
- * install of that project left (`~/agentes`, which install.sh takes for one of DougBot's from before the rename) names
- * it in its compose file and its .env, and running it shows that project's screens instead of DougBot's.
+ * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest), never TALOS's: a folder an
+ * install of that project left (`~/agentes`, which install.sh takes for one of TALOS's from before the rename) names
+ * it in its compose file and its .env, and running it shows that project's screens instead of TALOS's.
  */
 const UPSTREAM_APP_IMAGE = /agentes-chat\/agentes(?![\w/-])/;
 export const namesUpstreamImage = (text: string | null): boolean => text !== null && UPSTREAM_APP_IMAGE.test(text);
 
 /**
- * A folder the original project made (its compose file names that project's image): DougBot never opens its database,
- * so the setup changes nothing there (docs/adr/doug-0044-dougbot-official-repo.md, addendum of 2026-12-08).
+ * A folder the original project made (its compose file names that project's image): TALOS never opens its database,
+ * so the setup changes nothing there (docs/adr/doug-0044-talos-official-repo.md, addendum of 2026-12-08).
  */
 export const upstreamFolderProblem = (dir: string): Problem => ({
   check: "folder.upstream",
@@ -712,38 +724,38 @@ export const upstreamFolderProblem = (dir: string): Problem => ({
   fix: t().app.upstreamFolderFix,
 });
 
-/** The app's image this .env holds, if it is DougBot's: an image of the original project counts as none. */
+/** The app's image this .env holds, if it is TALOS's: an image of the original project counts as none. */
 export const appImageOf = (content: string | null): string =>
-  [envValue(content, "DOUGBOT_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
+  [envValue(content, "TALOS_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
     (image) => image && !namesUpstreamImage(image),
   ) ?? IMAGE;
 
 /**
- * The original project's images of the compose file's backup and speech services, which DougBot publishes as its own
- * since its update does (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
+ * The original project's images of the compose file's backup and speech services, which TALOS publishes as its own
+ * since its update does (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-12-07).
  */
 const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
 const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
-/** DougBot's image of each of those services, under the .env name that holds it. */
+/** TALOS's image of each of those services, under the .env name that holds it. */
 export const SERVICE_IMAGES = {
-  DOUGBOT_BACKUP_IMAGE: "ghcr.io/dougbotapp/backup:latest",
-  DOUGBOT_SPEECH_IMAGE: "ghcr.io/dougbotapp/speech:latest",
+  DOUGBOT_BACKUP_IMAGE: "ghcr.io/talosapp/backup:latest",
+  DOUGBOT_SPEECH_IMAGE: "ghcr.io/talosapp/speech:latest",
 } as const;
 
 /**
- * The WhatsApp gateway's image, which DougBot publishes since its old instructions' hand-built one stopped receiving
+ * The WhatsApp gateway's image, which TALOS publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
-export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/dougbotapp/whatsapp:latest";
+export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/talosapp/whatsapp:latest";
 const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
 
 /**
- * A .env that holds an image of the original project, the app's or a service's, gets DougBot's instead; so does one
+ * A .env that holds an image of the original project, the app's or a service's, gets TALOS's instead; so does one
  * that names the WhatsApp gateway built by hand from the old instructions.
  */
 export const ownImageEntries = (content: string | null): Record<string, string> => {
   const entries: Record<string, string> = {};
-  if (namesUpstreamImage(envValue(content, "DOUGBOT_IMAGE"))) entries.DOUGBOT_IMAGE = IMAGE;
+  if (namesUpstreamImage(envValue(content, "TALOS_IMAGE"))) entries.TALOS_IMAGE = IMAGE;
   for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
     if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
   }
@@ -754,9 +766,9 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
 };
 
 /** The .env names an older compose file read, each with the one the current file reads. */
-const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].map((key) => [
-  `AGENTES_${key}`,
-  `DOUGBOT_${key}`,
+const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].flatMap((key) => [
+  [`AGENTES_${key}`, `TALOS_${key}`],
+  [`DOUGBOT_${key}`, `TALOS_${key}`],
 ]);
 
 /**
@@ -767,12 +779,14 @@ const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].map((ke
 export function legacyEntries(content: string | null, legacy: boolean): Record<string, string> {
   if (content === null || !legacy) return {};
   const entries: Record<string, string> = {};
-  if (!envValue(content, "POSTGRES_USER")) entries.POSTGRES_USER = LEGACY_APP_SERVICE;
-  if (!envValue(content, "POSTGRES_DB")) entries.POSTGRES_DB = LEGACY_APP_SERVICE;
   for (const [before, now] of RENAMED_KEYS) {
     const value = envValue(content, before as string);
-    // The original project's images are never carried over: they would run that project's code instead of DougBot's.
-    if (value && !envValue(content, now as string) && !namesUpstreamImage(value) && !namesUpstreamServiceImage(value)) {
+    // The original project's images are never carried over: they would run that project's code instead of TALOS's.
+    if (
+      value &&
+      !envValue(content, now as string) &&
+      !(namesUpstreamImage(value) || namesUpstreamServiceImage(value))
+    ) {
       entries[now as string] = value;
     }
   }
@@ -1014,7 +1028,7 @@ export function diagnoseCompose(output: string, platform: Platform): Problem | n
  * docker:cli 230).
  */
 const IMAGE_DISK_MB: [RegExp, number][] = [
-  [/(^|\/)dougbot(:|@|$)/, 5200],
+  [/(^|\/)talos(:|@|$)/, 5200],
   [/(^|\/)pgvector[/:]/, 650],
   [/(^|\/)docker:[^/]*cli/, 250],
 ];
@@ -1064,7 +1078,7 @@ export function diagnoseAppLogs(logs: string, service = APP_SERVICE, platform: P
     return { check: "database.other_build", error: t().app.otherBuildError, fix: t().app.otherBuildFix(service) };
   }
   const refused = /password authentication failed(?: for user \\?"([\w.-]+))?|\b28P01\b/.exec(logs);
-  if (refused) return databasePasswordProblem(refused[1] ?? "dougbot", service);
+  if (refused) return databasePasswordProblem(refused[1] ?? "talos", service);
   const at = logs.lastIndexOf("Invalid configuration");
   if (at < 0) return null;
   const issues = [...logs.slice(at).matchAll(/^\s+- (.+)$/gm)].map((m) => (m[1] ?? "").trim()).slice(0, 5);
@@ -1078,7 +1092,7 @@ export function diagnoseAppLogs(logs: string, service = APP_SERVICE, platform: P
 
 /**
  * A database from an earlier install whose password isn't the one in .env (a new .env over an old volume). The old
- * .env comes first: its DOUGBOT_SECRET is also what reads the keys saved in that database. Never by erasing data.
+ * .env comes first: its TALOS_SECRET is also what reads the keys saved in that database. Never by erasing data.
  */
 export const databasePasswordProblem = (user: string, service = APP_SERVICE): Problem => ({
   check: "database.password",
@@ -1140,7 +1154,7 @@ export function managedEntries(
 }
 
 /** The first line of the override `--operator-port` writes: a file without it is the person's own, never replaced. */
-export const OVERRIDE_MARK = "# Written by the DougBot setup (--operator-port).";
+export const OVERRIDE_MARK = "# Written by the TALOS setup (--operator-port).";
 
 /** Compose's override beside a compose file: `docker-compose.override.yml` beside `docker-compose.yml`. */
 export const overrideFileOf = (composeFile: string) => composeFile.replace(/\.(ya?ml)$/, ".override.$1");
@@ -1157,7 +1171,7 @@ services:
 `;
 }
 
-/** The iPhone app's TestFlight link the server offers (IOS_TESTFLIGHT_URL, DougBot's when unset) and its code. */
+/** The iPhone app's TestFlight link the server offers (IOS_TESTFLIGHT_URL, TALOS's when unset) and its code. */
 export function testflightOf(content: string | null): { url: string; code: string } | null {
   const url = envValue(content, "IOS_TESTFLIGHT_URL") || TESTFLIGHT_URL;
   if (url === "off") return null;
@@ -1169,7 +1183,7 @@ export function testflightOf(content: string | null): { url: string; code: strin
   }
 }
 
-/** The Android APK the server offers (ANDROID_APK_URL, DougBot's when unset); null with `off`. */
+/** The Android APK the server offers (ANDROID_APK_URL, TALOS's when unset); null with `off`. */
 export function androidApkOf(content: string | null): string | null {
   const url = envValue(content, "ANDROID_APK_URL") || ANDROID_APK_URL;
   return url === "off" ? null : url;
@@ -1240,7 +1254,7 @@ export async function checkJevKey(key: string, fetchFn: typeof fetch = fetch): P
         headers: {
           authorization: `Bearer ${key}`,
           "content-type": "application/json",
-          ...(openRouter ? { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" } : {}),
+          ...(openRouter ? { "HTTP-Referer": "https://talos.app", "X-OpenRouter-Title": "TALOS" } : {}),
         },
         body: JSON.stringify({
           model: openRouter ? "~typesafe/jev-latest" : "jev-latest",
@@ -1321,7 +1335,7 @@ export interface ThisMachine {
   bpf: boolean;
   /** Whether apt-get is here: the computers' installer installs the screens' and browsers' packages with it. */
   apt: boolean;
-  /** Whether it's already connected to a DougBot as a computer (`connectedConfig`). */
+  /** Whether it's already connected to a TALOS as a computer (`connectedConfig`). */
   connected: boolean;
 }
 
@@ -1396,7 +1410,7 @@ export function computerOf(content: string | null): OnOff | null {
 }
 
 /**
- * Where this machine reaches DougBot: the address the compose file publishes it on (`BIND_ADDRESS`,
+ * Where this machine reaches TALOS: the address the compose file publishes it on (`BIND_ADDRESS`,
  * `HOST_PORT`), loopback when that's every address. Root runs the installer that answers there.
  */
 export function appOnThisMachine(content: string | null): string {
@@ -1409,26 +1423,26 @@ export function appOnThisMachine(content: string | null): string {
  * Simple mode (`ComputerOffer.simple`): the user every agent works as, without sudo, its home, and the token file its
  * service reads (a copy of `HOST_TOKEN_FILE` it owns).
  */
-export const SIMPLE_USER_NAME = "dougbot";
-/** The user simple mode made before the DougBot name: a machine that has its runner keeps it, agents' files and all. */
+export const SIMPLE_USER_NAME = "talos";
+/** The user simple mode made before the TALOS name: a machine that has its runner keeps it, agents' files and all. */
 export const LEGACY_SIMPLE_USER = "agentes";
 export const simpleUserOn = (exists: (path: string) => boolean) =>
   exists(`/home/${LEGACY_SIMPLE_USER}/.agentes-runner`) ? LEGACY_SIMPLE_USER : SIMPLE_USER_NAME;
 export const SIMPLE_USER = simpleUserOn(existsSync);
 export const SIMPLE_HOME = `/home/${SIMPLE_USER}`;
 /**
- * The runner's names: DougBot's on a Linux computer the installer sets up now; the earlier ones where a runner already
+ * The runner's names: TALOS's on a Linux computer the installer sets up now; the earlier ones where a runner already
  * runs under them (its home, its service and every computer the desktop app finds keep them). The runner picks the
  * same by the name of its own file (`apps/server/runner/names.ts`).
  */
 export const RUNNER_NAMES = {
-  dougbot: { command: "dougbot-runner", dir: ".dougbot-runner", bundle: "dougbot-runner.mjs" },
+  talos: { command: "talos-runner", dir: ".talos-runner", bundle: "talos-runner.mjs" },
   legacy: { command: "agentes-runner", dir: ".agentes-runner", bundle: "agentes-runner.mjs" },
 } as const;
 export type RunnerNames = (typeof RUNNER_NAMES)[keyof typeof RUNNER_NAMES];
-/** In a Linux home, DougBot's unless the earlier runner's folder is there. */
+/** In a Linux home, TALOS's unless the earlier runner's folder is there. */
 export const runnerNamesIn = (home: string, exists: (path: string) => boolean): RunnerNames =>
-  exists(join(home, RUNNER_NAMES.legacy.dir)) ? RUNNER_NAMES.legacy : RUNNER_NAMES.dougbot;
+  exists(join(home, RUNNER_NAMES.legacy.dir)) ? RUNNER_NAMES.legacy : RUNNER_NAMES.talos;
 export const SIMPLE_RUNNER_NAMES = runnerNamesIn(SIMPLE_HOME, existsSync);
 export const SIMPLE_RUNNER_HOME = `${SIMPLE_HOME}/${SIMPLE_RUNNER_NAMES.dir}`;
 export const SIMPLE_TOKEN_FILE = `${SIMPLE_HOME}/${HOST_TOKEN_FILE}`;
@@ -1437,7 +1451,7 @@ export const SIMPLE_TOKEN_FILE = `${SIMPLE_HOME}/${HOST_TOKEN_FILE}`;
 export const simpleModeWhy = () => t().computer.simpleWhy(SIMPLE_USER);
 
 export interface ComputerInstall {
-  /** Where this machine reaches DougBot. */
+  /** Where this machine reaches TALOS. */
   server: string;
   script: string;
   args: string[];
@@ -1446,7 +1460,7 @@ export interface ComputerInstall {
 }
 
 /**
- * The server's own installer for computers, run on this machine once DougBot answers, from where
+ * The server's own installer for computers, run on this machine once TALOS answers, from where
  * this machine reaches it (`appOnThisMachine`): it may not reach the address people use (a tailnet name
  * served from a container). On Linux each agent gets a user and a screen; on a Mac agents work as the person.
  */
@@ -1872,9 +1886,9 @@ export const sshTunnel = (port: string, to: SshTarget) =>
 
 /**
  * Whether a public domain starts privately first (`privateStart`): only while PUBLIC_URL isn't the domain yet and
- * nothing but a tunnel keeps a stranger from making the first account. With an owner link (OWNER_CLAIM_SHA256, from
- * `--owner-claim`) the server already refuses every other sign-up, and the link itself is on the domain, so the
- * domain goes live at once: waiting for an account through a tunnel would wait for one the link can't make.
+ * no installer-provided owner link exists. ADR 9012's boot-derived token already prevents an anonymous takeover;
+ * this first start through a tunnel is kept as defense in depth. With an owner link (`OWNER_CLAIM_SHA256`, from
+ * `--owner-claim`) the link itself is on the domain, so the domain goes live at once.
  */
 export const startsPrivately = (envContent: string | null, domain: string) =>
   envValue(envContent, "PUBLIC_URL") !== `https://${domain}` && !envValue(envContent, "OWNER_CLAIM_SHA256");
@@ -1893,11 +1907,11 @@ export function privateStart(p: { domain: string; port: string; ssh: SshTarget }
 // ── The end ─────────────────────────────────────────────────────────────────
 
 /**
- * The link the DougBot phone and desktop apps open on this server (the phone from the QR code). The web
+ * The link the TALOS phone and desktop apps open on this server (the phone from the QR code). The web
  * app's "Abrir no celular" adds `&token=` for a one-time sign-in. SELF_HOSTING.md, "Your phone".
- * `dougbot://` is the scheme both apps register first; an app that predates it still takes the old one.
+ * `talos://` is the scheme both apps register first; an app that predates it still takes the old one.
  */
-export const appLink = (origin: string) => `dougbot://connect?${new URLSearchParams({ server: origin })}`;
+export const appLink = (origin: string) => `talos://connect?${new URLSearchParams({ server: origin })}`;
 
 /** The phone app opens https servers only (a phone also reaches only its own localhost). */
 export const hasAppLink = (url: string) => url.startsWith("https://");
@@ -1940,7 +1954,7 @@ export function theEnd(p: {
     link,
     steps,
     result: {
-      // DougBot is up either way, so its address and links still follow a failure of its computer.
+      // TALOS is up either way, so its address and links still follow a failure of its computer.
       ok: p.failed === null,
       ...p.failed,
       network: p.network,

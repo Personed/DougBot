@@ -5,7 +5,7 @@ left it to the owner) and builds on the CSS motion of doug-0084.
 
 ## Context
 
-The avatar kit 0.3 (`packages/ui/src/brand/dougbot-avatares.js`, `BotVivo`) draws each bot with volume, a material and
+The avatar kit 0.3 (`packages/ui/src/brand/talos-avatares.js`, `BotVivo`) draws each bot with volume, a material and
 its own motion and states (`ok`, `pensando`, `trabalhando`, `pedindo`, `terminou`, `dormindo`); its board shows them
 all alive, turning, blinking and looking at the pointer. The app mounted it alive only at the 56 and 112 px faces and
 as a still portrait everywhere else, so in the chat the face beside a reply was still and the line under it said
@@ -52,14 +52,14 @@ The phone app (`apps/mobile`) now renders the same live avatar kit 0.3 faces eve
 list, chat messages, DM and group headers, mentions, agent profile, team, and the working line), sharing the same
 source of truth with web and desktop:
 
-- **Shared kit data & identity** (`@dougbot/ui/brand/bot-kit`, wrapping `dougbot-avatares.js`): `FIGURA_DA_FORMA`,
+- **Shared kit data & identity** (`@talos/ui/brand/bot-kit`, wrapping `talos-avatares.js`): `FIGURA_DA_FORMA`,
   `opcoesDoBot`, `kitFaceSpec`, `kitPalette`, and `kitSvg` drive both web (`BotVivo.tsx`) and mobile (`bots.ts`,
   `BotVivoMobile.tsx`). No copied figure, color, or trade tables remain in `apps/mobile`.
-- **Shared motion equations** (`@dougbot/ui/motion/bot-motion`): pure Reanimated `"worklet"` port of the kit's 6
+- **Shared motion equations** (`@talos/ui/motion/bot-motion`): pure Reanimated `"worklet"` port of the kit's 6
   states (`ok`, `pensando`, `trabalhando`, `pedindo`, `terminou` with the 4 s celebration hop, `dormindo`), blinking,
   wandering, and 3.87 s work turns. Verified under both iOS release and web dev worklets transforms
   (`motion-worklets.test.ts`, `worklets-invariants.test.ts`, `ui-thread-guard.test.ts`).
-- **Shared budget & state resolution** (`@dougbot/ui/brand/bot-budget`, `@dougbot/client/lib/bot-state`): the phone
+- **Shared budget & state resolution** (`@talos/ui/brand/bot-budget`, `@talos/client/lib/bot-state`): the phone
   runs one singleton budget (`MOBILE_GLASS_ALIVE = 10`, `MOBILE_ALIVE_MAX = 20`) where working faces preempt resting
   ones into glass and faces past the cap stay still (`kitSvg`), plus `publishChannelStreams` / `useAgentLiveBotState`
   mapping `botStateIn` and the shared 4 s `createFinishTracker` celebration window.
@@ -92,7 +92,7 @@ by trade from `FIGURAS_DOS_OFICIOS` (agenda → calendário, estudos → lâmpad
 the SVG drawer, a photo's clip and the emails' pre-drawn pictures keep drawing as before; the kit (`kitFaceSpec`) and the
 still face (`stillFaceSpec`, from `bot-figures.gen.ts`, which now carries every free figure) draw the figure, on the web,
 the Mac and the phone alike. An agent whose trade already had a form keeps its face, and a look picked by hand still
-wins. `packages/ui/test/dougbot-time.test.ts` and `bot-still.test.ts` hold it.
+wins. `packages/ui/test/talos-time.test.ts` and `bot-still.test.ts` hold it.
 
 ## Addendum 2026-12-09 (the look's material and figure, and the still portrait)
 

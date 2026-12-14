@@ -4,11 +4,11 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'app.dougbot'
+group = 'app.talos'
 version = '1.0.0'
 
 android {
-  namespace "app.dougbot.talkentry"
+  namespace "app.talos.talkentry"
   defaultConfig {
     versionCode 1
     versionName '1.0.0'

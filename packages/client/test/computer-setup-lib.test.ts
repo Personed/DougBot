@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { serverText } from "@dougbot/i18n";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+import { serverText } from "@talos/i18n";
+import { LOCALE_CODES } from "@talos/i18n/locale";
 import { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { ApiError } from "../src/api/http";
@@ -509,8 +509,8 @@ describe("the workspace's standing in words (ADR 0056 §8)", () => {
     expect(errorText(t, new ApiError(403, "agent.paused", "This agent is paused for now."))).toBe(
       "standing.agentPaused",
     );
-    // On DougBot Cloud, the hold's kind and how to contest it; a run's values say "true".
-    const email = '{"email":"legal@dougbot.app"}';
+    // On TALOS Cloud, the hold's kind and how to contest it; a run's values say "true".
+    const email = '{"email":"legal@talos.app"}';
     expect(restrictionLine(t, "run.agent_paused", { kind: "network", cloud: "true" })).toBe(
       `standing.cloud.agentNetwork ${email}`,
     );

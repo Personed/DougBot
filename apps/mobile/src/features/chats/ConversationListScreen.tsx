@@ -1,7 +1,7 @@
-import { useChannelCategories } from "@dougbot/client";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
 import { LegendList } from "@legendapp/list/react-native";
+import { useChannelCategories } from "@talos/client";
+import { rightHandOf } from "@talos/client/lib/right-hand";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";

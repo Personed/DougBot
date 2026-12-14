@@ -1,4 +1,4 @@
-import { CLOUD_SERVER, isLoopback, isTailnet, normalizeServer, serverHost } from "@dougbot/client/lib/server";
+import { CLOUD_SERVER, isLoopback, isTailnet, normalizeServer, serverHost } from "@talos/client/lib/server";
 import type { Home } from "./store";
 
 /** The servers this app opens (Rust keeps them in `servers.json`, `servers_get`). */
@@ -52,7 +52,7 @@ export interface ServerWorkspaces {
   agentsHere?: boolean;
 }
 
-/** DougBot, a server on this computer, one on the person's Tailscale network, or one elsewhere. */
+/** TALOS, a server on this computer, one on the person's Tailscale network, or one elsewhere. */
 export type ServerKind = "cloud" | "here" | "tailnet" | "own";
 
 export function serverKind(server: string): ServerKind {
@@ -64,9 +64,9 @@ export function serverKind(server: string): ServerKind {
 /** An address as the app takes it: https, or plain http on this computer only. */
 export const appServer = (input: string) => normalizeServer(input, { allowHttp: "loopback" });
 
-/** How a server reads in the app: "DougBot" for the Cloud, its host otherwise. */
-// DougBot: the cloud server is named after the product.
-export const serverName = (server: string) => (server === CLOUD_SERVER ? "DougBot" : serverHost(server));
+/** How a server reads in the app: "TALOS" for the Cloud, its host otherwise. */
+// TALOS: the cloud server is named after the product.
+export const serverName = (server: string) => (server === CLOUD_SERVER ? "TALOS" : serverHost(server));
 
 /** The server a home is paired with, as an origin. */
 export const homeServer = (h: Home) => (h.status?.server ? appServer(h.status.server) : null);

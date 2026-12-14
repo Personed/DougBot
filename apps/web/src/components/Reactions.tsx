@@ -1,7 +1,7 @@
-import type { ReactionCount } from "@dougbot/client";
-import { useReactions, useToggleReaction } from "@dougbot/client";
-import { formatInt, joinNames, keepWhole } from "@dougbot/client/lib/format";
-import { Button, type EmojiCategoryId, type EmojiPickerLabels, Icon, Reaction, Reactions } from "@dougbot/ui";
+import type { ReactionCount } from "@talos/client";
+import { useReactions, useToggleReaction } from "@talos/client";
+import { formatInt, joinNames, keepWhole } from "@talos/client/lib/format";
+import { Button, type EmojiCategoryId, type EmojiPickerLabels, Icon, Reaction, Reactions } from "@talos/ui";
 import { lazy, Suspense, useMemo, useState } from "react";
 
 const CATEGORY_IDS: readonly EmojiCategoryId[] = [

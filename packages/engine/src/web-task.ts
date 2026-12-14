@@ -75,7 +75,7 @@ export interface WebTaskDeps {
 }
 
 /**
- * Where a navigator task runs besides `web_task`'s own browsers: the person's tab beside their DougBot panel
+ * Where a navigator task runs besides `web_task`'s own browsers: the person's tab beside their TALOS panel
  * (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09) gives its surface, its target cache scope and its words.
  */
 export interface NavigatorPlace {

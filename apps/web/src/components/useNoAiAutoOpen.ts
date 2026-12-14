@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { NO_AI, noAiCardOf, opensByItself } from "@dougbot/client/lib/no-ai";
+import type { Message } from "@talos/client";
+import { NO_AI, noAiCardOf, opensByItself } from "@talos/client/lib/no-ai";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ConnectAiRequest, useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";

@@ -223,7 +223,7 @@
 }
 
 /* ---------- the beta notice ---------- */
-/* The word in the titles' face (Manrope 800, docs/adr/doug-0055-redesign-vidro.md: no dot-matrix, no pixel look), an
+/* The word in the titles' face (Space Grotesk, docs/adr/doug-0055-redesign-vidro.md: no dot-matrix, no pixel look), an
    occasion of its own like a big number, in the brand's lime. */
 .arrival-beta__word {
   position: absolute;
@@ -234,14 +234,14 @@
   line-height: 1;
   letter-spacing: -0.02em;
   text-align: center;
-  color: var(--vd-accent, #c5ff52);
+  color: var(--vd-accent, #f59e0b);
   pointer-events: none;
 }
 /* The hero is the redesign's ground with a lime light, never the pixel sky; the agents' faces stay on it. */
 [data-theme] .arrival-hero {
   overflow: hidden;
   background:
-    radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, #9cfa05 16%, transparent), transparent 70%),
+    radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, #d97706 16%, transparent), transparent 70%),
     var(--vd-ground-art, none), var(--vd-ground, #070807);
 }
 /* Only the sky's canvas: the agents on it are drawn on canvases too (their living glass, doug-0083), and hiding every

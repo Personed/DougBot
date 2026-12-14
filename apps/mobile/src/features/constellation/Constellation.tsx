@@ -481,7 +481,7 @@ export function Constellation({ map, selected, height, onSelect, explore = true,
                 color={ink.hot}
                 opacity={0.5}
               />
-              <Path path={cometHeadsPath} color={scheme === "dark" ? "#E2FF98" : "#9CFA05"} />
+              <Path path={cometHeadsPath} color={scheme === "dark" ? "#FBBF24" : "#D97706"} />
               {lensEffect && !reduced ? (
                 <BackdropFilter filter={<RuntimeShader source={lensEffect} uniforms={lensUniforms} />} />
               ) : (

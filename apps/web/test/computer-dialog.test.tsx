@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -12,10 +12,10 @@ import type {
   DesktopStatus,
   Machine,
   SocketFactory,
-} from "@dougbot/client";
-import { ApiError, keys } from "@dougbot/client";
-import { SHARED_SEAT } from "@dougbot/client/lib/seat";
-import { SeatContext } from "@dougbot/client/lib/seat-context";
+} from "@talos/client";
+import { ApiError, keys } from "@talos/client";
+import { SHARED_SEAT } from "@talos/client/lib/seat";
+import { SeatContext } from "@talos/client/lib/seat-context";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ComputerDialog } from "@/components/computer/ComputerDialog";
 import { useChannelRealtime } from "@/realtime/context";
@@ -688,7 +688,7 @@ describe("the computer dialog, self-host", () => {
     });
     expect(box().textContent).toContain("O navegador da Ada está desligado no Mac mini");
     expect(box().textContent).toContain(
-      "Quem conectou o computador liga aqui ou no app do DougBot nele: Preferências → Ferramentas.",
+      "Quem conectou o computador liga aqui ou no app do TALOS nele: Preferências → Ferramentas.",
     );
     expect(box().textContent).not.toContain("A tela da Ada não pode ser mostrada agora");
   });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { enqueueWaitlistContacts, joinWaitlist, WAITLIST_MAX_SENDS } from "@dougbot/engine";
+import { schema } from "@talos/db";
+import { enqueueWaitlistContacts, joinWaitlist, WAITLIST_MAX_SENDS } from "@talos/engine";
 import { browser, createTestServer, ORIGIN, type TestServer } from "./harness";
 
 /** The landing page's own site. */
@@ -31,20 +31,20 @@ test("without LANDING_URL the list takes this server's own landing, its link ope
   ).toBe(404);
 });
 
-test("the public site on dougbot.app, showing its own landing, takes that page's list", async () => {
+test("the public site on talos.app, showing its own landing, takes that page's list", async () => {
   await t.close();
-  t = await createTestServer({ env: { PUBLIC_URL: "https://dougbot.app", LANDING_PAGE: "true" } });
+  t = await createTestServer({ env: { PUBLIC_URL: "https://talos.app", LANDING_PAGE: "true" } });
   const anon = browser(t);
-  const origin = "https://dougbot.app";
+  const origin = "https://talos.app";
   const join = await anon("/api/waitlist", { json: { email: "ana@acme.com" }, origin });
   expect(join.status).toBe(202);
   await t.drain();
-  const token = t.email.sent.at(-1)?.text?.match(/dougbot\.app\/empresas\?lista=([A-Za-z0-9_-]+)/)?.[1];
+  const token = t.email.sent.at(-1)?.text?.match(/talos\.app\/empresas\?lista=([A-Za-z0-9_-]+)/)?.[1];
   expect(token).toBeTruthy();
   expect((await anon("/api/waitlist/confirm", { json: { token }, origin })).status).toBe(200);
 });
 
-test("DougBot's own servers with no landing take no list without LANDING_URL", async () => {
+test("TALOS's own servers with no landing take no list without LANDING_URL", async () => {
   await t.close();
   t = await createTestServer({ env: { PUBLIC_URL: "https://agentes.chat" } });
   expect((await browser(t)("/api/waitlist", { json: { email: "ana@acme.com" } })).status).toBe(404);
@@ -81,7 +81,7 @@ test("joining emails a confirmation link (through the outbox, in their language)
   expect(t.email.sent).toEqual([]); // never inline in the request
   await t.drain();
   expect(t.email.sent.map((m) => [m.to, m.subject])).toEqual([
-    [["ana@acme.com"], "Confirm your spot on the DougBot waiting list"],
+    [["ana@acme.com"], "Confirm your spot on the TALOS waiting list"],
   ]);
   expect(t.email.sent[0]?.html).toContain('lang="en"');
   expect(t.email.sent[0]?.text).toContain(`${LANDING}/?confirm=`);
@@ -159,7 +159,7 @@ test("no locale means English, and the email is in English", async () => {
   const [row] = await t.db.select().from(schema.waitlistEntries);
   expect(row?.locale).toBe("en");
   await t.drain();
-  expect(t.email.sent[0]?.subject).toBe("Confirm your spot on the DougBot waiting list");
+  expect(t.email.sent[0]?.subject).toBe("Confirm your spot on the TALOS waiting list");
   expect(t.email.sent[0]?.html).toContain('lang="en"');
 });
 

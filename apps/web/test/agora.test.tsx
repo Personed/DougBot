@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentStatus, AgentWork, ManagedTask, PendingReturn, TaskManagerView } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { AgentStatus, AgentWork, ManagedTask, PendingReturn, TaskManagerView } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { colorOf } from "@/components/Sky";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, type FakeState, GENERAL_ID, ORG_ID, seedState } from "./fake-api";
@@ -515,7 +515,7 @@ describe("the rail and the Mac app", () => {
     await click(within(nav()).getByRole("button", { name: "Minimizar barra lateral" }));
     try {
       expect(nav().dataset.rail).toBe("true");
-      // DougBot (the owner, 24 November 2026, a Grok-like rail): Início and the toggle on top; Agora, the bell and me
+      // TALOS (the owner, 24 November 2026, a Grok-like rail): Início and the toggle on top; Agora, the bell and me
       // one card at its foot, under the update when it shows. Ir para…, the usage and Configurações are in my menu.
       const card = nav().querySelector(".sidebar__me--rail") as HTMLElement;
       const own = [...card.children].filter((c) => !c.classList.contains("sidebar__footbar-btn"));

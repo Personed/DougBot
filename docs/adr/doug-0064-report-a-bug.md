@@ -2,7 +2,7 @@
 
 Status: accepted (2026-11-23) · This instance's own · Builds on ADR 0160 (feedback from the apps), ADR 0033 and 0156
 (the GitHub App), ADR 0025 and 0059 (computers and their AI accounts), ADR 0173 (approvals) and doug-0061 (Google
-sign-in through DougBot's site)
+sign-in through TALOS's site)
 
 ## Context
 
@@ -53,7 +53,7 @@ agent's own setting, and the operator keeps merging behind a person: Approvals o
 "Always approve" for a merge, ADR 0173), and a GitHub App installation that can push branches and open pull requests,
 with the default branch protected.
 
-## Setting it up (dougbot.app)
+## Setting it up (talos.app)
 
 1. Make a workspace only for this. Its members' base role (`everyone`) reads nothing it shouldn't: no public channels
    but the ones meant for reporters, and no creating channels or inviting.
@@ -126,7 +126,7 @@ repository's history, so the person's own GitHub profile shows the commit when t
 
 The page now looks like T3 Code's harness (github.com/pingdotgg/t3code), not like the app's own screens: the reporter
 should feel they are in a coding session. Threads down the side grouped Working (with the agent's time) and Settled
-(with how long ago), a breadcrumb `DougBotAPP/dougbot / <session>` on top, the timeline in a 46rem column (the
+(with how long ago), a breadcrumb `TALOSAPP/talos / <session>` on top, the timeline in a 46rem column (the
 person's turns in a bubble, the agent's answer plain, its work log in muted rows), a floating composer with the text
 on top and its controls under it (attach, record the screen, the agent, voice, a round send), and the source-control
 card on the right (repository, the agent, the session's pull requests, who reported). Narrower than 1100px the card
@@ -167,7 +167,7 @@ SOFTWARE.
 
 The card on the right lists every pull request the agent linked in the person's conversation, every session of it,
 newest first: `GET /api/app/bug-reports/pulls` (`bugReportPulls` in `packages/engine/src/bug-reports.ts`) reads the
-agent's messages in the DM for links to `DougBotAPP/dougbot`, asks GitHub's public API for each (the repository is
+agent's messages in the DM for links to `TALOSAPP/talos`, asks GitHub's public API for each (the repository is
 public; two minutes of cache, since GitHub takes 60 calls an hour from one address) and says where it is: open, merged
 and waiting for the deploy, in production, or closed. In production means the commit this server runs
 (`DOUG_COMMIT`) holds the pull request's merge commit (GitHub's compare says it is ahead of it or the same); a server
@@ -221,7 +221,7 @@ counts as a visit: the page asks every 30 s, last seen is written once a minute,
 
 ## Addendum 2026-11-23: open to anyone
 
-The owner opened the desk to anyone who signs in, in DougBot or not; invitations still work and revoking still shuts
+The owner opened the desk to anyone who signs in, in TALOS or not; invitations still work and revoking still shuts
 someone out. `enterBugDesk` makes whoever isn't a member one, with a row of their own among the invitations (no label,
 already used), so the operator's panel lists, follows and revokes them as any partner; someone whose rows are all
 revoked reads `bug_report.invite_only`. The page calls it (`POST /api/app/bug-reports/enter`) when the person is outside

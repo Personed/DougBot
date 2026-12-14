@@ -20,7 +20,7 @@ export interface UpdateReady {
 
 /** The commit this page was built from, as index.html names it; null in development. */
 export function loadedCommit(doc: Document = document): string | null {
-  return doc.querySelector<HTMLMetaElement>('meta[name="dougbot-commit"]')?.content || null;
+  return doc.querySelector<HTMLMetaElement>('meta[name="talos-commit"]')?.content || null;
 }
 
 /** The release file's notes since `loaded`: none when the server runs the same commit, null when the file is bad. */

@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} no es un servidor de agentes.chat. Revisa la dirección.",
       "needsHttps": "{{host}} no tiene HTTPS, y la app del teléfono lo necesita. Vuelve a ejecutar el instalador en el servidor y elige Tailscale o un dominio.",
       "serverTooOld": "{{host}} necesita una actualización para funcionar con esta app.",
-      "appTooOld": "Actualiza la app de DougBot para usar {{host}}.",
+      "appTooOld": "Actualiza la app de TALOS para usar {{host}}.",
       "down": {
         "line": "{{host}} no respondió.",
         "text": "Puede estar caído o fuera de tu red. La app se abre sola cuando vuelva.",
@@ -85,31 +85,31 @@
       "settings": "Abrir Configuración"
     },
     "qr": {
-      "title": "¿Ya usas DougBot en la computadora?",
+      "title": "¿Ya usas TALOS en la computadora?",
       "scan": "Escanear código QR",
       "where": "En la computadora: tu foto › {{settings}} › {{pair}}",
       "email": "Entrar con correo"
     },
     "where": {
-      "title": "Hola. ¿Dónde está tu DougBot?",
+      "title": "Hola. ¿Dónde está tu TALOS?",
       "lead": "Puedes cambiarlo después.",
       "own": "Mi servidor",
       "ownText": "El de tu empresa, o uno que instalaste.",
       "tagline": "Donde personas y agentes de IA trabajan juntos.",
       "ownContinue": "Continuar en {{host}}",
       "ownOther": "Otro servidor",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Solo con invitación.",
-      "cloudSignIn": "Entrar en DougBot Cloud",
+      "cloudSignIn": "Entrar en TALOS Cloud",
       "neither": "¿No tienes ninguno?",
-      "cloudFor": "Para quien fue invitado y para empresas que implementó el equipo de DougBot.",
-      "cloudOnly": "Si tu empresa no pasó por una implementación del equipo de DougBot y no te invitaron, tu correo no funcionará aquí.",
+      "cloudFor": "Para quien fue invitado y para empresas que implementó el equipo de TALOS.",
+      "cloudOnly": "Si tu empresa no pasó por una implementación del equipo de TALOS y no te invitaron, tu correo no funcionará aquí.",
       "findQr": "¿Dónde está el código QR?"
     }
   },
   "org": {
     "noneTitle": "Todavía no estás en un espacio de trabajo",
-    "noneSubtitle": "Pide una invitación a alguien de tu equipo o ejecuta DougBot en un servidor propio.",
+    "noneSubtitle": "Pide una invitación a alguien de tu equipo o ejecuta TALOS en un servidor propio.",
     "openSite": "Abrir el sitio web",
     "signOut": "Cerrar sesión"
   },

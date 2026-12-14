@@ -5,16 +5,10 @@ import {
   type PubSub,
   type RealtimeEvent,
   type Unsubscribe,
-} from "@dougbot/adapters";
-import { and, type Executor, eq, schema } from "@dougbot/db";
-import { isLiveOrigin, LIVE_LIMITS, type LiveKind, type LiveOrigin } from "@dougbot/live";
-import {
-  agentClientId,
-  type PeerKind,
-  type PeerState,
-  type PeerUser,
-  sanitizePeerState,
-} from "@dougbot/live/awareness";
+} from "@talos/adapters";
+import { and, type Executor, eq, schema } from "@talos/db";
+import { isLiveOrigin, LIVE_LIMITS, type LiveKind, type LiveOrigin } from "@talos/live";
+import { agentClientId, type PeerKind, type PeerState, type PeerUser, sanitizePeerState } from "@talos/live/awareness";
 import {
   LIVE_CLOSE,
   type LiveControl,
@@ -26,7 +20,7 @@ import {
   syncStep1,
   updateMessage,
   writeAwarenessUpdate,
-} from "@dougbot/live/protocol";
+} from "@talos/live/protocol";
 import * as decoding from "lib0/decoding";
 import * as Y from "yjs";
 import {
@@ -384,7 +378,7 @@ function setAside(doc: Y.Doc, update: Uint8Array): boolean {
 }
 
 /**
- * A refusal of `@dougbot/live`'s edits (`LiveEditError`) as the engine's errors: past a limit `live.too_large`,
+ * A refusal of `@talos/live`'s edits (`LiveEditError`) as the engine's errors: past a limit `live.too_large`,
  * anything else a plain invalid request, its words kept (they say what to fix).
  */
 function editRefusal(error: unknown): unknown {

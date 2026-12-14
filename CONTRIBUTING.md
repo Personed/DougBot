@@ -1,11 +1,11 @@
-# Contributing to DougBot
+# Contributing to TALOS
 
 Thanks for your interest. This document covers running the code, the checks a pull request must
 pass, the conventions that matter, and how contributions are licensed.
 
 ## Where things happen
 
-- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/DougBotAPP/dougbot/issues) (please use the issue forms).
+- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/TALOSAPP/talos/issues) (please use the issue forms).
 - **How a pull request gets in:** [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - **Security problems:** never a public issue. See [SECURITY.md](SECURITY.md).
 
@@ -69,9 +69,9 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
   concurrently on a partitioned table.
 - **Environment variables** are declared only in `packages/config/src/schema.ts`. Then run
   `bun run docs:env`, which regenerates `.env.example`.
-- **Drizzle operators** come from `@dougbot/db`, never from `drizzle-orm` directly.
+- **Drizzle operators** come from `@talos/db`, never from `drizzle-orm` directly.
 - **The edition boundary:** `apps/` and `packages/` never import `ee` or Cloud code. Cloud-only
-  behavior plugs in through `DougBotModule` and adapters
+  behavior plugs in through `TALOSModule` and adapters
   ([ADR 0002](docs/adr/0002-editions-and-modules.md)).
 - **Every tenant-owned table has `org_id`** (a test enforces it).
 - **Model calls go through the Model Gateway** (`packages/engine/src/gateway.ts`), which checks the
@@ -89,9 +89,9 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
 
 ## Licensing of your contribution
 
-- DougBot is AGPL-3.0-only ([LICENSE](LICENSE)). A package published under MIT says so in
+- TALOS is AGPL-3.0-only ([LICENSE](LICENSE)). A package published under MIT says so in
   its own LICENSE, and contributions to it are MIT: today that is the setup CLI, `packages/setup`
-  (`@dougbot/setup`).
+  (`@talos/setup`).
 - Sign off every commit (`git commit -s`): the `Signed-off-by` line says you have the right to send that code under
   the project's license ([Developer Certificate of Origin](https://developercertificate.org)). Commit with an email
   linked to your GitHub account. A commit that a bot or an AI tool authored under its own account has nobody to sign

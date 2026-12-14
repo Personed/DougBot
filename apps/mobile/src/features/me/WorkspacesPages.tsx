@@ -1,7 +1,7 @@
-import { type Me, type OrgSummary, useApi, useMe } from "@dougbot/client";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@dougbot/client/lib/server";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { type Me, type OrgSummary, useApi, useMe } from "@talos/client";
+import { workspaceNotes } from "@talos/client/lib/deletion";
+import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@talos/client/lib/server";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -232,7 +232,7 @@ export function WorkspacesPage() {
 
 /**
  * Adicionar workspace, a short sheet (the system's form sheet, sized to its rows): on a server of one's own, a new one
- * there first; a new one on DougBot for who is signed in there, another account, or the team's own server; one line
+ * there first; a new one on TALOS for who is signed in there, another account, or the team's own server; one line
  * under them says nothing is lost.
  */
 export function AddWorkspacePage() {
@@ -241,7 +241,7 @@ export function AddWorkspacePage() {
   const me = useMe().data;
   const create = () => {
     askNewWorkspace(CLOUD_SERVER);
-    // Signed in to DougBot already: its first run opens over the app; otherwise its sign-in comes first.
+    // Signed in to TALOS already: its first run opens over the app; otherwise its sign-in comes first.
     if (serverUrl() === CLOUD_SERVER) router.dismissTo("/");
     else void openWorkspace(placeOn(CLOUD_SERVER, placeKey(), signedInServers()), null);
   };
@@ -275,7 +275,7 @@ export function AddWorkspacePage() {
         <GroupedRow
           icon="person"
           label={t("mobile.me.addAccount")}
-          sub={t("mobile.me.addAccountSub", { host: server === CLOUD_SERVER ? "DougBot" : serverHost(server) })}
+          sub={t("mobile.me.addAccountSub", { host: server === CLOUD_SERVER ? "TALOS" : serverHost(server) })}
           chevron
           onPress={() => void addAccount(server)}
         />

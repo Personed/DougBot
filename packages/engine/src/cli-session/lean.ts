@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, isNull, or, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, isNull, or, schema, sql } from "@talos/db";
 import { STUDIO_HEADINGS } from "../chess-studio";
 import { memoryReviewSettingsOf } from "../context/memory-review";
 import { skillBodyOf } from "../doug-team/protected";

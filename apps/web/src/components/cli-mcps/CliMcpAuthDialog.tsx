@@ -1,5 +1,5 @@
-import type { CliMcpServerView } from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter, SwapLabel } from "@dougbot/ui";
+import type { CliMcpServerView } from "@talos/client";
+import { Button, Dialog, DialogBody, DialogFooter, SwapLabel } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

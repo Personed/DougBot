@@ -1,142 +1,131 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { AGENT_FALLBACKS_MAX, batchSetAiCockpit, can, getAiCockpit, simulateAgentBrain } from "@talos/engine";
+import { deleteAgent } from "@talos/engine/agent-deletion";
 import {
-  AGENT_FALLBACKS_MAX,
-  AGENT_PHOTO_LIMITS,
-  type AgentBrainSummary,
-  type Agent as AgentRow,
-  adjustTeamAgent,
-  agentBrainLines,
-  agentBudgetsThisMonth,
-  agentPhotoFile,
-  agentRights,
-  agentStatuses,
-  agentView,
-  allowsPrivateEndpoints,
-  applyAgentSetup,
-  applyLabPath,
-  archiveAgent,
-  askAgentProposal,
-  audienceMailLoss,
-  audienceOf,
-  BRAND_TONES,
-  BUSINESSES,
-  batchSetAiCockpit,
-  budgetPercent,
-  CLI_ACCESS_LEVELS,
-  can,
-  cancelUsageQueue,
-  canTalkTo,
-  canViewCost,
-  checkCredential,
-  checkEndpoint,
-  closeSetup,
-  confirmSetupStep,
-  createAgent,
-  createAgentFromProposal,
   createAgentGroup,
-  createCredential,
+  deleteAgentGroup,
+  listAgentGroups,
+  moveAgentToGroup,
+  updateAgentGroup,
+} from "@talos/engine/agent-groups";
+import {
+  askAgentProposal,
+  createAgentFromProposal,
   createProposedAgent,
   createProposedRoutine,
-  createTeam,
-  DOUG_QGS,
-  DOUG_TEAM_TROUBLES,
-  DOUG_TEMPLATE,
-  decideCostlyProposal,
-  deleteAgent,
-  deleteAgentGroup,
-  deleteCredential,
   denyAgentProposal,
-  denyTeam,
-  dougTeamTextsLoaded,
-  dougTeamTrouble,
-  dougTemplateView,
-  dougTextsState,
-  type EndpointNet,
-  editAgent,
-  editorsOf,
-  endpointOrgsOf,
-  GROUP_INSTRUCTIONS_MAX,
-  getAgent,
-  getAgentBrain,
   getAgentProposal,
-  getAiCockpit,
-  getBrand,
-  getCliSession,
-  getCliSessionDefault,
-  getLabPath,
-  getLabPathSetting,
-  getMembership,
-  getNewAgentSetup,
-  getRonda,
-  getTeam,
-  isPersonalWorkspace,
-  LAB_REFUSALS,
-  listAgentGroups,
+} from "@talos/engine/agent-proposals";
+import { applyAgentSetup, getNewAgentSetup, SETUP_AGENTS_MAX } from "@talos/engine/agent-setup";
+import { agentStatuses } from "@talos/engine/agent-status";
+import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
+import {
+  type Agent as AgentRow,
+  agentView,
+  archiveAgent,
+  createAgent,
+  editAgent,
+  getAgent,
   listAgents,
-  listCredentials,
-  listEndpoint,
   listFormerAgents,
-  listsAgentTo,
-  listTeamTemplates,
-  type MarketplaceOriginView,
-  type Membership,
-  marketplaceOriginForAgent,
-  marketplaceOriginForAgents,
-  moveAgentToGroup,
   NEW_AGENT_DEFAULTS,
-  NotFoundError,
-  newAgentBrainMachines,
   oldHandlesByAgent,
-  orgAiStatus,
-  orgRouting,
-  PROACTIVITY_LEVELS,
-  pauseDuplicateRoutines,
-  pickerEndpoint,
-  pickerModels,
-  proposeChannelMove,
-  publishAgentsChanged,
-  publishMachineAgentsChanged,
-  RONDA_SCHEDULES,
-  refreshModelLists,
-  removeAgentPhoto,
-  removeCredentialCopies,
   requireAgentManager,
-  requirePermission,
-  retryDougTeam,
-  reviewAgentMemory,
-  revokeCredential,
-  rightHandWidgetsReady,
-  routineTimezone,
-  SETUP_AGENTS_MAX,
-  saveBrand,
-  seesAgentDetails,
-  setAgentBrain,
+  unarchiveAgent,
+} from "@talos/engine/agents";
+import { orgAiStatus, orgRouting } from "@talos/engine/ai-status";
+import {
+  AGENT_PHOTO_LIMITS,
+  agentPhotoFile,
+  removeAgentPhoto,
   setAgentCallNotes,
   setAgentPhoto,
   setAgentVoice,
-  setCliSession,
-  setCliSessionDefaultFor,
+} from "@talos/engine/appearance";
+import {
+  agentRights,
+  audienceMailLoss,
+  audienceOf,
+  canTalkTo,
+  editorsOf,
+  listsAgentTo,
+  seesAgentDetails,
+  speakerOf,
+} from "@talos/engine/audience";
+import { agentBrainLines } from "@talos/engine/auto-model";
+import {
+  type AgentBrainSummary,
+  getAgentBrain,
+  newAgentBrainMachines,
+  setAgentBrain,
+} from "@talos/engine/brain-settings";
+import { decideCostlyProposal } from "@talos/engine/brakes";
+import { pauseDuplicateRoutines, reviewAgentMemory } from "@talos/engine/cli-session/cleanup";
+import { getCliSessionDefault, setCliSessionDefaultFor } from "@talos/engine/cli-session/default";
+import { undoInstructionsEdit } from "@talos/engine/cli-session/instructions";
+import {
+  applyLabPath,
+  getLabPath,
+  getLabPathSetting,
+  LAB_REFUSALS,
   setLabPath,
   setLabPathSetting,
-  setReportsTo,
-  setRonda,
-  simulateAgentBrain,
-  speakerOf,
-  summaryModelReady,
-  TEAM_TEMPLATES,
-  unarchiveAgent,
-  undoInstructionsEdit,
-  undoTeam,
-  updateAgentGroup,
+} from "@talos/engine/cli-session/lab-path";
+import { getCliSession, setCliSession } from "@talos/engine/cli-session/switch";
+import { GROUP_INSTRUCTIONS_MAX } from "@talos/engine/common-instructions";
+import { summaryModelReady } from "@talos/engine/context/summaries";
+import {
+  checkCredential,
+  createCredential,
+  deleteCredential,
+  listCredentials,
+  pickerModels,
+  refreshModelLists,
+  removeCredentialCopies,
+  revokeCredential,
+} from "@talos/engine/credentials";
+import { rightHandWidgetsReady } from "@talos/engine/dashboards/refresh-fire";
+import { BRAND_TONES, getBrand, saveBrand } from "@talos/engine/doug-team/brand";
+import { dougTemplateView, useDougTeam } from "@talos/engine/doug-team/create";
+import { DOUG_QGS, DOUG_TEMPLATE } from "@talos/engine/doug-team/index";
+import { BUSINESSES } from "@talos/engine/doug-team/picks";
+import {
+  DOUG_TEAM_TROUBLES,
+  dougTeamTextsLoaded,
+  dougTeamTrouble,
+  dougTextsState,
+  retryDougTeam,
+} from "@talos/engine/doug-team/texts";
+import {
+  allowsPrivateEndpoints,
+  checkEndpoint,
+  type EndpointNet,
+  endpointOrgsOf,
+  listEndpoint,
+  pickerEndpoint,
   updateEndpointModels,
-  usageQueue,
-  usageSummary,
-  useDougTeam,
-  useTeamTemplate,
-  ValidationError,
-} from "@dougbot/engine";
-import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
-import { learnedPlanModels } from "@dougbot/providers/plans";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/endpoints";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { publishAgentsChanged } from "@talos/engine/events";
+import { publishMachineAgentsChanged } from "@talos/engine/machines";
+import { marketplaceOriginForAgent, marketplaceOriginForAgents } from "@talos/engine/marketplace/origin";
+import type { MarketplaceOriginView } from "@talos/engine/marketplace/types";
+import { OAUTH_AI_PROVIDERS, pollAiOAuthDeviceFlow, startAiOAuthDeviceFlow } from "@talos/engine/oauth-ai";
+import { getMembership, type Membership, requirePermission } from "@talos/engine/organizations";
+import { setReportsTo } from "@talos/engine/reporting";
+import { getRonda, PROACTIVITY_LEVELS, RONDA_SCHEDULES, setRonda } from "@talos/engine/ronda";
+import { routineTimezone } from "@talos/engine/routines";
+import { closeSetup, confirmSetupStep } from "@talos/engine/setup-checklist";
+import { getTeam } from "@talos/engine/team";
+import { proposeChannelMove } from "@talos/engine/team-map";
+import { adjustTeamAgent, createTeam, denyTeam, undoTeam } from "@talos/engine/team-proposals";
+import { listTeamTemplates, TEAM_TEMPLATES, useTeamTemplate } from "@talos/engine/team-templates";
+import { CLI_ACCESS_LEVELS } from "@talos/engine/tools/run-policy";
+import { agentBudgetsThisMonth, budgetPercent, canViewCost, usageSummary } from "@talos/engine/usage";
+import { cancelUsageQueue, usageQueue } from "@talos/engine/usage-queue";
+import { isPersonalWorkspace } from "@talos/engine/workspace-mode";
+import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@talos/providers";
+import { learnedPlanModels } from "@talos/providers/plans";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
@@ -630,7 +619,7 @@ export function agentRoutes(deps: AppDeps) {
             defaultModel: z.string().openapi({ description: "What a new agent gets when no model is chosen: `auto`." }),
             planModels: z.record(z.string(), z.array(PlanModelOut)).openapi({
               description:
-                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@dougbot/providers/plans`.",
+                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@talos/providers/plans`.",
             }),
           }),
         ),
@@ -748,6 +737,92 @@ export function agentRoutes(deps: AppDeps) {
     },
   );
 
+  const OAuthProviderParam = z.enum(OAUTH_AI_PROVIDERS);
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/credentials/oauth/{provider}/start",
+      tags,
+      security,
+      summary: "Start OAuth Device Flow for ChatGPT or GitHub AI credentials (admins)",
+      request: {
+        params: OrgParams.extend({ provider: OAuthProviderParam }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            sessionId: z.string(),
+            provider: OAuthProviderParam,
+            userCode: z.string(),
+            verificationUri: z.string().url(),
+            expiresIn: z.number().int(),
+            interval: z.number().int(),
+          }),
+          "Device code issued",
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, provider } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const result = await startAiOAuthDeviceFlow(db, userId, orgId, provider, {
+        fetch: deps.extras?.http,
+        githubClientId: deps.config.GITHUB_CLIENT_ID,
+      });
+      return c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/credentials/oauth/{provider}/poll",
+      tags,
+      security,
+      summary: "Poll OAuth Device Flow and store the encrypted credential on completion (admins)",
+      request: {
+        params: OrgParams.extend({ provider: OAuthProviderParam }),
+        body: body(
+          z.object({
+            sessionId: z.string().min(1),
+            label: z.string().trim().min(1).max(80).optional(),
+            makeDefault: z.boolean().optional(),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            status: z.enum(["pending", "slow_down", "expired", "denied", "connected"]),
+            credential: Credential.optional(),
+            error: z.string().optional(),
+          }),
+          "Poll result",
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, provider } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const userId = c.get("user").id;
+      const result = await pollAiOAuthDeviceFlow(db, adapters.keyWrapper, userId, orgId, provider, input, {
+        fetch: deps.extras?.http,
+        githubClientId: deps.config.GITHUB_CLIENT_ID,
+      });
+      return c.json(
+        {
+          status: result.status,
+          ...(result.credential ? { credential: credentialOut(result.credential) } : {}),
+          ...(result.error ? { error: result.error } : {}),
+        },
+        200,
+      );
+    },
+  );
+
   app.openapi(
     createRoute({
       method: "post",
@@ -756,7 +831,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: "What a workspace's own endpoint lists (ADR 0146), before it is saved (admins)",
       description:
-        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On DougBot Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
+        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On TALOS Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
       request: {
         params: OrgParams,
         body: body(
@@ -1257,6 +1332,12 @@ export function agentRoutes(deps: AppDeps) {
               description:
                 "The Autonomia it starts with (ADR 0094, the last setup's). Default: low_risk_auto. Whoever may create it may set it: an admin, or its owner (without Manage agents, only your own agent).",
             }),
+            connectorLevels: z
+              .record(z.uuid(), z.enum(["none", "read", "write"]))
+              .optional()
+              .openapi({
+                description: "Replaces the default connection grants at creation. Requires Manage agents.",
+              }),
             setup: z
               .object({
                 role: z
@@ -2562,7 +2643,19 @@ export function agentRoutes(deps: AppDeps) {
       const actor = c.get("user").id;
       if (c.req.valid("query").purge) {
         const hub = deps.extras?.sandbox?.machines?.hub ?? null;
-        await deleteAgent({ db, pubsub: adapters.pubsub, hub, mail: adapters.mail }, actor, orgId, agentId);
+        await deleteAgent(
+          {
+            db,
+            pubsub: adapters.pubsub,
+            hub,
+            mail: adapters.mail,
+            agentWorkspacesDir: resolveAgentWorkspacesDir(deps.config),
+            agentWorkspaceLog: deps.log,
+          },
+          actor,
+          orgId,
+          agentId,
+        );
         return c.body(null, 204);
       }
       await archiveAgent(db, actor, orgId, agentId, adapters.pubsub);
@@ -2907,7 +3000,7 @@ export function agentRoutes(deps: AppDeps) {
             brain: BrainKind.optional(),
             model: z.string().max(80).nullable().optional().openapi({
               description:
-                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@dougbot/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
+                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@talos/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
             }),
             fallback: z.boolean().optional().openapi({
               deprecated: true,

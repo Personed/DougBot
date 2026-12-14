@@ -6,8 +6,8 @@ import {
   type CliInstall,
   type InstallableCli,
   parseExecutors,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";

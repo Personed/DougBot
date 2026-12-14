@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
+import { userTopic } from "@talos/adapters";
 import { answerTabCall, createPersonBrowserToolSource, setTabLink } from "../src";
 import type { Judge } from "../src/judge";
 import { type Fixture, setup } from "./fixtures";

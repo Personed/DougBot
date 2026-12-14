@@ -1,22 +1,19 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { listOrgApprovalRules, removeOrgApprovalRule } from "@talos/engine/approval-rules";
+import { DATA_CATALOG_LIMITS, listDataSources, setDataCatalogEntry } from "@talos/engine/data-catalog";
+import { getDataFoundation } from "@talos/engine/data-foundation";
+import { ForbiddenError } from "@talos/engine/errors";
 import {
   canAccessGovernance,
-  DATA_CATALOG_LIMITS,
-  ForbiddenError,
   GUARDRAIL_LIMITS,
-  getDataFoundation,
   getGovernanceOverview,
   getGuardrailsConfig,
-  listDataSources,
-  listOrgApprovalRules,
-  removeOrgApprovalRule,
-  requirePermission,
-  scanDlpText,
   setAgentPaused,
-  setDataCatalogEntry,
   setWorkspacePause,
   updateGuardrailPolicies,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/guardrails";
+import { scanDlpText } from "@talos/engine/guardrails-dlp";
+import { requirePermission } from "@talos/engine/organizations";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 import { ApprovalsLevel } from "./schemas";
 

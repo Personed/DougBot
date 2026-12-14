@@ -3,7 +3,7 @@
  * loaded. Skia's web build needs CanvasKit before any module that draws with it is evaluated, and the app's routes
  * are evaluated only when the root renders, so loading it first is enough. Then the phone's own chrome over the page
  * (the status bar and the home bar the mockups draw), so a screenshot compares with its mockup frame for frame. Only
- * with `DOUGBOT_HARNESS=1` on the web (metro.config.js); a build never reaches this file.
+ * with `TALOS_HARNESS=1` on the web (metro.config.js); a build never reaches this file.
  */
 import { LoadSkiaWeb } from "@shopify/react-native-skia/lib/module/web";
 // Resolved to expo-router's own file: the alias skips what is imported from harness/.

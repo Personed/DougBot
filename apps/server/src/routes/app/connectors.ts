@@ -1,48 +1,51 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
 import {
   abandonComposioOAuth,
-  acceptCustomSuggestion,
-  agentScopesFor,
-  appOAuthRedirect,
-  BUILTIN_SCOPES,
-  type ConnectorDeps,
-  completeOAuth,
   composioConnectorsOf,
   composioUsageOf,
-  connectionFor,
+  withComposio,
+} from "@talos/engine/connectors/composio";
+import {
+  type ConnectorDeps,
+  completeOAuth,
   connectionViewFor,
-  connectOverHttp,
   connectorGrantValidator,
-  connectorListing,
   createApiKeyConnection,
-  desktopOAuthRedirect,
-  desktopReturnPath,
   GITHUB_APP_AUTH,
-  isAgentesCloud,
-  isAppReturn,
-  isCustom,
-  isDesktopReturn,
-  isPasteReturn,
   listConnections,
-  listGitHubAppInstallations,
   moveConnectionToTeam,
-  NotFoundError,
-  pasteReturnPath,
   peekOAuthState,
-  personalAgents,
-  presetForServer,
   renameConnection,
   revokeAtProvider,
   revokeConnection,
-  setAgentScopes,
   startOAuth,
-  syncCustomTools,
+} from "@talos/engine/connectors/connections";
+import { acceptCustomSuggestion, isCustom, syncCustomTools } from "@talos/engine/connectors/custom";
+import { isInfraAdmin } from "@talos/engine/connectors/infra";
+import { connectorListing } from "@talos/engine/connectors/listing";
+import { connectOverHttp } from "@talos/engine/connectors/mcp";
+import {
+  appOAuthRedirect,
+  desktopOAuthRedirect,
+  desktopReturnPath,
+  isAppReturn,
+  isDesktopReturn,
+  isPasteReturn,
+  pasteReturnPath,
+} from "@talos/engine/connectors/oauth-return";
+import {
+  agentScopesFor,
+  connectionFor,
+  personalAgents,
   takeConnectionOffAgent,
-  uninstallInstallation,
-  ValidationError,
-  withComposio,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/connectors/personal";
+import { presetForServer } from "@talos/engine/connectors/presets";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { uninstallInstallation } from "@talos/engine/git/github-app";
+import { listGitHubAppInstallations } from "@talos/engine/git/github-app-installs";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { BUILTIN_SCOPES, setAgentScopes } from "@talos/engine/tools/scopes";
 import { sessionUser } from "../../auth";
 import { isExpectedError } from "../../http/errors";
 import { githubAccess } from "../github-app";
@@ -140,7 +143,7 @@ const CatalogEntry = z
       description: "Optional OAuth permission bundles enabled on this server (`google-workspace`).",
     }),
     soon: z.boolean().openapi({
-      description: "A one-click server whose vendor hasn't approved DougBot yet: listed, not connectable.",
+      description: "A one-click server whose vendor hasn't approved TALOS yet: listed, not connectable.",
     }),
     needsApp: z.boolean().optional().openapi({
       description:
@@ -193,6 +196,7 @@ export function connectorRoutes(deps: AppDeps) {
     // A sign-in's account is asked of the server before it's stored (two accounts are told apart by it).
     connect: withComposio(deps.extras?.mcpConnect ?? connectOverHttp, composio),
     composio,
+    ...(config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {}),
   };
 
   app.openapi(
@@ -201,21 +205,32 @@ export function connectorRoutes(deps: AppDeps) {
       path: "/connectors/catalog",
       tags,
       security,
-      summary:
-        "Connectors DougBot knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
+      summary: "Connectors TALOS knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
+      request: {
+        query: z.object({
+          orgId: z.uuid().optional().openapi({
+            description: "Workspace context: infrastructure control-plane connectors are listed only for its admins.",
+          }),
+        }),
+      },
       responses: {
         200: json(z.object({ connectors: z.array(CatalogEntry), builtinScopes: z.array(ScopeInfo) })),
         401: errors[401],
       },
     }),
-    (c) =>
-      c.json(
+    async (c) => {
+      const orgId = c.req.valid("query").orgId;
+      const includeInfra = orgId
+        ? await isInfraAdmin(db, c.get("user").id, orgId, config.TALOS_ADMIN_EMAIL || undefined)
+        : false;
+      return c.json(
         {
           connectors: connectorListing({
             oauthApps,
             mail: adapters.mail,
             composio,
             cloud: isAgentesCloud(config.PUBLIC_URL),
+            includeInfra,
           }),
           builtinScopes: Object.entries(BUILTIN_SCOPES).map(([id, s]) => ({
             id,
@@ -225,7 +240,8 @@ export function connectorRoutes(deps: AppDeps) {
           })),
         },
         200,
-      ),
+      );
+    },
   );
 
   app.openapi(
@@ -244,7 +260,10 @@ export function connectorRoutes(deps: AppDeps) {
       const userId = c.get("user").id;
       const { orgId } = c.req.valid("param");
       const others = c.req.valid("query").others === "1";
-      const rows = await listConnections(db, userId, orgId, { others });
+      const rows = await listConnections(db, userId, orgId, {
+        others,
+        ...(config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {}),
+      });
       const agents = await personalAgents(db, orgId, rows);
       return c.json({ connections: rows.map((r) => connectionViewFor(r, userId, agents, oauthApps)) }, 200);
     },
@@ -302,8 +321,9 @@ export function connectorRoutes(deps: AppDeps) {
       const { orgId, connectionId } = c.req.valid("param");
       const userId = c.get("user").id;
       const { label, personal } = c.req.valid("json");
-      let row = label === undefined ? null : await renameConnection(db, userId, orgId, connectionId, label);
-      if (personal === false) row = await moveConnectionToTeam(db, userId, orgId, connectionId);
+      const infra = config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {};
+      let row = label === undefined ? null : await renameConnection(db, userId, orgId, connectionId, label, infra);
+      if (personal === false) row = await moveConnectionToTeam(db, userId, orgId, connectionId, infra);
       if (!row) throw new ValidationError("Nothing to change: send a label, or personal: false");
       return c.json(connectionViewFor(row, userId, undefined, oauthApps), 200);
     },
@@ -325,8 +345,9 @@ export function connectorRoutes(deps: AppDeps) {
       const { orgId, connectionId } = c.req.valid("param");
       const userId = c.get("user").id;
       // Who may remove it, before anything is undone at GitHub.
-      await connectionFor(db, userId, orgId, connectionId, "remove");
-      const rows = await listConnections(db, userId, orgId, { others: true });
+      const infra = config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {};
+      await connectionFor(db, userId, orgId, connectionId, "remove", infra);
+      const rows = await listConnections(db, userId, orgId, { others: true, ...infra });
       const github = githubAccess(deps);
       const githubApp = github.app;
       if (githubApp && rows.find((r) => r.id === connectionId)?.authType === GITHUB_APP_AUTH) {
@@ -335,7 +356,7 @@ export function connectorRoutes(deps: AppDeps) {
         }
       }
       await revokeAtProvider(connectorDeps, orgId, connectionId).catch(() => false);
-      await revokeConnection(db, c.get("user").id, orgId, connectionId, composio);
+      await revokeConnection(db, c.get("user").id, orgId, connectionId, composio, infra);
       return c.body(null, 204);
     },
   );
@@ -354,7 +375,14 @@ export function connectorRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, connectionId, agentId } = c.req.valid("param");
-      await takeConnectionOffAgent(db, c.get("user").id, orgId, connectionId, agentId);
+      await takeConnectionOffAgent(
+        db,
+        c.get("user").id,
+        orgId,
+        connectionId,
+        agentId,
+        config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {},
+      );
       return c.body(null, 204);
     },
   );
@@ -572,7 +600,8 @@ export function connectorRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
-      return c.json({ scopes: await agentScopesFor(db, c.get("user").id, orgId, agentId) }, 200);
+      const infra = config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {};
+      return c.json({ scopes: await agentScopesFor(db, c.get("user").id, orgId, agentId, infra) }, 200);
     },
   );
 
@@ -589,8 +618,17 @@ export function connectorRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
-      await setAgentScopes(db, c.get("user").id, orgId, agentId, c.req.valid("json").scopes, connectorGrantValidator);
-      return c.json({ scopes: await agentScopesFor(db, c.get("user").id, orgId, agentId) }, 200);
+      const infra = config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {};
+      await setAgentScopes(
+        db,
+        c.get("user").id,
+        orgId,
+        agentId,
+        c.req.valid("json").scopes,
+        connectorGrantValidator,
+        infra,
+      );
+      return c.json({ scopes: await agentScopesFor(db, c.get("user").id, orgId, agentId, infra) }, 200);
     },
   );
 

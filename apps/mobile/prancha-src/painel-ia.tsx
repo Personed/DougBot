@@ -8,8 +8,8 @@ import type {
   Model,
   OrgSummary,
   PlanUsage,
-} from "@dougbot/client";
-import { ApiProvider } from "@dougbot/client";
+} from "@talos/client";
+import { ApiProvider } from "@talos/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, useState } from "react";

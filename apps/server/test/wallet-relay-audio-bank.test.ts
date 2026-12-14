@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { setWalletRelayBlocked } from "@dougbot/engine";
+import { WalletRelayError } from "@talos/adapters";
+import { schema } from "@talos/db";
+import { setWalletRelayBlocked } from "@talos/engine";
 import {
   AUDIO_BANK_SIGNED_URL_TTL_SEC,
   WALLET_RELAY_AUDIO_BANK_DAILY,

@@ -1,5 +1,5 @@
-import { installLiquidGlass, sight } from "@dougbot/ui/boot";
-import { installHoverPill } from "@dougbot/ui/motion/hover-pill";
+import { installLiquidGlass, sight } from "@talos/ui/boot";
+import { installHoverPill } from "@talos/ui/motion/hover-pill";
 import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { i18n as I18n } from "i18next";

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, MACHINE_PROTOCOL_VERSION, noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import { createFakeWhatsAppGateway, MACHINE_PROTOCOL_VERSION, noPlatformCredentials } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { ProviderError } from "@talos/providers";
 import {
   answerWhatsAppChat,
   apiFailureKey,
@@ -603,7 +603,7 @@ describe("per-agent multi-LLM fallback chain", () => {
       sleep: async () => {},
     };
     const wa = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Support" });
-    const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+    const secret = gateway.last("connect")?.token as string;
     await handleWhatsAppEvent(deps, secret, {
       event: "Connected",
       data: { status: "open", jid: "5511999991111@s.whatsapp.net", pushName: "Bot" },

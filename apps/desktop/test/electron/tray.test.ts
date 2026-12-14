@@ -21,7 +21,7 @@ interface RecordedCall {
 const dirs: string[] = [];
 
 function setupFakeTray(platform: NodeJS.Platform) {
-  const dir = mkdtempSync(join(tmpdir(), "dougbot-tray-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "talos-tray-test-"));
   dirs.push(dir);
   const trayDir = join(dir, "icons", "tray");
   mkdirSync(trayDir, { recursive: true });

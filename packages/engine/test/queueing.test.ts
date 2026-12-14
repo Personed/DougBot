@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { eq, schema, sql } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import { drainOutbox, executeRun, getMessage, listMessages, openDm, postPersonMessage, type ToolSource } from "../src";
 import { waitForBurst } from "../src/burst";
 import { type Fixture, setup } from "./fixtures";

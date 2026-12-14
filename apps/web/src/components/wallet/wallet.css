@@ -5,19 +5,19 @@
  */
 :root,
 [data-theme="dark"] {
-  --wallet-tone-1: #c5ff52;
+  --wallet-tone-1: #f59e0b;
   --wallet-tone-2: #d7dbe0;
-  --wallet-tone-3: #84e407;
+  --wallet-tone-3: #b45309;
   --wallet-tone-4: #9aa1a9;
-  --wallet-tone-5: #5f8f1f;
+  --wallet-tone-5: #92400e;
   --wallet-tone-6: #6b7178;
 }
 [data-theme="light"] {
-  --wallet-tone-1: #5fa800;
+  --wallet-tone-1: #a88100;
   --wallet-tone-2: #8a9098;
-  --wallet-tone-3: #367300;
+  --wallet-tone-3: #736300;
   --wallet-tone-4: #b9bec4;
-  --wallet-tone-5: #9cd23c;
+  --wallet-tone-5: #d2a43c;
   --wallet-tone-6: #5c6168;
 }
 

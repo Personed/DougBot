@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { type Database, eq, like, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { type Database, eq, like, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import { desktopChallenge } from "../src/desktop-sign-in";
 import {
   type GoogleClaims,
@@ -14,12 +14,12 @@ import {
 import { browser, createTestServer, type TestServer } from "./harness";
 
 /**
- * Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
+ * Google sign-in through TALOS's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
  * return, the ticket traded once) and a server signing in through it under its own sign-up rules.
  */
 
 const CLIENT_ID = "relay-client.apps.googleusercontent.com";
-const BROKER = "https://dougbot.app";
+const BROKER = "https://talos.app";
 const SERVER = "https://acme.example";
 const RETURN = `${SERVER}${RELAY_CALLBACK_PATH}`;
 const key = () => randomBytes(32).toString("base64url");
@@ -94,7 +94,14 @@ const redeem = (app: Broker, body: Record<string, unknown>, origin = SERVER) =>
     body: JSON.stringify(body),
   });
 
-describe("the relay on DougBot's site", () => {
+/** Seeding an account directly: `internalAdapter.createUser` intentionally goes through the sign-up hook. */
+async function seedUser(t: TestServer, email: string, emailVerified = false) {
+  const id = key();
+  await t.db.insert(schema.users).values({ id, name: "Ana", email, emailVerified });
+  return { id, email };
+}
+
+describe("the relay on TALOS's site", () => {
   let db: Database;
   let close: () => Promise<void>;
   beforeEach(async () => {
@@ -300,11 +307,7 @@ describe("a server signing in through the relay", () => {
 
   test("the account with that confirmed address signs in, and Google is linked to it", async () => {
     const { app } = await serverWithRelay();
-    const { internalAdapter } = await t.auth.$context;
-    const ana = await internalAdapter.createUser(
-      { name: "Ana", email: "ana@acme.test", emailVerified: true },
-      { method: "email-password" },
-    );
+    const ana = await seedUser(t, "ana@acme.test", true);
     const { location, web } = await continueWithGoogle(app, "/org/start?tab=1");
     expect(location).toBe("/org/start?tab=1");
     expect((await session(web))?.user?.email).toBe("ana@acme.test");
@@ -318,15 +321,14 @@ describe("a server signing in through the relay", () => {
 
   test("an account whose own address isn't confirmed isn't joined", async () => {
     const { app } = await serverWithRelay();
-    const { internalAdapter } = await t.auth.$context;
-    await internalAdapter.createUser({ name: "Ana", email: "ana@acme.test" }, { method: "email-password" });
+    await seedUser(t, "ana@acme.test");
     const { location, web } = await continueWithGoogle(app);
     expect(location).toBe(`${SERVER}/login?error=account_not_linked&email=ana%40acme.test`);
     expect(await session(web)).toBeNull();
   });
 
   test("the first account on an open server is made, as with Google's own sign-in", async () => {
-    const { app } = await serverWithRelay();
+    const { app } = await serverWithRelay({ ALLOW_SIGNUP: "true" });
     const { location, web } = await continueWithGoogle(app);
     expect(location).toBe("/org/start");
     expect((await session(web))?.user?.email).toBe("ana@acme.test");
@@ -336,11 +338,7 @@ describe("a server signing in through the relay", () => {
 
   test("an invite-only server refuses a new address with the same screen", async () => {
     const { app } = await serverWithRelay({}, (nonce) => claimsFor("bia@acme.test", nonce));
-    const { internalAdapter } = await t.auth.$context;
-    await internalAdapter.createUser(
-      { name: "Ana", email: "ana@acme.test", emailVerified: true },
-      { method: "email-password" },
-    );
+    await seedUser(t, "ana@acme.test", true);
     const { location, web } = await continueWithGoogle(app);
     expect(location).toBe(`${SERVER}/login?error=SIGNUP_CLOSED`);
     expect(await session(web)).toBeNull();
@@ -388,7 +386,7 @@ describe("the phone app signing in through the relay", () => {
     await current?.close();
   });
 
-  const APP = "dougbot:///";
+  const APP = "talos:///";
   const PHONE = { origin: null, headers: { "x-agentes-client": "mobile" } };
 
   async function phoneServer(who?: (nonce: string) => GoogleClaims | null) {
@@ -433,6 +431,7 @@ describe("the phone app signing in through the relay", () => {
 
   test("the browser goes back to the app with a code, and keeps no session", async () => {
     const app = await phoneServer();
+    await seedUser(t, "ana@acme.test", true);
     const { verifier, challenge } = pair();
     const { link, web, cookies } = await onPhone(app, challenge);
     expect(`${link.protocol}//${link.pathname}`).toBe(APP);
@@ -458,11 +457,7 @@ describe("the phone app signing in through the relay", () => {
 
   test("a refusal goes back to the app too, which says why", async () => {
     const app = await phoneServer((nonce) => claimsFor("bia@acme.test", nonce));
-    const { internalAdapter } = await t.auth.$context;
-    await internalAdapter.createUser(
-      { name: "Ana", email: "ana@acme.test", emailVerified: true },
-      { method: "email-password" },
-    );
+    await seedUser(t, "ana@acme.test", true);
     const { verifier, challenge } = pair();
     const { link } = await onPhone(app, challenge);
     expect(`${link.protocol}//${link.pathname}`).toBe(APP);
@@ -474,6 +469,7 @@ describe("the phone app signing in through the relay", () => {
 
   test("a link into the app needs the app's challenge, and a web address never takes one", async () => {
     const app = await phoneServer();
+    await seedUser(t, "ana@acme.test", true);
     // No challenge: the app link is no way back, the sign-in lands on the site's start.
     const web = browser(t);
     const start = await web(`/api/auth/google-relay/start?${new URLSearchParams({ redirect: APP })}`);

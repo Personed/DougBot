@@ -38,7 +38,7 @@ export const googleMeetDriver: MeetingPlatformDriver = {
     })()`);
     await Bun.sleep(800);
 
-    // Mute microphone always; mute camera unless static DougBot logo virtual camera is enabled
+    // Mute microphone always; mute camera unless static TALOS logo virtual camera is enabled
     await browser.eval(`(() => {
       const keepCam = ${JSON.stringify(input.useLogoCamera)};
       for (const b of document.querySelectorAll("[role=button][data-is-muted='false'], button[data-is-muted='false']")) {

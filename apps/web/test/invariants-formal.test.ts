@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { Agent, ApiClient, FormerAgent, Me, Member, OrgRoles } from "@dougbot/client";
-import { keys } from "@dougbot/client";
-import { allAgentsQuery, formerAgentsQuery, membersQuery, rolesQuery } from "@dougbot/client/core-queries";
-import { parseMarkdown } from "@dougbot/client/lib/markdown";
-import { ptBR } from "@dougbot/i18n/pt-BR";
-import { createBotBudget } from "@dougbot/ui/brand/bot-budget";
-import { tamanhoInicial } from "@dougbot/ui/brand/dougbot-avatares";
-import { array, exhaust, forAll, int, map, oneOf, pick, product, record, tuple } from "@dougbot/ui/testing/property";
+import type { Agent, ApiClient, FormerAgent, Me, Member, OrgRoles } from "@talos/client";
+import { keys } from "@talos/client";
+import { allAgentsQuery, formerAgentsQuery, membersQuery, rolesQuery } from "@talos/client/core-queries";
+import { parseMarkdown } from "@talos/client/lib/markdown";
+import { ptBR } from "@talos/i18n/pt-BR";
+import { createBotBudget } from "@talos/ui/brand/bot-budget";
+import { tamanhoInicial } from "@talos/ui/brand/talos-avatares";
+import { array, exhaust, forAll, int, map, oneOf, pick, product, record, tuple } from "@talos/ui/testing/property";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup } from "@testing-library/react";
 import type { TFunction } from "i18next";

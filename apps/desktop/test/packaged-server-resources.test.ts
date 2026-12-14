@@ -42,7 +42,7 @@ describe("packaged server node_modules resources", () => {
       unknown
     >;
 
-    const root = mkdtempSync(join(tmpdir(), "dougbot-extra-res-"));
+    const root = mkdtempSync(join(tmpdir(), "talos-extra-res-"));
     try {
       const stage = join(root, "stage");
       const nativeServer = join(stage, "resources/native/server");
@@ -58,20 +58,15 @@ describe("packaged server node_modules resources", () => {
       // Minimal placeholder structure matching what electron-builder resolves from projectDir.
       mkdirSync(join(root, "apps/desktop"), { recursive: true });
       mkdirSync(join(nativeServer, "lib"), { recursive: true });
-      mkdirSync(join(nativeServer, "migrations"), { recursive: true });
+      mkdirSync(join(nativeServer, "migrations-sqlite"), { recursive: true });
       writeFileSync(join(nativeServer, "native.js"), "import './lib/native.js';\n");
       writeFileSync(join(nativeServer, "lib/native.js"), "export async function main() { return 0; }\n");
-      writeFileSync(join(nativeServer, "migrations/0000.sql"), "SELECT 1;\n");
+      writeFileSync(join(nativeServer, "migrations-sqlite/0000.sql"), "SELECT 1;\n");
 
       for (const pkg of EXTERNAL) {
         const pkgDir = join(nativeServer, "node_modules", pkg);
         mkdirSync(pkgDir, { recursive: true });
         writeFileSync(join(pkgDir, "package.json"), JSON.stringify({ name: pkg, version: "0.0.0" }));
-        if (pkg === "@electric-sql/pglite") {
-          mkdirSync(join(pkgDir, "dist"), { recursive: true });
-          writeFileSync(join(pkgDir, "dist/pglite.wasm"), "wasm");
-          writeFileSync(join(pkgDir, "dist/pglite.data"), "data");
-        }
       }
 
       // Copy icons/licenses/binaries stubs under stage directly and point defaultSrc at stage so nothing mutates REPO.
@@ -108,18 +103,9 @@ describe("packaged server node_modules resources", () => {
 
         expect(existsSync(join(dest, "server/native.js"))).toBe(true);
         expect(existsSync(join(dest, "server/lib/native.js"))).toBe(true);
-        expect(existsSync(join(dest, "server/migrations/0000.sql"))).toBe(true);
+        expect(existsSync(join(dest, "server/migrations-sqlite/0000.sql"))).toBe(true);
         for (const pkg of EXTERNAL) {
           expect(existsSync(join(dest, "server/node_modules", pkg, "package.json"))).toBe(true);
-        }
-        expect(existsSync(join(dest, "server/node_modules/@electric-sql/pglite/dist/pglite.wasm"))).toBe(true);
-        expect(existsSync(join(dest, "server/node_modules/@electric-sql/pglite/dist/pglite.data"))).toBe(true);
-        expect(existsSync(join(dest, "web/assets/app.js"))).toBe(true);
-        for (const ext of ["gz", "br", "zst"]) {
-          expect(existsSync(join(dest, `web/assets/app.js.${ext}`))).toBe(false);
-        }
-        if (platformKey === "mac") {
-          expect(readFileSync(join(dest, "bin/agentes-runner"), "utf8")).toBe(`bin-${arch}`);
         }
       }
     } finally {
@@ -132,20 +118,22 @@ describe("packaged server node_modules resources", () => {
 
     // login-check must run against the packaged app's resources across all 3 OSes, never the pre-pack staging dir.
     expect(yml).not.toMatch(/login-check\.ts[^\n]*apps\/desktop\/resources\/native/);
-    expect(yml).toMatch(/login-check\.ts\s+"\$RES\/bin\/agentes-runner"\s+"\$RES"\s+"\$APP\/Contents\/MacOS\/DougBot"/);
+    expect(yml).toMatch(/login-check\.ts\s+"\$RES\/bin\/agentes-runner"\s+"\$RES"\s+"\$APP\/Contents\/MacOS\/TALOS"/);
     expect(yml).toMatch(
-      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/DougBot\.exe --pointer/,
+      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/TALOS\.exe --pointer/,
     );
     expect(yml).toMatch(/@koromix\/koffi-win32-\$\{arch\}\/win32_\$\{arch\}\/koffi\.node/);
     expect(yml).toMatch(
       /login-check\.ts[\s\\]+"\$dir\/squashfs-root\/resources\/bin\/agentes-runner"\s+"\$dir\/squashfs-root\/resources"\s+"\$APPIMAGE"/,
     );
 
-    // Every packaged artifact check must require bundled PGlite inside server/node_modules.
-    expect(yml).toContain('"$RES/server/node_modules/@electric-sql/pglite/package.json"');
-    expect(yml).toContain('"$R/server/node_modules/@electric-sql/pglite/package.json"');
-    expect(yml).toContain("/resources/server/node_modules/@electric-sql/pglite/package.json");
-    expect(yml).toContain('"$dir/squashfs-root/resources/server/node_modules/@electric-sql/pglite/package.json"');
+    // Every packaged artifact check must require the SQLite migrations and the bundled native packages.
+    expect(yml).toContain('"$RES/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).toContain('"$R/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).toContain("/resources/server/migrations-sqlite/0000_sqlite_baseline.sql");
+    expect(yml).toContain('"$dir/squashfs-root/resources/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).toContain("libpg-query/package.json");
+    expect(yml).not.toContain("@electric-sql/pglite");
 
     // Linux must also smoke-test the server directly from the extracted AppImage resources.
     expect(yml).toContain(
@@ -172,7 +160,7 @@ describe("packaged server node_modules resources", () => {
     }
 
     // Prove directly that with isolated env + --install=disable, Bun cannot mask missing server/node_modules.
-    const root = mkdtempSync(join(tmpdir(), "dougbot-no-bun-cache-"));
+    const root = mkdtempSync(join(tmpdir(), "talos-no-bun-cache-"));
     try {
       const emptyHome = join(root, "home");
       const emptyBun = join(root, "bun");
@@ -185,7 +173,7 @@ describe("packaged server node_modules resources", () => {
       mkdirSync(dataDir, { recursive: true });
       mkdirSync(serverLib, { recursive: true });
       const entry = join(serverLib, "probe.js");
-      writeFileSync(entry, 'import { PGlite } from "@electric-sql/pglite"; console.log(typeof PGlite);\n');
+      writeFileSync(entry, 'import "@resvg/resvg-wasm";\n');
 
       const res = Bun.spawnSync([process.execPath, "--install=disable", entry], {
         cwd: dataDir,

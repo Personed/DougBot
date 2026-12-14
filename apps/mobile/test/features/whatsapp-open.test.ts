@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { WhatsAppAccount } from "@dougbot/client";
+import type { WhatsAppAccount } from "@talos/client";
 import { accountsInOrder, onlyAccount, showPhone, whatsappShown } from "@/features/whatsapp/rules";
 import { badWorkletCalls, forwardCaptures, resolveImport } from "../worklet-calls";
 
@@ -22,7 +22,7 @@ import { badWorkletCalls, forwardCaptures, resolveImport } from "../worklet-call
 const mobile = resolve(import.meta.dir, "../..");
 const routes = join(mobile, "app/(app)/whatsapp");
 
-/** Every local file a route reaches through its imports (`@/…`, relative, `@dougbot/*` source). */
+/** Every local file a route reaches through its imports (`@/…`, relative, `@talos/*` source). */
 function reach(entries: string[]): Set<string> {
   const seen = new Set<string>();
   const queue = [...entries];

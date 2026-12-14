@@ -1,6 +1,6 @@
-import type { OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { channelMembersQuery, useApi, useChannels, useCreateRole, useDeleteRole, useUpdateRole } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
+import type { OrgRole, OrgRoles, Person } from "@talos/client";
+import { channelMembersQuery, useApi, useChannels, useCreateRole, useDeleteRole, useUpdateRole } from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
 import {
   deleteLeavers,
   holdsAll,
@@ -10,7 +10,7 @@ import {
   ROLES_MAX,
   roleName,
   sortRoles,
-} from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/roles";
 import {
   type AgentColor,
   Alert,
@@ -29,7 +29,7 @@ import {
   Select,
   SettingRow,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueries } from "@tanstack/react-query";
 import { type CSSProperties, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

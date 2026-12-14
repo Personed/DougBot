@@ -8,7 +8,7 @@ A workspace's administrators need one place to answer "what may our agents do, a
 
 There is also no kill switch of the workspace's own. The standing (`standing.ts`) pauses or suspends a workspace, but it belongs to the operator and the billing service: a workspace's people must never be able to lift it, and it is too blunt for "stop the routines tonight".
 
-DougBot runs on PostgreSQL alone, keeps instance-specific columns out of the numbered migrations, and never shows a person what their permissions hide (someone else's own connection, a private agent).
+TALOS runs on PostgreSQL alone, keeps instance-specific columns out of the numbered migrations, and never shows a person what their permissions hide (someone else's own connection, a private agent).
 
 ## Decision
 

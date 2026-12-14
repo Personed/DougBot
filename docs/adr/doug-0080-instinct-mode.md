@@ -4,7 +4,7 @@ Status: accepted, 2026-11-27. This instance's own.
 
 ## Context
 
-People compare DougBot with assistants that "just do it": asked for a 30-second radio spot, one made the voice with its
+People compare TALOS with assistants that "just do it": asked for a 30-second radio spot, one made the voice with its
 own AI voice, found free music, measured the length, sent two versions to listen to and said plainly "I didn't listen
 to it, I only measured it". It never asked for a tool, a connection or leave. Our agents often end a turn on "want me
 to…?", "posso seguir?", "planilha ou CSV?", or on asking the person to connect an app or download a file for them,

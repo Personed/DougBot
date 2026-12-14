@@ -18,7 +18,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { createAnthropicProvider } from "@dougbot/providers";
+import { createAnthropicProvider } from "@talos/providers";
 import { AGENT_CONDUCT_POLICY, createWebToolSource, type ToolContext, turnMeans } from "../src";
 import { fakeWebFetch, type WebFixture } from "./behavior-fakes";
 import { type BehaviorCase, runCase } from "./behavior-run";

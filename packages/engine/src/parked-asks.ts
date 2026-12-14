@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@talos/db";
 import { announceAgentStatus } from "./agent-status";
 import { getAgentCached } from "./agents";
 import { inMission } from "./auto-model";
@@ -150,7 +150,7 @@ async function checkedElsewhere(db: Executor, runId: string, jobId: string | und
       or (${resumes}::boolean and exists (select 1 from ${outbox} o where o.status = 'pending'
         and o.next_attempt_at <= now() and o.kind = 'agent_run.execute' and o.payload->>'runId' = ${runId}))) as busy`),
   );
-  return row?.busy === true;
+  return row?.busy === true || (row?.busy as unknown) === 1 || (row?.busy as unknown) === "t";
 }
 
 const transcriptOf = (run: Pick<AgentRun, "transcript">) => (run.transcript ?? {}) as Partial<Transcript>;
@@ -354,7 +354,7 @@ async function closeAside(deps: ParkedDeps, run: AgentRun, r: Release): Promise<
     askers: [...new Set(asks.map((a) => a.name ?? "Someone"))],
     who: r.closed.who?.name ?? null,
   };
-  const { appendUserText } = await import("./executor");
+  const { appendUserText } = await import("./run-transcript");
   const carried = {
     system: t.system,
     messages: structuredClone(t.messages ?? []),

@@ -1,5 +1,5 @@
-import { useAddVoiceReviewNote, useDecideVideoReview, type VideoReview, voiceFailure } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useAddVoiceReviewNote, useDecideVideoReview, type VideoReview, voiceFailure } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from "react-native";

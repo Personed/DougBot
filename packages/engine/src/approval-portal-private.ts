@@ -1,4 +1,4 @@
-import { type ApprovalPortal, ApprovalPortalError, type PortalCard, type PortalList } from "@dougbot/adapters";
+import { type ApprovalPortal, ApprovalPortalError, type PortalCard, type PortalList } from "@talos/adapters";
 
 /**
  * The portal as someone who isn't an administrator sees it (ADR 9001 §21): a client's finance (its lists of what is

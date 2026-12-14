@@ -134,7 +134,7 @@ struct DougTalkControl: ControlWidget {
         ControlFace(agent: configuration.agent, title: "talk.title", symbol: "waveform")
       }
     }
-    .displayName(LocalizedStringResource("control.talk", defaultValue: "Talk to DougBot", table: "DougTalk"))
+    .displayName(LocalizedStringResource("control.talk", defaultValue: "Talk to TALOS", table: "DougTalk"))
     .description(LocalizedStringResource("talk.description", defaultValue: "Opens the conversation with the agent already listening.", table: "DougTalk"))
   }
 }
@@ -147,7 +147,7 @@ struct DougDictateControl: ControlWidget {
         ControlFace(agent: configuration.agent, title: "dictate.title", symbol: "mic.fill")
       }
     }
-    .displayName(LocalizedStringResource("control.dictate", defaultValue: "Dictate to DougBot", table: "DougTalk"))
+    .displayName(LocalizedStringResource("control.dictate", defaultValue: "Dictate to TALOS", table: "DougTalk"))
     .description(LocalizedStringResource("control.dictateDescription", defaultValue: "Starts a voice message to your agent. Press again to send it.", table: "DougTalk"))
   }
 }

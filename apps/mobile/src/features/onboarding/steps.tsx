@@ -1,8 +1,8 @@
-import type { Agent, TeamTemplate } from "@dougbot/client";
-import { useApplyTeamTemplate, useRoutines } from "@dougbot/client";
-import { planHoldPhoneLine } from "@dougbot/client/lib/no-ai";
-import { type CompanyAnswers, firstJob } from "@dougbot/client/lib/onboarding";
-import { BUSINESS_TYPES, teamFailureText } from "@dougbot/client/lib/team-plan";
+import type { Agent, TeamTemplate } from "@talos/client";
+import { useApplyTeamTemplate, useRoutines } from "@talos/client";
+import { planHoldPhoneLine } from "@talos/client/lib/no-ai";
+import { type CompanyAnswers, firstJob } from "@talos/client/lib/onboarding";
+import { BUSINESS_TYPES, teamFailureText } from "@talos/client/lib/team-plan";
 import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

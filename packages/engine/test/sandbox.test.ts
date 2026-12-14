@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@dougbot/adapters";
-import { ASK_AGAIN, approvalMessage, DELETE_BRANCHES_POINTER, SECRET_MESSAGE } from "@dougbot/adapters/command-policy";
-import { eq, schema } from "@dougbot/db";
+import { type EphemeralSandboxes, FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@talos/adapters";
+import { ASK_AGAIN, approvalMessage, DELETE_BRANCHES_POINTER, SECRET_MESSAGE } from "@talos/adapters/command-policy";
+import { eq, schema } from "@talos/db";
 import {
+  addChannelMember,
   createAgent,
+  createCredential,
   createOrganization,
   decideApprovals,
   drainOutbox,
@@ -25,6 +27,7 @@ import {
   toolAccess,
   updateSandboxSettings,
   vaultUpdateText,
+  withSandbox,
 } from "../src";
 import { addMember, addUser, type Fixture, setup } from "./fixtures";
 import { connectedComputer } from "./machine-fixtures";
@@ -164,6 +167,258 @@ describe("limits", () => {
     expect(killed.content).toEndWith(`\n${KILLED_NOTE}`);
     const stopped = await call(ctx, "run_code", { language: "python", code: "import time; time.sleep(60)" });
     expect(stopped.content).not.toContain(KILLED_NOTE);
+  });
+
+  test("execute_bash is the short workspace shell: bash, 15 seconds and a memory ceiling", async () => {
+    f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
+    const { runner } = await connectedComputer(f, {
+      exec: () => ({ exitCode: 0, stdout: "ok", stderr: "" }),
+    });
+    const out = await call(await runCtx(), "execute_bash", { command: "echo ok" });
+    expect(out.isError).toBeFalsy();
+    expect(out.content).toStartWith("run_code bash: exit code 0");
+    const execReq = runner.sent.find((frame) => frame.type === "request" && frame.op === "exec");
+    expect(execReq).toMatchObject({ timeoutSeconds: 15 });
+    const script = [...runner.files.entries()].find(([path]) => path.startsWith(".agentes/run-"));
+    expect(script).toBeTruthy();
+    const source = new TextDecoder().decode(script?.[1]);
+    expect(source).toStartWith("ulimit -v 262144");
+    expect(source).toContain("echo ok");
+  });
+
+  test("an agent without a computer gets execute_bash through a fresh ephemeral sandbox, which is closed", async () => {
+    const events: string[] = [];
+    const ephemeral: EphemeralSandboxes = {
+      async open({ orgId, agentId }) {
+        events.push(`open:${orgId}:${agentId}`);
+        return {
+          id: "sandbox-1",
+          sandboxId: "sandbox-1",
+          async close() {
+            events.push("close");
+          },
+          async exec(_id, request) {
+            events.push(`exec:${request.timeoutSeconds}`);
+            return { exitCode: 0, stdout: "ephemeral ok", stderr: "", timedOut: false };
+          },
+          async writeFile(_id, path) {
+            events.push(`write:${path}`);
+          },
+          async readFile() {
+            return null;
+          },
+          async listFiles() {
+            return [];
+          },
+          async pushFile() {
+            throw new Error("not available");
+          },
+          async pullFile() {
+            throw new Error("not available");
+          },
+          async pullRefusal() {
+            return "not available";
+          },
+          async secret() {
+            throw new Error("not available");
+          },
+        };
+      },
+    };
+    f = await setup({ ephemeral, ephemeralTimeoutSeconds: 120, reply: () => ({ chunks: ["ok"] }) });
+    expect((await f.tools?.list(await runCtx()))?.map((tool) => tool.name)).not.toContain("execute_bash");
+    await grantScopes(f.db, f.org.id, f.agent.id, SANDBOX);
+    const ctx = await runCtx();
+    const offered = await f.tools?.list(ctx);
+    const names = offered?.map((tool) => tool.name) ?? [];
+    expect(names).toEqual(expect.arrayContaining(["run_code", "execute_bash", "computer_status"]));
+    expect(names).not.toEqual(
+      expect.arrayContaining(["write_file", "read_file", "list_files", "export_file", "upload_file", "import_file"]),
+    );
+    const executeBash = offered?.find((tool) => tool.name === "execute_bash");
+    expect(executeBash?.description).toContain("Each call starts a fresh environment.");
+    expect(executeBash?.description).toContain("Files don't persist between calls.");
+    expect(executeBash?.description).toContain("Save results to Drive with `create_artifact`.");
+    expect(executeBash?.description).not.toContain("read_file/write_file");
+    const result = await call(ctx, "execute_bash", { command: "echo ephemeral" });
+    expect(result).toMatchObject({ isError: false, content: expect.stringContaining("ephemeral ok") });
+    const [audit] = await f.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "sandbox.exec"));
+    expect(audit).toMatchObject({
+      orgId: f.org.id,
+      targetId: f.agent.id,
+    });
+    expect(audit?.details).toMatchObject({
+      command: expect.stringContaining("echo ephemeral"),
+      sandboxId: "sandbox-1",
+      exitCode: 0,
+    });
+    expect(events).toEqual([
+      `open:${f.org.id}:${f.agent.id}`,
+      expect.stringMatching(/^write:\.agentes\/run-/),
+      "exec:15",
+      "close",
+    ]);
+  });
+
+  test("strict ephemeral mode never runs tenant B code on tenant A's connected computer", async () => {
+    const events: string[] = [];
+    const opens: Array<{ orgId: string; agentId: string }> = [];
+    const ephemeral: EphemeralSandboxes = {
+      async open(input) {
+        events.push("open");
+        opens.push({ orgId: input.orgId, agentId: input.agentId });
+        return {
+          id: "sandbox-exclusive",
+          sandboxId: "sandbox-exclusive",
+          async close() {
+            events.push("close");
+          },
+          async exec() {
+            events.push("exec");
+            return { exitCode: 0, stdout: "remote only", stderr: "", timedOut: false };
+          },
+          async writeFile() {},
+          async readFile() {
+            return null;
+          },
+          async listFiles() {
+            return [];
+          },
+          async pushFile() {
+            throw new Error("not available");
+          },
+          async pullFile() {
+            throw new Error("not available");
+          },
+          async pullRefusal() {
+            return "not available";
+          },
+          async secret() {
+            throw new Error("not available");
+          },
+        };
+      },
+    };
+    f = await setup({ machines: true, ephemeral, ephemeralExclusive: true, reply: () => ({ chunks: ["ok"] }) });
+    // The only connected computer belongs to tenant A.
+    const { runner } = await connectedComputer(f);
+
+    const ownerB = await addUser(f.db, "bia");
+    const tenantB = await createOrganization(f.db, ownerB.id, { name: "Tenant B", context: "Separate tenant." });
+    const credentialB = await createCredential(f.db, f.keyWrapper, ownerB.id, tenantB.organization.id, {
+      provider: "anthropic",
+      label: "main",
+      apiKey: "sk-ant-tenant-b-key",
+    });
+    const agentB = await createAgent(
+      f.db,
+      ownerB.id,
+      tenantB.organization.id,
+      {
+        name: "Dev B",
+        handle: "dev",
+        role: "Developer",
+        instructions: "Answer briefly.",
+        credentialId: credentialB.id,
+      },
+      { model: "claude-sonnet-5-5" },
+    );
+    await addChannelMember(f.db, ownerB.id, tenantB.organization.id, tenantB.general.id, { agentId: agentB.id });
+    await grantScopes(f.db, tenantB.organization.id, agentB.id, SANDBOX);
+    const msg = await postPersonMessage(
+      { db: f.db, pubsub: f.pubsub },
+      ownerB.id,
+      tenantB.organization.id,
+      tenantB.general.id,
+      { body: "@dev oi" },
+    );
+    await drainOutbox(f.db, f.handlers);
+    const [runB] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.triggerMessageId, msg.id));
+    if (!runB) throw new Error("no tenant B run");
+    const outcome = await f.tools?.invoke(
+      {
+        db: f.db,
+        orgId: tenantB.organization.id,
+        agentId: agentB.id,
+        runId: runB.id,
+        channelId: tenantB.general.id,
+        threadRootId: runB.threadRootId,
+        triggerMessageId: msg.id,
+      },
+      { toolUseId: crypto.randomUUID(), name: "execute_bash", input: { command: "echo remote-only" } },
+    );
+    if (outcome?.type !== "result") throw new Error(`expected a result, got ${outcome?.type}`);
+    expect(outcome.output).toMatchObject({ isError: false, content: expect.stringContaining("remote only") });
+    expect(events).toEqual(["open", "exec", "close"]);
+    expect(opens).toEqual([{ orgId: tenantB.organization.id, agentId: agentB.id }]);
+    expect(runner.sent.some((frame) => frame.type === "request" && frame.op === "exec")).toBe(false);
+  });
+
+  test("ephemeral execute_bash applies command approvals before opening the sandbox", async () => {
+    let opens = 0;
+    const ephemeral: EphemeralSandboxes = {
+      async open() {
+        opens++;
+        throw new Error("unexpected sandbox open");
+      },
+    };
+    f = await setup({ ephemeral });
+    await grantScopes(f.db, f.org.id, f.agent.id, SANDBOX);
+    const result = await f.tools?.invoke(await runCtx(), {
+      toolUseId: crypto.randomUUID(),
+      name: "execute_bash",
+      input: { command: "git merge main" },
+    });
+    expect(result?.type).toBe("approval");
+    expect(opens).toBe(0);
+  });
+
+  test("an ephemeral sandbox is closed when a sandbox callback throws", async () => {
+    const events: string[] = [];
+    const ephemeral: EphemeralSandboxes = {
+      async open() {
+        events.push("open");
+        return {
+          id: "sandbox-1",
+          sandboxId: "sandbox-1",
+          close: async () => {
+            events.push("close");
+          },
+          async exec() {
+            return { exitCode: 0, stdout: "", stderr: "", timedOut: false };
+          },
+          async writeFile() {},
+          async readFile() {
+            return null;
+          },
+          async listFiles() {
+            return [];
+          },
+          async pushFile() {
+            throw new Error("not available");
+          },
+          async pullFile() {
+            throw new Error("not available");
+          },
+          async pullRefusal() {
+            return "not available";
+          },
+          async secret() {
+            throw new Error("not available");
+          },
+        };
+      },
+    };
+    f = await setup({ ephemeral });
+    const ctx = await runCtx();
+    const sandboxDeps = f.sandboxDeps;
+    if (!sandboxDeps) throw new Error("sandbox dependencies missing");
+    await expect(
+      withSandbox(sandboxDeps, ctx, async () => {
+        throw new Error("callback failed");
+      }),
+    ).rejects.toThrow("callback failed");
+    expect(events).toEqual(["open", "close"]);
   });
 
   test("timeouts and long output are cut; approval and the org's switch", async () => {
@@ -378,6 +633,35 @@ describe("Drive and skills", () => {
     expect(new TextDecoder().decode(runner.files.get(".skills/graficos/scripts/plot.py"))).not.toContain("changed");
   });
 
+  test("ephemeral run_skill_script applies command approvals before opening the sandbox", async () => {
+    let opens = 0;
+    const ephemeral: EphemeralSandboxes = {
+      async open() {
+        opens++;
+        throw new Error("unexpected sandbox open");
+      },
+    };
+    f = await setup({ ephemeral, skillTools: true });
+    await grantScopes(f.db, f.org.id, f.agent.id, SANDBOX);
+    const skill = await importSkillZip(
+      { db: f.db, blobs: f.artifactDeps.blobs },
+      f.owner.id,
+      f.org.id,
+      await zipOf({
+        "SKILL.md": "---\nname: merge-script\ndescription: Merge script.\n---\nRun the merge script.",
+        "scripts/merge.sh": "git merge main",
+      }),
+    );
+    await setAgentSkills(f.db, f.owner.id, f.org.id, f.agent.id, [{ skillId: skill.id, enabled: true }]);
+    const result = await f.tools?.invoke(await runCtx(), {
+      toolUseId: crypto.randomUUID(),
+      name: "run_skill_script",
+      input: { skill: "merge-script", path: "scripts/merge.sh" },
+    });
+    expect(result?.type).toBe("approval");
+    expect(opens).toBe(0);
+  });
+
   test("an older runner: what it can't receive stays behind and is said, and comes once it is updated", async () => {
     f = await setup({ machines: true, skillTools: true, reply: () => ({ chunks: ["ok"] }) });
     const { runner, paired } = await connectedComputer(f, { protocol: FILE_PULL_PROTOCOL - 1 });
@@ -393,13 +677,13 @@ describe("Drive and skills", () => {
     const out = await call(ctx, "run_skill_script", { skill: "graficos", path: "scripts/plot.py" });
     expect(out).toMatchObject({ isError: false });
     const left =
-      "Not copied to .skills/graficos/: manual.pdf. The computer Build box needs an update to receive files over 5 MB. Its owner updates the DougBot app there, or runs `dougbot-runner update`.";
+      "Not copied to .skills/graficos/: manual.pdf. The computer Build box needs an update to receive files over 5 MB. Its owner updates the TALOS app there, or runs `talos-runner update`.";
     expect(out.content).toContain(left);
     expect(vaultUpdateText({ name: "Box", kind: "managed" }, "use Vault keys")).toBe(
       "The computer Box needs an update to use Vault keys. It updates by itself, so try again later.",
     );
     expect((await call(ctx, "read_skill_file", { name: "graficos", path: "manual.pdf" })).content).toContain(
-      "Not saved on your computer: The computer Build box needs an update to receive files over 5 MB. Its owner updates the DougBot app there, or runs `dougbot-runner update`.",
+      "Not saved on your computer: The computer Build box needs an update to receive files over 5 MB. Its owner updates the TALOS app there, or runs `talos-runner update`.",
     );
     // What it could take is there: the next run sends the scripts alone, and says again what stayed behind.
     const writes = () => runner.sent.filter((s) => s.type === "request" && s.op === "write");

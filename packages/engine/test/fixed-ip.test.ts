@@ -4,8 +4,8 @@ import {
   createFakeZimMediaProxy,
   EGRESS_UPSTREAM_PROTOCOL,
   type ServerFrame,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createEgressFetch,
   createFixedIp,

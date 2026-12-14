@@ -1,7 +1,7 @@
 import type { JevCourtesyAsk, JevKey } from "../api/types";
 
 /**
- * DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), as the apps show it: the consent page's
+ * TALOS's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), as the apps show it: the consent page's
  * request, the days left, and the owner's daily reminder.
  */
 

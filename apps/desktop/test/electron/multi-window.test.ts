@@ -44,7 +44,7 @@ import { baseLabel, isCoverLabel, isMainLabel, mainLabelFor, windowIdOf } from "
 import type { Org, ServerWorkspaces } from "../../electron/shared/types";
 import { serverShown } from "../../src/control/server";
 
-const CLOUD = "https://dougbot.app";
+const CLOUD = "https://talos.app";
 const OWN = "https://agentes.exemplo.com.br";
 const HERE = "http://127.0.0.1:4310";
 const DEV = "http://127.0.0.1:5173";
@@ -242,7 +242,7 @@ describe("notifications of servers no window shows", () => {
 describe("each server's window comes back where it was", () => {
   let home = "";
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "dougbot-frames-"));
+    home = mkdtempSync(join(tmpdir(), "talos-frames-"));
     configurePaths({ home, platform: "darwin", env: {}, resources: null });
     resetWindowState();
   });
@@ -304,8 +304,8 @@ describe("the menus speak of every open server", () => {
   let home = "";
   const chosen: string[] = [];
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "dougbot-menus-"));
-    const dir = join(home, "Library", "Application Support", "app.dougbot.desktop");
+    home = mkdtempSync(join(tmpdir(), "talos-menus-"));
+    const dir = join(home, "Library", "Application Support", "app.talos.desktop");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "servers.json"), JSON.stringify({ current: CLOUD, servers: [CLOUD, OWN, DEV] }));
     configurePaths({ home, platform: "darwin", env: {}, resources: null });

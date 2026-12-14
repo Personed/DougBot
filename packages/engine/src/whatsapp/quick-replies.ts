@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or, schema } from "@dougbot/db";
+import { and, asc, eq, isNull, or, schema } from "@talos/db";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { can, requireActiveMembership } from "../organizations";
 import { requireWhatsAppUse, type WhatsAppDeps } from "./accounts";
@@ -163,7 +163,7 @@ export async function updateWhatsAppQuickReply(
   const [row] = await deps.db
     .update(schema.whatsappQuickReplies)
     .set(set)
-    .where(eq(schema.whatsappQuickReplies.id, id))
+    .where(and(eq(schema.whatsappQuickReplies.id, id), eq(schema.whatsappQuickReplies.orgId, orgId)))
     .returning();
   if (!row) throw new NotFoundError("Quick reply not found");
   return replyView(row);
@@ -171,6 +171,8 @@ export async function updateWhatsAppQuickReply(
 
 export async function deleteWhatsAppQuickReply(deps: Deps, userId: string, orgId: string, id: string) {
   await requireReply(deps, userId, orgId, id);
-  await deps.db.delete(schema.whatsappQuickReplies).where(eq(schema.whatsappQuickReplies.id, id));
+  await deps.db
+    .delete(schema.whatsappQuickReplies)
+    .where(and(eq(schema.whatsappQuickReplies.id, id), eq(schema.whatsappQuickReplies.orgId, orgId)));
   return { deleted: true };
 }

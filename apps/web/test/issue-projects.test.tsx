@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
+import { ISSUES_VIEW_DEFAULT } from "@talos/client/lib/issues-view";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -70,6 +70,35 @@ const projectOf = (router: Awaited<ReturnType<typeof go>>["router"]) =>
   (router.state.location.search as { project?: string }).project;
 
 describe("Tarefas: projects", () => {
+  test("on a phone, pick a project in Filtro and clear the selected chip directly", async () => {
+    const real = window.matchMedia.bind(window);
+    const narrow = { matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList;
+    const media = spyOn(window, "matchMedia").mockImplementation((q: string) =>
+      q === "(max-width: 760px)" ? narrow : real(q),
+    );
+    try {
+      const { api, clinic } = await withProjects();
+      const { router } = await go(api);
+      expect(chip()).toBeNull();
+      await key(screen().getByRole("button", { name: "Filtro" }), "Enter");
+      const search = screen().getByRole("searchbox", { name: "Projeto" });
+      await type(search, "Clínica");
+      expect(screen().queryByRole("menuitem", { name: /Padaria Lia/ })).toBeNull();
+      const projects = screen().getByRole("group", { name: "Projeto" });
+      const item = within(projects).getByRole("menuitem", { name: /^Clínica Teo/ });
+      await click(item);
+      await settle(5);
+      expect(projectOf(router)).toBe(clinic.id);
+      expect(chip()?.textContent).toContain("Clínica Teo");
+      await click(screen().getByRole("button", { name: "Limpar Projeto" }));
+      await settle(5);
+      expect(projectOf(router)).toBeUndefined();
+      expect(chip()).toBeNull();
+    } finally {
+      media.mockRestore();
+    }
+  });
+
   test("no project yet: the chip offers only Novo projeto, and the new one opens as its own board", async () => {
     const { api, router } = await go();
     expect(chip()?.textContent).toBe("Projeto");

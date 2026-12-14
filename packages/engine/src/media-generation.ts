@@ -11,8 +11,8 @@ import {
   type MediaRequestMode,
   type ZimMedia,
   ZimMediaError,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, inArray, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, eq, gte, inArray, isNull, lt, ne, or, schema, sql } from "@talos/db";
 import { getAgentCached } from "./agents";
 import {
   type ArtifactActor,

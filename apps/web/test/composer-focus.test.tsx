@@ -1,9 +1,9 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
+import type { Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { narrowForDock } from "./dock-window";
@@ -21,7 +21,7 @@ afterEach(() => {
   document.querySelector("#over")?.remove();
 });
 
-const box = (name: string) => screen().getByRole("combobox", { name }) as HTMLTextAreaElement;
+const box = (name: string) => screen().getByRole("textbox", { name }) as HTMLTextAreaElement;
 const key = (target: Element, init: KeyboardEventInit) => act(async () => fireEvent.keyDown(target, init));
 
 const inThread = (id: string, body: string) =>
@@ -189,7 +189,7 @@ test("a thread opened with its channel takes the cursor, and so does one opened 
   const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?thread=m-1`, { api: createFakeApi(state) });
   await settle(10);
   const panel = () => screen().getByRole("complementary", { name: "Thread" });
-  const threadBox = () => within(panel()).getByRole("combobox", { name: "Responder na thread" });
+  const threadBox = () => within(panel()).getByRole("textbox", { name: "Responder na thread" });
   expect(document.activeElement).toBe(threadBox());
 
   // Closed, then opened again from the channel, whose box had the cursor.

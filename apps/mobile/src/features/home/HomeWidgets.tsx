@@ -1,4 +1,4 @@
-import { usePortalOverview } from "@dougbot/client";
+import { usePortalOverview } from "@talos/client";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -357,7 +357,7 @@ const Cell = memo(function Cell({
             style={styles.minusSpot}
           >
             <LinearGradient
-              colors={scheme === "dark" ? ["#F4F6F8", "#8D949C"] : ["#FFFFFF", "#DDE2E6"]}
+              colors={scheme === "dark" ? ["#FAFAFA", "#71717A"] : ["#FFFFFF", "#DDE2E6"]}
               start={{ x: 0.15, y: 0 }}
               end={{ x: 0.85, y: 1 }}
               style={[styles.minus, scheme === "light" ? styles.minusLight : null]}
@@ -386,7 +386,7 @@ function PageDots({ count, x, step }: { count: number; x: SharedValue<number>; s
 function Dot({ i, x, step }: { i: number; x: SharedValue<number>; step: number }) {
   const { scheme } = useTheme();
   const off = scheme === "dark" ? "rgba(255, 255, 255, 0.18)" : "rgba(13, 14, 12, 0.15)";
-  const on = scheme === "dark" ? "#D3D8DD" : "#9AA1A9";
+  const on = scheme === "dark" ? "#D4D4D8" : "#A1A1AA";
   const style = useAnimatedStyle(() => {
     // A page's step is its width plus the gap: a layout that hasn't measured yet hands over 0 or a negative one, and
     // `x / 0` is `Infinity` (or `NaN` for 0/0), which `interpolate` carries into the width and the colour it returns.

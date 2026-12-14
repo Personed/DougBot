@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem, type PortalStatus } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeApprovalPortal, type PortalItem, type PortalStatus } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   backfillPortalTaskStatuses,
   cardReviews,

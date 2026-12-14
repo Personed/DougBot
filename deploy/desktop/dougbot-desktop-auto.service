@@ -1,8 +1,0 @@
-[Unit]
-Description=DougBot desktop release when production moves
-After=network-online.target
-
-[Service]
-Type=oneshot
-EnvironmentFile=-%h/.config/dougbot-desktop-auto.env
-ExecStart=/bin/bash %h/.local/share/dougbot-desktop-auto/auto-release.sh

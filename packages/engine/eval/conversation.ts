@@ -11,7 +11,7 @@
  * Needs `ANTHROPIC_API_KEY` (`EVAL_LLM_MODEL`, default claude-haiku-5-5, the
  * production cheap model) or `TYPESAFE_API_KEY` for `--judge jev`.
  */
-import { createAnthropicProvider, type ModelRequest } from "@dougbot/providers";
+import { createAnthropicProvider, type ModelRequest } from "@talos/providers";
 import { createJevJudge, createLlmJudge, type Judge } from "../src/judge";
 import { handoffReplyIntent } from "../src/waits";
 

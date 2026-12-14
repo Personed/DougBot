@@ -1,4 +1,4 @@
-import type { ApprovalPortal, PortalCard } from "@dougbot/adapters";
+import type { ApprovalPortal, PortalCard } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -12,7 +12,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { UUID } from "./authority";
 import { formatBytes } from "./format";
 
@@ -202,7 +202,7 @@ export async function isTeamWorkAttachment(
         and exists (select 1 from ${teamWorkConversationsSql(orgId)} t where t.id = ${artifactChannelId ?? null}::text))
     ) as yes`),
   );
-  return row?.yes === true || row?.yes === "t";
+  return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
 }
 
 /** Saves a snapshot of a non-finance portal card before deletion so its metadata and attachments remain readable. */

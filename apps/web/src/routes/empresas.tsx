@@ -6,7 +6,7 @@ import { CompaniesPage } from "@/pages/CompaniesPage";
  * The landing with its waiting list (one email field, with the bot check). `?lista=<token>` is the link the list's
  * confirmation email opens; `?confirm=<token>` and `?delete=<token>` are the links of the company requests the page
  * took before, which still confirm and erase them.
- * DougBot's own servers serve neither the route nor the page: there it is not found (ADR doug-0033).
+ * TALOS's own servers serve neither the route nor the page: there it is not found (ADR doug-0033).
  */
 export const Route = createFileRoute("/empresas")({
   loader: async ({ context }) => {

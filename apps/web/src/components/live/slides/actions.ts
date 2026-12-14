@@ -1,4 +1,4 @@
-import { LiveEditError, LOCAL } from "@dougbot/live";
+import { LiveEditError, LOCAL } from "@talos/live";
 import {
   addElement,
   addSlide,
@@ -18,12 +18,12 @@ import {
   setTheme,
   type ThemeId,
   updateElement,
-} from "@dougbot/live/slides";
+} from "@talos/live/slides";
 import type * as Y from "yjs";
 import { boundsOf, elementBox, roundBox } from "./geometry";
 
 /**
- * The presentation's edits as the editor makes them (ADR 0196 §2): each one goes through `@dougbot/live`'s slide
+ * The presentation's edits as the editor makes them (ADR 0196 §2): each one goes through `@talos/live`'s slide
  * edits with the `LOCAL` origin (so the person's undo takes it back, and only theirs), several at once in one
  * transaction. A refused edit (past a limit, a slide someone else just deleted) comes back as its code for the words.
  */

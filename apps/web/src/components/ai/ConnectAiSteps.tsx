@@ -1,5 +1,5 @@
-import type { BrainScope, Credential, Edition, MachineAccount, MachineAccountKind } from "@dougbot/client";
-import { keys, useAgentBrain, useAiAccounts, useApi, useComputerSetup, useMachines, useModels } from "@dougbot/client";
+import type { BrainScope, Credential, Edition, MachineAccount, MachineAccountKind } from "@talos/client";
+import { keys, useAgentBrain, useAiAccounts, useApi, useComputerSetup, useMachines, useModels } from "@talos/client";
 import {
   type AccountChoice,
   accountAbout,
@@ -9,8 +9,8 @@ import {
   ownSignInLower,
   planWordOf,
   signInPlan,
-} from "@dougbot/client/lib/ai-accounts";
-import { answersOthers, audienceOf } from "@dougbot/client/lib/audience";
+} from "@talos/client/lib/ai-accounts";
+import { answersOthers, audienceOf } from "@talos/client/lib/audience";
 import {
   computerEdition,
   computerName,
@@ -18,12 +18,12 @@ import {
   managedNamed,
   setupView,
   statusRestatesChip,
-} from "@dougbot/client/lib/computer";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, holdText, keyRefusal } from "@dougbot/client/lib/errors";
-import { NAMES_SHOWN, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { brainTool, installableCli } from "@dougbot/client/lib/machines";
+} from "@talos/client/lib/computer";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import { errorText, holdText, keyRefusal } from "@talos/client/lib/errors";
+import { NAMES_SHOWN, namesText } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { brainTool, installableCli } from "@talos/client/lib/machines";
 import {
   type AiChoice,
   ALL_AGENTS,
@@ -47,8 +47,8 @@ import {
   planPickText,
   planTitle,
   signsInOnce,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
 import {
   geminiPersonal,
   isPlanId,
@@ -56,7 +56,7 @@ import {
   planReplies,
   providerFitsChoice,
   signInProviderOf,
-} from "@dougbot/client/lib/plans";
+} from "@talos/client/lib/plans";
 import {
   keyLine,
   keyLooksValid,
@@ -66,9 +66,9 @@ import {
   type ProviderId,
   providerLabel,
   providerOf,
-} from "@dougbot/client/lib/providers";
-import { agentOnKey, rightHandOnKey, thinksWithLine } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/providers";
+import { agentOnKey, rightHandOnKey, settleSavedKey, thinksWithLine } from "@talos/client/lib/right-hand";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   type AgentAppearance,
   AvatarStack,
@@ -85,8 +85,8 @@ import {
   Select,
   SettingNote,
   Spinner,
-} from "@dougbot/ui";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@talos/ui";
+import { matchesWords } from "@talos/ui/search";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
@@ -103,6 +103,7 @@ import { useToast } from "@/lib/toast";
 import { AddAccount, OpenPage, Step, StepTitle } from "./AddAccountFlow";
 import { CliMissing } from "./CliMissing";
 import { EndpointForm } from "./EndpointForm";
+import { OAuthAiLogin } from "./OAuthAiLogin";
 import { PlanReplies, usePlanRepliesShown } from "./PlanReplies";
 import { PlanHold, usePlanHold } from "./plan-hold";
 
@@ -1107,6 +1108,8 @@ function PlanSteps({
   const machines = useMachines(org.id, edition !== null);
   const kind = kindOf(choice);
   const coding = isPlanId(choice);
+  const canManageCredentials = can(org, "manage_credentials");
+  const models = useModels(kind === "codex" && canManageCredentials);
   const everyone = target === ALL_AGENTS;
   // The agents it moved onto the plan (the login each thinks with), one being moved, one whose move failed.
   const [assigned, setAssigned] = useState<Record<string, MachineAccount>>({});
@@ -1163,6 +1166,34 @@ function PlanSteps({
       keys.aiStatus(org.id),
     ])
       void qc.invalidateQueries({ queryKey: key });
+  };
+  const connectServerPlan = async (credential: Credential) => {
+    onStart?.();
+    const agentIds = everyone ? forWhom.map((a) => a.id) : [agent.id];
+    if (everyone) {
+      await api.agents.makeDefaultCredential(org.id, credential.id);
+      void qc.invalidateQueries({ queryKey: keys.settings(org.id) });
+    } else {
+      await settleSavedKey(
+        api,
+        org.id,
+        credential,
+        {
+          id: agent.id,
+          name: agent.name,
+          model: view?.model ?? undefined,
+          brain: view?.brain,
+        },
+        models.data?.models ?? [],
+      );
+    }
+    refresh(agentIds);
+    toast.show(
+      everyone
+        ? t("connectAi.key.savedAll")
+        : t("aiAccounts.done.savedAgent", { agent: agent.name, label: credential.label }),
+    );
+    onDone(agentIds, null);
   };
   // A sign-in ended: its agent thinks with that account right away (no confirming click).
   const assign = async (agentId: string, a: MachineAccount) => {
@@ -1358,6 +1389,18 @@ function PlanSteps({
       </>
     );
 
+  const serverSignIn =
+    kind === "codex" &&
+    canManageCredentials &&
+    (gate.state === "missing" ||
+      gate.state === "offline" ||
+      gate.state === "unsupported" ||
+      gate.state === "preparing") ? (
+      <>
+        <SettingNote icon="key">{t("aiAccounts.connect.serverPlan")}</SettingNote>
+        <OAuthAiLogin orgId={org.id} providers={["chatgpt"]} onConnected={connectServerPlan} />
+      </>
+    ) : undefined;
   const wait = (
     <GateWait
       gate={gate}
@@ -1372,6 +1415,7 @@ function PlanSteps({
       onKey={onKey}
       onComputer={onComputer}
       pairsHere={pairsHere}
+      serverSignIn={serverSignIn}
     />
   );
 
@@ -1627,6 +1671,7 @@ function GateWait({
   onKey,
   onComputer,
   pairsHere = false,
+  serverSignIn,
 }: {
   gate: PlanGate;
   kind: MachineAccountKind;
@@ -1644,6 +1689,7 @@ function GateWait({
   onComputer?: () => void;
   /** `PlanPanelProps.pairsHere`. */
   pairsHere?: boolean;
+  serverSignIn?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -1785,7 +1831,14 @@ function GateWait({
     );
   }
 
-  return wait;
+  const canSignInOnServer =
+    gate.state === "missing" || gate.state === "offline" || gate.state === "unsupported" || gate.state === "preparing";
+  return (
+    <>
+      {wait}
+      {canSignInOnServer && serverSignIn}
+    </>
+  );
 }
 
 /** The API key being added: its maker and the key. */

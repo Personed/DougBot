@@ -1,7 +1,7 @@
-import type { WikiPageSummary } from "@dougbot/client";
-import { parseWikiToken, type TableAlign, tableAt } from "@dougbot/client/lib/markdown";
-import { type WikiFolder, wikiTree } from "@dougbot/client/lib/wiki";
-import { opensWithBigNumber } from "@dougbot/ui/markdown";
+import type { WikiPageSummary } from "@talos/client";
+import { parseWikiToken, type TableAlign, tableAt } from "@talos/client/lib/markdown";
+import { type WikiFolder, wikiTree } from "@talos/client/lib/wiki";
+import { opensWithBigNumber } from "@talos/ui/markdown";
 
 /**
  * The wiki on the phone: the home's parts (Fixadas, Editadas recentemente, Pastas and the

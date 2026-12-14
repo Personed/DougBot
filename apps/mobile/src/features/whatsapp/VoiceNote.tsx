@@ -1,4 +1,4 @@
-import { type WhatsAppMessage, whatsappFileUrl } from "@dougbot/client";
+import { type WhatsAppMessage, whatsappFileUrl } from "@talos/client";
 import { memo, type ReactNode, useCallback } from "react";
 import { useOrgId } from "../shared/hooks";
 import { VoicePlayer } from "../voice/VoicePlayer";

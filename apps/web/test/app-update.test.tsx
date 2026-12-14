@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -72,7 +72,7 @@ describe("the card", () => {
       </I18nextProvider>,
     );
     const card = within(container.querySelector(".ac-appup") as HTMLElement);
-    expect(card.getByText("DougBot 0.8.34 chegou")).toBeTruthy();
+    expect(card.getByText("TALOS 0.8.34 chegou")).toBeTruthy();
     expect(card.getByText("Atualiza em segundos e reabre onde você estava.")).toBeTruthy();
     expect(card.getByText("Aviso de versão nova")).toBeTruthy();
     expect(card.getByRole("button", { name: "Atualizar agora" })).toBeTruthy();
@@ -98,7 +98,7 @@ describe("the card", () => {
     expect(card.getByText("Baixando · 7 MB")).toBeTruthy();
     expect(card.getByRole("progressbar").hasAttribute("data-known")).toBe(false);
     await act(async () => finish({ installing: true }));
-    expect(card.getByText("Reabrindo o DougBot…")).toBeTruthy();
+    expect(card.getByText("Reabrindo o TALOS…")).toBeTruthy();
   });
 
   test("a failed download says so and offers it again; Cancel in Preferences puts the offer back", async () => {
@@ -190,11 +190,11 @@ describe("in the desktop app", () => {
 });
 
 describe("where Baixar do site leads", () => {
-  test("a Mac gets the newest installer from DougBot's site; anything else the download page", () => {
-    const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 DougBot/0.8.36 Electron/45.3.0";
-    expect(appDownloadUrl(mac)).toBe("https://dougbot.app/api/desktop/download/latest?target=darwin");
+  test("a Mac gets the newest installer from TALOS's site; anything else the download page", () => {
+    const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 TALOS/0.8.36 Electron/45.3.0";
+    expect(appDownloadUrl(mac)).toBe("https://talos.app/api/desktop/download/latest?target=darwin");
     expect(appDownloadUrl("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/45.3.0")).toBe(
-      "https://dougbot.app/download",
+      "https://talos.app/download",
     );
   });
 });

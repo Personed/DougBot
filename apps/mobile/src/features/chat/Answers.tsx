@@ -1,12 +1,12 @@
-import { answerPictureUrl, mapTileUrl, mayHavePicture } from "@dougbot/client/lib/answers";
+import { answerPictureUrl, mapTileUrl, mayHavePicture } from "@talos/client/lib/answers";
 import {
   type AnswerCard,
   type AnswerDirective,
   type AnswerSource,
   ratingText,
   reviewsText,
-} from "@dougbot/ui/answer/cards";
-import { type Box, PIN_DOT, placedPins } from "@dougbot/ui/answer/map";
+} from "@talos/ui/answer/cards";
+import { type Box, PIN_DOT, placedPins } from "@talos/ui/answer/map";
 import { Image } from "expo-image";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

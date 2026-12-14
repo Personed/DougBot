@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, inArray, lte, schema, sql } from "@dougbot/db";
+import { and, asc, desc, eq, inArray, lte, schema, sql } from "@talos/db";
 import { getAgentCached } from "./agents";
 import { cutText } from "./format";
 import { formatDuration, getTask, isAgentTask, type MachineTaskRow, taskEndNotice, taskSeconds } from "./machine-tasks";
@@ -89,7 +89,7 @@ export function missionMarkdown(input: {
     "## Waiting for people",
     ...(input.waiting.length ? input.waiting.map((w) => `- ${w}`) : ["- Nothing."]),
     "",
-    "_Written by DougBot. Local edits are replaced on the next sync._",
+    "_Written by TALOS. Local edits are replaced on the next sync._",
     "",
   ].join("\n");
 }
@@ -116,7 +116,7 @@ export function decisionsMarkdown(
     "## Provisional (going with the recommendation until reviewed)",
     ...(provisional.length ? provisional.map(line) : ["None."]),
     "",
-    "_Written by DougBot from the approved decisions. Local edits are replaced on the next sync._",
+    "_Written by TALOS from the approved decisions. Local edits are replaced on the next sync._",
     "",
   ].join("\n");
 }

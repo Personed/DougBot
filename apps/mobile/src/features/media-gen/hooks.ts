@@ -1,10 +1,4 @@
-import {
-  MEDIA_IMAGE_POLL_MS,
-  MEDIA_RUNNING_POLL_MS,
-  type MediaGenerationView,
-  mediaKeys,
-  useApi,
-} from "@dougbot/client";
+import { MEDIA_IMAGE_POLL_MS, MEDIA_RUNNING_POLL_MS, type MediaGenerationView, mediaKeys, useApi } from "@talos/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /**

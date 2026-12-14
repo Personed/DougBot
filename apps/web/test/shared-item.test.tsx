@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { SharedMarketplaceItem } from "@dougbot/client";
+import type { SharedMarketplaceItem } from "@talos/client";
 import { cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, fakeMarketplaceOf, ORG_ID, seedState } from "./fake-api";
 import type { FakeMarketplace } from "./fakes/marketplace";

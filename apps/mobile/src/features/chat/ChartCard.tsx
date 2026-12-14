@@ -1,5 +1,3 @@
-import { type ChartSpec, chartShares, chartTable, formatChartValue } from "@dougbot/client/lib/chart";
-import { linePoints } from "@dougbot/ui/sky/chart";
 import {
   Canvas,
   Circle,
@@ -9,6 +7,8 @@ import {
   LinearGradient as SkiaLinearGradient,
   vec,
 } from "@shopify/react-native-skia";
+import { type ChartSpec, chartShares, chartTable, formatChartValue } from "@talos/client/lib/chart";
+import { linePoints } from "@talos/ui/sky/chart";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,7 @@ let opened: { spec: ChartSpec; accent: string } | null = null;
 const EASE = Easing.out(Easing.cubic);
 
 /**
- * A chart in a message (`DougBot` Vidro): glass pills, vector lines with translucent color wash, and crisp ring arcs
+ * A chart in a message (`TALOS` Vidro): glass pills, vector lines with translucent color wash, and crisp ring arcs
  * drawn in the writing bot's own color (never pixel dither). Tap a bar, point or slice for its value; "Tabela" flips
  * the card to the same data as a table; full screen opens a native form sheet with sticky controls over the scroll view.
  */

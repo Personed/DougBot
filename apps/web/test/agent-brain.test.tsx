@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { Agent, AgentBrain, BrowserUnavailableReason, Machine, MachineAccount } from "@dougbot/client";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { Agent, AgentBrain, BrowserUnavailableReason, Machine, MachineAccount } from "@talos/client";
+import { PIXEL_ART } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -14,6 +14,7 @@ import {
   fakeAgentBrain,
   fakeBrowserOf,
   fakeMachinesOf,
+  fakeSandboxOf,
   ORG_ID,
   seedState,
 } from "./fake-api";
@@ -206,7 +207,7 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
     expect(wait.firstElementChild?.classList.contains("ac-pixspin")).toBe(true);
     expect(wait.textContent).toBe("Esperando");
     // An app too old to switch it from here: update it there. A Mac has the app, so no command.
-    expect(steps.textContent).toContain("Atualize o app do DougBot no MacBook para ligar daqui.");
+    expect(steps.textContent).toContain("Atualize o app do TALOS no MacBook para ligar daqui.");
     expect(steps.textContent).not.toContain("Preferências");
     expect(steps.querySelector(".machine-command__code")).toBeNull();
     await click(within(d).getByRole("button", { name: "Usar" }));
@@ -214,6 +215,24 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
     expect(state.calls.find((c) => c.method === "sandbox.setTarget")?.args.slice(1)).toEqual([ADA_ID, "machine_1"]);
     expect(state.calls.some((c) => c.method === "access.set")).toBe(true);
     expect(document.body.textContent).toContain("Falta 1 passo no MacBook.");
+  });
+
+  test("without a computer, the remote sandbox permission is grantable when the server provides it", async () => {
+    const state = seedState();
+    const api = createFakeApi(state);
+    fakeSandboxOf.get(api)?.setRemoteSandbox(true);
+    await open(state, api);
+
+    expect(sentence().textContent).toContain("Rodar código");
+    const d = await dialog("Ligar Comandos", "Rodar código");
+    expect(d.textContent).toContain("Rodar comandos e código num ambiente temporário (sem computador).");
+    const toggle = within(d).getByRole("switch");
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    await click(toggle);
+    await click(within(d).getByRole("button", { name: "Usar" }));
+
+    const saved = state.calls.find((c) => c.method === "scopes.set");
+    expect(saved?.args[2]).toEqual(expect.arrayContaining([{ connectionId: null, scope: "sandbox:run" }]));
   });
 
   test("on a Linux computer, maybe a server without the app, the command is the other way there", async () => {
@@ -231,10 +250,10 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
     const d = await dialog("Mudar o navegador", "A Ada pode navegar em sites?");
     await click(within(d).getByRole("radio", { name: /^Qualquer site/ }));
     const steps = within(d).getByRole("region", { name: "Falta 1 passo, no próprio Servidor" });
-    expect(steps.textContent).toContain("Atualize o app do DougBot no Servidor para ligar daqui.");
+    expect(steps.textContent).toContain("Atualize o app do TALOS no Servidor para ligar daqui.");
     expect(steps.textContent).toContain("Prefiro no Terminal");
     expect(steps.textContent).not.toContain("Preferências");
-    expect(steps.querySelector(".machine-command__code")?.textContent).toBe("sudo dougbot-runner tools enable browser");
+    expect(steps.querySelector(".machine-command__code")?.textContent).toBe("sudo talos-runner tools enable browser");
     expect(steps.querySelector(".brw-steps__grid")).toBeNull();
   });
 
@@ -286,7 +305,7 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
       reason: "Chrome's libraries are missing: run `agentes-runner browser install --with-deps`",
     };
     expect(command(await stepsIn({ access: tools(false) }, "switched_off"))).toBe(
-      "sudo dougbot-runner tools enable browser",
+      "sudo talos-runner tools enable browser",
     );
     // Switched on, and Chrome's libraries missing there: nothing to turn on, where she is or where she'd move.
     expect(await stepsIn({ access: tools(true), browser: missing }, "not_installed")).toBeNull();
@@ -302,7 +321,7 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
   test("under the sentence, the step waits for a switch that is off, not for one that is on", async () => {
     await onServidor({ access: tools(false) }, "switched_off", { granted: true });
     expect(command(screen().getByRole("region", { name: "Falta 1 passo, no próprio Servidor" }))).toBe(
-      "sudo dougbot-runner tools enable browser",
+      "sudo talos-runner tools enable browser",
     );
     // On, and the computer hasn't said yet whether it runs.
     await onServidor({ access: tools(true) }, "not_reported", { granted: true });

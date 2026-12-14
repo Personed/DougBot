@@ -1,55 +1,60 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { getMissionBrain, setMissionBrain } from "@talos/engine/brain-settings";
+import { machineTaskView } from "@talos/engine/machine-tasks";
+import {
+  decideCommand,
+  listMissionCommands,
+  retryBlockedCommand,
+  setCommandApproval,
+} from "@talos/engine/mission-commands";
 import {
   acceptDelivery,
-  approveProvisionalDecisions,
   checkDeliveryItem,
+  listDeliveries,
+  requestDeliveryChanges,
+} from "@talos/engine/mission-delivery";
+import {
+  getMissionSettings,
+  removeCommandRule,
+  setAgentMissionApproval,
+  setMissionResumeTasks,
+} from "@talos/engine/mission-settings";
+import { retryMissionWorktree } from "@talos/engine/mission-worktree";
+import {
+  approveProvisionalDecisions,
   chooseDecision,
   closeMission,
   createMission,
-  decideCommand,
   decideJoinRequest,
   decideReview,
   decideSuggestion,
   eligibleMissionAgents,
   getMission,
-  getMissionBrain,
   getMissionByThread,
   getMissionFiles,
   getMissionPlan,
-  getMissionSettings,
   getTaskOutput,
   listDecisions,
-  listDeliveries,
   listJoinRequests,
-  listMissionCommands,
   listMissions,
   listParticipants,
   listReviews,
   listThreadMachineTasks,
   type MissionDeps,
-  machineTaskView,
   missionSummary,
   opineDecision,
   pauseMission,
-  removeCommandRule,
   removeParticipant,
-  requestDeliveryChanges,
   requestToJoin,
   resumeMission,
-  retryBlockedCommand,
-  retryMissionWorktree,
   sendMissionMessage,
-  setAgentMissionApproval,
-  setCommandApproval,
-  setMissionBrain,
   setMissionExecutor,
   setMissionMachine,
-  setMissionResumeTasks,
   setParticipant,
   startMission,
   stopMission,
   transferMission,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/missions";
 import {
   type AppDeps,
   body,

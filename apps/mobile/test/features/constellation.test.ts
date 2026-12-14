@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Memory, WikiGraph } from "@dougbot/client";
+import type { Memory, WikiGraph } from "@talos/client";
 import {
   aroundStar,
   fitStars,

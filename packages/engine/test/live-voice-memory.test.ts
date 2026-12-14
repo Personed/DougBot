@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createPostgresPubSub, userTopic } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { createPostgresPubSub, userTopic } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   addChannelMember,
   addLiveLines,

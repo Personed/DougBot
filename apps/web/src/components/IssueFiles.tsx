@@ -1,8 +1,8 @@
-import type { Issue, IssueActivity } from "@dougbot/client";
-import { useArtifact, useIssueAction } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { whenAt } from "@dougbot/client/lib/format";
-import { Button, EmptyState, Icon, Segmented, Spinner } from "@dougbot/ui";
+import type { Issue, IssueActivity } from "@talos/client";
+import { useArtifact, useIssueAction } from "@talos/client";
+import { formatBytes } from "@talos/client/lib/files";
+import { whenAt } from "@talos/client/lib/format";
+import { Button, EmptyState, Icon, Segmented, Spinner } from "@talos/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

@@ -1,9 +1,9 @@
-import { DougLogoImage } from "@dougbot/ui/boot";
+import { DougLogoImage } from "@talos/ui/boot";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useOrg } from "@/components/org-context";
 import { usePersonPresence } from "@/hooks/usePresence";
 
-const LazyDougNap = lazy(() => import("@dougbot/ui/components/doug-scenes").then((m) => ({ default: m.DougNap })));
+const LazyDougNap = lazy(() => import("@talos/ui/components/doug-scenes").then((m) => ({ default: m.DougNap })));
 
 /** How long the sidebar's Doug stays awake on screen after the person is back, smiling, before the still logo. */
 const SIDEBAR_WAKE_MS = 2000;

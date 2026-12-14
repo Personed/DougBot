@@ -1,8 +1,8 @@
-import type { Machine } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { egressViaParts } from "@dougbot/client/lib/machines";
-import { Icon } from "@dougbot/ui";
-import { countryFlagUrl } from "@dougbot/ui/brand/flags";
+import type { Machine } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
+import { egressViaParts } from "@talos/client/lib/machines";
+import { Icon } from "@talos/ui";
+import { countryFlagUrl } from "@talos/ui/brand/flags";
 import { useTranslation } from "react-i18next";
 
 /** Only a recent observation from an online computer; a country is never inferred from an assigned address. */

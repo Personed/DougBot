@@ -1,7 +1,7 @@
-import type { ReviewRound } from "@dougbot/client";
-import { useReviewWhatsApp, useSetReviewWhatsApp, useWhatsApp, useWhatsAppChats } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Icon, Select } from "@dougbot/ui";
+import type { ReviewRound } from "@talos/client";
+import { useReviewWhatsApp, useSetReviewWhatsApp, useWhatsApp, useWhatsAppChats } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Icon, Select } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import type { AgentAccess, Connection, CustomServer, ToolDecision } from "@dougbot/client";
+import type { AgentAccess, Connection, CustomServer, ToolDecision } from "@talos/client";
 import {
   catalogToolClass,
   inputFromAccess,
   inputWithLevels,
   levelIn,
   resourcesOf,
-} from "@dougbot/client/lib/access-levels";
-import { connectedIds, connectedItems } from "@dougbot/client/lib/connected";
+} from "@talos/client/lib/access-levels";
+import { connectedIds, connectedItems } from "@talos/client/lib/connected";
 import {
   decisionsOf,
   defaultAccess,
@@ -15,8 +15,8 @@ import {
   exposedTools,
   humanize,
   toolsToReview,
-} from "@dougbot/client/lib/custom-tools";
-import { connectorName } from "@dougbot/client/lib/scopes";
+} from "@talos/client/lib/custom-tools";
+import { connectorName } from "@talos/client/lib/scopes";
 import { createI18n } from "@/i18n";
 import { CATALOG } from "./fake-api";
 

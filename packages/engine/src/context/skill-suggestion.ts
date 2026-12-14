@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, inArray, schema } from "@dougbot/db";
+import { and, asc, type Database, eq, inArray, schema } from "@talos/db";
 import { formatReviewTranscript, promptJson, type ReviewChatMessage, redactForReview } from "./memory-review-prompt";
 
 /**

@@ -16,7 +16,7 @@ did the work directly and scored higher.
 The computer's owner can box the runner itself: no sudo (a user namespace with `no_new_privs`), none of the
 computer's own files (only the runner's state, the agents' folders and the CLIs, read-only), no private network
 (nothing in 10/8, 172.16/12, 192.168/16, 100.64/10, 169.254/16, fc00::/7, fe80::/10), the internet open, and the
-server's port alone from the host. The box's launcher sets `DOUGBOT_RUNNER_CONTAINED=1` (`apps/server/runner/contained.ts`).
+server's port alone from the host. The box's launcher sets `TALOS_RUNNER_CONTAINED=1` (`apps/server/runner/contained.ts`).
 
 With it, a `work` turn runs with the whole box:
 

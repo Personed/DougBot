@@ -209,7 +209,7 @@ function encodeMimeMessage(input: {
     return Buffer.from(`${lines.join("\r\n")}\r\n\r\n${input.text}`, "utf8").toString("base64url");
   }
 
-  const boundary = `dougbot_${crypto.randomUUID().replace(/-/g, "")}`;
+  const boundary = `talos_${crypto.randomUUID().replace(/-/g, "")}`;
   lines.push(`Content-Type: multipart/mixed; boundary="${boundary}"`);
   const parts = [
     `--${boundary}\r\nContent-Type: text/plain; charset="UTF-8"\r\nContent-Transfer-Encoding: 8bit\r\n\r\n${input.text}`,

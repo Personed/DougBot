@@ -1,17 +1,15 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { RateLimiter } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { ValidationError } from "@talos/engine/errors";
+import { callJev, type JevKey, JevOffError } from "@talos/engine/jev-key";
 import {
   authenticateJevTrial,
-  callJev,
   countJevTrialCall,
   JEV_RELAY_LIMITS,
-  type JevKey,
-  JevOffError,
   type JevRelayTrial,
   jevRelayRequest,
   redeemJevTrialTicket,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@talos/engine/jev-relay";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";
@@ -37,7 +35,7 @@ export interface JevRelayDeps {
 type Vars = { Variables: { trial: JevRelayTrial } };
 
 /**
- * The Jev relay's API (docs/adr/doug-0105-jev-courtesy-relay.md), mounted at `/api/jev-relay/v1` only on DougBot's own
+ * The Jev relay's API (docs/adr/doug-0105-jev-courtesy-relay.md), mounted at `/api/jev-relay/v1` only on TALOS's own
  * site (`JEV_RELAY_SERVE` with a Jev key of its own). Server to server, JSON only, no session or CSRF:
  *
  * - `POST redeem {ticket, code_verifier, origin}`: an installation trades the ticket its owner's consent gave for the
@@ -128,7 +126,7 @@ export function jevRelayRoutes(deps: JevRelayDeps) {
       // Our own key's trouble, never the installation's: it reads as an outage and its next step decides.
       const off = error instanceof JevOffError;
       log?.warn("jev relay: Jev didn't answer", { off, error: off ? undefined : String(error) });
-      return apiError(c, 503, "jev_unavailable", "Jev isn't answering through DougBot right now", { retryable: true });
+      return apiError(c, 503, "jev_unavailable", "Jev isn't answering through TALOS right now", { retryable: true });
     }
   });
 

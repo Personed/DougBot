@@ -1,7 +1,7 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { channelTopic } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import {
   type AgentProposalCard,
   type AgentRun,

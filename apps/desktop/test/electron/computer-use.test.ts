@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { COMPUTER_USE_STOP_PROTOCOL as WIRE } from "@dougbot/adapters/machine-protocol";
+import { COMPUTER_USE_STOP_PROTOCOL as WIRE } from "@talos/adapters/machine-protocol";
 import {
   COMPUTER_USE_STOP_PROTOCOL,
   computerUseItems,

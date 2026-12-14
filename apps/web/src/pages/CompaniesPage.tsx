@@ -1,5 +1,4 @@
-import { useAuthConfig } from "@dougbot/client/boot";
-import { Button, Spinner } from "@dougbot/ui";
+import { Button, Spinner } from "@talos/ui";
 import { useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,7 @@ import { CompaniesLanding } from "./CompaniesLanding";
 import "./companies-landing.css";
 import "./landing/scenes.css";
 import "./companies.css";
+import { useAuthConfig } from "@talos/client/boot";
 
 type State =
   | { step: "form" }

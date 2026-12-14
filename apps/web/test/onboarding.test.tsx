@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { DougTeamTemplate, DougTemplateMember, TeamTemplate } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import type { OnboardingStepId } from "@dougbot/client/lib/onboarding";
-import { browserTimezone } from "@dougbot/client/lib/routines";
+import type { DougTeamTemplate, DougTemplateMember, TeamTemplate } from "@talos/client";
+import { ApiError } from "@talos/client";
+import type { OnboardingStepId } from "@talos/client/lib/onboarding";
+import { browserTimezone } from "@talos/client/lib/routines";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { connectRequest } from "@/pages/onboarding/AiStep";
@@ -15,7 +15,7 @@ import { createFakeAuth } from "./fake-auth";
 import { renderApp, screen, settle } from "./render";
 
 /*
- * The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): DougBot's desktop first run on the web.
+ * The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): TALOS's desktop first run on the web.
  * Pessoal or Profissional, the company (Profissional), a ready-made team or Pular, the plan where the workspace waits
  * for one, the AI, the people (Profissional), then the conversation with the Doug. Each screen read from the
  * workspace's data and its furthest stored step.
@@ -257,7 +257,7 @@ describe("Pessoal or Profissional", () => {
     const away = document.querySelector(".frun__grid > .doug-away");
     expect(away).toBe(document.querySelector(".frun__grid")?.firstElementChild ?? null);
     expect(away?.textContent).toContain("O Time Doug ainda não chegou");
-    expect(away?.textContent).toContain("Este servidor não alcançou o dougbot.app. Ele continua tentando.");
+    expect(away?.textContent).toContain("Este servidor não alcançou o talos.app. Ele continua tentando.");
     expect(button("Pular")).toBeTruthy();
     snapshot();
     // The relay is back: the team takes the notice's place.
@@ -333,7 +333,7 @@ describe("a workspace being set up resumes from its data", () => {
     }
   });
 
-  test("waiting for its first plan (DougBot Cloud): the plan before the AI, kept as shown", async () => {
+  test("waiting for its first plan (TALOS Cloud): the plan before the AI, kept as shown", async () => {
     const state = settingUp({ context: "Loja online.", step: "agents", held: true });
     // The billing service's plan list can't be read: the plan is named generically.
     const realFetch = globalThis.fetch;
@@ -355,11 +355,11 @@ describe("the first screen's other cases", () => {
     const state = newcomer();
     if (!state.me) throw new Error("no me");
     state.me.user = { ...state.me.user, canCreateWorkspace: false, emailVerified: true };
-    state.authConfig = { ...state.authConfig, supportEmail: "suporte@dougbot.app" };
+    state.authConfig = { ...state.authConfig, supportEmail: "suporte@talos.app" };
     await renderApp("/onboarding", { api: createFakeApi(state) });
     await settle(8);
     expect([...document.querySelectorAll(".frun__note")].map((n) => n.textContent)).toEqual([
-      "Novos workspaces precisam de convite por enquanto. Peça um em suporte@dougbot.app.",
+      "Novos workspaces precisam de convite por enquanto. Peça um em suporte@talos.app.",
     ]);
     expect(button(/Pessoal/).hasAttribute("disabled")).toBe(true);
     expect(button(/Profissional/).hasAttribute("disabled")).toBe(true);

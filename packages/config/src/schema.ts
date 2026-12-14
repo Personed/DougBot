@@ -3,7 +3,7 @@ import { z } from "zod";
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
 /**
- * Every environment variable DougBot reads is declared here, exactly once.
+ * Every environment variable TALOS reads is declared here, exactly once.
  *
  * This list is the single source of truth for:
  * - runtime validation (see `loadConfig`)
@@ -64,14 +64,14 @@ function isOrigin(value: string): boolean {
   }
 }
 
-/** Claude model ids accepted as defaults. Prices live in `@dougbot/providers` (`MODEL_CATALOG`). */
+/** Claude model ids accepted as defaults. Prices live in `@talos/providers` (`MODEL_CATALOG`). */
 const modelId = z.string().regex(/^[a-z0-9][a-z0-9.-]*$/, "must be a model id such as claude-sonnet-5-5");
 
-/** DougBot's own browser extension (apps/extension) loaded unpacked: the id the key in its manifest gives it. */
-export const DOUGBOT_EXTENSION_ID = "hildbhfekmjjhjfbhcjoofmmgnckbjnj";
+/** TALOS's own browser extension (apps/extension) loaded unpacked: the id the key in its manifest gives it. */
+export const TALOS_EXTENSION_ID = "hildbhfekmjjhjfbhcjoofmmgnckbjnj";
 
 /** The same extension installed from the Chrome Web Store, which gives it its own id (the store package has no key). */
-export const DOUGBOT_STORE_EXTENSION_ID = "faacnnilogpdgohkdemnppmmbfjnfkgf";
+export const TALOS_STORE_EXTENSION_ID = "faacnnilogpdgohkdemnppmmbfjnfkgf";
 
 export const envVars = {
   NODE_ENV: {
@@ -100,10 +100,10 @@ export const envVars = {
   DOUG_COMPOSE_SERVICE: {
     schema: z
       .string()
-      .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/, "must be a compose service name, such as dougbot")
+      .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/, "must be a compose service name, such as talos")
       .optional(),
     description:
-      "The app's service name in the compose file that runs it, which the apps name in the command that makes a new-password link on a server with no email (`docker compose run --rm <service> password-link <email>`, ADR 0158). `docker-compose.yml` sets it. Unset (a compose file from before this, or no compose): the apps show the command under both names it has had, `dougbot` and `agentes`.",
+      "The app's service name in the compose file that runs it, which the apps name in the command that makes a new-password link on a server with no email (`docker compose run --rm <service> password-link <email>`, ADR 0158). `docker-compose.yml` sets it. Unset (a compose file from before this, or no compose): the apps show the command under both names it has had, `talos` and `agentes`.",
     section: "Server",
   },
   EXTRA_TRUSTED_ORIGINS: {
@@ -133,8 +133,8 @@ export const envVars = {
   BROWSER_EXTENSION_IDS: {
     schema: z
       .string()
-      // DougBot's own extension: from the Chrome Web Store, and unpacked from apps/extension (its manifest's key).
-      .default(`${DOUGBOT_STORE_EXTENSION_ID},${DOUGBOT_EXTENSION_ID}`)
+      // TALOS's own extension: from the Chrome Web Store, and unpacked from apps/extension (its manifest's key).
+      .default(`${TALOS_STORE_EXTENSION_ID},${TALOS_EXTENSION_ID}`)
       .transform((value) =>
         value
           .split(",")
@@ -143,16 +143,16 @@ export const envVars = {
       )
       .pipe(z.array(z.string().regex(/^[a-p]{32}$/, "must be a Chrome extension id: 32 letters from a to p"))),
     description:
-      "The DougBot browser extensions that may show this server's app in Chrome's side panel, comma-separated (their ids, from chrome://extensions or the Chrome Web Store), docs/adr/doug-0078-browser-extension.md. Only these may frame the app's pages (`frame-ancestors`); every other site still may not. In development any extension may. Default: DougBot's own extension, from the Chrome Web Store (faacnnilogpdgohkdemnppmmbfjnfkgf) and unpacked (hildbhfekmjjhjfbhcjoofmmgnckbjnj, the id the key in its manifest gives). A list replaces it: name them there too to keep them.",
+      "The TALOS browser extensions that may show this server's app in Chrome's side panel, comma-separated (their ids, from chrome://extensions or the Chrome Web Store), docs/adr/doug-0078-browser-extension.md. Only these may frame the app's pages (`frame-ancestors`); every other site still may not. In development any extension may. Default: TALOS's own extension, from the Chrome Web Store (faacnnilogpdgohkdemnppmmbfjnfkgf) and unpacked (hildbhfekmjjhjfbhcjoofmmgnckbjnj, the id the key in its manifest gives). A list replaces it: name them there too to keep them.",
     section: "Server",
     example: "abcdefghijklmnopabcdefghijklmnop",
   },
   LANDING_URL: {
     schema: z.url().optional(),
     description:
-      "Public URL of the DougBot landing page (its own site), without a trailing slash. That origin may call the waiting lists, the product's and the partner program's (CORS on `/api/waitlist` and `/api/partners/waitlist` only), and the confirmation email links there. With the bot check on, a token its page makes on this host counts for these lists and nothing else. Unset: the product's list takes the email field of this server's own landing (`/empresas`; on DougBot's own servers only with `LANDING_PAGE`) and its link opens there; no partner list.",
+      "Public URL of the TALOS landing page (its own site), without a trailing slash. That origin may call the waiting lists, the product's and the partner program's (CORS on `/api/waitlist` and `/api/partners/waitlist` only), and the confirmation email links there. With the bot check on, a token its page makes on this host counts for these lists and nothing else. Unset: the product's list takes the email field of this server's own landing (`/empresas`; on TALOS's own servers only with `LANDING_PAGE`) and its link opens there; no partner list.",
     section: "Server",
-    example: "https://dougbot.app",
+    example: "https://talos.app",
   },
   APP_VERSION: {
     schema: z
@@ -177,16 +177,16 @@ export const envVars = {
   DOUG_BUILT_AT: {
     schema: z.iso.datetime({ offset: true }).optional(),
     description:
-      "When the commit this image was built from was made (ISO 8601). The Dockerfile sets it from its `DOUG_BUILT_AT` build argument, beside `DOUG_COMMIT`. DougBot's own site names it as the newest server's date in `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md). Unset: no date.",
+      "When the commit this image was built from was made (ISO 8601). The Dockerfile sets it from its `DOUG_BUILT_AT` build argument, beside `DOUG_COMMIT`. TALOS's own site names it as the newest server's date in `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md). Unset: no date.",
     section: "Server",
     example: "2026-11-27T12:00:00Z",
   },
-  DOUGBOT_IMAGE: {
+  TALOS_IMAGE: {
     schema: z.string().optional(),
     description:
-      "The image the compose file runs (`ghcr.io/dougbotapp/dougbot:latest` unset), which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version: the updater leaves it, and the notice of a newer server takes this line out in its command.",
+      "The image the compose file runs (`ghcr.io/talosapp/talos:latest` unset), which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version: the updater leaves it, and the notice of a newer server takes this line out in its command. An existing install's `DOUGBOT_IMAGE` is read when this is unset, with a deprecation warning that names the variable only.",
     section: "Server",
-    example: "ghcr.io/dougbotapp/dougbot:1.2.3",
+    example: "ghcr.io/talosapp/talos:1.2.3",
   },
   SERVER_UPDATE_CHECK: {
     schema: z
@@ -194,7 +194,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Once a day, ask DougBot's site (`SERVER_UPDATE_URL`) which server version is the newest, and show this server's workspace owners and administrators a notice while this one is older, with the command that updates it (docs/adr/doug-0071-outdated-server-notice.md). The request carries only this server's commit, so the answer lists what changed since. `off`: no check and no notice. DougBot's own servers never check.",
+      "Once a day, ask TALOS's site (`SERVER_UPDATE_URL`) which server version is the newest, and show this server's workspace owners and administrators a notice while this one is older, with the command that updates it (docs/adr/doug-0071-outdated-server-notice.md). The request carries only this server's commit, so the answer lists what changed since. `off`: no check and no notice. TALOS's own servers never check.",
     section: "Server",
   },
   SERVER_UPDATE_URL: {
@@ -202,11 +202,11 @@ export const envVars = {
       .url()
       .refine((u) => u.startsWith("https://"), "must be an https URL")
       .transform((u) => new URL(u).origin)
-      .default("https://dougbot.app"),
+      .default("https://talos.app"),
     description:
-      "The site `SERVER_UPDATE_CHECK` asks, at `/api/server/latest`. Default: DougBot's own. A fork that publishes its own server points it at a server of its own that answers the same.",
+      "The site `SERVER_UPDATE_CHECK` asks, at `/api/server/latest`. Default: TALOS's own. A fork that publishes its own server points it at a server of its own that answers the same.",
     section: "Server",
-    example: "https://dougbot.app",
+    example: "https://talos.app",
   },
   UPDATES: {
     schema: z
@@ -214,24 +214,30 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Look for a newer published image (`UPDATE_IMAGE`) every few hours and offer the installation's owner the update in the app, which the machine's updater (`deploy/update/doug-update.sh`) carries out (docs/adr/doug-0063-update-from-the-app.md). `off`: no check and no button. Only Docker installs with `FILES_DIR` have it; never on DougBot's own servers.",
+      "Look for a newer published image (`UPDATE_IMAGE`) every few hours and offer the installation's owner the update in the app, which the machine's updater (`deploy/update/doug-update.sh`) carries out (docs/adr/doug-0063-update-from-the-app.md). `off`: no check and no button. Only Docker installs with `FILES_DIR` have it; never on TALOS's own servers.",
     section: "Server",
   },
   UPDATE_IMAGE: {
     schema: z
       .string()
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
-      .default("ghcr.io/dougbotapp/dougbot:latest"),
+      .default("ghcr.io/talosapp/talos:latest"),
     description:
       "The published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Set it to your own image when you run a modified version.",
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },
+  TALOS_PREBUILT_URL: {
+    schema: z.url().optional(),
+    description:
+      "URL of the verified linux-x64 tarball `scripts/vertra-build.sh` installs instead of compiling the server, gateway and web assets locally. Vertra Cloud's generated deploy branch sets it to the commit-pinned `vertra-latest` release asset built by GitHub Actions; leave unset in manual builds that intentionally compile locally.",
+    section: "Server",
+  },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
-    schema: z.url().default("https://github.com/DougBotAPP/dougbot"),
+    schema: z.url().default("https://github.com/TALOSAPP/talos"),
     description:
-      "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. Default: DougBot's official repository (docs/adr/doug-0044-dougbot-official-repo.md).",
+      "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. Default: TALOS's official repository (docs/adr/doug-0044-talos-official-repo.md).",
     section: "Server",
     example: "https://github.com/your-org/your-fork",
   },
@@ -241,7 +247,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      '`on` (the default): this server offers the source of the commit it was built from as a download at `/source/dougbot-source-<commit>.tar.gz`, and the About screen\'s "Source code" points at it instead of `SOURCE_URL` (AGPL-3.0 section 13, docs/adr/doug-0125-source-offer.md). Anyone who reaches the server can download it, without an account. `off` turns it off. Only an image built with the archive offers it (`.source-offer/commit.tar` and `DOUG_COMMIT`): with none, or one that does not match, the server says `SOURCE_URL` as before, and logs why.',
+      '`on` (the default): this server offers the source of the commit it was built from as a download at `/source/talos-source-<commit>.tar.gz`, and the About screen\'s "Source code" points at it instead of `SOURCE_URL` (AGPL-3.0 section 13, docs/adr/doug-0125-source-offer.md). Anyone who reaches the server can download it, without an account. `off` turns it off. Only an image built with the archive offers it (`.source-offer/commit.tar` and `DOUG_COMMIT`): with none, or one that does not match, the server says `SOURCE_URL` as before, and logs why.',
     section: "Server",
   },
   SOURCE_ARCHIVE_DIR: {
@@ -253,7 +259,7 @@ export const envVars = {
   IOS_TESTFLIGHT_URL: {
     schema: z.union([z.literal("off"), z.url()]).default("https://testflight.apple.com/join/AEMk4kub"),
     description:
-      "The public TestFlight link of DougBot's iPhone app (docs/adr/doug-0055-plug-and-play-install.md): Settings › DougBot apps shows it with its code (the link's last part) and the steps to link the phone to this server, and the setup's last screen names it. Default: DougBot's own beta. `off` hides it, for a build of your own or once the App Store lists the app.",
+      "The public TestFlight link of TALOS's iPhone app (docs/adr/doug-0055-plug-and-play-install.md): Settings › TALOS apps shows it with its code (the link's last part) and the steps to link the phone to this server, and the setup's last screen names it. Default: TALOS's own beta. `off` hides it, for a build of your own or once the App Store lists the app.",
     section: "Server",
   },
   ANDROID_APK_URL: {
@@ -261,7 +267,7 @@ export const envVars = {
       .union([z.literal("off"), z.url()])
       .default("https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk"),
     description:
-      "Where to download DougBot's Android app as an APK before Google Play lists it: Settings › DougBot apps and the public `/download` page offer it. Default: DougBot's own build. `off` hides it, for a build of your own or once Google Play lists the app.",
+      "Where to download TALOS's Android app as an APK before Google Play lists it: Settings › TALOS apps and the public `/download` page offer it. Default: TALOS's own build. `off` hides it, for a build of your own or once Google Play lists the app.",
     section: "Server",
   },
   WEB_DIR: {
@@ -297,26 +303,21 @@ export const envVars = {
   SERVER_ROLE: {
     schema: z.enum(["all", "worker"]).default("all"),
     description:
-      "What this process does. `all` (default): serves the app and its API, and runs jobs. `worker`: only runs jobs (agents' runs, routines, notifications, emails; pushes stay with the app, which knows who has it open), and answers nothing over HTTP but its health check (`/api/health` on `PORT`). When jobs keep waiting for a slot (the log says so), start one more process with `SERVER_ROLE=worker` and the same settings: jobs share out across every process on the database, each workspace taking its turn. Processes booting together take turns on the migrations; a worker may leave them to the app (`RUN_MIGRATIONS_ON_BOOT=false`). Needs a PostgreSQL database, not the built-in one.",
+      "What this process does. `all` (default): serves the app and its API, and runs jobs. `worker`: only runs jobs (agents' runs, routines, notifications, emails; pushes stay with the app, which knows who has it open), and answers nothing over HTTP but its health check (`/api/health` on `PORT`). When jobs keep waiting for a slot (the log says so), start one more process with `SERVER_ROLE=worker` and the same settings: jobs share out across every process on the database, each workspace taking its turn. Processes booting together take turns on the migrations; a worker may leave them to the app (`RUN_MIGRATIONS_ON_BOOT=false`).",
     section: "Server",
   },
   DATABASE_URL: {
-    schema: z
-      .string()
-      .regex(
-        /^(postgres(ql)?:\/\/|pglite:\/\/\/)/,
-        "must be a postgres:// or postgresql:// URL, or pglite:/// and an absolute folder",
-      ),
+    schema: z.string().regex(/^sqlite:\/\/\//, "must be sqlite:/// and an absolute database file"),
     description:
-      "PostgreSQL connection string (PostgreSQL 15 or newer with the `vector` extension available). Add `?sslmode=require` for managed databases that require TLS. Native mode (`agentes-server`, no Docker) sets it to `pglite:///<folder>`: the database built into the server, in that folder, for one process.",
+      "Embedded SQLite database file as `sqlite:///<absolute-file>`. Native mode (`agentes-server`, no Docker) sets it to the instance's `data/talos.db`; no database server or external daemon is required.",
     section: "Database",
-    example: "postgres://dougbot:password@db.example.com:5432/dougbot?sslmode=require",
+    example: "sqlite:////var/lib/talos/data/talos.db",
     secret: true,
   },
   DATABASE_POOL_MAX: {
     schema: z.coerce.number().int().min(1).default(20),
     description:
-      "Maximum number of open connections per DougBot process, shared by its HTTP requests and its jobs (`OUTBOX_MAX_IN_FLIGHT`). Keep it, times the number of processes, under the database's `max_connections`.",
+      "Legacy sizing knob kept for configuration compatibility. SQLite storage uses one serialized embedded connection, so this value is ignored.",
     section: "Database",
   },
   RUN_MIGRATIONS_ON_BOOT: {
@@ -325,10 +326,10 @@ export const envVars = {
       "Apply pending database migrations when the server starts. Disable only if you run migrations as a separate deployment step.",
     section: "Database",
   },
-  DOUGBOT_SECRET: {
+  TALOS_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
-      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An older install's `AGENTES_SECRET` counts as this one.",
+      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An existing install's `DOUGBOT_SECRET` or an older install's `AGENTES_SECRET` counts as this one; the fallback warning never logs its value.",
     section: "Security",
     example: "<output of openssl rand -base64 48>",
     secret: true,
@@ -339,14 +340,28 @@ export const envVars = {
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "The master secret under the original project's name, read when `DOUGBOT_SECRET` is unset, so an older install keeps its .env. The server reads both as one value: never set them to different ones.",
+      "The master secret under the original project's name, read when `TALOS_SECRET` is unset, so an older install keeps its .env. The server reads both as one value: never set them to different ones.",
     section: "Security",
+    secret: true,
+  },
+  TALOS_ADMIN_EMAIL: {
+    schema: z.email().optional(),
+    description:
+      "Email of the installation administrator seeded once when the database has no users. Must be set together with `TALOS_ADMIN_PASSWORD`; after the first account exists these variables are ignored.",
+    section: "Sign-in",
+    example: "admin@example.com",
+  },
+  TALOS_ADMIN_PASSWORD: {
+    schema: z.string().min(8).max(128).optional(),
+    description:
+      "Password of the installation administrator seeded once with `TALOS_ADMIN_EMAIL` when the database has no users. Keep it secret and change it after the first sign-in.",
+    section: "Sign-in",
     secret: true,
   },
   ALLOW_SIGNUP: {
     schema: z.stringbool().default(false),
     description:
-      "Forces sign-up open: anyone can create an account. When off (default), the **first** account can sign up (it becomes owner of the installation), and after it sign-up is by invitation only until the operator API's sign-up mode is set to open, live, with no restart (ADR 0078). Keep it off on a self-hosted instance reachable from the internet.",
+      "Forces sign-up open: anyone can create an account. When off (default), the first account is created only through the protected owner setup (`TALOS_ADMIN_*` or the owner link), and after it sign-up is by invitation only until the operator API's sign-up mode is set to open, live, with no restart (ADR 0078). Keep it off on a self-hosted instance reachable from the internet.",
     section: "Sign-in",
   },
   OWNER_CLAIM_SHA256: {
@@ -355,7 +370,7 @@ export const envVars = {
       .regex(/^[0-9a-f]{64}$/, "must be 64 hex characters (the SHA-256 of the owner link's token)")
       .optional(),
     description:
-      "SHA-256 (hex) of the token in an owner link (`<PUBLIC_URL>/owner#claim=<token>`). While no account exists, only that link creates the first account, the installation's owner; every other sign-up waits. Unset: the first account to sign up owns the installation.",
+      "SHA-256 (hex) of the token in an owner link (`<PUBLIC_URL>/owner#claim=<token>`). While no account exists and `ALLOW_SIGNUP` is off, only that link, the boot-derived owner setup token, or `TALOS_ADMIN_*` creates the first account. Unset: the boot log prints the owner setup link derived from `TALOS_SECRET` until setup completes.",
     section: "Sign-in",
   },
   OWNER_KEY_SHA256: {
@@ -364,7 +379,7 @@ export const envVars = {
       .regex(/^[0-9a-f]{64}$/, "must be 64 hex characters (the SHA-256 of the owner key)")
       .optional(),
     description:
-      "SHA-256 (hex) of the key the DougBot desktop app keeps when it runs this server on the same computer. Only that key creates the first account (the owner, with no password), and the app signs that owner in with it again whenever the session ends. Set by the desktop app.",
+      "SHA-256 (hex) of the key the TALOS desktop app keeps when it runs this server on the same computer. Only that key creates the first account (the owner, with no password), and the app signs that owner in with it again whenever the session ends. Set by the desktop app.",
     section: "Sign-in",
   },
   TERMS_URL: {
@@ -392,20 +407,20 @@ export const envVars = {
           .filter(Boolean),
       ),
     description:
-      "Comma-separated IPs/CIDRs of your reverse proxies (load balancer, Cloudflare…). Used to find the real client IP for every rate limit. Leave empty if DougBot is reached directly.",
+      "Comma-separated IPs/CIDRs of your reverse proxies (load balancer, Cloudflare…). Used to find the real client IP for every rate limit. Leave empty if TALOS is reached directly.",
     section: "Sign-in",
     example: "10.0.0.0/8,172.16.0.0/12",
   },
   TURNSTILE_SITE_KEY: {
     schema: z.string().optional(),
     description:
-      "For DougBot Cloud. Unset by default. Cloudflare Turnstile's site key. With `TURNSTILE_SECRET_KEY`, a bot check runs before email lookup, sign-in, sign-up, password reset, the code to ask to join and the waiting lists. The widget's hostnames in Cloudflare hold `PUBLIC_URL`'s host, and `LANDING_URL`'s when it is set. Unset: no check, and no page loads anything from Cloudflare.",
+      "For TALOS Cloud. Unset by default. Cloudflare Turnstile's site key. With `TURNSTILE_SECRET_KEY`, a bot check runs before email lookup, sign-in, sign-up, password reset, the code to ask to join and the waiting lists. The widget's hostnames in Cloudflare hold `PUBLIC_URL`'s host, and `LANDING_URL`'s when it is set. Unset: no check, and no page loads anything from Cloudflare.",
     section: "Sign-in",
   },
   TURNSTILE_SECRET_KEY: {
     schema: z.string().optional(),
     description:
-      "For DougBot Cloud. Unset by default. Cloudflare Turnstile's secret key, which this server uses to check each answer with Cloudflare. A token counts only for the form it was made for, on `PUBLIC_URL`'s host. One made on `LANDING_URL`'s host counts only for the waiting lists. Set both keys or neither. A secret Cloudflare refuses stops the server at boot.",
+      "For TALOS Cloud. Unset by default. Cloudflare Turnstile's secret key, which this server uses to check each answer with Cloudflare. A token counts only for the form it was made for, on `PUBLIC_URL`'s host. One made on `LANDING_URL`'s host counts only for the waiting lists. Set both keys or neither. A secret Cloudflare refuses stops the server at boot.",
     section: "Sign-in",
     secret: true,
   },
@@ -430,9 +445,9 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => new URL(u).origin),
       ])
-      .default("https://dougbot.app"),
+      .default("https://talos.app"),
     description:
-      "“Continue with Google” with no Google client of your own (docs/adr/doug-0061-google-relay.md): a server without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, whose `PUBLIC_URL` is https, sends Google sign-in through DougBot's site, which holds the Google client and hands back only who signed in. DougBot's site then learns which Google account signs in to which server address, and keeps it a few minutes at most. Default: `https://dougbot.app`. `off` turns it off; a Google client of your own always takes its place.",
+      "“Continue with Google” with no Google client of your own (docs/adr/doug-0061-google-relay.md): a server without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, whose `PUBLIC_URL` is https, sends Google sign-in through TALOS's site, which holds the Google client and hands back only who signed in. TALOS's site then learns which Google account signs in to which server address, and keeps it a few minutes at most. Default: `https://talos.app`. `off` turns it off; a Google client of your own always takes its place.",
     section: "Sign-in",
   },
   GOOGLE_RELAY_SERVE: {
@@ -441,7 +456,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Runs the Google sign-in relay at `/api/google-relay` for other servers (docs/adr/doug-0061-google-relay.md), with this server's `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: DougBot's own site only. The Google client needs `{PUBLIC_URL}/api/google-relay/callback` among its redirect URIs. `on` without a Google client serves nothing.",
+      "Runs the Google sign-in relay at `/api/google-relay` for other servers (docs/adr/doug-0061-google-relay.md), with this server's `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: TALOS's own site only. The Google client needs `{PUBLIC_URL}/api/google-relay/callback` among its redirect URIs. `on` without a Google client serves nothing.",
     section: "Sign-in",
   },
   GITHUB_CLIENT_ID: {
@@ -459,7 +474,7 @@ export const envVars = {
   APPLE_CLIENT_ID: {
     schema: z.string().optional(),
     description:
-      "Services ID for “Sign in with Apple” (e.g. `app.dougbot.signin`). Enabled when set together with `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`. Return URL: `{PUBLIC_URL}/api/auth/callback/apple`. Someone who hides their address behind Apple gets email from this server only once `EMAIL_FROM`'s domain is registered in Apple Developer › Sign in with Apple for Email Communication, with SPF and DKIM passing: until then they get no code to delete their account, nor any other email.",
+      "Services ID for “Sign in with Apple” (e.g. `app.talos.signin`). Enabled when set together with `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`. Return URL: `{PUBLIC_URL}/api/auth/callback/apple`. Someone who hides their address behind Apple gets email from this server only once `EMAIL_FROM`'s domain is registered in Apple Developer › Sign in with Apple for Email Communication, with SPF and DKIM passing: until then they get no code to delete their account, nor any other email.",
     section: "Sign-in",
   },
   APPLE_TEAM_ID: {
@@ -494,13 +509,13 @@ export const envVars = {
   APPLE_APP_BUNDLE_ID: {
     schema: z.string().optional(),
     description:
-      "Bundle id of the iOS app (e.g. `app.dougbot`), so it can sign in with Apple natively. With `APPLE_TEAM_ID`, links to this server's pages the app has a screen for (conversations, messages, threads, agents, tasks, routines, approvals, the inbox, settings; invitations and password resets) open the app: `/.well-known/apple-app-site-association`, also at `/apple-app-site-association`. Comma-separated for several builds (e.g. `app.dougbot,app.dougbot.preview`): all get the links, the first signs in with Apple. The app must be built with this server's host in its Associated Domains (`EXPO_PUBLIC_API_URL`).",
+      "Bundle id of the iOS app (e.g. `app.talos`), so it can sign in with Apple natively. With `APPLE_TEAM_ID`, links to this server's pages the app has a screen for (conversations, messages, threads, agents, tasks, routines, approvals, the inbox, settings; invitations and password resets) open the app: `/.well-known/apple-app-site-association`, also at `/apple-app-site-association`. Comma-separated for several builds (e.g. `app.talos,app.talos.preview`): all get the links, the first signs in with Apple. The app must be built with this server's host in its Associated Domains (`EXPO_PUBLIC_API_URL`).",
     section: "Sign-in",
   },
   ANDROID_APP_PACKAGE: {
     schema: z.string().optional(),
     description:
-      "Package of the Android app (e.g. `app.dougbot`). With `ANDROID_APP_CERT_SHA256`, links to this server's pages the app has a screen for open the app, as on iOS (`/.well-known/assetlinks.json`). Comma-separated for several builds (e.g. `app.dougbot,app.dougbot.preview`). The app must be built with this server's host (`EXPO_PUBLIC_API_URL`).",
+      "Package of the Android app (e.g. `app.talos`). With `ANDROID_APP_CERT_SHA256`, links to this server's pages the app has a screen for open the app, as on iOS (`/.well-known/assetlinks.json`). Comma-separated for several builds (e.g. `app.talos,app.talos.preview`). The app must be built with this server's host (`EXPO_PUBLIC_API_URL`).",
     section: "Sign-in",
   },
   ANDROID_APP_CERT_SHA256: {
@@ -513,6 +528,28 @@ export const envVars = {
     schema: modelId.default("claude-sonnet-5-5"),
     description:
       "Unused: new agents start on Automático (`auto`, each run picks the model and effort), whatever this says. Still checked when set; to be removed.",
+    section: "Agents",
+  },
+  REMOTE_SANDBOX: {
+    schema: z.enum(["off", "e2b"]).default("off"),
+    description:
+      "Run an agent's commands in a short-lived E2B sandbox when it has no connected computer. Each tool call starts a fresh environment; files do not persist between calls.",
+    section: "Agents",
+  },
+  E2B_API_KEY: {
+    schema: z.string().trim().min(1).optional(),
+    description: "E2B API key. Required when `REMOTE_SANDBOX=e2b`; never sent to agents or clients.",
+    section: "Agents",
+    secret: true,
+  },
+  E2B_TEMPLATE: {
+    schema: z.string().trim().min(1).default("base"),
+    description: "E2B template used for short-lived remote sandboxes.",
+    section: "Agents",
+  },
+  E2B_SANDBOX_TIMEOUT_SECONDS: {
+    schema: z.coerce.number().int().min(30).max(900).default(120),
+    description: "Maximum lifetime of an E2B sandbox in seconds, including the fallback self-destruct.",
     section: "Agents",
   },
   ROUTER_ENABLED: {
@@ -564,9 +601,9 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => new URL(u).origin),
       ])
-      .default("https://dougbot.app"),
+      .default("https://talos.app"),
     description:
-      "Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md): a server with no Jev key of its own may use DougBot's Jev for 7 days, once per DougBot account, while its owner connects their own. Started by the owner in Settings › AI accounts; during the week, the messages Jev reads go through DougBot's site to TypeSafe (nothing is stored there but a count). Default: `https://dougbot.app`. `off` hides the offer; a key of your own always takes its place.",
+      "Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md): a server with no Jev key of its own may use TALOS's Jev for 7 days, once per TALOS account, while its owner connects their own. Started by the owner in Settings › AI accounts; during the week, the messages Jev reads go through TALOS's site to TypeSafe (nothing is stored there but a count). Default: `https://talos.app`. `off` hides the offer; a key of your own always takes its place.",
     section: "Agents",
   },
   JEV_RELAY_SERVE: {
@@ -575,7 +612,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Runs the Jev relay at `/api/jev-relay/v1` and its consent page for other installations' courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), with this server's own Jev key: DougBot's own site only. `on` without a Jev key serves nothing.",
+      "Runs the Jev relay at `/api/jev-relay/v1` and its consent page for other installations' courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), with this server's own Jev key: TALOS's own site only. `on` without a Jev key serves nothing.",
     section: "Agents",
   },
   SERVER_BROWSER: {
@@ -594,7 +631,7 @@ export const envVars = {
     section: "Agents",
   },
   SERVER_BROWSER_DIR: {
-    schema: z.string().regex(ABSOLUTE_PATH, "must be an absolute path").default("/tmp/dougbot-browser"),
+    schema: z.string().regex(ABSOLUTE_PATH, "must be an absolute path").default("/tmp/talos-browser"),
     description:
       "Where the server's browser keeps each Doug browser's profile (its cookies and sign-ins): one per person who asked it, one shared per workspace. Under `/tmp` they go with the container; a volume keeps them. On Windows native installs, defaults to `dougbot-browser` under the OS temp folder.",
     section: "Agents",
@@ -699,6 +736,21 @@ export const envVars = {
     schema: z.coerce.number().int().min(1).max(200).default(200),
     description:
       "Maximum model calls in one agent run (each tool round trip is one, browser and desktop steps included). A backstop for runaway runs: a run that goes in circles stops long before it. Near it the agent wraps up, and a conversation run ends with Continuar.",
+    section: "Agents",
+  },
+  AGENT_WORKSPACES_DIR: {
+    schema: z
+      .string()
+      .regex(/^(\/|[A-Za-z]:[\\/]|\\\\)/, "must be an absolute path")
+      .optional(),
+    description:
+      "Absolute path for agents' private, persistent workspaces. Unset: `/app/data/workspaces`, or alongside `FILES_DIR` when that is configured (the desktop server sets its own files folder).",
+    section: "Agents",
+    example: "/app/data/workspaces",
+  },
+  AGENT_WORKSPACE_MAX_MB: {
+    schema: z.coerce.number().int().min(1).max(1_000_000).default(50),
+    description: "Maximum persistent workspace files per agent, in MiB. Defaults to 50 MiB.",
     section: "Agents",
   },
   AGENT_WORK_MAX_PER_ORG: {
@@ -957,7 +1009,7 @@ export const envVars = {
   ZIM_MEDIA_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters").optional(),
     description:
-      "The secret this server signs its Zim Mídia calls with (HMAC, client `dougbot`). Goes with `ZIM_MEDIA_URL`; it never leaves this server.",
+      "The secret this server signs its Zim Mídia calls with (HMAC, client `talos`). Goes with `ZIM_MEDIA_URL`; it never leaves this server.",
     section: "Connectors",
     secret: true,
   },
@@ -970,9 +1022,9 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => u.replace(/\/+$/, "")),
       ])
-      .default("https://dougbot.app/api/wallet-relay/v1"),
+      .default("https://talos.app/api/wallet-relay/v1"),
     description:
-      "Doug Wallet through DougBot (docs/adr/doug-0135-doug-wallet.md): a server without `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` reaches the credit wallet and the paid services that aren't an agent's brain (images and videos, the fixed IP, and the house services as DougBot adds them) through DougBot's wallet relay, paid by each workspace in credits. The server registers there on first use, no account needed, sending its `PUBLIC_URL` and version; what a wallet-paid service needs then passes through DougBot's site to its provider, which keeps only what each call cost. Default: `https://dougbot.app/api/wallet-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off (no wallet, as before).",
+      "Doug Wallet through TALOS (docs/adr/doug-0135-doug-wallet.md): a server without `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` reaches the credit wallet and the paid services that aren't an agent's brain (images and videos, the fixed IP, and the house services as TALOS adds them) through TALOS's wallet relay, paid by each workspace in credits. The server registers there on first use, no account needed, sending its `PUBLIC_URL` and version; what a wallet-paid service needs then passes through TALOS's site to its provider, which keeps only what each call cost. Default: `https://talos.app/api/wallet-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off (no wallet, as before).",
     section: "Connectors",
   },
   MARKETPLACE_FEED_URL: {
@@ -984,16 +1036,16 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => new URL(u).origin),
       ])
-      .default("https://dougbot.app"),
+      .default("https://talos.app"),
     description:
-      "The Marketplace's catalog over the internet (docs/adr/doug-0151-marketplace-feed.md): every hour this server reads the bots and skills DougBot's site serves at `/api/marketplace-feed/v1/feed`, checks the feed's signature (`MARKETPLACE_FEED_PUBLIC_KEY`) and offers them in every workspace's Marketplace beside the ones built in, so a new item shows up with no update of this server; an item installed with automatic updates takes its new versions the same way. Workspaces send their own listings there to be reviewed. The request carries nothing of this server's but its address when a listing is sent. Default: DougBot's own site with `NODE_ENV=production`; `off` otherwise, so a test or a development server reads nothing unless this is set. `off`: only the built-in catalog and this server's own listings.",
+      "The Marketplace's catalog over the internet (docs/adr/doug-0151-marketplace-feed.md): every hour this server reads the bots and skills TALOS's site serves at `/api/marketplace-feed/v1/feed`, checks the feed's signature (`MARKETPLACE_FEED_PUBLIC_KEY`) and offers them in every workspace's Marketplace beside the ones built in, so a new item shows up with no update of this server; an item installed with automatic updates takes its new versions the same way. Workspaces send their own listings there to be reviewed. The request carries nothing of this server's but its address when a listing is sent. Default: TALOS's own site with `NODE_ENV=production`; `off` otherwise, so a test or a development server reads nothing unless this is set. `off`: only the built-in catalog and this server's own listings.",
     section: "Connectors",
-    example: "https://dougbot.app",
+    example: "https://talos.app",
   },
   MARKETPLACE_FEED_PUBLIC_KEY: {
     schema: z.string().min(40).optional(),
     description:
-      "The Ed25519 public key (SPKI, base64) the Marketplace feed must be signed with (docs/adr/doug-0151-marketplace-feed.md). Unset (default): DougBot's own, built in. A fork that serves its own feed (`MARKETPLACE_FEED_URL`) sets the key of its `MARKETPLACE_FEED_SIGNING_KEY`.",
+      "The Ed25519 public key (SPKI, base64) the Marketplace feed must be signed with (docs/adr/doug-0151-marketplace-feed.md). Unset (default): TALOS's own, built in. A fork that serves its own feed (`MARKETPLACE_FEED_URL`) sets the key of its `MARKETPLACE_FEED_SIGNING_KEY`.",
     section: "Connectors",
   },
   MARKETPLACE_FEED_SERVE: {
@@ -1002,7 +1054,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Serves the Marketplace feed at `/api/marketplace-feed/v1` for every other server (docs/adr/doug-0151-marketplace-feed.md): the items approved through the operator API's review (`/api/operator/v1/review/marketplace-feed/*`), signed with `MARKETPLACE_FEED_SIGNING_KEY`, and the queue of listings other servers send. DougBot's own site. This server's own workspaces read the feed from its database.",
+      "Serves the Marketplace feed at `/api/marketplace-feed/v1` for every other server (docs/adr/doug-0151-marketplace-feed.md): the items approved through the operator API's review (`/api/operator/v1/review/marketplace-feed/*`), signed with `MARKETPLACE_FEED_SIGNING_KEY`, and the queue of listings other servers send. TALOS's own site. This server's own workspaces read the feed from its database.",
     section: "Connectors",
   },
   MARKETPLACE_FEED_REVIEW: {
@@ -1024,7 +1076,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Runs DougBot's wallet relay at `/api/wallet-relay/v1` for other installations (docs/adr/doug-0135-doug-wallet.md), with this server's `ZIM_MEDIA_URL`, `ZIM_MEDIA_SECRET` and house keys: DougBot's own servers. `on` without the wallet service serves nothing.",
+      "Runs TALOS's wallet relay at `/api/wallet-relay/v1` for other installations (docs/adr/doug-0135-doug-wallet.md), with this server's `ZIM_MEDIA_URL`, `ZIM_MEDIA_SECRET` and house keys: TALOS's own servers. `on` without the wallet service serves nothing.",
     section: "Connectors",
   },
   WALLET_RELAY_HOUSE_VOICE: {
@@ -1033,7 +1085,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Whether DougBot's wallet relay (`WALLET_RELAY_SERVE=on`) serves the house voice to other installations (docs/adr/doug-0135-doug-wallet.md §8.2). `on`: their calls on the house voice are billed at least the list price by the minute, more when a call's provider cost plus the margin is more, and ended when what a call owes reaches what its wallet holds. Default `off` until a real long call was measured at the provider: other installations aren't offered the house voice. This server's own workspaces are not affected (their house voice depends on `EMPIRIO_API_KEY` alone).",
+      "Whether TALOS's wallet relay (`WALLET_RELAY_SERVE=on`) serves the house voice to other installations (docs/adr/doug-0135-doug-wallet.md §8.2). `on`: their calls on the house voice are billed at least the list price by the minute, more when a call's provider cost plus the margin is more, and ended when what a call owes reaches what its wallet holds. Default `off` until a real long call was measured at the provider: other installations aren't offered the house voice. This server's own workspaces are not affected (their house voice depends on `EMPIRIO_API_KEY` alone).",
     section: "Connectors",
   },
   PHONE_SERVICE_URL: {
@@ -1053,7 +1105,7 @@ export const envVars = {
   DOUG_TEAM_TEXTS: {
     schema: z.string().min(1).optional(),
     description:
-      "Where this server gets the Doug team's texts at boot, optional (docs/adr/doug-0063-protected-house-material.md): each template's instructions and each house skill's body, which are not in the repository. An `https://` address answering the bundle as JSON (`{\"agents\": {handle: text}, \"skills\": {slug: text}}`, such as a private repository's raw file, read with `DOUG_TEAM_TEXTS_TOKEN`), a `.json` file of it, or a folder laid out as the material (`agents/<handle>.md`, `skills/<slug>/SKILL.md`). The texts stay in this server's memory and reach only the models' prompts. Unset (default): the file the image was built with (`/usr/local/share/dougbot/doug-team-texts.json`, public in the published image), so the published image offers the team; a server built without it fetches the sealed bundle from DougBot's wallet relay (`WALLET_RELAY_URL`) and opens it with the relay's key, and without the relay says the team is away (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-06). `off`: the Doug team is not offered, and nothing is said of it.",
+      "Where this server gets the Doug team's texts at boot, optional (docs/adr/doug-0063-protected-house-material.md): each template's instructions and each house skill's body, which are not in the repository. An `https://` address answering the bundle as JSON (`{\"agents\": {handle: text}, \"skills\": {slug: text}}`, such as a private repository's raw file, read with `DOUG_TEAM_TEXTS_TOKEN`), a `.json` file of it, or a folder laid out as the material (`agents/<handle>.md`, `skills/<slug>/SKILL.md`). The texts stay in this server's memory and reach only the models' prompts. Unset (default): the file the image was built with (`/usr/local/share/talos/doug-team-texts.json`, public in the published image), so the published image offers the team; a server built without it fetches the sealed bundle from TALOS's wallet relay (`WALLET_RELAY_URL`) and opens it with the relay's key, and without the relay says the team is away (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-06). `off`: the Doug team is not offered, and nothing is said of it.",
     section: "Connectors",
     example: "https://raw.githubusercontent.com/acme/doug-texts/main/texts.json",
   },
@@ -1067,21 +1119,21 @@ export const envVars = {
   DOUG_TEAM_TEXTS_KEY: {
     schema: z.string().min(1).optional(),
     description:
-      "Key that opens the Doug team's texts when they come sealed, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a `DOUG_TEAM_TEXTS` file or address answering an encrypted house craft bundle (`DOUGCRAFT1`, made by `packages/engine/scripts/doug-team-seal.ts`), or the sealed file an image carries (`/usr/local/share/dougbot/doug-team-texts.enc`). 64 hex characters or a passphrase. The bundle is opened only in this server's memory; nothing opened is written. Unset (default): a sealed bundle is opened with the key DougBot's wallet relay hands this installation, and without the relay the Doug team is not offered.",
+      "Key that opens the Doug team's texts when they come sealed, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a `DOUG_TEAM_TEXTS` file or address answering an encrypted house craft bundle (`DOUGCRAFT1`, made by `packages/engine/scripts/doug-team-seal.ts`), or the sealed file an image carries (`/usr/local/share/talos/doug-team-texts.enc`). 64 hex characters or a passphrase. The bundle is opened only in this server's memory; nothing opened is written. Unset (default): a sealed bundle is opened with the key TALOS's wallet relay hands this installation, and without the relay the Doug team is not offered.",
     section: "Connectors",
     secret: true,
   },
   DOUG_CRAFT_RELAY_KEY: {
     schema: z.string().min(1).optional(),
     description:
-      "The key DougBot's wallet relay hands registered installations to open the sealed Doug team texts its published image carries (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), at `POST /api/wallet-relay/v1/craft/unlock`. Only on a server with `WALLET_RELAY_SERVE=on`: DougBot's own. Never logged. Unset (default): the relay answers `craft_unavailable`.",
+      "The key TALOS's wallet relay hands registered installations to open the sealed Doug team texts its published image carries (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), at `POST /api/wallet-relay/v1/craft/unlock`. Only on a server with `WALLET_RELAY_SERVE=on`: TALOS's own. Never logged. Unset (default): the relay answers `craft_unavailable`.",
     section: "Connectors",
     secret: true,
   },
   SONY_AUDIO_BANK_URL: {
     schema: z.union([z.literal("off"), z.string().url()]).optional(),
     description:
-      "Where the house's audio bank lives, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): an `https://` root that serves `index.json` (made by `bun run audio-bank:build`) and the recorded sound effects and tracks it lists, such as a storage machine of one's own. The video editor finds sounds there with `search_audio_bank` before it looks anywhere else, so effects are real recordings, never made in code. Read through the public-address guard with `SONY_AUDIO_BANK_TOKEN`, the index kept in memory for five minutes. Unset (default): `SONY_AUDIO_BANK_DIR`, `SONY_AUDIO_BANK_S3_*`, or DougBot's wallet relay when reachable; `off`: no audio bank.",
+      "Where the house's audio bank lives, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): an `https://` root that serves `index.json` (made by `bun run audio-bank:build`) and the recorded sound effects and tracks it lists, such as a storage machine of one's own. The video editor finds sounds there with `search_audio_bank` before it looks anywhere else, so effects are real recordings, never made in code. Read through the public-address guard with `SONY_AUDIO_BANK_TOKEN`, the index kept in memory for five minutes. Unset (default): `SONY_AUDIO_BANK_DIR`, `SONY_AUDIO_BANK_S3_*`, or TALOS's wallet relay when reachable; `off`: no audio bank.",
     section: "Connectors",
     example: "https://audio.example.com/bank",
   },
@@ -1139,7 +1191,7 @@ export const envVars = {
   LIVE_VOICE_OPENAI_KEY: {
     schema: z.string().optional(),
     description:
-      "The house's OpenAI key for GPT-Live, optional (docs/adr/doug-0135-doug-wallet.md §8.3): a workspace with no GPT-Live key of its own (and no owner's OpenAI speech key) calls on it, paid by its Doug Wallet by the second (GPT-Live's price plus the wallet's margin). Needs `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`; with `WALLET_RELAY_SERVE=on` it also answers other installations' GPT-Live sessions. The key never leaves this server. Unset (default): GPT-Live only on a workspace's own key, or through DougBot's wallet relay.",
+      "The house's OpenAI key for GPT-Live, optional (docs/adr/doug-0135-doug-wallet.md §8.3): a workspace with no GPT-Live key of its own (and no owner's OpenAI speech key) calls on it, paid by its Doug Wallet by the second (GPT-Live's price plus the wallet's margin). Needs `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`; with `WALLET_RELAY_SERVE=on` it also answers other installations' GPT-Live sessions. The key never leaves this server. Unset (default): GPT-Live only on a workspace's own key, or through TALOS's wallet relay.",
     section: "Connectors",
     secret: true,
   },
@@ -1166,7 +1218,7 @@ export const envVars = {
   GIPHY_API_KEY: {
     schema: z.string().optional(),
     description:
-      "GIPHY API key (https://developers.giphy.com), optional. With it, people search and send GIFs in chat and agents may follow a light reply with one; each workspace can turn GIFs off and pick their rating in Settings › GIFs and stickers. The installation's owner can also add it there, on a server that isn't DougBot's own. This variable wins over that one. This server searches GIPHY and serves every GIF itself, so browsers and the phone app never talk to GIPHY and the key never leaves the server. With no key: no GIFs anywhere; the agents' own stickers still work.",
+      "GIPHY API key (https://developers.giphy.com), optional. With it, people search and send GIFs in chat and agents may follow a light reply with one; each workspace can turn GIFs off and pick their rating in Settings › GIFs and stickers. The installation's owner can also add it there, on a server that isn't TALOS's own. This variable wins over that one. This server searches GIPHY and serves every GIF itself, so browsers and the phone app never talk to GIPHY and the key never leaves the server. With no key: no GIFs anywhere; the agents' own stickers still work.",
     section: "Chat",
     secret: true,
   },
@@ -1186,23 +1238,37 @@ export const envVars = {
   WHATSAPP_GATEWAY_URL: {
     schema: z.url().optional(),
     description:
-      "Address of an Evolution Go server (https://github.com/EvolutionAPI/evolution-go, Apache-2.0) as this server reaches it: the compose file's `whatsapp` service, at `http://whatsapp:8080`, which the compose files set by default. With it and `WHATSAPP_GATEWAY_KEY`, people who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations here. It speaks WhatsApp Web, which WhatsApp doesn't offer as an API: a number can be banned for it. The gateway keeps only the sessions; conversations are stored in this server's database. Without it: QR numbers are off, while Meta's official WhatsApp Cloud API numbers still work.",
+      "Address of the local whatsmeow gateway (`gateway/whatsmeow`) as this server reaches it: the compose file's `whatsapp` profile, at `http://whatsapp:8080`. With it and `WHATSAPP_GATEWAY_KEY`, people who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations here. It speaks WhatsApp Web, which WhatsApp doesn't offer as an API: a number can be banned for it. The gateway keeps only the sessions; conversations are stored in this server's database. Without it: no WhatsApp anywhere in the app.",
     section: "Chat",
     example: "http://whatsapp:8080",
   },
   WHATSAPP_GATEWAY_KEY: {
     schema: z.string().optional(),
     description:
-      "The Evolution Go server's `GLOBAL_API_KEY`. It never leaves this server: browsers and the phone app talk only to this server. The compose file uses `POSTGRES_PASSWORD` when it's empty: the gateway already holds that password for its own databases.",
+      "The whatsmeow gateway's admin key (`WHATSAPP_GATEWAY_KEY` in its environment too). It never leaves this server: browsers and the phone app talk only to this server.",
     section: "Chat",
     secret: true,
+  },
+  WHATSAPP_GATEWAY_EXECUTABLE: {
+    schema: z.string().regex(/^\//, "must be an absolute path").optional(),
+    description:
+      "Absolute path of a whatsmeow gateway binary this server starts and supervises itself, for one-container deployments. Use it with `WHATSAPP_GATEWAY_URL` on a high loopback port such as `http://127.0.0.1:8080`; without it the gateway is a separate service.",
+    section: "Chat",
+    example: "/app/whatsmeow-gateway",
+  },
+  WHATSAPP_GATEWAY_DATA_DIR: {
+    schema: z.string().regex(/^\//, "must be an absolute path").optional(),
+    description:
+      "Directory the embedded whatsmeow gateway uses for `whatsapp.db`, its media root and temporary files. Only read with `WHATSAPP_GATEWAY_EXECUTABLE`; unset means `/app/data`.",
+    section: "Chat",
+    example: "/app/data",
   },
   WHATSAPP_HOOK_URL: {
     schema: z.url().optional(),
     description:
-      "This server's address as the Evolution Go server reaches it, without a trailing slash, where it posts each number's events (`/api/webhooks/whatsapp/{secret}`): `http://dougbot:3000`, the compose file's default, so events never leave the machine. Empty: `PUBLIC_URL`.",
+      "This server's address as the whatsmeow gateway reaches it, without a trailing slash, where it posts each number's events (`/api/webhooks/whatsapp`): `http://talos:3000` with the compose file, so events never leave the machine. Empty: `PUBLIC_URL`.",
     section: "Chat",
-    example: "http://dougbot:3000",
+    example: "http://talos:3000",
   },
   MEETING_BRIDGE_URL: {
     schema: z
@@ -1279,7 +1345,7 @@ export const envVars = {
   SPEECH_ENGINES: {
     schema: z.string().optional(),
     description:
-      "Speech engines for voice messages, in the order they are tried (ADR 0100): comma-separated, from groq, assemblyai, elevenlabs, soniox, openai, local and deepinfra. Empty: every one with a key, in that order (Groq first, the default). With none, the microphone stays hidden, unless the installation's owner sets one in Settings.",
+      "Speech engines for voice messages, in the order they are tried (ADR 0100): comma-separated, from groq, assemblyai, elevenlabs, soniox, openai, local and deepinfra. Empty: every one with a key, in that order (Groq first, the default). WHISPER_CPP_BIN and WHISPER_CPP_MODEL add a local whisper.cpp fallback after these. With none, the microphone stays hidden, unless the installation's owner sets one in Settings.",
     section: "Chat",
     example: "assemblyai,groq",
   },
@@ -1323,9 +1389,9 @@ export const envVars = {
   LOCAL_SPEECH_URL: {
     schema: z.url().optional(),
     description:
-      "A speech server of your own that speaks the OpenAI format, for voice messages (ADR 0100): the compose file's `speech` profile (Parakeet, at `http://speech:8000/v1`), Speaches or a local Whisper. The audio stays with you.",
+      "A speech server of your own that speaks the OpenAI format, for voice messages (ADR 0100): Speaches, a local Whisper server or another compatible service. The audio stays with you.",
     section: "Chat",
-    example: "http://speech:8000/v1",
+    example: "http://localhost:8000/v1",
   },
   LOCAL_SPEECH_MODEL: {
     schema: z.string().optional(),
@@ -1347,6 +1413,26 @@ export const envVars = {
       "`on`: tell that speech server when someone starts recording (`POST <LOCAL_SPEECH_URL>/warm`, with the workspace in `X-Agentes-Org`, as every request to it has), so a model it loads on demand is ready when the recording arrives.",
     section: "Chat",
   },
+  WHISPER_CPP_BIN: {
+    schema: z.string().optional(),
+    description:
+      "Optional local fallback for voice messages (ADR 0100): the compiled whisper.cpp binary (`whisper-cli` or `main`). With WHISPER_CPP_MODEL it runs one subprocess per recording, with no Python service, worker daemon or queue.",
+    section: "Chat",
+    example: "/usr/local/bin/whisper-cli",
+  },
+  WHISPER_CPP_MODEL: {
+    schema: z.string().optional(),
+    description:
+      "The quantized whisper.cpp model WHISPER_CPP_BIN reads (`ggml-tiny.bin` or `ggml-base.bin`, for example). Required for the local fallback; the audio stays on this machine.",
+    section: "Chat",
+    example: "/app/data/ggml-tiny.bin",
+  },
+  WHISPER_CPP_THREADS: {
+    schema: z.coerce.number().int().min(1).max(16).default(1),
+    description: "Threads one whisper.cpp transcription may use.",
+    section: "Chat",
+    example: "1",
+  },
   VOICE_RETENTION_DAYS: {
     schema: z.coerce.number().int().min(0).default(90),
     description:
@@ -1356,18 +1442,18 @@ export const envVars = {
   VOICE_LIMIT_PERSON_MINUTES_PER_DAY: {
     schema: z.coerce.number().int().min(0).default(60),
     description:
-      "DougBot's own servers: minutes of voice messages one person may send in 24 hours (ADR 0100). 0 = no limit. Never applies on a self-hosted server.",
+      "TALOS's own servers: minutes of voice messages one person may send in 24 hours (ADR 0100). 0 = no limit. Never applies on a self-hosted server.",
     section: "Chat",
   },
   VOICE_LIMIT_ORG_MINUTES_PER_MEMBER: {
     schema: z.coerce.number().int().min(0).default(20),
     description:
-      "DougBot's own servers: minutes of voice messages a workspace may send in 24 hours, per member (ADR 0100). 0 = no limit for the workspace.",
+      "TALOS's own servers: minutes of voice messages a workspace may send in 24 hours, per member (ADR 0100). 0 = no limit for the workspace.",
     section: "Chat",
   },
   VOICE_LIMIT_ORG_MIN_MINUTES_PER_DAY: {
     schema: z.coerce.number().int().min(0).default(300),
-    description: "DougBot's own servers: the least a workspace's limit above may be, however few its members.",
+    description: "TALOS's own servers: the least a workspace's limit above may be, however few its members.",
     section: "Chat",
   },
   CONNECTOR_GITHUB_CLIENT_ID: {
@@ -1385,7 +1471,7 @@ export const envVars = {
   GITHUB_APP_ID: {
     schema: z.string().optional(),
     description:
-      "Id of the GitHub App agents act as on GitHub (ADR 0156). With `GITHUB_APP_PRIVATE_KEY`, every GitHub call an agent makes (tools, git pushes and fetches) goes with a short installation token for that repository where the workspace installed the app from DougBot, so pull requests, issues, comments and commits come from the app's bot; the workspace's own GitHub connection elsewhere. Each token asks only what its tool needs. Permissions: read and write on the repository ones agents use (SELF_HOSTING.md, GitHub as an app), metadata read; on organizations, members read and projects read and write. Without these variables, the server's owner can create the app from Settings › Connectors (GitHub's manifest flow); set here, they win.",
+      "Id of the GitHub App agents act as on GitHub (ADR 0156). With `GITHUB_APP_PRIVATE_KEY`, every GitHub call an agent makes (tools, git pushes and fetches) goes with a short installation token for that repository where the workspace installed the app from TALOS, so pull requests, issues, comments and commits come from the app's bot; the workspace's own GitHub connection elsewhere. Each token asks only what its tool needs. Permissions: read and write on the repository ones agents use (SELF_HOSTING.md, GitHub as an app), metadata read; on organizations, members read and projects read and write. Without these variables, the server's owner can create the app from Settings › Connectors (GitHub's manifest flow); set here, they win.",
     section: "Connectors",
   },
   GITHUB_APP_PRIVATE_KEY: {
@@ -1541,7 +1627,7 @@ export const envVars = {
     description:
       "Optional Google Cloud Pub/Sub topic (`projects/<project>/topics/<topic>`) for Gmail `users.watch` push notifications (`POST /api/webhooks/google/gmail`). Without it, Gmail routines poll `users.history.list` on the `mailPoll` worker.",
     section: "Connectors",
-    example: "projects/my-gcp-project/topics/dougbot-gmail",
+    example: "projects/my-gcp-project/topics/talos-gmail",
   },
   CONNECTOR_GOOGLE_WEBHOOK_AUDIENCE: {
     schema: z.string().min(1).optional(),
@@ -1606,7 +1692,7 @@ export const envVars = {
   EMAIL_FROM: {
     schema: z.string().optional(),
     description:
-      "Sender of transactional emails, e.g. `DougBot <ping@example.com>` (its domain must be verified with your email provider). Default: `DougBot <ping@HOST>`, HOST being the host of `PUBLIC_URL`.",
+      "Sender of transactional emails, e.g. `TALOS <ping@example.com>` (its domain must be verified with your email provider). Default: `TALOS <ping@HOST>`, HOST being the host of `PUBLIC_URL`.",
     section: "Email",
   },
   EMAIL_ART: {
@@ -1668,9 +1754,9 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => u.replace(/\/+$/, "")),
       ])
-      .default("https://dougbot.app/api/composio-relay/v1"),
+      .default("https://talos.app/api/composio-relay/v1"),
     description:
-      "Apps through Composio (Instagram, Gmail, Outlook, Google Drive, Slack and the rest) with no Composio key of your own (docs/adr/doug-0072-connectors-via-dougbot.md): a server without `COMPOSIO_API_KEY` reaches them through DougBot's connector relay, which holds DougBot's Composio project. The server registers there on first use, no account needed; the apps' sign-ins (OAuth tokens) are then held in DougBot's Composio project, and each tool call's arguments and answer pass through the relay, which keeps only counts. Default: `https://dougbot.app/api/composio-relay/v1`. `off` turns it off (those apps are then unavailable); a `COMPOSIO_API_KEY` of your own always takes its place.",
+      "Apps through Composio (Instagram, Gmail, Outlook, Google Drive, Slack and the rest) with no Composio key of your own (docs/adr/doug-0072-connectors-via-talos.md): a server without `COMPOSIO_API_KEY` reaches them through TALOS's connector relay, which holds TALOS's Composio project. The server registers there on first use, no account needed; the apps' sign-ins (OAuth tokens) are then held in TALOS's Composio project, and each tool call's arguments and answer pass through the relay, which keeps only counts. Default: `https://talos.app/api/composio-relay/v1`. `off` turns it off (those apps are then unavailable); a `COMPOSIO_API_KEY` of your own always takes its place.",
     section: "Composio",
   },
   COMPOSIO_RELAY_SERVE: {
@@ -1679,7 +1765,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Runs DougBot's connector relay at `/api/composio-relay/v1` for other installations, with this server's `COMPOSIO_API_KEY` (docs/adr/doug-0072-connectors-via-dougbot.md): DougBot's own servers. `on` without the key serves nothing.",
+      "Runs TALOS's connector relay at `/api/composio-relay/v1` for other installations, with this server's `COMPOSIO_API_KEY` (docs/adr/doug-0072-connectors-via-talos.md): TALOS's own servers. `on` without the key serves nothing.",
     section: "Composio",
   },
   COMPOSIO_RELAY_CALLS_PER_MONTH: {
@@ -1711,7 +1797,7 @@ export const envVars = {
   AGENT_MAIL_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters").optional(),
     description:
-      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET`. Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
+      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `TALOS_SECRET`. Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
     section: "Email for agents",
     secret: true,
   },
@@ -1724,15 +1810,15 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => u.replace(/\/+$/, "")),
       ])
-      .default("https://dougbot.app/api/agent-mail-relay/v1"),
+      .default("https://talos.app/api/agent-mail-relay/v1"),
     description:
-      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` gives its agents addresses at DougBot's mail domain through DougBot's mail relay, which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. Default: `https://dougbot.app/api/agent-mail-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off; a domain of your own always takes its place.",
+      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` gives its agents addresses at TALOS's mail domain through TALOS's mail relay, which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. Default: `https://talos.app/api/agent-mail-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off; a domain of your own always takes its place.",
     section: "Email for agents",
   },
   AGENT_MAIL_RELAY_SERVE: {
     schema: z.enum(["auto", "on", "off"]).default("auto"),
     description:
-      "Runs DougBot's mail relay at `/api/agent-mail-relay/v1` for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), with this server's `AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET` and email sender: DougBot's own servers. `auto` (default): served where this server also runs the wallet relay (`WALLET_RELAY_SERVE=on`). `on`: served whenever the domain and its secret are set. `off`: never.",
+      "Runs TALOS's mail relay at `/api/agent-mail-relay/v1` for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), with this server's `AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET` and email sender: TALOS's own servers. `auto` (default): served where this server also runs the wallet relay (`WALLET_RELAY_SERVE=on`). `on`: served whenever the domain and its secret are set. `off`: never.",
     section: "Email for agents",
   },
   MAIL_POLL_SECONDS: {
@@ -1809,7 +1895,7 @@ export const envVars = {
   APNS_APP_IDS: {
     schema: z
       .string()
-      .default("app.dougbot,app.dougbot.preview,app.dougbot.development")
+      .default("app.talos,app.talos.preview,app.talos.development")
       .transform((value, ctx) => {
         const ids = value
           .split(",")
@@ -1829,14 +1915,14 @@ export const envVars = {
   PUSH_SENDER: {
     schema: z.enum(["auto", "direct", "relay", "off"]).default("auto"),
     description:
-      "How pushes to the phone app are sent, each platform on its own. `auto` (default): Android straight to Firebase when `FIREBASE_SERVICE_ACCOUNT` is set and iPhones straight to Apple when `APNS_KEY` is, else through the push relay (the server that is the relay itself sends none for a platform without its credentials). `relay`: through DougBot's push relay on dougbot.app (`PUSH_RELAY_URL`, ADR doug-0044), which is what lets the app from the stores get this server's pushes; the server registers itself there on its first push, no account needed, and each push's text passes through it. `direct`: straight to Firebase with `FIREBASE_SERVICE_ACCOUNT` and to Apple with `APNS_KEY`, for an app built with your own Firebase project and Apple team. `off`: no phone pushes.",
+      "How pushes to the phone app are sent, each platform on its own. `auto` (default): Android straight to Firebase when `FIREBASE_SERVICE_ACCOUNT` is set and iPhones straight to Apple when `APNS_KEY` is, else through the push relay (the server that is the relay itself sends none for a platform without its credentials). `relay`: through TALOS's push relay on talos.app (`PUSH_RELAY_URL`, ADR doug-0044), which is what lets the app from the stores get this server's pushes; the server registers itself there on its first push, no account needed, and each push's text passes through it. `direct`: straight to Firebase with `FIREBASE_SERVICE_ACCOUNT` and to Apple with `APNS_KEY`, for an app built with your own Firebase project and Apple team. `off`: no phone pushes.",
     section: "Push",
   },
   PUSH_RELAY_URL: {
     schema: z
       .url()
       .refine((u) => u.startsWith("https://"), "must be an https URL")
-      .default("https://dougbot.app/api/push-relay/v1"),
+      .default("https://talos.app/api/push-relay/v1"),
     description:
       "The push relay phone pushes go through with `PUSH_SENDER=relay` (or `auto` without the platform's own credentials).",
     section: "Push",
@@ -1847,7 +1933,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("off"),
     description:
-      "Runs the push relay at `/api/push-relay/v1` for other installations' phone pushes, sent with this server's `FIREBASE_SERVICE_ACCOUNT` (Android) and `APNS_KEY` (iPhone): DougBot's own servers. `on` with neither serves nothing.",
+      "Runs the push relay at `/api/push-relay/v1` for other installations' phone pushes, sent with this server's `FIREBASE_SERVICE_ACCOUNT` (Android) and `APNS_KEY` (iPhone): TALOS's own servers. `on` with neither serves nothing.",
     section: "Push",
   },
   WEB_PUSH: {
@@ -1878,12 +1964,15 @@ export const envVars = {
     secret: true,
   },
   FILES_DIR: {
-    // `/data/files`, or on Windows (the desktop app's server) `C:\…` or `\\server\share\…`.
-    schema: z.string().regex(ABSOLUTE_PATH, "must be an absolute path").optional(),
+    // `/app/data/files`, or on Windows (the desktop app's server) `C:\…` or `\\server\share\…`.
+    schema: z
+      .string()
+      .regex(/^(\/|[A-Za-z]:[\\/]|\\\\)/, "must be an absolute path")
+      .optional(),
     description:
-      "Absolute path of a folder on this server's disk for platform file storage (Drive files, uploads, photos), used when the `S3_*` bucket is not set. Without either, files are stored in Postgres. Choose before the first upload: files stay in the store they were written to.",
+      "Absolute path of a folder on this server's disk for platform file storage (Drive files, uploads, photos), used when the `S3_*` bucket is not set. Without either, files are stored in the embedded SQLite database. Choose before the first upload: files stay in the store they were written to.",
     section: "Storage",
-    example: "/data/files",
+    example: "/app/data/files",
   },
   S3_BACKUP_BUCKET: {
     schema: z.string().trim().min(1).optional(),
@@ -1985,15 +2074,15 @@ export const envVars = {
     schema: z
       .string()
       .regex(/^[\w.-]+\/[\w.-]+$/, "must be owner/repo")
-      .default("DougBotAPP/dougbot"),
+      .default("TALOSAPP/talos"),
     description:
-      "GitHub repository (`owner/repo`) whose releases tagged `dougbot-desktop-v<version>` hold the desktop app, and `v<version>` the packages without Docker.",
+      "GitHub repository (`owner/repo`) whose releases tagged `talos-desktop-v<version>` hold the desktop app, and `v<version>` the packages without Docker.",
     section: "Sandbox",
   },
   DESKTOP_DOWNLOADS_REPO: {
     schema: z
       .union([z.literal("off"), z.string().regex(/^[\w.-]+\/[\w.-]+$/, "must be owner/repo or off")])
-      .default("DougBotAPP/dougbot"),
+      .default("TALOSAPP/talos"),
     description:
       "Public GitHub repository (`owner/repo`) that mirrors the desktop app's releases. A download of `/api/desktop/download/...` is sent there (a redirect to GitHub's own download, which is faster than this server passing the bytes on) when the mirror has the same file with the same size; otherwise this server streams it from `DESKTOP_RELEASES_REPO` as before. `off`: always streamed.",
     section: "Sandbox",
@@ -2099,21 +2188,21 @@ export const envVars = {
       .regex(/^\d{3}$/, "must be a three-digit client code such as 064")
       .optional(),
     description:
-      "This installation's client code, on a server a team runs for one client. The apps show it in Support, and an agent's `contact_support` and its email carry it, so whoever answers knows which installation to look at. It also names the client's folder under `clients/` of the source it was built from (`clients/064/`, ADR doug-0032): its `config.json` (today the product's name and the color the apps highlight; a color under 3:1 on either of the identity's stages is refused) and its `client.ts` (an `DougBotModule`) load at boot. A code with no such folder boots without overrides. Unset (default): no folder loads, and every server behaves the same.",
+      "This installation's client code, on a server a team runs for one client. The apps show it in Support, and an agent's `contact_support` and its email carry it, so whoever answers knows which installation to look at. It also names the client's folder under `clients/` of the source it was built from (`clients/064/`, ADR doug-0032): its `config.json` (today the product's name and the color the apps highlight; a color under 3:1 on either of the identity's stages is refused) and its `client.ts` (an `TALOSModule`) load at boot. A code with no such folder boots without overrides. Unset (default): no folder loads, and every server behaves the same.",
     section: "Operator",
     example: "064",
   },
   FEEDBACK_EMAIL: {
     schema: z.email().optional(),
     description:
-      "For DougBot Cloud. Unset by default. The address the DougBot team reads feedback at: what people write in the apps' feedback form there, and what other servers send to its inbox (`POST /api/feedback/inbox`, there only), one email per message, nothing kept. A self-hosted server leaves it unset: its feedback goes to that team (`FEEDBACK_RELAY`).",
+      "For TALOS Cloud. Unset by default. The address the TALOS team reads feedback at: what people write in the apps' feedback form there, and what other servers send to its inbox (`POST /api/feedback/inbox`, there only), one email per message, nothing kept. A self-hosted server leaves it unset: its feedback goes to that team (`FEEDBACK_RELAY`).",
     section: "Operator",
     example: "feedback@example.com",
   },
   FEEDBACK_RELAY: {
     schema: z.stringbool().default(false),
     description:
-      "Off by default: dougbot.app takes relayed feedback only once its `FEEDBACK_EMAIL` is set (docs/adr/doug-0044-dougbot-official-repo.md). On: what a person writes in the feedback form goes to the DougBot team, who make the app (`FEEDBACK_URL`), and the form says so. Only when someone presses Send, and only that message: their text, their name and address to answer them, the workspace's name, the app's version and the pictures they added, never a conversation (https://dougbot.app/docs/install-on-a-server#data). `false`: the apps show no form.",
+      "Off by default: talos.app takes relayed feedback only once its `FEEDBACK_EMAIL` is set (docs/adr/doug-0044-talos-official-repo.md). On: what a person writes in the feedback form goes to the TALOS team, who make the app (`FEEDBACK_URL`), and the form says so. Only when someone presses Send, and only that message: their text, their name and address to answer them, the workspace's name, the app's version and the pictures they added, never a conversation (https://talos.app/docs/install-on-a-server#data). `false`: the apps show no form.",
     section: "Operator",
   },
   BUG_REPORTS_ORG_ID: {
@@ -2138,31 +2227,31 @@ export const envVars = {
   FEEDBACK_INBOX: {
     schema: z.stringbool().default(true),
     description:
-      "For DougBot Cloud. On DougBot's own servers, takes the feedback other servers send (`POST /api/feedback/inbox`) and mails each one to `FEEDBACK_EMAIL`, keeping nothing. `false` stops taking it. No other server has the route.",
+      "For TALOS Cloud. On TALOS's own servers, takes the feedback other servers send (`POST /api/feedback/inbox`) and mails each one to `FEEDBACK_EMAIL`, keeping nothing. `false` stops taking it. No other server has the route.",
     section: "Operator",
   },
   FEEDBACK_URL: {
-    schema: z.url().default("https://dougbot.app/api/feedback/inbox"),
+    schema: z.url().default("https://talos.app/api/feedback/inbox"),
     description: "Where `FEEDBACK_RELAY` sends a feedback (as JSON in a POST).",
     section: "Operator",
   },
   LANDING_PAGE: {
     schema: z.stringbool().optional(),
     description:
-      "Whether `/` shows DougBot's own landing page (the waiting list and the company request) to whoever isn't signed in. Unset: on only where `GOOGLE_RELAY_SERVE` is on, since only DougBot's public site serves that relay; elsewhere `/` opens sign-in, as a company's own server should. `true` or `false` decides it outright.",
+      "Whether `/` shows TALOS's own landing page (the waiting list and the company request) to whoever isn't signed in. Unset: on only where `GOOGLE_RELAY_SERVE` is on, since only TALOS's public site serves that relay; elsewhere `/` opens sign-in, as a company's own server should. `true` or `false` decides it outright.",
     section: "Operator",
   },
   COMPANY_REQUESTS_NOTIFY_EMAIL: {
     schema: z.email().optional(),
     description:
-      "Where a company's request from the page (`/empresas`, \"Quero o DougBot na minha empresa\") is emailed once its address is confirmed, to whoever runs this server. The installation's owner sees the same in the app, under Configurações › Pedidos de empresas. Needs email (`MILLIONSEND_API_KEY` or `SMTP_URL`); unset (default): only the app's notice.",
+      "Where a company's request from the page (`/empresas`, \"Quero o TALOS na minha empresa\") is emailed once its address is confirmed, to whoever runs this server. The installation's owner sees the same in the app, under Configurações › Pedidos de empresas. Needs email (`MILLIONSEND_API_KEY` or `SMTP_URL`); unset (default): only the app's notice.",
     section: "Operator",
     example: "you@example.com",
   },
   COMPANY_REQUESTS_RETENTION_DAYS: {
     schema: z.coerce.number().int().min(1).default(365),
     description:
-      "Days a company's request from the page (`/empresas`) is kept after the team last moved it, while it is new, discarded or talking and never became a client (LGPD). After that it is deleted with everything it holds, the consent included; a request marked a client (`deployed`) and one already invited are kept, and so is one the person never confirmed past its link's expiry plus a week. At least 1: a value of 0 promised no retention at all, so the Policy's section 12 is left out. The form is self-hosting's own: DougBot's Cloud serves none, and the Policy says nothing of it there.",
+      "Days a company's request from the page (`/empresas`) is kept after the team last moved it, while it is new, discarded or talking and never became a client (LGPD). After that it is deleted with everything it holds, the consent included; a request marked a client (`deployed`) and one already invited are kept, and so is one the person never confirmed past its link's expiry plus a week. At least 1: a value of 0 promised no retention at all, so the Policy's section 12 is left out. The form is self-hosting's own: TALOS's Cloud serves none, and the Policy says nothing of it there.",
     section: "Operator",
   },
   OPS_REPORT_EMAIL: {
@@ -2232,7 +2321,7 @@ export const envVars = {
   SESSION_SCREENING: {
     schema: z.stringbool().default(false),
     description:
-      "For DougBot Cloud. Unset by default. While a person is in control of an agent's screen, reads the screen's text to screen it for abuse (needs `OPERATOR_API_TOKEN`).",
+      "For TALOS Cloud. Unset by default. While a person is in control of an agent's screen, reads the screen's text to screen it for abuse (needs `OPERATOR_API_TOKEN`).",
     section: "Operator",
   },
   LOCAL_APPS: {
@@ -2248,7 +2337,7 @@ export const envVars = {
     section: "Operator",
   },
   SERVER_SANDBOX_DIR: {
-    schema: z.string().min(1).default("/var/lib/dougbot/sandboxes"),
+    schema: z.string().min(1).default("/var/lib/talos/sandboxes"),
     description:
       "With `MACHINE_PROVISIONING=server`: where each workspace's sandboxed runner keeps its home and its agents' folders, one folder per workspace (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27).",
     section: "Operator",
@@ -2280,7 +2369,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Send anonymous usage statistics to DougBot once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://dougbot.app/docs/install-on-a-server#data).",
+      "Send anonymous usage statistics to TALOS once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://talos.app/docs/install-on-a-server#data).",
     section: "Usage report",
   },
   TELEMETRY_INVITE: {
@@ -2289,13 +2378,13 @@ export const envVars = {
       .regex(/^[A-Za-z0-9_-]{8,64}$/)
       .optional(),
     description:
-      "The code of the DougBot invitation this server was installed from (the setup's `--invite`, from the install email). The usage report carries it, so the team that invited you sees this server's counts (workspaces, people, agents) beside your invitation: still never a name, message or file. Unset (default): the report is anonymous. Nothing is sent while `TELEMETRY` is `off`.",
+      "The code of the TALOS invitation this server was installed from (the setup's `--invite`, from the install email). The usage report carries it, so the team that invited you sees this server's counts (workspaces, people, agents) beside your invitation: still never a name, message or file. Unset (default): the report is anonymous. Nothing is sent while `TELEMETRY` is `off`.",
     section: "Usage report",
   },
   TELEMETRY_URL: {
-    schema: z.url().default("https://painel.dougbot.app/v1/report"),
+    schema: z.url().default("https://painel.talos.app/v1/report"),
     description:
-      "Where the usage report is sent (the report as JSON in a POST). Default: DougBot's own panel (docs/adr/doug-0055-plug-and-play-install.md).",
+      "Where the usage report is sent (the report as JSON in a POST). Default: TALOS's own panel (docs/adr/doug-0055-plug-and-play-install.md).",
     section: "Usage report",
   },
   INSTALL_MODE: {
@@ -2318,7 +2407,7 @@ export const envVars = {
   SENTRY_DSN: {
     schema: z.string().regex(DSN, DSN_MESSAGE).optional(),
     description:
-      "Error reports from this server to a Sentry-compatible server: the DSN of a project there. Each report holds the error, its stack, the release and internal ids, never message content, emails, IP addresses, cookies or tokens (https://dougbot.app/docs/install-on-a-server#data). Unset (default): no reports, and the reporting code isn't loaded.",
+      "Error reports from this server to a Sentry-compatible server: the DSN of a project there. Each report holds the error, its stack, the release and internal ids, never message content, emails, IP addresses, cookies or tokens (https://talos.app/docs/install-on-a-server#data). Unset (default): no reports, and the reporting code isn't loaded.",
     section: "Observability",
     example: "https://<key>@errors.example.com/1",
     secret: true,
@@ -2414,7 +2503,7 @@ export const configSchema = z.object(
 );
 
 /**
- * `AGENTES_SECRET` is always the master secret once loaded (`loadConfig` reads `DOUGBOT_SECRET` into it): the code keeps
+ * `AGENTES_SECRET` is always the master secret once loaded (`loadConfig` reads `TALOS_SECRET` into it): the code keeps
  * the original project's name, so merges from it stay clean.
  */
 export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET"> & { AGENTES_SECRET: string };

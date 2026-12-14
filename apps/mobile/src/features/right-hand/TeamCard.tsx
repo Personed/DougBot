@@ -13,11 +13,11 @@ import {
   usePostMessage,
   useTeamCard,
   useTeamTemplates,
-} from "@dougbot/client";
-import { teamProposalOf } from "@dougbot/client/lib/action-cards";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand, RIGHT_HAND_DEFAULT } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { teamProposalOf } from "@talos/client/lib/action-cards";
+import { joinNames } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand, RIGHT_HAND_DEFAULT } from "@talos/client/lib/right-hand";
 import {
   answerAfter,
   answerPicks,
@@ -34,9 +34,9 @@ import {
   teamRoutines,
   teamStatus,
   teamUndoable,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { WAVE_SECONDS } from "@dougbot/ui/agent/stickers";
+} from "@talos/client/lib/team-plan";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { WAVE_SECONDS } from "@talos/ui/agent/stickers";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

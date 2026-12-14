@@ -1,5 +1,5 @@
 /**
- * Whether a screen on show wants DougBot's signature at the top of the screen (the tab roots): the island then rests
+ * Whether a screen on show wants TALOS's signature at the top of the screen (the tab roots): the island then rests
  * as the signature, and grows out of it when a notice comes. Each screen holds it while focused.
  */
 const holders = new Set<symbol>();

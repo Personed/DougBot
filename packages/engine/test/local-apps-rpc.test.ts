@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { z } from "zod";
 import {
   connectorGrantValidator,
@@ -78,7 +78,7 @@ describe("local apps RPC gate", () => {
 
     // Starter sample apps cannot execute RPCs.
     const starterRes = await runLocalAppRpc(rpcDepsOf(f), f.owner.id, f.org.id, "la_starter_ledger__", {
-      method: "dougbot/state/get",
+      method: "talos/state/get",
       params: { key: "year" },
     });
     expect(starterRes).toMatchObject({ ok: false, error: { code: "forbidden" } });
@@ -103,14 +103,14 @@ describe("local apps RPC gate", () => {
     const deps = rpcDepsOf(f);
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/set",
+        method: "talos/state/set",
         params: { key: "filters.year", value: 2026 },
       }),
     ).toEqual({ ok: true, result: { key: "filters.year", saved: true } });
 
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/get",
+        method: "talos/state/get",
         params: { key: "filters.year" },
       }),
     ).toEqual({ ok: true, result: { value: 2026 } });
@@ -118,21 +118,21 @@ describe("local apps RPC gate", () => {
     // Bob has separate isolated state.
     expect(
       await runLocalAppRpc(deps, bob.id, f.org.id, app.id, {
-        method: "dougbot/state/get",
+        method: "talos/state/get",
         params: { key: "filters.year" },
       }),
     ).toEqual({ ok: true, result: { value: null } });
 
     expect(
       await runLocalAppRpc(deps, bob.id, f.org.id, app.id, {
-        method: "dougbot/state/set",
+        method: "talos/state/set",
         params: { key: "filters.year", value: 2025 },
       }),
     ).toEqual({ ok: true, result: { key: "filters.year", saved: true } });
 
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/keys",
+        method: "talos/state/keys",
         params: {},
       }),
     ).toEqual({ ok: true, result: { keys: ["filters.year"] } });
@@ -140,13 +140,13 @@ describe("local apps RPC gate", () => {
     // Null removes only that caller's key.
     expect(
       await runLocalAppRpc(deps, bob.id, f.org.id, app.id, {
-        method: "dougbot/state/set",
+        method: "talos/state/set",
         params: { key: "filters.year", value: null },
       }),
     ).toEqual({ ok: true, result: { key: "filters.year", removed: true } });
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/get",
+        method: "talos/state/get",
         params: { key: "filters.year" },
       }),
     ).toEqual({ ok: true, result: { value: 2026 } });
@@ -154,13 +154,13 @@ describe("local apps RPC gate", () => {
     // Refuses secret key names and token-like values.
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/set",
+        method: "talos/state/set",
         params: { key: "github_api_key", value: "some-value" },
       }),
     ).toMatchObject({ ok: false, error: { code: "secret_refused" } });
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/state/set",
+        method: "talos/state/set",
         params: { key: "note", value: "sk-proj-secret1234567890abcdef123456" },
       }),
     ).toMatchObject({ ok: false, error: { code: "secret_refused" } });
@@ -228,7 +228,7 @@ describe("local apps RPC gate", () => {
 
     // Connectors list: owner sees github connected, linear NOT connected (Bob's personal connection stays private!).
     const ownerList = await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/list",
+      method: "talos/connectors/list",
       params: {},
     });
     expect(ownerList.ok).toBe(true);
@@ -242,7 +242,7 @@ describe("local apps RPC gate", () => {
 
     // Bob sees both github (workspace) and linear (Bob's personal).
     const bobList = await runLocalAppRpc(deps, bob.id, f.org.id, app.id, {
-      method: "dougbot/connectors/list",
+      method: "talos/connectors/list",
       params: {},
     });
     expect(bobList.ok).toBe(true);
@@ -255,7 +255,7 @@ describe("local apps RPC gate", () => {
 
     // Read tool executes and records audit log.
     const readRes = await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: { connector: "github", tool: "pull_request_read", args: { owner: "acme", repo: "app", pullNumber: 7 } },
     });
     expect(readRes.ok).toBe(true);
@@ -269,7 +269,7 @@ describe("local apps RPC gate", () => {
     // Undeclared tool is refused.
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/connectors/call",
+        method: "talos/connectors/call",
         params: {
           connector: "github",
           tool: "merge_pull_request",
@@ -281,7 +281,7 @@ describe("local apps RPC gate", () => {
     // Sensitive tool is refused even when declared in `uses`.
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/connectors/call",
+        method: "talos/connectors/call",
         params: { connector: "github", tool: "delete_repository", args: { owner: "acme", repo: "app" } },
       }),
     ).toMatchObject({ ok: false, error: { code: "sensitive_tool_refused" } });
@@ -289,7 +289,7 @@ describe("local apps RPC gate", () => {
     // Write tool requires frame engagement.
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/connectors/call",
+        method: "talos/connectors/call",
         params: { connector: "github", tool: "issue_write", args: { owner: "acme", repo: "app", title: "Bug" } },
         engaged: false,
       }),
@@ -297,7 +297,7 @@ describe("local apps RPC gate", () => {
 
     // Write tool succeeds when engaged is true.
     const writeRes = await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: { connector: "github", tool: "issue_write", args: { owner: "acme", repo: "app", title: "Bug" } },
       engaged: true,
     });
@@ -306,7 +306,7 @@ describe("local apps RPC gate", () => {
     // Owner cannot invoke Bob's personal connection.
     expect(
       await runLocalAppRpc(deps, f.owner.id, f.org.id, app.id, {
-        method: "dougbot/connectors/call",
+        method: "talos/connectors/call",
         params: { connector: "linear", tool: "linear_search", args: { query: "test" } },
       }),
     ).toMatchObject({ ok: false, error: { code: "not_connected" } });
@@ -314,7 +314,7 @@ describe("local apps RPC gate", () => {
     // Even if Bob holds personal connection, agent needs an explicit grant on bobLinear.
     expect(
       await runLocalAppRpc(deps, bob.id, f.org.id, app.id, {
-        method: "dougbot/connectors/call",
+        method: "talos/connectors/call",
         params: { connector: "linear", tool: "linear_search", args: { query: "test" } },
       }),
     ).toMatchObject({ ok: false, error: { code: "agent_denied" } });
@@ -324,7 +324,7 @@ describe("local apps RPC gate", () => {
     const leakyDeps = rpcDepsOf(f, { connect: leakyMcp.connect });
 
     const maskedRes = await runLocalAppRpc(leakyDeps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: { connector: "github", tool: "pull_request_read", args: { owner: "acme", repo: "app", pullNumber: 1 } },
     });
     expect(maskedRes.ok).toBe(true);
@@ -334,7 +334,7 @@ describe("local apps RPC gate", () => {
     }
 
     const maskedErr = await runLocalAppRpc(leakyDeps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: {
         connector: "github",
         tool: "pull_request_read",
@@ -345,7 +345,7 @@ describe("local apps RPC gate", () => {
     if (!maskedErr.ok) expect(maskedErr.error.message).not.toContain(ghSecret);
 
     const hugeRes = await runLocalAppRpc(leakyDeps, f.owner.id, f.org.id, app.id, {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: {
         connector: "github",
         tool: "pull_request_read",
@@ -367,10 +367,10 @@ describe("local apps RPC gate", () => {
       },
     });
     expect(
-      await runLocalAppRpc(tightDeps, f.owner.id, f.org.id, app.id, { method: "dougbot/state/keys", params: {} }),
+      await runLocalAppRpc(tightDeps, f.owner.id, f.org.id, app.id, { method: "talos/state/keys", params: {} }),
     ).toMatchObject({ ok: true });
     expect(
-      await runLocalAppRpc(tightDeps, f.owner.id, f.org.id, app.id, { method: "dougbot/state/keys", params: {} }),
+      await runLocalAppRpc(tightDeps, f.owner.id, f.org.id, app.id, { method: "talos/state/keys", params: {} }),
     ).toMatchObject({ ok: false, error: { code: "rate_limited" } });
 
     // Keep unused variable referenced.

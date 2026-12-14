@@ -1,10 +1,10 @@
-import type { Message } from "@dougbot/client";
-import { useAiStatus, useAuthConfig, useHouseAi, useMessages, useSetHouseAi, useThreadMessages } from "@dougbot/client";
-import { withoutApiKeys } from "@dougbot/client/lib/api-key-text";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import type { BillingHold } from "@dougbot/client/lib/billing";
-import { FIX_BRAIN_SCREEN, failedRunFix } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Message } from "@talos/client";
+import { useAiStatus, useAuthConfig, useHouseAi, useMessages, useSetHouseAi, useThreadMessages } from "@talos/client";
+import { withoutApiKeys } from "@talos/client/lib/api-key-text";
+import { managesAgent } from "@talos/client/lib/audience";
+import type { BillingHold } from "@talos/client/lib/billing";
+import { FIX_BRAIN_SCREEN, failedRunFix } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   aiStateOf,
   cheapestWayOut,
@@ -24,11 +24,11 @@ import {
   signInAgainPlan,
   standInKey,
   standInVia,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Chip, Dialog, DialogFooter, EventPill, EventPillAction, Icon, InfoHint } from "@dougbot/ui";
+} from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, Chip, Dialog, DialogFooter, EventPill, EventPillAction, Icon, InfoHint } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

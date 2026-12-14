@@ -1,4 +1,4 @@
-import { isApple } from "@dougbot/ui";
+import { isApple } from "@talos/ui";
 import type { TFunction } from "i18next";
 
 /** The document's keys in "Keyboard shortcuts" (ADR 0200): what `docKeymap` binds, as the platform writes it. */

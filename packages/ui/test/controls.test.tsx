@@ -387,10 +387,10 @@ describe("Switch and Vidro visual rules", () => {
       /\.ac-switch\[data-state="checked"\] \.ac-switch__thumb \{[^}]*background: var\(--on-action/,
     );
     for (const sheet of [doug, vidro]) {
-      expect(sheet).toMatch(/\[data-theme="dark"\] \.ac-switch__thumb \{\s*background: #ededed;/);
+      expect(sheet).toMatch(/\[data-theme="dark"\] \.ac-switch__thumb \{\s*background: #fafafa;/);
       expect(sheet).toMatch(/\[data-theme="light"\] \.ac-switch__thumb \{\s*background: #ffffff;/);
       expect(sheet).toMatch(
-        /\[data-theme\] \.ac-switch\[data-state="checked"\] \.ac-switch__thumb \{\s*background: var\(--on-action, #0a0a0a\);/,
+        /\[data-theme\] \.ac-switch\[data-state="checked"\] \.ac-switch__thumb \{\s*background: var\(--on-action, #050505\);/,
       );
       expect(sheet).toMatch(
         /\[data-theme="dark"\] \.ac-switch:disabled:not\(\[data-state="checked"\]\) \.ac-switch__thumb \{[^}]*background:/,

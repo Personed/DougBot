@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   createProductHelpToolSource,
   insertMessage,
@@ -20,25 +20,25 @@ afterEach(async () => {
 const links = (answer: string) => [...answer.matchAll(/^Link: (\S+)$/gm)].map((m) => m[1]);
 
 describe("product_help: the help pages for agents", () => {
-  test("finds the sections a question is about, with their public DougBot links, at most three", () => {
+  test("finds the sections a question is about, with their public TALOS links, at most three", () => {
     const vps = productHelp("connect a VPS server", "en", "cloud");
-    expect(links(vps)[0]).toBe("https://dougbot.app/docs/computers#web");
+    expect(links(vps)[0]).toBe("https://talos.app/docs/computers#web");
     expect(vps).toContain("**A server or VPS**");
     expect(links(vps).length).toBeLessThanOrEqual(3);
     // The person's language first, English beside it for a query in English.
     expect(links(productHelp("como trocar a conta de IA de um agente", "pt-BR", "cloud"))[0]).toBe(
-      "https://dougbot.app/docs/ai-plans#switch",
+      "https://talos.app/docs/ai-plans#switch",
     );
     expect(productHelp("como trocar a conta de IA de um agente", "pt-BR", "cloud")).toContain("**Todos nesta conta**");
     expect(links(productHelp("Devin one sign-in per agent", "pt-BR", "cloud"))).toContain(
-      "https://dougbot.app/docs/ai-plans#per-agent",
+      "https://talos.app/docs/ai-plans#per-agent",
     );
   });
 
-  test("a page keeps the search to it, and links between pages become public DougBot addresses", () => {
+  test("a page keeps the search to it, and links between pages become public TALOS addresses", () => {
     const answer = productHelp("Devin sign-in per agent", "en", "cloud", "ai-plans");
-    expect(links(answer).every((l) => l?.startsWith("https://dougbot.app/docs/ai-plans#"))).toBe(true);
-    expect(answer).toContain("(https://dougbot.app/docs/workspace-computer)");
+    expect(links(answer).every((l) => l?.startsWith("https://talos.app/docs/ai-plans#"))).toBe(true);
+    expect(answer).toContain("(https://talos.app/docs/workspace-computer)");
     expect(answer).not.toContain("](/help/");
     expect(answer).not.toContain("agentes.chat");
 
@@ -46,28 +46,28 @@ describe("product_help: the help pages for agents", () => {
     expect(who).not.toContain("agentes.chat");
 
     const download = productHelp("download mac pc", "en", "selfhost", "run-on-your-computer");
-    expect(download).toContain("https://dougbot.app/download");
-    expect(download).toContain("DougBot");
+    expect(download).toContain("https://talos.app/download");
+    expect(download).toContain("TALOS");
     expect(download).not.toContain("agentes.chat");
 
     const keepOn = productHelp("Mac mini spare PC laptop", "en", "selfhost", "run-on-your-computer");
-    expect(keepOn).toContain("https://dougbot.app/docs/run-on-your-computer#keep-on");
+    expect(keepOn).toContain("https://talos.app/docs/run-on-your-computer#keep-on");
     expect(keepOn).not.toContain("](#keep-on)");
   });
 
-  test("only the pages of the server's edition, with DougBot branding and no upstream-only install blocks", () => {
+  test("only the pages of the server's edition, with TALOS branding and no upstream-only install blocks", () => {
     const cloud = links(productHelp("install the server with Docker", "en", "cloud"));
     expect(cloud.some((l) => l?.includes("/install-on-a-server"))).toBe(false);
     const selfhost = productHelp("install the server with Docker", "en", "selfhost");
-    expect(links(selfhost)[0]).toContain("https://dougbot.app/docs/install-on-a-server");
-    expect(selfhost).toContain("https://dougbot.app/install");
-    expect(selfhost).not.toContain("@dougbot/");
+    expect(links(selfhost)[0]).toContain("https://talos.app/docs/install-on-a-server");
+    expect(selfhost).toContain("https://talos.app/install");
+    expect(selfhost).not.toContain("@talos/");
     // The command that runs the setup from the image keeps the words that say what it is.
     expect(selfhost).toContain("Without the installer, the same setup runs from the app's image");
     expect(selfhost).not.toContain("ghcr.io/agentes-chat/");
     expect(selfhost).not.toContain("agentes.chat");
     expect(links(productHelp("workspace computer", "en", "selfhost", "workspace-computer"))).not.toContain(
-      "https://dougbot.app/docs/workspace-computer",
+      "https://talos.app/docs/workspace-computer",
     );
   });
 
@@ -121,7 +121,7 @@ describe("product_help: the help pages for agents", () => {
       input: { query: "conectar servidor VPS" },
     });
     if (r?.type !== "result") throw new Error(`expected a result, got ${r?.type}`);
-    expect(links(r.output.content)[0]).toBe("https://dougbot.app/docs/computers#web");
+    expect(links(r.output.content)[0]).toBe("https://talos.app/docs/computers#web");
     expect(r.output.content).toContain("**Um servidor ou VPS**");
     expect(r.output.content).not.toContain("agentes.chat");
 
@@ -141,8 +141,8 @@ describe("product_help: the help pages for agents", () => {
     expect(denied).toMatchObject({ type: "result", output: { isError: true } });
   });
 
-  test("the prompt's line uses DougBot, offers the screen only with its tool, and names where a VPS goes", () => {
-    expect(productHelpGuidance(true)).toContain("DougBot");
+  test("the prompt's line uses TALOS, offers the screen only with its tool, and names where a VPS goes", () => {
+    expect(productHelpGuidance(true)).toContain("TALOS");
     expect(productHelpGuidance(true)).not.toContain("agentes.chat");
     expect(productHelpGuidance(true)).toContain("`offer_open_page`");
     expect(productHelpGuidance(false)).not.toContain("offer_open_page");

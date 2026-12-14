@@ -65,6 +65,7 @@ export const PRIORITY_ORDER: readonly IssuePriority[] = ["high", "normal", "low"
  */
 export const ISSUES_VIEW_DEFAULT: IssuesView = {
   layout: "board",
+  layoutExplicit: false,
   group: "stage",
   sort: "manual",
   fields: { project: true, assignee: true, priority: true, due: true, criteria: true, pullRequest: true, label: true },
@@ -94,6 +95,7 @@ export function isDefaultIssuesView(view: IssuesView) {
   const d = ISSUES_VIEW_DEFAULT;
   return (
     view.layout === d.layout &&
+    view.layoutExplicit !== true &&
     view.group === d.group &&
     view.sort === d.sort &&
     view.showCanceled === d.showCanceled &&

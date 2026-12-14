@@ -1,0 +1,25 @@
+.approval-navigation nav {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-1);
+  scrollbar-width: none;
+}
+
+.approval-navigation nav::-webkit-scrollbar {
+  display: none;
+}
+
+.approval-navigation nav .ac-btn {
+  flex: none;
+}
+
+.approval-navigation nav [aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  background: var(--raised);
+}

@@ -1,11 +1,5 @@
-import {
-  timecode,
-  useApi,
-  useDeleteReviewNote,
-  type VideoReviewAttachment,
-  type VideoReviewNote,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { timecode, useApi, useDeleteReviewNote, type VideoReviewAttachment, type VideoReviewNote } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, statSync } from "node:fs";
 import { connect, createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { EGRESS_SHARE, isEgressTarget, parseStreamHello, STREAM_CLOSE } from "@dougbot/adapters/machine-protocol";
+import { EGRESS_SHARE, isEgressTarget, parseStreamHello, STREAM_CLOSE } from "@talos/adapters/machine-protocol";
 import { parseConnect, replyFor, SOCKS_REPLY, startEgressRelay } from "../../runner/egress-relay";
 import { EgressShare } from "../../runner/egress-share";
 import type { DataListener, DataSocket } from "../../runner/streams";

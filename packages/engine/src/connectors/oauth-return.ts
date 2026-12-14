@@ -22,8 +22,8 @@ export const DESKTOP_OAUTH_RETURN = "desktop:";
  * The desktop app's deep link (its scheme in apps/desktop tauri.conf.json, read by deep_link.rs) that receives
  * `org`, `state` and `code`: the app opens them in its window, which finishes with the window's session.
  */
-// DougBot: only the desktop app reads this link, so it carries the app's own scheme (it answers to both).
-export const DESKTOP_OAUTH_REDIRECT = "dougbot://desktop/connectors/oauth";
+// TALOS: only the desktop app reads this link, so it carries the app's own scheme (it answers to both).
+export const DESKTOP_OAUTH_REDIRECT = "talos://desktop/connectors/oauth";
 
 const sitePath = (input: string | undefined): input is string =>
   Boolean(input?.startsWith("/") && !input.startsWith("//") && !input.startsWith("/\\"));
@@ -45,7 +45,7 @@ export function oauthReturnTo(input: string | undefined): string {
  * finishes with their session (`POST …/connectors/oauth/complete`). The state stays bound to that person, and PKCE to
  * this server, so an address seen by anyone else can't be used.
  */
-export const LOOPBACK_OAUTH_REDIRECT = "http://127.0.0.1:33418/dougbot/connectors/oauth";
+export const LOOPBACK_OAUTH_REDIRECT = "http://127.0.0.1:33418/talos/connectors/oauth";
 
 /** The start of the state's `returnTo` when the person pastes the return address back: the path to land on follows. */
 export const PASTE_OAUTH_RETURN = "paste:";

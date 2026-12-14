@@ -4,7 +4,7 @@ import { SvgXml } from "react-native-svg";
 import { svgDoBot } from "@/brand/bots";
 
 /**
- * DougBot's mark: the Doug, close up, drawn by the identity's code (`dougbot-avatar.js`), never an image file. A
+ * TALOS's mark: the Doug, close up, drawn by the identity's code (`talos-avatar.js`), never an image file. A
  * workspace without a logo of its own wears it. No light on the floor: a mark sits on any ground.
  */
 export function LogoMark({ size }: { size: number }) {

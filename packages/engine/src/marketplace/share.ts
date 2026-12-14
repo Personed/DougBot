@@ -1,4 +1,4 @@
-import { and, count, type Database, desc, eq, isNotNull, schema } from "@dougbot/db";
+import { and, count, type Database, desc, eq, isNotNull, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";

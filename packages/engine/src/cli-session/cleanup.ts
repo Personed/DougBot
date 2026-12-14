@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, inArray, or, schema } from "@dougbot/db";
+import { and, asc, type Database, eq, inArray, or, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import type { ModelGateway } from "../gateway";

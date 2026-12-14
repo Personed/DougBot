@@ -1,5 +1,5 @@
-import type { Channel } from "@dougbot/client";
-import { keys } from "@dougbot/client/boot";
+import type { Channel } from "@talos/client";
+import { keys } from "@talos/client/boot";
 import { QueryClientContext } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import {

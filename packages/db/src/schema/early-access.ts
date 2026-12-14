@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -36,7 +36,7 @@ export const earlyAccessInvitations = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     /** Lowercase and trimmed; matched exactly. */
     email: text().notNull(),
-    /** The language of the email (a code of `@dougbot/i18n/locale`). */
+    /** The language of the email (a code of `@talos/i18n/locale`). */
     locale: text().notNull().default("en"),
     /** The current link's token hash; null once used or revoked. */
     tokenHash: text(),

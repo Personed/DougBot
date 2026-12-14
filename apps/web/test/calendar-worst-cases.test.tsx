@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, CalendarEvent, CalendarRange, Member } from "@dougbot/client";
-import { addDays, mondayOf } from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
+import type { Agent, CalendarEvent, CalendarRange, Member } from "@talos/client";
+import { addDays, mondayOf } from "@talos/client/lib/calendar";
+import { toYmd } from "@talos/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { pinFileClock } from "./clock";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
@@ -86,7 +86,7 @@ const runAt = (routineId: string, name: string, agentId: string, at: string): Ca
   target: { type: "channel", channelId: ENG_ID },
 });
 
-const go = async (view?: "Dia" | "Mês" | "Agenda") => {
+const go = async (view?: "Dia" | "Mês" | "Lista") => {
   const state = seedState();
   const ada = state.agents.find((a) => a.id === ADA_ID) as Agent;
   state.agents.push({
@@ -276,7 +276,7 @@ describe("Calendário at its worst", () => {
   });
 
   test("agenda: every day's rows, a reminder at 23:50 among them", async () => {
-    await go("Agenda");
+    await go("Lista");
     expect(document.querySelector(".cal-agenda")).not.toBeNull();
   });
 });

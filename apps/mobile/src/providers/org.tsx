@@ -1,5 +1,5 @@
-import { type OrgSummary, useApi, useMe } from "@dougbot/client";
-import { useLocaleSync } from "@dougbot/client/lib/locale-sync";
+import { type OrgSummary, useApi, useMe } from "@talos/client";
+import { useLocaleSync } from "@talos/client/lib/locale-sync";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { accountFailed, chooseOrg, openOrgs } from "@/lib/org-choice";
 import { orgValueName, usePlace } from "@/lib/server";

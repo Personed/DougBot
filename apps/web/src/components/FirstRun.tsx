@@ -1,4 +1,4 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@talos/client";
 import {
   useAgentBrain,
   useAuthConfig,
@@ -8,13 +8,13 @@ import {
   useInviteMany,
   useMessages,
   useUpdateSettings,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { sendingNews } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorName } from "@dougbot/client/lib/scopes";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { sendingNews } from "@talos/client/lib/join-requests";
+import { can } from "@talos/client/lib/permissions";
+import { connectorName } from "@talos/client/lib/scopes";
 import {
   beatRow,
   type FirstRunStep,
@@ -25,7 +25,7 @@ import {
   firstRunRow,
   firstRunRowState,
   firstRunSayKey,
-} from "@dougbot/client/lib/setup-checklist";
+} from "@talos/client/lib/setup-checklist";
 import {
   aboutYouContext,
   answerAfter,
@@ -33,9 +33,9 @@ import {
   type LifeArea,
   lifeAreaTemplate,
   readAboutYou,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Field, Icon, type IconName, Input, Locked } from "@dougbot/ui";
+} from "@talos/client/lib/team-plan";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, Field, Icon, type IconName, Input, Locked } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

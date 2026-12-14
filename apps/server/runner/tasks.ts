@@ -19,7 +19,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ASK_AGAIN, MISSION_DENY_RULES, PUSH_ASK_RULES } from "@dougbot/adapters/command-policy";
+import { ASK_AGAIN, MISSION_DENY_RULES, PUSH_ASK_RULES } from "@talos/adapters/command-policy";
 import {
   type AccountKind,
   type AgentScope,
@@ -37,8 +37,8 @@ import {
   type TaskDone,
   type TaskExecutor,
   type TaskStart,
-} from "@dougbot/adapters/machine-protocol";
-import { claudeCodeModel, planForTurn, planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters/machine-protocol";
+import { claudeCodeModel, planForTurn, planOf } from "@talos/providers/plans";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,
@@ -1994,7 +1994,7 @@ export async function commitChanges(
   const author =
     email.code === 0 && email.stdout.trim()
       ? []
-      : ["-c", `user.name=${handle} (DougBot)`, "-c", `user.email=${handle}@agents.${opts.host ?? "invalid"}`];
+      : ["-c", `user.name=${handle} (TALOS)`, "-c", `user.email=${handle}@agents.${opts.host ?? "invalid"}`];
   const commit = await git(cwd, [...author, "commit", "-q", "-m", message], { env, timeoutMs: COMMIT_TIMEOUT_MS });
   return {
     startSha: opts.startSha,

@@ -1,5 +1,5 @@
-import { Button, codeAndBold, Icon, SwapLabel } from "@dougbot/ui";
-import { parseMarkdown, plainLine } from "@dougbot/ui/markdown";
+import { Button, codeAndBold, Icon, SwapLabel } from "@talos/ui";
+import { parseMarkdown, plainLine } from "@talos/ui/markdown";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useHost } from "../app";
 import type { PointerCreateTaskResult, PointerMessage, ScreenHitTarget } from "../host/types";

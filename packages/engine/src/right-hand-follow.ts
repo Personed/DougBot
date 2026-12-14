@@ -1,18 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import {
-  and,
-  type Database,
-  desc,
-  type Executor,
-  eq,
-  gte,
-  isNotNull,
-  isNull,
-  type SQL,
-  schema,
-  sql,
-} from "@dougbot/db";
-import { plainLine } from "@dougbot/ui/markdown";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gte, isNotNull, isNull, type SQL, schema, sql } from "@talos/db";
+import { plainLine } from "@talos/ui/markdown";
 import { runPerson } from "./authority";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { openPersonAgentDm, personAgentDmKey } from "./dms";

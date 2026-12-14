@@ -1,37 +1,34 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { generationsOfArtifacts, SCREEN_LIMITS } from "@talos/engine";
+import { withPersonFacts } from "@talos/engine/artifacts";
+import { messageCards } from "@talos/engine/blocks";
 import {
-  ANNOTATION_FRAMEWORKS,
-  activeRunsIn,
   addChannelMember,
-  answerNow,
-  cancelFollowUp,
   channelCard,
-  consultationConversation,
-  consultationsIn,
   createChannel,
-  generationsOfArtifacts,
-  idRef,
   joinChannel,
   listChannelMembers,
   listChannels,
+  requireChannelAccess,
+} from "@talos/engine/channels";
+import { consultationConversation, consultationsIn, openConsultationsIn } from "@talos/engine/consultations";
+import { ValidationError } from "@talos/engine/errors";
+import { cancelFollowUp, pendingReturns } from "@talos/engine/follow-through";
+import { idRef } from "@talos/engine/id-refs";
+import { setFileComment } from "@talos/engine/live/comments";
+import { STICKER_MOODS } from "@talos/engine/media";
+import { messageCard } from "@talos/engine/message-links";
+import {
   listMessages,
-  listWorkingRuns,
   MAX_MESSAGE_LENGTH,
   MEDIA_REFUSALS,
   type MessageView,
-  messageCard,
-  messageCards,
-  openConsultationsIn,
-  PAGE_LIMITS,
-  pendingReturns,
   postPersonMessage,
-  requireChannelAccess,
-  SCREEN_LIMITS,
-  STICKER_MOODS,
-  setFileComment,
-  ValidationError,
-  withPersonFacts,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/messages";
+import { answerNow } from "@talos/engine/no-ai";
+import { ANNOTATION_FRAMEWORKS, PAGE_LIMITS } from "@talos/engine/page-ref";
+import { activeRunsIn } from "@talos/engine/recovery";
+import { listWorkingRuns } from "@talos/engine/working";
 import { apiError, errorResponse } from "../../http/errors";
 import { Approval } from "./approvals";
 import { ArtifactDetail, BlockState, Choices, Poll } from "./artifacts";
@@ -901,7 +898,7 @@ export function chatRoutes(deps: AppDeps) {
               .openapi({ description: "Your id for the optimistic copy; echoed back on the message and its event." }),
             fromBrowser: z.literal(true).optional().openapi({
               description:
-                "Sent from the DougBot panel in the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): stored as `meta.fromBrowser`, it tells the agents to do this turn's web work in that browser.",
+                "Sent from the TALOS panel in the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): stored as `meta.fromBrowser`, it tells the agents to do this turn's web work in that browser.",
             }),
             tabLink: z.string().uuid().optional().openapi({
               description:

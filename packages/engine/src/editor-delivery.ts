@@ -9,8 +9,8 @@ import {
   type PortalItem,
   type PortalJob,
   type PortalType,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { cleanupFailedSend, portalColumnOf } from "./approval-portal";
 import { storedFileOfArtifact } from "./artifacts";
 import { afterApproveOf, type DesignDelivery } from "./design-delivery";
@@ -1011,7 +1011,7 @@ export async function runEditorFinal(
       deps,
       review,
       "assistant",
-      `Final de «${review.title}» (V${v.version}, original em alta) guardado no Drive do DougBot.`,
+      `Final de «${review.title}» (V${v.version}, original em alta) guardado no Drive do TALOS.`,
       "final",
     );
     return;
@@ -1030,7 +1030,7 @@ export async function runEditorFinal(
     const body = file.store.stream ? await file.store.stream(file.blobKey) : (await file.store.get(file.blobKey))?.body;
     if (!body) throw new Error("the stored original is missing");
     const saved = await deps.backup.save({
-      folders: [org?.name ?? "DougBot", review.client || "Sem cliente"],
+      folders: [org?.name ?? "TALOS", review.client || "Sem cliente"],
       name: `${date} - ${backupName(review.title)}.${ext}`,
       size: file.size,
       contentType: ext === "mov" ? "video/quicktime" : "video/mp4",
@@ -1047,7 +1047,7 @@ export async function runEditorFinal(
       deps,
       review,
       "assistant",
-      `Final de «${review.title}» (V${v.version}, original em alta) guardado no Drive do DougBot, com cópia no ${deps.backup.name}.${saved.link ? ` ${saved.link}` : ""}`,
+      `Final de «${review.title}» (V${v.version}, original em alta) guardado no Drive do TALOS, com cópia no ${deps.backup.name}.${saved.link ? ` ${saved.link}` : ""}`,
       "final",
     );
   } catch (error) {
@@ -1063,7 +1063,7 @@ export async function runEditorFinal(
         deps,
         review,
         "assistant",
-        `O final de «${review.title}» está no Drive do DougBot, mas a cópia no ${deps.backup.name} falhou. Tente de novo na tarefa.`,
+        `O final de «${review.title}» está no Drive do TALOS, mas a cópia no ${deps.backup.name} falhou. Tente de novo na tarefa.`,
         "final",
       );
     }

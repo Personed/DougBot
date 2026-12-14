@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { z } from "zod";
 import { getAgent } from "../agents";
 import { recordAudit } from "../audit";

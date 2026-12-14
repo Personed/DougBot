@@ -1,0 +1,49 @@
+# Vertra packages `source.path: .` as one service archive and rejects it when the uncompressed content is too large.
+# Keep the runtime build inputs and leave CI/mobile/desktop/test assets in the repository but out of that archive
+# (docs/adr/9010-vertra-unified-service.md). This file replaces the `.dockerignore` fallback, so the dependency,
+# secret and build-output exclusions needed by every deployment path are repeated here.
+.git
+.vertra
+.env
+.env.*
+**/node_modules
+**/dist
+.data
+coverage
+*.log
+*.dump
+files-*.tar.gz
+.DS_Store
+**/*.p8
+**/*.p12
+**/*.jks
+**/*.keystore
+**/credentials.json
+
+# Development surfaces that the Vertra service neither builds nor serves.
+.github
+.claude
+apps/desktop
+apps/extension
+apps/mobile
+
+# Tests, fixtures and evaluation data run in CI, not in the deployment archive.
+**/test
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+**/*.snap
+**/__snapshots__
+packages/engine/eval
+
+# The runtime uses embedded SQLite migrations only. The PostgreSQL migration history stays in git for repository
+# archaeology and compatibility tests, but it is most of the uncompressed archive.
+packages/db/migrations
+
+# Translation source snapshots are inputs for the i18n update workflow; the app loads the compiled JSON/TS bundles.
+packages/i18n/src/locales/*.source.json
+
+# Documentation is not served, except the legal Markdown imported into the web build.
+docs/*
+!docs/legal

@@ -1,4 +1,6 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { requirePermission } from "@talos/engine/organizations";
 import {
   appendSourceToWiki,
   createPageFromSource,
@@ -13,12 +15,8 @@ import {
   listWikiPages,
   listWikiVersions,
   moveWikiPage,
-  parseWikiLinks,
   purgeWikiPages,
-  readGithubNotes,
   renameWikiPage,
-  requirePermission,
-  resolveWikiTargets,
   restoreWikiPage,
   restoreWikiPages,
   setWikiFolderAudience,
@@ -38,8 +36,9 @@ import {
   type WikiDeps,
   wikiGraph,
   wikiTree,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/wiki";
+import { readGithubNotes } from "@talos/engine/wiki-github";
+import { parseWikiLinks, resolveWikiTargets } from "@talos/engine/wiki-links";
 import { errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";
 import {

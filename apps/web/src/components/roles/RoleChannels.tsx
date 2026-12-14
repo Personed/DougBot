@@ -1,7 +1,7 @@
-import type { Channel, OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { channelMembersQuery, keys, useApi, useChannelCategories, useChannels } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { managesChannel } from "@dougbot/client/lib/permissions";
+import type { Channel, OrgRole, OrgRoles, Person } from "@talos/client";
+import { channelMembersQuery, keys, useApi, useChannelCategories, useChannels } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { managesChannel } from "@talos/client/lib/permissions";
 import {
   channelLeavers,
   channelReach,
@@ -11,7 +11,7 @@ import {
   roleName,
   roleSees,
   sortRoles,
-} from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/roles";
 import {
   Button,
   Checkbox,
@@ -27,7 +27,7 @@ import {
   SearchField,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

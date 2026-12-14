@@ -1,7 +1,8 @@
-import { type Agent, type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@dougbot/client";
-import { useApprovalDraft } from "@dougbot/client/lib/approval-draft";
-import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@dougbot/client/lib/post-drafts";
-import { Button, Carousel } from "@dougbot/ui";
+import { type Agent, type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@talos/client";
+import { useApprovalDraft } from "@talos/client/lib/approval-draft";
+import { publicationFacts } from "@talos/client/lib/approval-words";
+import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@talos/client/lib/post-drafts";
+import { Button, Carousel } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalDraftBlock } from "@/components/ApprovalDraft";
@@ -66,7 +67,8 @@ export function PostDraftsAsk({ items, agent }: { items: Draft[]; agent: Agent |
 
 /** One draft, as the post it will be. Decided, it keeps its words and says how it ended. */
 function PostDraftCard({ approval }: { approval: Draft }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const publication = publicationFacts(approval, i18n.language);
   const { post } = approval;
   const via = useApprovalVia(approval);
   const state = postDraftState(approval);
@@ -96,6 +98,7 @@ function PostDraftCard({ approval }: { approval: Draft }) {
         </span>
         {!editing && post.text && <CopyText text={post.text} />}
       </header>
+      {publication.when && <small className="pd-card__to">{publication.when}</small>}
       {post.to && <p className="pd-card__to">{t("approval.post.to", { to: post.to })}</p>}
       {state === "waiting" ? (
         <ApprovalDraftBlock

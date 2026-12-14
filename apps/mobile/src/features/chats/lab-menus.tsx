@@ -1,6 +1,6 @@
-import { type SidebarFolder, useSetSidebarView, useSidebarView } from "@dougbot/client";
-import { type ConversationKey, deleteFolder, FOLDER_LIMIT, folderOf, moveToFolder } from "@dougbot/client/lib/lab-list";
-import { can } from "@dougbot/client/lib/permissions";
+import { type SidebarFolder, useSetSidebarView, useSidebarView } from "@talos/client";
+import { type ConversationKey, deleteFolder, FOLDER_LIMIT, folderOf, moveToFolder } from "@talos/client/lib/lab-list";
+import { can } from "@talos/client/lib/permissions";
 import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

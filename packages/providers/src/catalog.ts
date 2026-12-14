@@ -20,7 +20,16 @@ export interface TokenPrices {
 export interface ProviderInfo {
   label: string;
   /** The API it speaks, which picks its adapter (`createModelProviders`). */
-  protocol: "anthropic" | "openai" | "gemini" | "openrouter" | "commandcode" | "opendesign" | "custom" | "chat";
+  protocol:
+    | "anthropic"
+    | "openai"
+    | "chatgpt"
+    | "gemini"
+    | "openrouter"
+    | "commandcode"
+    | "opendesign"
+    | "custom"
+    | "chat";
   /** Replaces the SDK's default host. */
   baseURL?: string;
   /**
@@ -32,7 +41,7 @@ export interface ProviderInfo {
 }
 
 /**
- * Model providers DougBot can talk to. Adding one is an entry here,
+ * Model providers TALOS can talk to. Adding one is an entry here,
  * catalog rows with its prices, and an adapter for its protocol; the database
  * stores the provider id as text, so no migration is needed.
  */
@@ -74,6 +83,13 @@ export const PROVIDERS = {
   // Inception's Mercury over plain Chat Completions: the navigator's first model on the server's key
   // (docs/adr/doug-0062-doug-server-browser.md, addendum 2026-12-09), never an agent's.
   inception: { label: "Inception", protocol: "chat", baseURL: "https://api.inceptionlabs.ai/v1" },
+  // NVIDIA's hosted NIM catalog and SubQ both speak OpenAI-compatible Chat Completions.
+  nvidia: { label: "NVIDIA NIM", protocol: "chat", baseURL: "https://integrate.api.nvidia.com/v1" },
+  subq: { label: "SubQ", protocol: "chat", baseURL: "https://api.subq.ai/v1" },
+  // ChatGPT Plus/Pro/Team/Enterprise subscription via OAuth Device Flow (`https://chatgpt.com/backend-api/codex`).
+  chatgpt: { label: "ChatGPT", protocol: "chatgpt", baseURL: "https://chatgpt.com/backend-api/codex" },
+  // GitHub Models speaks OpenAI-compatible Chat Completions using a GitHub OAuth token or PAT.
+  github: { label: "GitHub Models", protocol: "chat", baseURL: "https://models.github.ai/inference" },
   // A workspace's own endpoint (ADR 0146): its address, API style and models live on its credential (`custom.ts`).
   custom: { label: "Other provider", protocol: "custom" },
 } as const satisfies Record<string, ProviderInfo>;
@@ -157,6 +173,11 @@ const DEEPSEEK_PEAK = [
 
 // The efforts OpenDesign Go lists for its models, highest first.
 const OPENDESIGN_EFFORTS = ["max", "high", "low"] as const;
+
+// NVIDIA offers these hosted API-catalog models on a free endpoint; calls count tokens and cost 0 while it does.
+const NVIDIA_FREE: TokenPrices = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+// SubQ lists Savant as free in preview at every prompt length.
+const SUBQ_FREE: TokenPrices = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 
 export const MODEL_CATALOG: Record<string, ModelInfo> = {
   // Claude Fable 5.2, Fable 5.1's successor at a lower price: $8 / $0.20 / $10 / $40 across its whole 1M-token
@@ -833,6 +854,161 @@ export const MODEL_CATALOG: Record<string, ModelInfo> = {
     efforts: OPENDESIGN_EFFORTS,
     serverSideFallback: false,
     structuredOutput: false,
+  },
+  // NVIDIA NIM's hosted catalog (build.nvidia.com, 2026-12): tool-calling chat models over Chat Completions.
+  // Their pages list a free endpoint, so these rows count tokens at zero cost.
+  "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b": {
+    provider: "nvidia",
+    label: "Nemotron 3.5 Lightning 30B",
+    prices: NVIDIA_FREE,
+    contextWindow: 1_000_000,
+    maxOutputTokens: 32_768,
+    serverSideFallback: false,
+    reasoning: true,
+    cheap: true,
+    router: true,
+    tier: "small",
+    recommended: true,
+  },
+  "nvidia:moonshotai/kimi-k3.1-pro": {
+    provider: "nvidia",
+    label: "Kimi K3.1 Pro",
+    prices: NVIDIA_FREE,
+    contextWindow: 1_048_576,
+    serverSideFallback: false,
+    reasoning: true,
+    efforts: ["max", "high", "low"],
+    tier: "medium",
+  },
+  "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+    provider: "nvidia",
+    label: "Nemotron 3 Ultra 550B",
+    prices: NVIDIA_FREE,
+    contextWindow: 1_000_000,
+    serverSideFallback: false,
+    reasoning: true,
+    leastThinking: "off",
+    efforts: ["high", "medium", "none"],
+    structuredOutput: false,
+    tier: "large",
+  },
+  "nvidia:z-ai/glm-5.3-flash": {
+    provider: "nvidia",
+    label: "GLM-5.3 Flash",
+    prices: NVIDIA_FREE,
+    contextWindow: 1_048_576,
+    serverSideFallback: false,
+    reasoning: true,
+  },
+  "nvidia:minimaxai/minimax-m3.1-flash": {
+    provider: "nvidia",
+    label: "MiniMax M3.1 Flash",
+    prices: NVIDIA_FREE,
+    contextWindow: 262_000,
+    serverSideFallback: false,
+    reasoning: true,
+    efforts: ["max", "xhigh", "high", "medium", "low"],
+  },
+  // SubQ Savant 1.4 (preview): Chat Completions/Responses, 4M context, tools and structured output. It always
+  // reasons; the adapter maps our effort scale to its low/high/max values.
+  "subq-savant-1.4": {
+    provider: "subq",
+    label: "SubQ Savant 1.4",
+    prices: SUBQ_FREE,
+    contextWindow: 4_000_000,
+    serverSideFallback: false,
+    reasoning: true,
+    efforts: ["max", "high", "low"],
+    cheap: true,
+    recommended: true,
+    tier: "medium",
+  },
+  // ChatGPT subscription (Plus/Pro/Team/Enterprise) via OAuth Device Flow (`https://chatgpt.com/backend-api/codex`).
+  "chatgpt/gpt-5.1-codex-mini": {
+    provider: "chatgpt",
+    label: "GPT-5.1 Codex Mini (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    cheap: true,
+    router: true,
+    tier: "small",
+  },
+  "chatgpt/gpt-5.4": {
+    provider: "chatgpt",
+    label: "GPT-5.4 (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    recommended: true,
+    tier: "medium",
+  },
+  "chatgpt/gpt-5.2-codex": {
+    provider: "chatgpt",
+    label: "GPT-5.2 Codex (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "medium",
+  },
+  "chatgpt/gpt-5.3-codex": {
+    provider: "chatgpt",
+    label: "GPT-5.3 Codex (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
+  },
+  "chatgpt/gpt-5.1-codex-max": {
+    provider: "chatgpt",
+    label: "GPT-5.1 Codex Max (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
+  },
+  // GitHub Models (https://models.github.ai/inference): authenticated via GitHub OAuth or PAT.
+  "openai/gpt-4.1-mini": {
+    provider: "github",
+    label: "GPT-4.1 mini (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 1_047_576,
+    serverSideFallback: false,
+    cheap: true,
+    tier: "small",
+  },
+  "openai/gpt-4.1": {
+    provider: "github",
+    label: "GPT-4.1 (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 1_047_576,
+    serverSideFallback: false,
+    recommended: true,
+    tier: "medium",
+  },
+  "openai/o4-mini": {
+    provider: "github",
+    label: "o4-mini (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 200_000,
+    serverSideFallback: false,
+    reasoning: true,
+    efforts: ["high", "medium", "low"],
+    tier: "large",
+  },
+  "deepseek/deepseek-r1": {
+    provider: "github",
+    label: "DeepSeek R1 (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 128_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
   },
 };
 

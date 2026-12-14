@@ -1,4 +1,4 @@
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+import type { AgentColorName } from "@talos/ui/agent/engine";
 import type { StyleProp, ViewStyle } from "react-native";
 import { useTheme } from "@/ui/theme";
 import { LineBar } from "./Dither";

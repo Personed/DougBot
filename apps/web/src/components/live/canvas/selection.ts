@@ -1,4 +1,4 @@
-import type { ShapeType, ShapeView } from "@dougbot/live/canvas";
+import type { ShapeType, ShapeView } from "@talos/live/canvas";
 import type { TFunction } from "i18next";
 import type { LiveSelection } from "../editor";
 

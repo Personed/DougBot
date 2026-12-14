@@ -1,4 +1,4 @@
-import type { PortalItem } from "@dougbot/client";
+import type { PortalItem } from "@talos/client";
 import {
   portalAhead,
   portalDayOf,
@@ -7,7 +7,7 @@ import {
   portalTimeOf,
   portalWallIn,
   zoneToday,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import { type ClockTime, dayChoices, dayOffsetOf, defaultCustom } from "../reminders/logic";
 
 /**

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { CURSOR_PROTOCOL } from "@dougbot/adapters";
-import { loginPerAgent } from "@dougbot/providers/plans";
+import { CURSOR_PROTOCOL } from "@talos/adapters";
+import { loginPerAgent } from "@talos/providers/plans";
 import {
   brainModelOptions,
   brainOptions,

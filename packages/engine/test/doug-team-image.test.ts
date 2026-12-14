@@ -47,7 +47,7 @@ describe("where the server reads the texts", () => {
   test("the image's file is outside the code tree, the web app and the files", () => {
     expect(BUNDLED_DOUG_TEAM_TEXTS.startsWith("/usr/local/share/")).toBe(true);
     const dockerfile = readFileSync(join(root, "Dockerfile"), "utf8");
-    expect(dockerfile).toContain("COPY --from=build /doug-texts/ /usr/local/share/dougbot/");
+    expect(dockerfile).toContain("COPY --from=build /doug-texts/ /usr/local/share/talos/");
     // Taken out of /app before the image's stage copies it.
     expect(dockerfile.indexOf("doug-team-image.ts .doug-texts /doug-texts")).toBeGreaterThan(0);
     expect(dockerfile.indexOf("doug-team-image.ts")).toBeLessThan(dockerfile.indexOf("COPY --from=build /app /app"));

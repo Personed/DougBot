@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { waitingCardOf } from "@dougbot/client/lib/notifications";
-import { personAmount, usageLimitLine } from "@dougbot/client/lib/person-usage";
+import { waitingCardOf } from "@talos/client/lib/notifications";
+import { personAmount, usageLimitLine } from "@talos/client/lib/person-usage";
 import { notificationHref } from "../../src/features/links/logic";
 import { peopleMonthLine } from "../../src/features/usage/logic";
 import { notification, translator } from "./fixtures";

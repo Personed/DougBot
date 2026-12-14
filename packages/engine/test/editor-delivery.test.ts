@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ApprovalPortal, createFakeFileBackup, type PortalJob } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import { type ApprovalPortal, createFakeFileBackup, type PortalJob } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
 import {
   createFileArtifact,
   createIssue,

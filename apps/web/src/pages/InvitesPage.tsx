@@ -1,4 +1,4 @@
-import type { InvitationWithStatus, InviteLink, JoinRequest } from "@dougbot/client";
+import type { InvitationWithStatus, InviteLink, JoinRequest } from "@talos/client";
 import {
   useAllInvitations,
   useApproveJoinRequest,
@@ -13,10 +13,10 @@ import {
   useRoles,
   useTurnOffInviteLink,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorCode } from "@dougbot/client/lib/errors";
-import { formatShortDate, joinNames, relativeTime, timeLeft } from "@dougbot/client/lib/format";
-import { approvalCargos, linkNeedsAttention } from "@dougbot/client/lib/invite-start";
+} from "@talos/client";
+import { errorCode } from "@talos/client/lib/errors";
+import { formatShortDate, joinNames, relativeTime, timeLeft } from "@talos/client/lib/format";
+import { approvalCargos, linkNeedsAttention } from "@talos/client/lib/invite-start";
 import {
   approvalNews,
   emailNotOut,
@@ -24,9 +24,9 @@ import {
   JOIN_REASON_MAX,
   sendingNews,
   sendsEmail,
-} from "@dougbot/client/lib/join-requests";
-import { membersFull } from "@dougbot/client/lib/limits";
-import { sortRoles } from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/join-requests";
+import { membersFull } from "@talos/client/lib/limits";
+import { sortRoles } from "@talos/client/lib/roles";
 import {
   Alert,
   Avatar,
@@ -51,7 +51,7 @@ import {
   SwapLabel,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

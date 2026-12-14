@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { and, type Database, eq, schema } from "@talos/db";
 import { getAgent } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

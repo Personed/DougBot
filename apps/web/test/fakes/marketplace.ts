@@ -24,8 +24,8 @@ import {
   type PublishMarketplaceBotInput,
   type PublishMarketplaceSkillInput,
   type SkillDetail,
-} from "@dougbot/client";
-import { matchesWords } from "@dougbot/ui";
+} from "@talos/client";
+import { matchesWords } from "@talos/ui";
 import { clone, type MockContext } from "./context";
 
 /** What the catalog holds of an item before this workspace's own state is added to it. */
@@ -62,7 +62,7 @@ const skillSeed = (slug: string, name: string, category: string, description: st
   body: `# ${name}\n\n1. Leia o pedido.\n2. Entregue com exemplos.`,
   category,
   tags: [category, "pronto"],
-  authorName: "DougBot",
+  authorName: "TALOS",
   source: "builtin",
   visibility: "curated",
   version: 1,
@@ -114,7 +114,7 @@ function seeds() {
       { kind: "fact", title: "Ritmo da semana", content: "Segunda é dia de planejar." },
     ],
     skills: skills.map(bundled),
-    authorName: "DougBot",
+    authorName: "TALOS",
     source: "builtin",
     visibility: "curated",
     version: 1,

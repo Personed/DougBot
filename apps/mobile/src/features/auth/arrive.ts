@@ -1,4 +1,4 @@
-import type { ApiClient } from "@dougbot/client";
+import type { ApiClient } from "@talos/client";
 import { router } from "@/ui/navigation";
 import { chatHref } from "../links/logic";
 

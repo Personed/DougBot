@@ -217,31 +217,31 @@ sys.modules["gi.repository"] = Record(Atspi=Record(get_desktop=lambda index: des
   });
 
   test("chatUrlFor only accepts known servers, valid IDs, and safe org paths", () => {
-    const ok = chatUrlFor(["https://dougbot.app"], "https://dougbot.app", "org-1234", "agent-5678", null);
-    expect(ok?.href).toBe("https://dougbot.app/org/org-1234/dm/agent/agent-5678");
+    const ok = chatUrlFor(["https://talos.app"], "https://talos.app", "org-1234", "agent-5678", null);
+    expect(ok?.href).toBe("https://talos.app/org/org-1234/dm/agent/agent-5678");
 
     const issue = chatUrlFor(
-      ["https://dougbot.app"],
-      "https://dougbot.app",
+      ["https://talos.app"],
+      "https://talos.app",
       "org-1234",
       "agent-5678",
       null,
       "/org/org-1234/issues/42",
     );
-    expect(issue?.href).toBe("https://dougbot.app/org/org-1234/issues/42");
+    expect(issue?.href).toBe("https://talos.app/org/org-1234/issues/42");
 
     // Rejects cross-org or query injection custom paths (falls back to DM URL).
     const crossOrg = chatUrlFor(
-      ["https://dougbot.app"],
-      "https://dougbot.app",
+      ["https://talos.app"],
+      "https://talos.app",
       "org-1234",
       "agent-5678",
       null,
       "/org/other-org/issues/99",
     );
-    expect(crossOrg?.href).toBe("https://dougbot.app/org/org-1234/dm/agent/agent-5678");
+    expect(crossOrg?.href).toBe("https://talos.app/org/org-1234/dm/agent/agent-5678");
 
-    expect(chatUrlFor(["https://dougbot.app"], "https://evil.example", "org-1234", "agent-5678", null)).toBeNull();
+    expect(chatUrlFor(["https://talos.app"], "https://evil.example", "org-1234", "agent-5678", null)).toBeNull();
   });
 
   test("sitePathAllowed permits pointer DM, messages, agent-status, and issues routes only", () => {

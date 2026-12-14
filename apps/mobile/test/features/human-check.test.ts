@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { ApiError } from "@dougbot/client";
-import { createHumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+import { ApiError } from "@talos/client";
+import { createHumanCheck, withHumanCheck } from "@talos/client/lib/human-check";
 import appConfig from "../../app.config";
 import {
   checkEvent,
@@ -194,10 +194,10 @@ describe("refusals in the phone's words", () => {
     expect(refusalText(en, { status: 403, code: "ACCOUNT_BLOCKED" })).toBe(en("auth.accountBlocked"));
     // On agentes.chat Cloud: the block's kind and how to contest it, never its reason.
     expect(refusalText(en, { status: 403, code: "ACCOUNT_BLOCKED", kind: "abuse", cloud: true })).toBe(
-      "This account is blocked. Our checks linked it to an account closed for abuse (Terms, section 5). To contest it, write to legal@dougbot.app.",
+      "This account is blocked. Our checks linked it to an account closed for abuse (Terms, section 5). To contest it, write to legal@talos.app.",
     );
     expect(refusalText(en, { status: 403, code: "ACCOUNT_BLOCKED", kind: "legal", cloud: true })).toBe(
-      "This account is blocked while we keep its data for a legal matter. To ask about it, write to legal@dougbot.app.",
+      "This account is blocked while we keep its data for a legal matter. To ask about it, write to legal@talos.app.",
     );
     expect(refusalText(en, { status: 500, code: "internal" })).toBe("Something went wrong. Try again.");
     expect(failureText(en, new TypeError("Network request failed"))).toBe(en("mobile.auth.errors.network"));
@@ -220,10 +220,10 @@ describe("refusals in the phone's words", () => {
     // Apple's native sign-in gets the server's answer itself.
     const blocked = "ACCOUNT_BLOCKED";
     expect(socialRefusalText(en, { code: blocked, kind: "abuse", cloud: true }, true)).toBe(
-      "This account is blocked. Our checks linked it to an account closed for abuse (Terms, section 5). To contest it, write to legal@dougbot.app.",
+      "This account is blocked. Our checks linked it to an account closed for abuse (Terms, section 5). To contest it, write to legal@talos.app.",
     );
     expect(socialRefusalText(en, { code: blocked, kind: "other", cloud: true }, true)).toBe(
-      "This account can't sign in. To contest it, write to legal@dougbot.app.",
+      "This account can't sign in. To contest it, write to legal@talos.app.",
     );
     expect(socialRefusalText(en, { code: blocked }, true)).toBe(en("auth.accountBlocked"));
     expect(socialRefusalText(en, { code: "INVALID_TOKEN" }, true)).toBe("Couldn't sign you in right now. Try again.");

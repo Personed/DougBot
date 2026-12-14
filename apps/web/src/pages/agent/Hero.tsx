@@ -1,7 +1,7 @@
-import { useAgentDetail } from "@dougbot/client";
-import { opensDm, seesDetails } from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { type AgentColor, Button, Icon, Menu, MenuItem } from "@dougbot/ui";
+import { useAgentDetail } from "@talos/client";
+import { opensDm, seesDetails } from "@talos/client/lib/audience";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { type AgentColor, Button, Icon, Menu, MenuItem } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

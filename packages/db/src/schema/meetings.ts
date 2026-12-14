@@ -1,22 +1,11 @@
-import {
-  bigint,
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * External meeting bot sessions, segments, and usage ledger (docs/adr/doug-0126-meeting-bot.md).
- * Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by numbered migrations.
+ * Created by the SQLite baseline (`packages/db/src/client.ts`), not by numbered migrations.
  * - `meeting_sessions` and `meeting_segments`: `RESET_ERASES` (workspace content).
  * - `meeting_usage`: `RESET_KEEPS` (quotas and STT cost ledger survive workspace resets).
  * - `meeting_calendar_rules` and `meeting_scheduled_events` (docs/adr/doug-0127-meetings-hub.md): `RESET_ERASES`.
@@ -55,7 +44,7 @@ export const meetingSessions = pgTable(
     /** Redacted display label (e.g. `meet.google.com/abc-defg-hij` or `teams.live.com/meet/9392…`). */
     urlLabel: text().notNull(),
     title: text().notNull().default(""),
-    displayName: text().notNull().default("DougBot Notes"),
+    displayName: text().notNull().default("TALOS Notes"),
     egressMode: text().notNull().default("direct"), // "direct" | "fixed_ip"
     speechMode: text().notNull().default("local_only"), // "local_only" | "chain"
     status: text().notNull().default("requested"),
@@ -164,7 +153,7 @@ export const meetingCalendarRules = pgTable(
 );
 
 /**
- * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from DougBot's own
+ * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from TALOS's own
  * calendar and the person's connected calendars, or made in the hub. Each row is one person's view of an event (the
  * same Google event on two people's calendars is two rows), so the unique key includes the owner. The call's link is
  * sealed like `meeting_sessions`' (AAD `meeting-event-url|<orgId>|<owner>|<provider>|<externalEventId>`): never

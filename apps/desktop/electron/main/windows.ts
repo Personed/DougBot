@@ -42,14 +42,14 @@ export function labelOf(contents: { readonly id: number }): PageLabel | null {
 export function emit(event: string, payload?: unknown): void {
   for (const [label, page] of pages) {
     if (isMainLabel(label) || isCoverLabel(label) || page.isDestroyed()) continue;
-    page.send(CHANNELS.event, { event, payload: payload ?? null });
+    page.send?.(CHANNELS.event, { event, payload: payload ?? null });
   }
 }
 
 /** One window hears `event`, if it exists. */
 export function emitTo(label: PageLabel, event: string, payload?: unknown): void {
   const page = pageOf(label);
-  if (page) page.send(CHANNELS.event, { event, payload: payload ?? null });
+  if (page) page.send?.(CHANNELS.event, { event, payload: payload ?? null });
 }
 
 /** Whether a window of the app exists now. */

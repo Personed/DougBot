@@ -1,11 +1,11 @@
-import { useCatalog, useConnections, useCustomServers } from "@dougbot/client";
-import { connectedItems } from "@dougbot/client/lib/connected";
+import { useCatalog, useConnections, useCustomServers } from "@talos/client";
+import { connectedItems } from "@talos/client/lib/connected";
 import {
   noAppWorks,
   type RoutineTemplateArea,
   type RoutineTemplateOption,
   routineTemplateOptions,
-} from "@dougbot/client/lib/routine-templates";
+} from "@talos/client/lib/routine-templates";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

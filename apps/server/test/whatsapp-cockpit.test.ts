@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@dougbot/engine";
-import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@talos/engine";
+import {
+  type Browser,
+  browser,
+  createTestServer,
+  joinByInvitation,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
+  type TestServer,
+} from "./harness";
 
 /** The WhatsApp tab over HTTP: Meta's numbers, replies by rule, what people keep and send beside a conversation. */
 
@@ -61,7 +70,7 @@ async function start(options: Options & { gateway?: ReturnType<typeof createFake
   const server = await createTestServer({
     ...rest,
     ...(gateway ? { whatsapp: gateway } : {}),
-    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", DOUGBOT_SECRET: SECRET, ...env },
+    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", TALOS_SECRET: SECRET, ...env },
   });
   t = server;
   const owner = browser(server);
@@ -77,12 +86,12 @@ async function start(options: Options & { gateway?: ReturnType<typeof createFake
 async function number(f: Awaited<ReturnType<typeof start>>) {
   const { server, api, read, gateway } = f;
   const account = (await (await api("/accounts", { json: { label: "Comercial" } })).json()) as Account;
-  const secret = gateway?.last("connect")?.webhookUrl.split("/").at(-1);
+  const token = gateway?.last("connect")?.token;
   const post = async (name: string, data: unknown) => {
-    const res = await server.app.request(`/api/webhooks/whatsapp/${secret}`, {
+    const res = await server.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ event: name, data, instanceId: "instance-1" }),
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
+      body: JSON.stringify({ event: name, data, instanceId: "instance-1", instanceToken: token }),
     });
     expect(res.status).toBe(200);
   };
@@ -831,7 +840,7 @@ describe("what the provider or a person gets wrong", () => {
     const around = n.webhookPath.replace("whatsapp-meta", "whatsapp");
     const res = await f.server.app.request(around, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ event: "Disconnected", data: {}, instanceId: "12345678" }),
     });
     expect(res.status).toBe(404);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { PortalColumn } from "@dougbot/client";
-import { outsideWeek, weekMoveFor } from "@dougbot/client/lib/portal-week";
+import type { PortalColumn } from "@talos/client";
+import { outsideWeek, weekMoveFor } from "@talos/client/lib/portal-week";
 import {
   approvedShare,
   boxDay,

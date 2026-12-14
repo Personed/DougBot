@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { initLiveDoc, LOCAL } from "@dougbot/live";
+import { initLiveDoc, LOCAL } from "@talos/live";
 import {
   colWidths,
   mergeRange,
@@ -10,7 +10,7 @@ import {
   sheetIds,
   sheetLocale,
   type WorkbookData,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import * as Y from "yjs";
 import {
   boxLabel,

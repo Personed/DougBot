@@ -1,4 +1,4 @@
-import type { ThreadInfo } from "@dougbot/client";
+import type { ThreadInfo } from "@talos/client";
 import type { TFunction } from "i18next";
 import { chatHref } from "../links/logic";
 import { isSafeId } from "../shared/logic";

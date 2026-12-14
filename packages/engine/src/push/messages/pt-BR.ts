@@ -45,7 +45,7 @@ export const ptBR: PushStrings = {
   browserHandoffBody: "Toque para abrir a tela.",
   desktopHandoffTitle: (a) => `${a} precisa de você no computador`,
   desktopHandoffReminderTitle: (a) => `${a} ainda precisa de você no computador`,
-  desktopHandoffBody: "Abra o DougBot num notebook para ajudar.",
+  desktopHandoffBody: "Abra o TALOS num notebook para ajudar.",
   secretTitle: (a) => `${a} precisa de um segredo seu`,
   secretBody: "Toque para enviar com segurança.",
   widgetAlertTitle: (a, w) => (w ? `${a}: ${w}` : `${a} sinalizou um widget`),

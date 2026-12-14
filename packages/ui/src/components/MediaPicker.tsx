@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { StickerMood } from "../agent/stickers";
-import type { AgenteParaBot } from "../brand/dougbot-time";
+import type { AgenteParaBot } from "../brand/talos-time";
 import { cx } from "../cx";
 import { masonryColumns, stickerMoodsFor } from "../media-grid";
 import type { AgentAppearance } from "./AgentLook";
@@ -305,7 +305,7 @@ export interface PickerAgent {
   id: string;
   name: string;
   appearance?: AgentAppearance;
-  /** Who it is, for its DougBot. */
+  /** Who it is, for its TALOS. */
   who?: AgenteParaBot;
   /** Before its name: the app's own avatar of it. */
   avatar?: ReactNode;

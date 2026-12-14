@@ -11,12 +11,12 @@ import {
   TASK_LIMITS,
   TASKS_PROTOCOL,
   type TaskExecutor,
-} from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { isAutoModel } from "@dougbot/providers";
-import { autoPlanModel, claudeCodeModel, planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import type { AppLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { isAutoModel } from "@talos/providers";
+import { autoPlanModel, claudeCodeModel, planOf } from "@talos/providers/plans";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { createAgentRuns, eligibleChannelAgents } from "./dispatch";
@@ -596,6 +596,10 @@ export async function claimQueuedTask(
           left join ${schema.missions} m on m.id = q.mission_id
           where q.machine_id = ${machineId}::uuid and q.status = 'queued' and q.ended_at is null
             and q.start_request is not null
+            and q.start_request->>'orgId' is not null
+            and q.start_request->>'machineId' is not null
+            and q.start_request->>'executor' is not null
+            and q.start_request->'agent'->>'id' is not null
             and (q.mission_id is null or q.mode = 'setup' or (m.status in ('active', 'awaiting_close') and m.worktree_state = 'ready'))
             and (q.mode is distinct from 'write' or (
               not exists (select 1 from ${machineTasks} w
@@ -632,12 +636,24 @@ export async function getAgentTask(db: Executor, orgId: string, agentId: string,
   return row ?? null;
 }
 
-/** The agent's recent tasks, running ones first. */
-export async function listAgentTasks(db: Executor, orgId: string, agentId: string, limit = 20) {
+/** The recent tasks of one workspace scope (the agent itself: null; a right-hand seat: its id), running ones first. */
+export async function listAgentTasks(
+  db: Executor,
+  orgId: string,
+  agentId: string,
+  limit = 20,
+  scopeId: string | null = null,
+) {
   return db
     .select()
     .from(machineTasks)
-    .where(and(eq(machineTasks.orgId, orgId), eq(machineTasks.agentId, agentId)))
+    .where(
+      and(
+        eq(machineTasks.orgId, orgId),
+        eq(machineTasks.agentId, agentId),
+        ...(scopeId === null ? [isNull(machineTasks.scopeId)] : [eq(machineTasks.scopeId, scopeId)]),
+      ),
+    )
     .orderBy(
       sql`case when ${machineTasks.status} in ('queued', 'running') then 0 else 1 end`,
       desc(machineTasks.createdAt),

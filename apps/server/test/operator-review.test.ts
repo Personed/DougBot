@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { DESKTOP_TEXT_PROTOCOL } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { DESKTOP_TEXT_PROTOCOL } from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   createSessionScreening,
   enableOperatorEvents,
@@ -9,7 +9,7 @@ import {
   SESSION_KEEP_MS,
   type Stream,
   type ToolSource,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { type Browser, browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";

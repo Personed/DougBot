@@ -4,7 +4,7 @@ Status: accepted (2026-11-29) · This instance's own
 
 ## Context
 
-Google Workspace services (Gmail, Google Calendar, Google Drive, Docs and Sheets) previously ran exclusively through Composio (or the DougBot connector relay). Self-hosted deployments and workspaces wanting direct Google OAuth without third-party middleware, incremental API scope control, or direct Cloud Pub/Sub push notifications needed a first-party connector that still coexists cleanly with existing Composio connections and DougBot's unified mailbox model.
+Google Workspace services (Gmail, Google Calendar, Google Drive, Docs and Sheets) previously ran exclusively through Composio (or the TALOS connector relay). Self-hosted deployments and workspaces wanting direct Google OAuth without third-party middleware, incremental API scope control, or direct Cloud Pub/Sub push notifications needed a first-party connector that still coexists cleanly with existing Composio connections and TALOS's unified mailbox model.
 
 ## Decision
 
@@ -17,7 +17,7 @@ Google Workspace services (Gmail, Google Calendar, Google Drive, Docs and Sheets
 2. **Gmail Privacy Isolation**:
    - `isPrivateConnectorScope` in `packages/engine/src/tools/scopes.ts` marks `google-workspace:gmail.*` scopes as private.
    - Wildcard grants (`*` / `ALL_TOOLS`), whole-connector grants (`connector:*` / `CONNECTOR_ALL`), initial auto-granting (`grantToEveryAgent`), and whole-connector access level updates (`packages/client/src/lib/access-levels.ts`) never grant or overwrite Gmail scopes.
-   - Calendar and Drive tools (`google_calendar_*`, `google_drive_*`) follow standard connector access levels, while `google_gmail_*` scopes require explicit per-agent grants via either `AccessTab`'s separate Gmail toggle or DougBot's mailbox policy UI (`MailAccessCard`).
+   - Calendar and Drive tools (`google_calendar_*`, `google_drive_*`) follow standard connector access levels, while `google_gmail_*` scopes require explicit per-agent grants via either `AccessTab`'s separate Gmail toggle or TALOS's mailbox policy UI (`MailAccessCard`).
 
 3. **Unified Gmail Mailbox (`via = "google"`) & Push Notifications**:
    - When a `google-workspace` connection includes the `gmail` bundle, `syncGoogleWorkspaceMailbox` (`packages/engine/src/mail/google-sync.ts`) links or creates a `mail_accounts` row (`via = "google"`, `connector_connection_id`) while leaving active Composio Gmail accounts on the same address untouched until the administrator or owner triggers explicit migration (`migrateComposioGmailToGoogle`).
@@ -28,7 +28,7 @@ Google Workspace services (Gmail, Google Calendar, Google Drive, Docs and Sheets
 4. **Calendar & Drive Semantics**:
    - `calendar_create_event` and `calendar_update_event` evaluate `asksNobody` dynamically: events without attendees or with same-domain attendees only run without approval cards and do not count as external `team_actions`, whereas external attendees require approval and record `team_actions`.
    - `packages/engine/src/sector-cards/google-calendar.ts` reads native `google-workspace` REST events first and falls back to Composio MCP when no native Calendar connection is present.
-   - `drive_read_file` exports Google Workspace MIME types (Docs to Markdown, Sheets to CSV, Slides/Drawings to plain text/PDF) and downloads binary files directly into DougBot Drive via `NativeCall.saveFile`; `drive_create_file` and `drive_update_file` support chunked resumable uploads from DougBot Drive artifacts; `drive_share_file` enforces `askAlways: true`.
+   - `drive_read_file` exports Google Workspace MIME types (Docs to Markdown, Sheets to CSV, Slides/Drawings to plain text/PDF) and downloads binary files directly into TALOS Drive via `NativeCall.saveFile`; `drive_create_file` and `drive_update_file` support chunked resumable uploads from TALOS Drive artifacts; `drive_share_file` enforces `askAlways: true`.
 
 ## Consequences
 

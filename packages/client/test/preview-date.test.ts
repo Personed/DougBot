@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ptBR, resources } from "@dougbot/i18n";
+import { ptBR, resources } from "@talos/i18n";
 import i18next from "i18next";
 import { latestText, previewBody, searchHitText } from "../src/lib/message-body";
 

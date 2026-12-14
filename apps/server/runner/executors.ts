@@ -11,8 +11,8 @@ import {
   providerOrgIdOf,
   type RunnerExecutorInfo,
   type RunnerInfo,
-} from "@dougbot/adapters/machine-protocol";
-import { isOpencodeFreeModel, OPENCODE_FREE_MODELS, opencodeKeyReaches } from "@dougbot/providers/plans";
+} from "@talos/adapters/machine-protocol";
+import { isOpencodeFreeModel, OPENCODE_FREE_MODELS, opencodeKeyReaches } from "@talos/providers/plans";
 import { readSmallJson, writeJson } from "./json-file";
 import { usualDirs } from "./login-path";
 import { SHARED_BIN_ENV } from "./shared-folder";

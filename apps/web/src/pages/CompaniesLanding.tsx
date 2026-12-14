@@ -1,8 +1,8 @@
-import { desktopBuildDisplayName } from "@dougbot/client/lib/machines";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { DOCS_SITE, MAUSBOT_SITE } from "@dougbot/i18n/docs";
-import { type AppLocale, isAppLocale, readyLocales } from "@dougbot/i18n/locale";
-import { Button, Icon, Input, ProviderLogo } from "@dougbot/ui";
+import { desktopBuildDisplayName } from "@talos/client/lib/machines";
+import { PHONE_STORES } from "@talos/client/lib/phone-stores";
+import { DOCS_SITE, MAUSBOT_SITE } from "@talos/i18n/docs";
+import { type AppLocale, isAppLocale, readyLocales } from "@talos/i18n/locale";
+import { Button, Icon, Input, ProviderLogo } from "@talos/ui";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { install } from "./landing/actions";
@@ -12,7 +12,7 @@ import { watchDoug } from "./landing/gaze";
 import { bindLanding } from "./landing/interactions";
 import { bindWaitlist } from "./landing/waitlist";
 
-const SELF_HOST_COMMAND = "curl -fsSL https://dougbot.app/install | sh";
+const SELF_HOST_COMMAND = "curl -fsSL https://talos.app/install | sh";
 const NAV = { telas: "screens", time: "team", conexoes: "connections", instalar: "install" } as const;
 const prefix = "companies.landing";
 const cast = {
@@ -484,7 +484,7 @@ export function CompaniesLanding({
     if (join !== "open") page.current?.querySelector<HTMLElement>("#lista h2")?.focus();
   }, [i18n.language, join, onJoined, siteKey]);
   return (
-    <div className="lp" data-theme="dark" ref={page} lang={i18n.language} style={cast}>
+    <div id="lp" className="lp" data-theme="dark" ref={page} lang={i18n.language} style={cast}>
       <Top onLocale={onLocale} />
       <main>
         <Hero />

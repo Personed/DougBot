@@ -1,6 +1,6 @@
-import { type SignInProvider, useAuthConfig } from "@dougbot/client";
-import { signInRefusalText } from "@dougbot/client/lib/errors";
-import { Button, DougMark } from "@dougbot/ui";
+import { type SignInProvider, useAuthConfig } from "@talos/client";
+import { signInRefusalText } from "@talos/client/lib/errors";
+import { Button, DougMark } from "@talos/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
@@ -36,7 +36,7 @@ export function DesktopSignInPage({
   // A refusal points to a password reset only where this server can mail its link.
   const config = useAuthConfig();
   const canReset = config.data?.passwordReset === true;
-  // Google through DougBot's relay where this server has no Google client of its own (doug-0061, addendum 2026-12-07).
+  // Google through TALOS's relay where this server has no Google client of its own (doug-0061, addendum 2026-12-07).
   const relay = useGoogleRelay();
   const known = config.data !== undefined;
   const [state, setState] = useState<"opening" | "confirm" | "done" | "expired" | "refused">("opening");
@@ -107,10 +107,10 @@ export function DesktopSignInPage({
           </div>
         </header>
         {/* Expired or refused: the way back is an action, not only words. The app's own link brings its window
-            forward (`dougbot://open`, deep-link.ts), where the person picks the provider again. */}
+            forward (`talos://open`, deep-link.ts), where the person picks the provider again. */}
         {(state === "expired" || state === "refused") && (
           <Button asChild variant="primary" size="lg" block>
-            <a href="dougbot://open">{t("auth.desktop.backToApp")}</a>
+            <a href="talos://open">{t("auth.desktop.backToApp")}</a>
           </Button>
         )}
         {state === "confirm" && code && (

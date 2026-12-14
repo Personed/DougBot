@@ -50,7 +50,7 @@ body[data-window="notch"] #root {
   justify-content: center;
   background: transparent;
   color: var(--di-fg);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-family: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -1565,6 +1565,17 @@ body[data-window="notch"] #root {
   transform-origin: top center;
 }
 
+.notch-pin-shell {
+  display: grid;
+  gap: 8px;
+}
+
+.notch-pinbar {
+  min-height: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .notch-panel {
   display: grid;
   gap: 10px;
@@ -2115,7 +2126,6 @@ body[data-window="notch"] #root {
 }
 
 .notch-launcher__card:hover {
-  transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.11);
   border-color: rgba(197, 255, 82, 0.34);
 }

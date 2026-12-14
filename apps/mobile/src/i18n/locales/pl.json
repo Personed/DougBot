@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} nie jest serwerem agentes.chat. Sprawdź adres.",
       "needsHttps": "{{host}} nie ma HTTPS, a aplikacja na telefon go wymaga. Uruchom ponownie instalator na serwerze i wybierz Tailscale lub domenę.",
       "serverTooOld": "{{host}} wymaga aktualizacji, żeby działać z tą aplikacją.",
-      "appTooOld": "Zaktualizuj aplikację DougBot, żeby korzystać z {{host}}.",
+      "appTooOld": "Zaktualizuj aplikację TALOS, żeby korzystać z {{host}}.",
       "down": {
         "line": "{{host}} nie odpowiada.",
         "text": "Serwer może nie działać albo być poza twoją siecią. Aplikacja otworzy się sama, gdy wróci.",
@@ -87,31 +87,31 @@
       "settings": "Otwórz Ustawienia"
     },
     "qr": {
-      "title": "Używasz już DougBota na komputerze?",
+      "title": "Używasz już TALOSa na komputerze?",
       "scan": "Zeskanuj kod QR",
       "where": "Na komputerze: Twoje zdjęcie › {{settings}} › {{pair}}",
       "email": "Zaloguj się e-mailem"
     },
     "where": {
-      "title": "Cześć. Gdzie jest twój DougBot?",
+      "title": "Cześć. Gdzie jest twój TALOS?",
       "lead": "Możesz to później zmienić.",
       "own": "Mój serwer",
       "ownText": "Serwer twojej firmy albo taki, który zainstalowałeś.",
       "tagline": "Tu ludzie i agenci AI pracują razem.",
       "ownContinue": "Kontynuuj na {{host}}",
       "ownOther": "Inny serwer",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Tylko z zaproszeniem.",
-      "cloudSignIn": "Zaloguj się do DougBot Cloud",
+      "cloudSignIn": "Zaloguj się do TALOS Cloud",
       "neither": "Nie masz żadnego?",
-      "cloudFor": "Dla zaproszonych i firm, które wdrożył zespół DougBot.",
-      "cloudOnly": "Jeśli zespół DougBot nie wdrożył Twojej firmy i nie masz zaproszenia, Twój e-mail tu nie zadziała.",
+      "cloudFor": "Dla zaproszonych i firm, które wdrożył zespół TALOS.",
+      "cloudOnly": "Jeśli zespół TALOS nie wdrożył Twojej firmy i nie masz zaproszenia, Twój e-mail tu nie zadziała.",
       "findQr": "Gdzie jest kod QR?"
     }
   },
   "org": {
     "noneTitle": "Nie należysz jeszcze do żadnej przestrzeni roboczej",
-    "noneSubtitle": "Poproś kogoś z zespołu o zaproszenie albo uruchom DougBot na własnym serwerze.",
+    "noneSubtitle": "Poproś kogoś z zespołu o zaproszenie albo uruchom TALOS na własnym serwerze.",
     "openSite": "Otwórz stronę",
     "signOut": "Wyloguj się"
   },

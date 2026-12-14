@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { ServerFrame } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { ServerFrame } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   afterMissionRunEnded,
   closeMission,

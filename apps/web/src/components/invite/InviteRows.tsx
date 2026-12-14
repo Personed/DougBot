@@ -1,7 +1,7 @@
-import type { Channel, OrgRole } from "@dougbot/client";
-import { daysBetween, formatShortDate, heldWhole, joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { sortRoles } from "@dougbot/client/lib/roles";
-import { Icon, type IconName } from "@dougbot/ui";
+import type { Channel, OrgRole } from "@talos/client";
+import { daysBetween, formatShortDate, heldWhole, joinNames, relativeTime } from "@talos/client/lib/format";
+import { sortRoles } from "@talos/client/lib/roles";
+import { Icon, type IconName } from "@talos/ui";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 

@@ -13,9 +13,9 @@ import {
   useMergeCrmContacts,
   useUpdateCrmCompany,
   useUpdateCrmContact,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { clockAt } from "@talos/client/lib/format";
 import {
   Button,
   Chip,
@@ -28,7 +28,7 @@ import {
   SearchInput,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

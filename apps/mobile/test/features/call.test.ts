@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Agent, LiveVoiceRoom } from "@dougbot/client";
+import type { Agent, LiveVoiceRoom } from "@talos/client";
 import {
   type CallAudioDriver,
   callBarRoom,

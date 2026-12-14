@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type ApiClient, type ConversationSession, latestOfChains, type Message } from "@dougbot/client";
-import { fakeMicrophone } from "@dougbot/ui/testing";
+import { type ApiClient, type ConversationSession, latestOfChains, type Message } from "@talos/client";
+import { fakeMicrophone } from "@talos/ui/testing";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { createFakeAuth } from "./fake-auth";
@@ -12,7 +12,7 @@ import { renderApp, screen, settle } from "./render";
 
 let restore = () => {};
 // The first-visit tour is its own test: everywhere else the person has seen it.
-beforeEach(() => localStorage.setItem("dougbot.reportabug.tour", "1"));
+beforeEach(() => localStorage.setItem("talos.reportabug.tour", "1"));
 afterEach(() => {
   cleanup();
   restore();
@@ -52,7 +52,7 @@ describe("/reportabug (docs/adr/doug-0064-report-a-bug.md)", () => {
     // A harness's empty session: what broke, and who fixes it on the repository.
     expect(screen().getByRole("heading", { name: "Nova sessão" })).toBeTruthy();
     expect(screen().getByRole("heading", { name: "O que quebrou?" })).toBeTruthy();
-    expect(screen().getByText("DougBotAPP/dougbot")).toBeTruthy();
+    expect(screen().getByText("TALOSAPP/talos")).toBeTruthy();
     const send = () => screen().getByRole("button", { name: "Enviar e começar a corrigir" }) as HTMLButtonElement;
     expect(send().disabled).toBe(true);
 
@@ -134,11 +134,11 @@ describe("/reportabug's sessions, as a coding session's (docs/adr/doug-0056-conv
     const said = (type: "agent" | "person", body: string) => ({ author: { type }, body }) as unknown as Message;
     expect(
       pullRequestsIn([
-        said("person", "https://github.com/DougBotAPP/dougbot/pull/3"),
-        said("agent", "Abri a PR https://github.com/DougBotAPP/dougbot/pull/21 com a correção."),
-        said("agent", "A #21 (https://github.com/DougBotAPP/dougbot/pull/21) passou nos testes."),
+        said("person", "https://github.com/TALOSAPP/talos/pull/3"),
+        said("agent", "Abri a PR https://github.com/TALOSAPP/talos/pull/21 com a correção."),
+        said("agent", "A #21 (https://github.com/TALOSAPP/talos/pull/21) passou nos testes."),
       ]),
-    ).toEqual([{ n: 21, url: "https://github.com/DougBotAPP/dougbot/pull/21" }]);
+    ).toEqual([{ n: 21, url: "https://github.com/TALOSAPP/talos/pull/21" }]);
   });
 
   test("the sessions list beside the conversation, a new one, and an earlier one read and continued by writing in it", async () => {
@@ -178,7 +178,7 @@ describe("/reportabug's sessions, as a coding session's (docs/adr/doug-0056-conv
           id === "first"
             ? [
                 message("a", "person", "O login cai"),
-                message("bb", "agent", "Corrigido em https://github.com/DougBotAPP/dougbot/pull/7"),
+                message("bb", "agent", "Corrigido em https://github.com/TALOSAPP/talos/pull/7"),
               ]
             : [message("c", "person", "O menu some no celular"), message("dd", "agent", "Estou olhando.")],
       }),
@@ -212,7 +212,7 @@ describe("/reportabug's sessions, as a coding session's (docs/adr/doug-0056-conv
       screen()
         .getByRole("link", { name: /^PR #7/ })
         .getAttribute("href"),
-    ).toBe("https://github.com/DougBotAPP/dougbot/pull/7");
+    ).toBe("https://github.com/TALOSAPP/talos/pull/7");
     // Writing there goes on with it: it becomes the current session again, and the message lands in it.
     const box = screen().getByRole("textbox", { name: "Reportar um bug" });
     await act(async () => fireEvent.change(box, { target: { value: "Voltou a cair" } }));
@@ -281,7 +281,7 @@ describe("/reportabug's work log, live as a harness shows it", () => {
       ...ids,
       tool: "permission_prompt",
       toolUseId: "t1",
-      command: "cd /home/agentes/agentes/dougbot-bugs/dev-1/dougbot && git checkout -B fix/login origin/main",
+      command: "cd /home/agentes/agentes/talos-bugs/dev-1/talos && git checkout -B fix/login origin/main",
     });
     await ev({
       type: "agent.tool.output",
@@ -297,7 +297,7 @@ describe("/reportabug's work log, live as a harness shows it", () => {
     expect(log.textContent).toContain("Corrigir a tela de login");
     expect(log.textContent).toContain("Vou ler a tela de login");
     // The command shows without the computer's own folders.
-    expect(log.textContent).toContain("cd ~/dougbot && git checkout -B fix/login origin/main");
+    expect(log.textContent).toContain("cd ~/talos && git checkout -B fix/login origin/main");
     expect(log.textContent).not.toContain("/home/agentes");
     expect(log.textContent).toContain("Achei a causa: o botão some.");
   });
@@ -312,7 +312,7 @@ describe("/reportabug's pull requests and the way out", () => {
     state.bugReportDesk.member = true;
     const pull = (number: number, stage: "open" | "merged" | "deployed", title: string) => ({
       number,
-      url: `https://github.com/DougBotAPP/dougbot/pull/${number}`,
+      url: `https://github.com/TALOSAPP/talos/pull/${number}`,
       title,
       state: stage === "open" ? ("open" as const) : ("merged" as const),
       mergedAt: stage === "open" ? null : "2026-11-22T10:00:00.000Z",
@@ -392,7 +392,7 @@ describe("/reportabug open to anyone, by invitation too, and the first visit", (
   });
 
   test("the first visit opens a five-step tour, which doesn't come back on its own once seen", async () => {
-    localStorage.removeItem("dougbot.reportabug.tour");
+    localStorage.removeItem("talos.reportabug.tour");
     const { state } = withDesk();
     await renderApp("/reportabug", { api: createFakeApi(state) });
     await settle(6);
@@ -406,7 +406,7 @@ describe("/reportabug open to anyone, by invitation too, and the first visit", (
     await click(screen().getByRole("button", { name: "Começar" }));
     await settle(2);
     expect(tour()).toBeNull();
-    expect(localStorage.getItem("dougbot.reportabug.tour")).toBe("1");
+    expect(localStorage.getItem("talos.reportabug.tour")).toBe("1");
     // The header's "?" opens it again.
     await click(screen().getByRole("button", { name: "Como funciona" }));
     expect(tour()?.textContent).toContain("Bem-vindo ao time");

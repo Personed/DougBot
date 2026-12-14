@@ -3,7 +3,7 @@ import { cx } from "../cx";
 import { colorFace } from "./RoleMark";
 
 /**
- * An integration app's mark (ADR 0251): its color in the agents' dither or DougBot glass (`colorFace`) on a person's
+ * An integration app's mark (ADR 0251): its color in the agents' dither or TALOS glass (`colorFace`) on a person's
  * tile (a rounded square, never a role's circle or an agent's cut corner), its initial in white. Decorative: the app's
  * name is always beside it.
  */

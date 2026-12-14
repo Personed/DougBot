@@ -4,6 +4,6 @@
     "NSCameraUsageDescription": "대화용 사진, 에이전트와 내 사진을 찍고 QR 코드를 스캔하기 위해서예요.",
     "NSPhotoLibraryAddUsageDescription": "대화의 사진을 사진 앱에 저장하는 데 사용합니다.",
     "NSMicrophoneUsageDescription": "음성 메시지를 녹음하고 음성 통화에서 말하는 데 사용합니다.",
-    "NSLocalNetworkUsageDescription": "집이나 사무실 네트워크에 있는 나만의 DougBot 서버에 연결하기 위해 사용합니다."
+    "NSLocalNetworkUsageDescription": "집이나 사무실 네트워크에 있는 나만의 TALOS 서버에 연결하기 위해 사용합니다."
   }
 }

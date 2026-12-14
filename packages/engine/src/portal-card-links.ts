@@ -1,5 +1,5 @@
-import type { ApprovalPortal, PortalCard } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard } from "@talos/adapters";
+import { and, type Database, desc, eq, gte, inArray, isNull, or, schema, sql } from "@talos/db";
 import { untrustedBlock } from "./untrusted";
 
 const { agentRunSteps, issues, messages, portalCards, portalLists, videoReviews, videoReviewVersions } = schema;

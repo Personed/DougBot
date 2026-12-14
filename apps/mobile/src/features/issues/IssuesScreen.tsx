@@ -6,12 +6,12 @@ import {
   useIssues,
   useMissionList,
   useTeamAgenda,
-} from "@dougbot/client";
-import { dueLabel } from "@dougbot/client/lib/format";
-import { liveProjectFilter, NO_PROJECT, projectFilterRows } from "@dougbot/client/lib/issue-projects";
-import { assigneeNames } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
-import { localDay } from "@dougbot/client/lib/team-agenda";
+} from "@talos/client";
+import { dueLabel } from "@talos/client/lib/format";
+import { liveProjectFilter, NO_PROJECT, projectFilterRows } from "@talos/client/lib/issue-projects";
+import { assigneeNames } from "@talos/client/lib/issues";
+import { can } from "@talos/client/lib/permissions";
+import { localDay } from "@talos/client/lib/team-agenda";
 import { Fragment, memo, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

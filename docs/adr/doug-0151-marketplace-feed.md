@@ -11,15 +11,15 @@ their own servers should see new items as soon as they exist, without anyone tou
 
 ## Decision
 
-**One signed feed on DougBot's site.** The server that sets `MARKETPLACE_FEED_SERVE=on` (dougbot.app) serves
+**One signed feed on TALOS's site.** The server that sets `MARKETPLACE_FEED_SERVE=on` (talos.app) serves
 `GET /api/marketplace-feed/v1/feed`: `{body, signature, keyId}`, the body a base64 JSON `{format: 1, issuedAt, revision,
 items[]}` signed with Ed25519 by `MARKETPLACE_FEED_SIGNING_KEY` (`signFeed` in
 `packages/engine/src/marketplace/feed.ts`). The items are what its operator approved (`marketplace_feed_items`).
 
-**Every other server reads it.** `MARKETPLACE_FEED_URL` (DougBot's site by default in production, `off` elsewhere and
+**Every other server reads it.** `MARKETPLACE_FEED_URL` (TALOS's site by default in production, `off` elsewhere and
 in tests) is read every hour, ten minutes after a failure, by the workers' `marketplaceFeed` tick, one replica at a
 time (`instance_marketplace_feed.due_at` claimed by an update). The signature is checked against
-`MARKETPLACE_FEED_PUBLIC_KEY` (default `DOUGBOT_FEED_PUBLIC_KEY`, built in), and a feed older than the one kept is
+`MARKETPLACE_FEED_PUBLIC_KEY` (default `TALOS_FEED_PUBLIC_KEY`, built in), and a feed older than the one kept is
 refused (`stale`), so an old copy can't take items back. What it holds is kept in `marketplace_feed_remote`
 (`refreshMarketplaceFeed` in `feed-client.ts`). A bad signature, an invalid body or an unreachable site keeps the last
 good copy. The serving server reads its own database (`kind: "local"`), never itself over HTTP.
@@ -45,15 +45,15 @@ read-only token can't reach. An approval bumps the item's version and makes the 
 ## Consequences
 
 - New curated items ship by approving them, not by releasing an image. The built-in items stay as they are.
-- A self-hosted server reaches DougBot's site once an hour. `MARKETPLACE_FEED_URL=off` turns it off.
-- The signing key lives only on DougBot's site. Changing it needs a new `MARKETPLACE_FEED_PUBLIC_KEY` on every server
+- A self-hosted server reaches TALOS's site once an hour. `MARKETPLACE_FEED_URL=off` turns it off.
+- The signing key lives only on TALOS's site. Changing it needs a new `MARKETPLACE_FEED_PUBLIC_KEY` on every server
   or a new built-in default, so it is kept in the vault and never rotated casually.
 - The feed is public: what it holds was approved to be seen by anyone.
 
 ## Addendum 2026-12-09: live at once, signed by the person, one step
 
 The review queue had no screen anyone opened, so nothing sent ever reached the feed. The owner asked that any person,
-on DougBot's own servers or their own, can put a bot or a skill in the shared Marketplace and have it show up for
+on TALOS's own servers or their own, can put a bot or a skill in the shared Marketplace and have it show up for
 everyone, with their name and what it does.
 
 - **Automatic review by default.** `MARKETPLACE_FEED_REVIEW` (`auto`, the default; `people` keeps the queue above): a
@@ -66,7 +66,7 @@ everyone, with their name and what it does.
 - **The person's name.** A listing published without an author is signed with the publisher's name, the workspace's
   only when the person has none (`defaultAuthorName`). The publish dialog shows "Assinado por" with it, editable; the
   cards show "Por …" beside the description.
-- **One step.** "Quem pode ver" offers "Todos os servidores DougBot" where the server reads the feed
+- **One step.** "Quem pode ver" offers "Todos os servidores TALOS" where the server reads the feed
   (`GET /api/instance` `marketplaceFeed`): published public here, then sent. If the feed doesn't answer, the listing
   stays here and its details send it again.
 - **Not twice.** A workspace that sees the listing itself doesn't also see the feed's copy of it, unless it installed

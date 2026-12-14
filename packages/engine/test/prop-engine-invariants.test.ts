@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { parseMessageLink } from "@dougbot/tokens/message-links";
+import { parseMessageLink } from "@talos/tokens/message-links";
 import {
   type Arb,
   array,
@@ -196,7 +196,7 @@ describe("highRisk", () => {
 // Message links and the own-app guard
 
 const LOOPBACKS = ["http://localhost:3000", "http://127.0.0.1:8080", "http://[::1]:3000", "http://localhost"];
-const PUBLIC = ["https://doug.acme.example", "https://chat.example.org/", "https://dougbot.app"];
+const PUBLIC = ["https://doug.acme.example", "https://chat.example.org/", "https://talos.app"];
 
 describe("a message's link in words a person reads", () => {
   test("is named and a path of the app: never the server's address, a loopback or any http", () => {
@@ -229,7 +229,7 @@ describe("a message's link in words a person reads", () => {
     forAll(
       record({
         sub: elements(["", "app.", "lab.", "x.y."]),
-        host: elements(["dougbot.app", "agentes.chat"]),
+        host: elements(["talos.app", "agentes.chat"]),
         dot: elements([".", "．", "。", "｡"]),
         user: elements(["", "user@", "a:b@"]),
         base: elements(LOOPBACKS),

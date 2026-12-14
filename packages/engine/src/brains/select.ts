@@ -10,7 +10,7 @@ import {
   OPENCODE_ACP_PROTOCOL,
   OPENCODE_PROTOCOL,
   type PlanUsage,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   type AccountRunOrigin,
   type AgentBrainChain,
@@ -25,8 +25,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { AUTO_MODEL, isAutoModel, isCustomModel } from "@dougbot/providers";
+} from "@talos/db";
+import { AUTO_MODEL, isAutoModel, isCustomModel } from "@talos/providers";
 import {
   autoPlanModel,
   claudeCodeModel,
@@ -38,8 +38,8 @@ import {
   planOf,
   speedFits,
   standInEfforts,
-} from "@dougbot/providers/plans";
-import { ownPoolModel, PLAN_CRITICAL, planFull, planState, usageForModel } from "@dougbot/ui/plan-state";
+} from "@talos/providers/plans";
+import { ownPoolModel, PLAN_CRITICAL, planFull, planState, usageForModel } from "@talos/ui/plan-state";
 import {
   accountRoleOf,
   type PolicyViolationKind,

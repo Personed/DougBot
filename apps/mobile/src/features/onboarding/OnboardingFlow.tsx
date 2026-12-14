@@ -10,22 +10,22 @@ import {
   useDougUnavailable,
   useInviteMany,
   useTeamTemplates,
-} from "@dougbot/client";
-import { errorCode } from "@dougbot/client/lib/errors";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { sendingNews } from "@dougbot/client/lib/join-requests";
-import { teamThinks } from "@dougbot/client/lib/no-ai";
-import { type CompanyAnswers, companyContext, companyOf, railState, stepIndex } from "@dougbot/client/lib/onboarding";
-import { can } from "@dougbot/client/lib/permissions";
-import { finishOnboarding, isRightHand, RIGHT_HAND_DEFAULT } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { errorCode } from "@talos/client/lib/errors";
+import { settingUp } from "@talos/client/lib/guards";
+import { sendingNews } from "@talos/client/lib/join-requests";
+import { teamThinks } from "@talos/client/lib/no-ai";
+import { type CompanyAnswers, companyContext, companyOf, railState, stepIndex } from "@talos/client/lib/onboarding";
+import { can } from "@talos/client/lib/permissions";
+import { finishOnboarding, isRightHand, RIGHT_HAND_DEFAULT } from "@talos/client/lib/right-hand";
 import {
   aboutContext,
   dougLeadHere,
   dougPickHandles,
   dougPickList,
   teamFailureText,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/team-plan";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -79,7 +79,7 @@ const FIRST_TEAMS = 6;
  * 2. **Sua empresa** (Profissional only): its name, what it does and its site or Instagram, saved as the context.
  * 3. **Escolha um time pronto**, optional: the Doug team whole (a company's) and the gallery, the business's first
  *    ("Recomendado"); one tap makes it, "Pular" leaves the Doug alone.
- * 4. **The plan**, only where the workspace waits for one (DougBot Cloud).
+ * 4. **The plan**, only where the workspace waits for one (TALOS Cloud).
  * 5. **Conecte seu plano.**: "Conectar" opens the workspace on connecting an AI; "Conectar depois" goes on. A workspace
  *    whose agents already think never sees it.
  * 6. **Quem trabalha com você?** (Profissional only), optional.

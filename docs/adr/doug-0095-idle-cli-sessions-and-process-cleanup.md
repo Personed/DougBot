@@ -110,7 +110,7 @@ and connected macOS machines, six gaps remained in how idle sessions and their c
 
 - `brain-antigravity-acp.ts` tracks `chatKey`s whose previous turn finished cleanly (`done`) and, when the next turn
   resumes that session via `session/resume`, prepends `ANTIGRAVITY_SESSION_RELOAD_NOTE`
-  (`<dougbot_session_reload>...</dougbot_session_reload>`) to the prompt text so the model knows only its idle session
+  (`<talos_session_reload>...</talos_session_reload>`) to the prompt text so the model knows only its idle session
   process reloaded, no server restarted, and teammates and delegated tasks continue running.
 
 ### 6. Protocol and CLI compatibility

@@ -5,7 +5,7 @@
  * (`http://127.0.0.1:4310` and `http://localhost:3000`) would share them, and with both open side by side each sign-in
  * would push the other's out. So:
  *
- *  - every server on an address of its own, DougBot Cloud included, keeps the default session (as always: nobody
+ *  - every server on an address of its own, TALOS Cloud included, keeps the default session (as always: nobody
  *    updating is signed out);
  *  - the server here (this computer's own, `local-server.ts`) keeps it too, at any of its addresses;
  *  - any other server on this computer's loopback gets a persistent partition of its own, named by its origin

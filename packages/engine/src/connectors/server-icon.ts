@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { type BlobStore, readCapped } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { type BlobStore, readCapped } from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { sniffImage, stripImageMetadata } from "../avatars";
 import { caches } from "../cache";
 import { NotFoundError } from "../errors";

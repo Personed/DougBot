@@ -1,10 +1,10 @@
-import { useChannels, useDms } from "@dougbot/client";
-import { titledWithUnread, unreadTotal } from "@dougbot/client/lib/unread";
+import { useChannels, useDms } from "@talos/client";
+import { titledWithUnread, unreadTotal } from "@talos/client/lib/unread";
 import { useEffect, useRef } from "react";
 import { observeDocumentTitle } from "@/lib/title-observer";
 
 /**
- * The tab's title carries the unread total, "(3) DougBot" (unread DM messages and mentions of me, what the
+ * The tab's title carries the unread total, "(3) TALOS" (unread DM messages and mentions of me, what the
  * sidebar's numbers add up to; DMs with `hiddenAgents` left out, as the sidebar leaves them), over whatever title a
  * page sets.
  */

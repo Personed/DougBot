@@ -1,5 +1,5 @@
 /**
- * "Run DougBot on this computer", end to end, in the app as it ships (docs/adr/doug-0104-desktop-electron.md): the
+ * "Run TALOS on this computer", end to end, in the app as it ships (docs/adr/doug-0104-desktop-electron.md): the
  * packaged app opens in a home of its own, the welcome window asks for the setup through the app's own bridge (the
  * `local_server_install` call its button makes), and every step must end done: the database, the server answering as
  * the app's child, the owner's account and this computer as the agents' computer. On failure it prints what "Copy
@@ -82,7 +82,7 @@ async function freePort(): Promise<number> {
 // A home of its own: `~/.agentes` (the server here), the app's settings and the runners' homes all live under it.
 const base = homeName ? join(tmpdir(), homeName) : tmpdir();
 mkdirSync(base, { recursive: true });
-const home = mkdtempSync(join(base, "dougbot-setup-"));
+const home = mkdtempSync(join(base, "talos-setup-"));
 console.log(`home: ${home}`);
 
 const port = await freePort();
@@ -114,7 +114,7 @@ try {
   let welcome: Target | null = null;
   for (let until = Date.now() + 90_000; !welcome && Date.now() < until; ) {
     for (const page of await pages(port)) {
-      if ((await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window")) === "welcome") {
+      if ((await evaluate(page, "window.__talosElectron && window.__talosElectron.window")) === "welcome") {
         welcome = page;
         break;
       }
@@ -128,7 +128,7 @@ try {
     welcome,
     `(() => {
       window.__setupCheck = { state: 'running' };
-      window.__dougbotElectron
+      window.__talosElectron
         .invoke('local_server_install', { choice: { name: 'Setup Check', email: 'setup-check@example.com', reach: false, usage: false } })
         .then(() => { window.__setupCheck = { state: 'done' }; },
               (e) => { window.__setupCheck = { state: 'failed', why: String(e && e.message || e) }; });
@@ -148,7 +148,7 @@ try {
   for (const page of await pages(port)) {
     const text = await evaluate(
       page,
-      "window.__dougbotElectron ? window.__dougbotElectron.invoke('local_server_diagnostics').catch((e) => '(refused) ' + e) : null",
+      "window.__talosElectron ? window.__talosElectron.invoke('local_server_diagnostics').catch((e) => '(refused) ' + e) : null",
     );
     if (typeof text === "string") {
       details = text;

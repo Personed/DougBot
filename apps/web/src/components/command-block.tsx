@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui/boot";
+import { Button } from "@talos/ui/boot";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

@@ -5,15 +5,15 @@ import {
   useWebhookSetupAction,
   type WebhookProvider,
   type WebhookSetup,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   FRAMEIO_WEBHOOKS_PAGE,
   githubHookLink,
   SENTRY_NEW_INTEGRATION,
   WEBHOOK_PROVIDER_NAMES,
   webhookTestState,
-} from "@dougbot/client/lib/routine-webhooks";
+} from "@talos/client/lib/routine-webhooks";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";

@@ -5,7 +5,7 @@ import { areaFillPath, chartGlassSlices, chartGlassTones, donutArcPaths } from "
 
 const mobileFile = (rel: string) => readFileSync(join(import.meta.dir, "../..", rel), "utf8");
 
-describe("DougBot Vidro mobile chart tones & vector geometry", () => {
+describe("TALOS Vidro mobile chart tones & vector geometry", () => {
   test("chartGlassTones resolves real bot hex colors and AgentColorName fallbacks in dark and light themes", () => {
     const hexDark = chartGlassTones("#FF6B2C", true);
     const hexLight = chartGlassTones("#FF6B2C", false);

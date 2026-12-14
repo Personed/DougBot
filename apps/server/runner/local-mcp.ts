@@ -9,8 +9,8 @@ import {
   type LocalMcpServerInfo,
   type LocalMcpTurn,
   localMcpNameOk,
-} from "@dougbot/adapters/machine-protocol";
-import { parseSecretBox, redactSecrets } from "@dougbot/adapters/secret-box";
+} from "@talos/adapters/machine-protocol";
+import { parseSecretBox, redactSecrets } from "@talos/adapters/secret-box";
 import { readSmallJson } from "./json-file";
 import { type ChildProcess, spawn } from "./spawn";
 import { type RunnerVault, VaultOpening } from "./vault";
@@ -19,7 +19,7 @@ import { type RunnerVault, VaultOpening } from "./vault";
  * The computer owner's own MCP servers for an agent's turn (ADR 0032, addendum 2026-12-02). Only the names leave this
  * computer: a server's command, arguments, env and headers are read from the owner's `~/.claude.json` here, when a
  * turn that picked it starts, and copied into that turn's own MCP config. A server with Vault keys starts through the
- * runner (`dougbot-runner mcp --relay-local`), with the keys in its own environment only, never in Claude Code's, a
+ * runner (`talos-runner mcp --relay-local`), with the keys in its own environment only, never in Claude Code's, a
  * file or a command line (ADR 0144 addendum 2026-12-02).
  */
 

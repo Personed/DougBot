@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createBugInvites } from "@dougbot/engine";
+import { createBugInvites } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

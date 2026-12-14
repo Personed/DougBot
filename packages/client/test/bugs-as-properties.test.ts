@@ -12,7 +12,7 @@ import {
   record,
   string,
   tuple,
-} from "@dougbot/ui/testing/property";
+} from "@talos/ui/testing/property";
 import { dehydrate, type Query, QueryClient } from "@tanstack/react-query";
 import { ME_HASH } from "../src/api/keys";
 import { MISSIONS_WAITING_COUNT } from "../src/api/mission-keys";
@@ -200,7 +200,7 @@ describe("unread and seen", () => {
       { min: 1, max: 12 },
     );
   const titleKeepsItsCount = (steps: ({ kind: "count"; total: number } | { kind: "page"; title: string })[]) => {
-    let page = "DougBot";
+    let page = "TALOS";
     let shown = page;
     let mine = "";
     let written: string | undefined;

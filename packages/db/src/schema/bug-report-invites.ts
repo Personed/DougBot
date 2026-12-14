@@ -1,11 +1,11 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * `/reportabug`'s invitations (docs/adr/doug-0064-report-a-bug.md, addendum "by invitation"): a link the operator hands
  * one person, spent the first time a signed-in person opens it, which makes them a member of the bug reports'
- * workspace for good. Only the token's hash is kept. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a
+ * workspace for good. Only the token's hash is kept. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a
  * numbered migration.
  */
 export const bugReportInvites = pgTable(

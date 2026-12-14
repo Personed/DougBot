@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   checkServerLatest,
   readServerLatest,
@@ -13,7 +13,7 @@ import {
 
 const OLD = "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-const SOURCE = "https://github.com/DougBotAPP/dougbot";
+const SOURCE = "https://github.com/TALOSAPP/talos";
 
 let handle: Awaited<ReturnType<typeof createTestDatabase>>;
 beforeEach(async () => {
@@ -56,7 +56,7 @@ test("stored once a day; a failed check keeps what was heard; an updated server 
   const now = new Date("2026-11-27T10:00:00Z");
   expect(await serverCheckDue(db, OLD, now)).toBe(true);
   expect(
-    await checkServerLatest(db, { url: "https://dougbot.app", commit: OLD, fetch: answering(latestBody), now }),
+    await checkServerLatest(db, { url: "https://talos.app", commit: OLD, fetch: answering(latestBody), now }),
   ).toBe("stored");
   expect(await serverCheckDue(db, OLD, new Date("2026-11-28T09:00:00Z"))).toBe(false);
   expect(await serverCheckDue(db, OLD, new Date("2026-11-28T10:00:00Z"))).toBe(true);
@@ -67,7 +67,7 @@ test("stored once a day; a failed check keeps what was heard; an updated server 
   // The site is down the next day: the notice stays as it was.
   const later = new Date("2026-11-28T11:00:00Z");
   expect(
-    await checkServerLatest(db, { url: "https://dougbot.app", commit: OLD, fetch: answering({}, 500), now: later }),
+    await checkServerLatest(db, { url: "https://talos.app", commit: OLD, fetch: answering({}, 500), now: later }),
   ).toBe("failed");
   expect(await serverUpdateNotice(db, { commit: OLD, version: null, sourceUrl: SOURCE })).toEqual(notice);
 
@@ -92,7 +92,7 @@ test("an image newer than what the site runs is not told of a new version", asyn
   const { db } = handle;
   const latest = { version: "2026.11.27", commit: NEW, date: "2026-11-27T10:00:00Z", notes: [] };
   const fetch = (async () => new Response(JSON.stringify(latest))) as unknown as typeof globalThis.fetch;
-  await checkServerLatest(db, { url: "https://dougbot.app", commit: OLD, fetch });
+  await checkServerLatest(db, { url: "https://talos.app", commit: OLD, fetch });
   const ask = (builtAt: string | undefined) =>
     serverUpdateNotice(db, { commit: OLD, version: null, sourceUrl: SOURCE, builtAt });
   expect(await ask("2026-11-28T08:00:00-03:00")).toBeNull();
@@ -103,25 +103,21 @@ test("an image newer than what the site runs is not told of a new version", asyn
 
 test("a server held on a version gets the command that takes its pin out, whatever the newest says", async () => {
   const { db } = handle;
-  await checkServerLatest(db, { url: "https://dougbot.app", commit: OLD, fetch: answering(latestBody) });
+  await checkServerLatest(db, { url: "https://talos.app", commit: OLD, fetch: answering(latestBody) });
   const notice = (image?: string) =>
     serverUpdateNotice(db, { commit: OLD, version: null, sourceUrl: SOURCE, ...(image ? { image } : {}) });
   for (const image of [
     undefined,
-    "ghcr.io/dougbotapp/dougbot:latest",
-    "ghcr.io/dougbotapp/dougbot:edge",
-    "localhost:5000/dougbot",
+    "ghcr.io/talosapp/talos:latest",
+    "ghcr.io/talosapp/talos:edge",
+    "localhost:5000/talos",
   ]) {
     expect((await notice(image))?.howTo).toEqual(latestBody.howTo);
   }
-  for (const image of [
-    "ghcr.io/dougbotapp/dougbot:doug-2d4a65f",
-    "ghcr.io/dougbotapp/dougbot@sha256:abc",
-    "agentes:current",
-  ]) {
+  for (const image of ["ghcr.io/talosapp/talos:doug-2d4a65f", "ghcr.io/talosapp/talos@sha256:abc", "agentes:current"]) {
     expect((await notice(image))?.howTo).toEqual({
       guideUrl: latestBody.howTo.guideUrl,
-      command: "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d",
+      command: "sed -i.bak '/^TALOS_IMAGE=/d' .env && docker compose pull && docker compose up -d",
       pinned: true,
     });
   }

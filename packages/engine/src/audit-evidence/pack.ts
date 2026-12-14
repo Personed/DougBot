@@ -348,7 +348,7 @@ export async function buildEvidencePack(
     ...evidence.map(([p, s]): [string, Uint8Array] => [p, enc.encode(s)]),
   ];
   const manifest = {
-    format: "dougbot-evidence-pack/1",
+    format: "talos-evidence-pack/1",
     standard: "ISO/IEC 42001:2023",
     orgId,
     period,

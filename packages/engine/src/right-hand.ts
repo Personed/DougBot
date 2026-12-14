@@ -1,8 +1,9 @@
-import { LOCKED_BRAIN_PROTOCOL, type PlanUsage } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, ne, type SQL, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import { appLocale } from "@dougbot/i18n/locale";
-import { AUTO_MODEL, isAutoModel, isCustomModel } from "@dougbot/providers";
+import { LOCKED_BRAIN_PROTOCOL, type PlanUsage } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, ne, type SQL, schema, sql } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { AUTO_MODEL, isAutoModel, isCustomModel } from "@talos/providers";
+import { randomBoopConfig } from "@talos/tokens/look";
 import { policyViolation, readAgentBrainChain, usedPercentOf } from "./account-policy";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
@@ -51,9 +52,9 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
-  // DougBot: the right hand is the Doug, the team's chief (drawn by code as the Doug, apps/web's DougBot identity).
-  name: "Doug",
-  handle: "doug",
+  // TALOS: the right hand is Talos, the team's chief.
+  name: "Talos",
+  handle: "talos",
   model: AUTO_MODEL,
   appearance: { color: "teal", eyes: "happy", accessory: "headset" },
 } as const;
@@ -156,7 +157,7 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
       model: RIGHT_HAND_DEFAULTS.model,
       brainModel: AUTO_MODEL,
       brainEffort: AUTO_MODEL,
-      appearance: { ...RIGHT_HAND_DEFAULTS.appearance },
+      appearance: { ...RIGHT_HAND_DEFAULTS.appearance, boop: randomBoopConfig() },
       approvalsLevel,
       // A workspace with no agent yet opens on its first-run checklist (ADR 0155 §6).
       ...(other ? {} : { setup: FIRST_RUN_SETUP }),
@@ -353,7 +354,7 @@ export async function rightHandAwayRun(db: Executor, run: { orgId: string; agent
 export const RIGHT_HAND_TURN = { mode: "chat" } as const;
 
 /**
- * Whether a computer turn is locked to DougBot's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
+ * Whether a computer turn is locked to TALOS's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
  * integration app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked,
  * for someone outside.
  */
@@ -634,7 +635,7 @@ async function keyLabel(db: Executor, agent: Pick<Agent, "orgId" | "credentialId
       ),
     )
     .limit(1);
-  const { PROVIDERS, isKnownProvider } = await import("@dougbot/providers");
+  const { PROVIDERS, isKnownProvider } = await import("@talos/providers");
   return key?.label ?? (isKnownProvider(provider) ? PROVIDERS[provider].label : "Claude");
 }
 

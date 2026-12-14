@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { SYSTEM } from "@dougbot/live";
+import { eq, schema } from "@talos/db";
+import { SYSTEM } from "@talos/live";
 import {
   addChannelMember,
   artifactDownload,

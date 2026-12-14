@@ -6,7 +6,7 @@ import type {
   PersonLimits,
   PersonUsage,
   UsagePlace,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   keys,
   useApi,
@@ -17,8 +17,8 @@ import {
   useRefuseMoreUsage,
   useRoles,
   useSetPersonLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   capitalize,
   formatDecimal,
@@ -27,8 +27,8 @@ import {
   formatShortDate,
   formatUsd,
   relativeTime,
-} from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
 import {
   chipCounts,
   filterPeople,
@@ -41,9 +41,9 @@ import {
   USAGE_PERIODS,
   type UsagePeriodKind,
   usagePeriod,
-} from "@dougbot/client/lib/person-usage";
-import { rolePicksInSight, settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { parseAmount } from "@dougbot/client/lib/text";
+} from "@talos/client/lib/person-usage";
+import { rolePicksInSight, settingsSectionNameKey } from "@talos/client/lib/personal-view";
+import { parseAmount } from "@talos/client/lib/text";
 import {
   AvatarStack,
   agentGradient,
@@ -71,7 +71,7 @@ import {
   Toolbar,
   UsageDays,
   UsageSwatch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

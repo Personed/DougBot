@@ -4,7 +4,7 @@ import { LegalPage } from "@/pages/LegalPage";
 import { NoLegalPage } from "@/pages/NoLegalPage";
 
 /**
- * The Terms of Use in English, public: DougBot's own document on a server that serves it (dougbot.app included), a server's
+ * The Terms of Use in English, public: TALOS's own document on a server that serves it (talos.app included), a server's
  * own address when `TERMS_URL` names one elsewhere (`legalPage`), else none. Never another project's contract.
  */
 export const Route = createFileRoute("/terms")({

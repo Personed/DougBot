@@ -1,4 +1,4 @@
-import { type ComposioExecution, MAIL_PRESETS } from "@dougbot/adapters";
+import { type ComposioExecution, MAIL_PRESETS } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -16,7 +16,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { CONNECTOR_CATALOG } from "./connectors/catalog";
 import { GITHUB_APP_AUTH } from "./connectors/connections";
 import { CUSTOM_PREFIX } from "./connectors/custom";

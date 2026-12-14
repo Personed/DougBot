@@ -1,5 +1,5 @@
-import { type StickerLook, type StickerMood, WAVE_SECONDS } from "@dougbot/ui/agent/stickers";
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
+import { type StickerLook, type StickerMood, WAVE_SECONDS } from "@talos/ui/agent/stickers";
+import type { DougFaceName } from "@talos/ui/motion/doug-face";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";

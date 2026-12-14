@@ -1,11 +1,4 @@
-import {
-  type CellStyle,
-  isDateFormat,
-  MAX_A1_COLS,
-  MAX_A1_ROWS,
-  type SheetData,
-  type WorkbookData,
-} from "@dougbot/live";
+import { type CellStyle, isDateFormat, MAX_A1_COLS, MAX_A1_ROWS, type SheetData, type WorkbookData } from "@talos/live";
 import { CompoundFile } from "./cfb";
 import { indexedColor } from "./colors";
 import { stripFunctionPrefixes } from "./formulas";

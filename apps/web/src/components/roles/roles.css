@@ -30,9 +30,10 @@
 .roles-row__slot {
   flex: none;
   display: flex;
-  width: 20px;
-  height: 20px;
-  margin: var(--space-3) 0 0 var(--space-2);
+  align-self: center;
+  width: var(--touch-target);
+  min-height: var(--touch-target);
+  margin-inline-start: var(--space-2);
 }
 /* The ⋯ that holds the grip's menu where nothing drags: its 32 button on the row's middle, so the row keeps its 12 above
    and below what it holds (a 32 box on the name's line would reach 6 from the top), its icon on the rows' 16 padding
@@ -41,15 +42,17 @@
   flex: none;
   display: none;
   align-self: center;
-  width: var(--control-h-sm);
+  width: var(--touch-target);
+  min-height: var(--touch-target);
   margin-inline-end: var(--space-2);
 }
 .roles-row__grip {
   all: unset;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  position: relative;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
   border-radius: var(--radius-xs);
   color: var(--faint);
   cursor: grab;

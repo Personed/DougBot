@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { markedPieces, markInk } from "@dougbot/client/lib/activity";
-import type { WorkItem } from "@dougbot/client/lib/working";
+import { markedPieces, markInk } from "@talos/client/lib/activity";
+import type { WorkItem } from "@talos/client/lib/working";
 import {
   ALONG_STRIP,
   alongHref,

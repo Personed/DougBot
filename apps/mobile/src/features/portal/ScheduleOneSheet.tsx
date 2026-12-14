@@ -1,6 +1,6 @@
-import { type PortalItem, useSchedulePortalItem } from "@dougbot/client";
-import { PORTAL_ZONE, portalClientName, portalErrorText, portalWhen, zoneInstant } from "@dougbot/client/lib/portal";
-import { timezoneName } from "@dougbot/client/lib/routines";
+import { type PortalItem, useSchedulePortalItem } from "@talos/client";
+import { PORTAL_ZONE, portalClientName, portalErrorText, portalWhen, zoneInstant } from "@talos/client/lib/portal";
+import { timezoneName } from "@talos/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

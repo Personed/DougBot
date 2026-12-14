@@ -8,7 +8,7 @@ The Android side of "Falar com o agente" (doug-0126 has the link, the talk scree
 ## Context
 
 People asked to start a voice call or a dictation from the phone itself: a shortcut, a tile, a widget, a side key. The
-app's link (`dougbot://talk`) can be opened by any website or app, and on Android an activity the side key can open can
+app's link (`talos://talk`) can be opened by any website or app, and on Android an activity the side key can open can
 be opened by any app too. Neither may turn the microphone on.
 
 ## Decision
@@ -19,7 +19,7 @@ be opened by any app too. Neither may turn the microphone on.
 
 - The app's own: the shortcuts (Talk, Dictate), the Quick Settings tile and the widget. They open `TalkActivity`, which
   is not exported. It makes a one-use code (128 random bits, a minute, kept only in memory) and opens
-  `dougbot://talk?mode=…&k=<code>`. The app's JS spends the code (`TalkEntry.consume`) and only then starts by itself.
+  `talos://talk?mode=…&k=<code>`. The app's JS spends the code (`TalkEntry.consume`) and only then starts by itself.
 - The ones any app can open: a second entry in the app list (Samsung's side key opens an app, not a shortcut) and the
   phone's assistant (`ASSIST`, `VOICE_COMMAND`). They open the talk screen with no code, and it waits for a tap. Android
   gives no reliable way to know which app asked. Both are off until the person turns them on in Shortcuts, so nobody

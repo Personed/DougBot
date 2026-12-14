@@ -1,9 +1,9 @@
 /**
  * One runner child process per organization home, and none without homes: nothing of this computer runs for a
- * workspace until it is paired here, on DougBot Cloud as on a self-hosted server. The server here's own homes
+ * workspace until it is paired here, on TALOS Cloud as on a self-hosted server. The server here's own homes
  * (`host-sync.ts`) run the same way.
  *
- * Each home lives in `~/.dougbot-runner/orgs/<localId>/` and runs the bundled `agentes-runner app --home <dir>`. Its
+ * Each home lives in `~/.agentes-runner/orgs/<localId>/` and runs the bundled `agentes-runner app --home <dir>`. Its
  * stdout carries one JSON line per message of the control protocol; every line goes to the windows as the
  * `runner://line` event, tagged with the home id, and the window's requests are written to its stdin. Product logic
  * stays in the runner and in TypeScript: this file only spawns, relays, restarts with backoff and stops.
@@ -19,7 +19,7 @@ import { type ComputerUseRow, RunnerAsks, rowsOf, speaksComputerUse } from "./co
 import { validHomeId } from "./ids";
 import { appDataDir, homeDir, isMac, orgsRoot, runnerBinary, sharedOrgsRoot } from "./paths";
 import { sleep } from "./process";
-import { heldNow, moveDougBotHomes } from "./runner-move";
+import { heldNow, moveTalosHomes } from "./runner-move";
 import { emit, emitTo, hasPage } from "./windows";
 
 const execFileAsync = promisify(execFile);
@@ -230,7 +230,7 @@ function emitState(homeId: string, running: boolean, removed: boolean): void {
   emit(STATE_EVENT, { homeId, running, removed });
 }
 
-const log = (text: string) => process.stderr.write(`DougBot: ${text}\n`);
+const log = (text: string) => process.stderr.write(`TALOS: ${text}\n`);
 
 export class Runners {
   private readonly map = new Map<string, Runner>();
@@ -290,13 +290,13 @@ export class Runners {
   }
 
   /**
-   * DougBot's homes out of the folder it shared with the agentes.chat app (`runner-move.ts`); those whose runner another
+   * TALOS's homes out of upstream DougBot's runner folder (`runner-move.ts`); those whose runner another
    * process runs now are tried again in a while. Once they moved, background LaunchAgents point at their new folder.
    */
   moveOwnHomes(): { moved: number; waiting: number } {
     let moves: { moved: number; waiting: number };
     try {
-      moves = moveDougBotHomes(ownServer());
+      moves = moveTalosHomes(ownServer());
     } catch (error) {
       log(`could not move the runners' homes: ${String(error)}`);
       return { moved: 0, waiting: 0 };

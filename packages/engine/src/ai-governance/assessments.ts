@@ -5,7 +5,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { and, type Database, desc, eq, isNull, like, or, schema } from "@dougbot/db";
+import { and, type Database, desc, eq, isNull, like, or, schema } from "@talos/db";
 import { agentManagerIds, managesAgent, REACH_COLUMNS } from "../audience";
 import { recordAudit } from "../audit";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";

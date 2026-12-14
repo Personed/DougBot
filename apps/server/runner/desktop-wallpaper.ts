@@ -1,7 +1,7 @@
-import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@dougbot/adapters/machine-protocol";
-import { normalizeAppearance } from "@dougbot/tokens/look";
-import { kitFaceSpec, kitSvg } from "@dougbot/ui/brand/bot-kit";
-import { botDoAgente, corDoBot } from "@dougbot/ui/brand/dougbot-time";
+import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@talos/adapters/machine-protocol";
+import { normalizeAppearance } from "@talos/tokens/look";
+import { kitFaceSpec, kitSvg } from "@talos/ui/brand/bot-kit";
+import { botDoAgente, corDoBot } from "@talos/ui/brand/talos-time";
 import WALLPAPER_BASE64 from "./assets/desktop-wallpaper.png.b64" with { type: "text" };
 import { pageLocale, WALLPAPER_WORDS } from "./page-words";
 import { xmlEscape } from "./xml";
@@ -27,7 +27,7 @@ const H = DESKTOP_SIZE.height;
 const COUNTER = 804;
 /** The counter's own tone, where the signature sits (the look's picture there, pixel for pixel). */
 const COUNTER_TONE = "#0E0E0E";
-/** The signature (the Doug close up and "DougBot") in the look's picture: kept from it as it is. */
+/** The signature (the Doug close up and "TALOS") in the look's picture: kept from it as it is. */
 const SIGNATURE = { x: 24, y: 838, width: 176, height: 62 };
 /** The identity's text on the stage, and the stage. */
 const TEXT = "#F4F6F2";

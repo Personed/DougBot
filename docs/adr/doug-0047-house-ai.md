@@ -40,8 +40,8 @@ pay per use with credits and not stop their operation".
    than 30 days), with the same key: a call is never free and never paid twice. The service charges whole credits and keeps the fraction for the next call, so a call never costs more
    than its tokens; the balance never goes below zero. The month's credits for the limit are summed from
    `house_ai_uses`; a reset keeps them, as usage.
-6. **Said.** The line under the reply names it in the reader's language (`houseAi.via`: "a IA reserva do DougBot",
-   "DougBot's reserve AI"; the line's `house` param, `standInVia`), like any stand-in; `HOUSE_AI_LABEL` is only the
+6. **Said.** The line under the reply names it in the reader's language (`houseAi.via`: "a IA reserva do TALOS",
+   "TALOS's reserve AI"; the line's `house` param, `standInVia`), like any stand-in; `HOUSE_AI_LABEL` is only the
    server's English fallback. The phone has the same card in Uso and the same offer on the no-AI card. Where it is on but can't answer, the Doug's no-AI card says why (no credits, the month's limit) with
    the way to buy credits (the Mídia page).
 

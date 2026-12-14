@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, asc, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, asc, eq, schema } from "@talos/db";
 import {
   AUTO_MODEL,
   customModelId,
@@ -8,8 +8,8 @@ import {
   modelForTier,
   parseOpenRouterModels,
   setOpenRouterModels,
-} from "@dougbot/providers";
-import { CODING_PLANS, planModel } from "@dougbot/providers/plans";
+} from "@talos/providers";
+import { CODING_PLANS, planModel } from "@talos/providers/plans";
 import fixture from "../../providers/test/fixtures/openrouter-models.json";
 import {
   agentBrainLines,

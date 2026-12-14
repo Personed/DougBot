@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -10,7 +10,7 @@ import type {
   BlockPipelineLinkedCard,
   BlockPipelineListOption,
   BlockPipelinePlan,
-} from "@dougbot/client";
+} from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { configureMockPipeline, type MockPipelineSetup, resetMockPipeline } from "./fakes/artifacts";

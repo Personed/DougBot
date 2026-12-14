@@ -1,11 +1,11 @@
-import type { Proposal } from "@dougbot/client";
-import { ApiError, useApi, useDecideProposal, useProposals } from "@dougbot/client";
-import { DECISION_FILTERS, type DecisionFilter, matchesQuery } from "@dougbot/client/lib/decisions";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { isOpen, proposalTitle, proposalWhy, proposerOf, sortProposals } from "@dougbot/client/lib/proposals";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Icon, type IconName, SearchField } from "@dougbot/ui";
+import type { Proposal } from "@talos/client";
+import { ApiError, useApi, useDecideProposal, useProposals } from "@talos/client";
+import { DECISION_FILTERS, type DecisionFilter, matchesQuery } from "@talos/client/lib/decisions";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { isOpen, proposalTitle, proposalWhy, proposerOf, sortProposals } from "@talos/client/lib/proposals";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Icon, type IconName, SearchField } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,14 @@ import "./decisions.css";
  * filters every row on the page by its words. Nothing else, as the mock: what was decided before is in Ferramentas › Mais
  * (Pedidos de autorização, Propostas de melhoria), and nothing is under the cards.
  */
+export const DECISION_FILTER_LABELS = {
+  approve: "ux.decisionApprovals",
+  connect: "ux.decisionConnections",
+  proposals: "ux.decisionProposals",
+  spend: "ux.decisionSpend",
+  all: "decisionsPage.filter.all",
+} as const satisfies Record<DecisionFilter, string>;
+
 export function DecisionsHead({
   title,
   filter,
@@ -46,9 +54,10 @@ export function DecisionsHead({
       <div className="dc-chips" role="group" aria-label={t("decisionsPage.filters")}>
         {DECISION_FILTERS.map((f) => (
           <button key={f} type="button" className="dc-chip" aria-pressed={filter === f} onClick={() => onFilter(f)}>
+            {filter === f && <Icon name="check" size={14} />}
             {f === "all" && total > 0
               ? t("decisionsPage.filter.allCount", { count: total })
-              : t(`decisionsPage.filter.${f}`)}
+              : t(DECISION_FILTER_LABELS[f])}
           </button>
         ))}
       </div>
@@ -118,7 +127,15 @@ export function usePictureUrl(artifactId: string | null) {
  * person decides, one row each with Aceitar, read from the proposals (no store of its own). A click on the rest opens
  * it on Propostas de melhoria, with its whole change, where it can be edited or refused.
  */
-export function TeamIdeas({ query = "" }: { query?: string }) {
+export function TeamIdeas({
+  query = "",
+  showEmpty,
+  empty,
+}: {
+  query?: string;
+  showEmpty?: boolean;
+  empty?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -127,13 +144,23 @@ export function TeamIdeas({ query = "" }: { query?: string }) {
   const list = sortProposals((proposals.data ?? []).filter((p) => isOpen(p) && p.canDecide)).filter((p) =>
     matchesQuery(query, [proposalTitle(t, p, org, agentName), agentName(proposerOf(p)), p.why]),
   );
-  if (list.length === 0) return null;
+  if (list.length === 0)
+    return showEmpty && proposals.isSuccess ? (
+      <p className="muted" role="status">
+        {t(query.trim() ? "ux.noDecisionMatch" : "notifications.noneWaiting", {
+          filter: t("ux.decisionProposals"),
+        })}
+      </p>
+    ) : proposals.isPending ? null : (
+      (empty ?? null)
+    );
   return (
     <section className="dc-section" aria-labelledby="dc-ideas">
       {/* Every idea, decided ones too, is the head's "···" › Propostas de melhoria: no "Ver todas" here (the mock). */}
       <div className="dc-section__head">
         <h2 className="vd-label dc-section__label" id="dc-ideas">
           {t("decisionsPage.ideas.title")}
+          <span aria-hidden="true"> · {list.length}</span>
         </h2>
       </div>
       <ul className="dc-grid">

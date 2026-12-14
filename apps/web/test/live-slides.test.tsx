@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Artifact } from "@dougbot/client";
-import { closeAllLiveRooms, LiveRoom, type LiveRoomView, liveSocketUrl } from "@dougbot/client/live";
-import { SYSTEM } from "@dougbot/live";
-import type { PeerState } from "@dougbot/live/awareness";
-import { addSlide, deckTheme, deleteSlides, readSlide, slideIdsOf } from "@dougbot/live/slides";
+import type { Artifact } from "@talos/client";
+import { closeAllLiveRooms, LiveRoom, type LiveRoomView, liveSocketUrl } from "@talos/client/live";
+import { SYSTEM } from "@talos/live";
+import type { PeerState } from "@talos/live/awareness";
+import { addSlide, deckTheme, deleteSlides, readSlide, slideIdsOf } from "@talos/live/slides";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";

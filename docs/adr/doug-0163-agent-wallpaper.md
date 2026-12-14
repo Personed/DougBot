@@ -14,7 +14,7 @@ people pick in the app (form, color, eyes, accessory), showed nowhere on its own
 ## Decision
 
 1. **The wallpaper is the agent's own** (`wallpaperSvg`, `apps/server/runner/desktop-wallpaper.ts`). Its bot, drawn
-   by the same code as the apps' still avatar (`botDoAgente`, `kitFaceSpec`, `kitSvg` in `@dougbot/ui/brand`), stands
+   by the same code as the apps' still avatar (`botDoAgente`, `kitFaceSpec`, `kitSvg` in `@talos/ui/brand`), stands
    large (420 px) on the identity's glass counter with its reflection in it; the stage is lit in the bot's own color
    (a crown of light from above, an aura from where it stands, rings of a halo, a grid of dots fading out from it);
    over it whose computer this is: a line saying so ("ESSE É O COMPUTADOR DE", "THIS COMPUTER BELONGS TO"…, spaced

@@ -1,15 +1,8 @@
-import type { schema } from "@dougbot/db";
-import {
-  AUDIT_INTEGRITY_RECENT,
-  AUDIT_PAGE_MAX,
-  AUDIT_QUERY_MAX,
-  auditSigningKey,
-  exportAudit,
-  listAudit,
-  requirePermission,
-  verifyAuditChain,
-} from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import type { schema } from "@talos/db";
+import { AUDIT_PAGE_MAX, AUDIT_QUERY_MAX, exportAudit, listAudit } from "@talos/engine/agent-audit";
+import { AUDIT_INTEGRITY_RECENT, auditSigningKey, verifyAuditChain } from "@talos/engine/audit-chain";
+import { requirePermission } from "@talos/engine/organizations";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Audit"];

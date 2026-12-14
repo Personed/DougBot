@@ -5,7 +5,7 @@ import {
   useMissionReviews,
   useThreadInfo,
   useThreadTasks,
-} from "@dougbot/client";
+} from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { LayoutAnimationConfig } from "react-native-reanimated";

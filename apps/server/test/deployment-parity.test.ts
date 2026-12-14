@@ -13,9 +13,9 @@ import {
   createMemoryBlobStore,
   findFfmpeg,
   noPlatformCredentials,
-} from "@dougbot/adapters";
-import { agentMailModeOf, agentMailRelayServing, type Config, loadConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { agentMailModeOf, agentMailRelayServing, type Config, loadConfig } from "@talos/config";
+import { eq, schema } from "@talos/db";
 import {
   createCredential,
   createModelGateway,
@@ -29,8 +29,8 @@ import {
   requestPhoneCall,
   savePhoneLine,
   WALLET_SERVICES,
-} from "@dougbot/engine";
-import { en, ptBR } from "@dougbot/i18n";
+} from "@talos/engine";
+import { en, ptBR } from "@talos/i18n";
 import {
   envEntries,
   IMAGE,
@@ -39,7 +39,7 @@ import {
   secretEntries,
   WHATSAPP_GATEWAY_IMAGE,
   wayIn,
-} from "@dougbot/setup/src/lib";
+} from "@talos/setup/src/lib";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import { LAUNCHER } from "../../../scripts/native-package";
 import { findChromeExecutable } from "../src/chrome-path";
@@ -62,7 +62,7 @@ const ROOT = join(import.meta.dir, "../../..");
 const text = (file: string) => readFileSync(join(ROOT, file), "utf8");
 const SECRET = "parity-secret-".padEnd(48, "x");
 const quiet = { info() {}, warn() {} };
-const DOUGBOT = "https://dougbot.app/";
+const TALOS = "https://talos.app/";
 
 let t: TestServer | null = null;
 let f: Fixture | null = null;
@@ -187,9 +187,9 @@ function relaysOn(config: Config) {
     agentMail: agentMailModeOf(config),
     wallet: walletModeOf(config),
     composio: composioRelayOn(config),
-    push: config.PUSH_RELAY_URL.startsWith(DOUGBOT),
-    marketplace: config.MARKETPLACE_FEED_URL === "https://dougbot.app",
-    jev: config.JEV_RELAY_URL === "https://dougbot.app",
+    push: config.PUSH_RELAY_URL.startsWith(TALOS),
+    marketplace: config.MARKETPLACE_FEED_URL === "https://talos.app",
+    jev: config.JEV_RELAY_URL === "https://talos.app",
   };
 }
 const ALL_RELAYS: ReturnType<typeof relaysOn> = {
@@ -202,9 +202,9 @@ const ALL_RELAYS: ReturnType<typeof relaysOn> = {
 };
 
 /**
- * The parts every Docker way shares with `docker-compose.yml`: WhatsApp's gateway and its database, the meeting bot
- * behind its egress on an internal network, Firecrawl Local, and the keys and addresses the app and its neighbors must
- * agree on.
+ * The parts every Docker way shares with `docker-compose.yml`: the whatsmeow gateway, the meeting bot behind its
+ * egress on an internal network, Firecrawl Local, and the keys and addresses the app and its neighbors must agree on.
+ * SQLite is embedded in the app and the gateway, so no Docker way runs a database service.
  */
 function assertDockerParity(file: string, app: string, dotenv: Record<string, string>) {
   const c = compose(file);
@@ -213,6 +213,9 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
   expect([file, config.NODE_ENV]).toEqual([file, "production"]);
   expect([file, relaysOn(config)]).toEqual([file, ALL_RELAYS]);
   expect([file, config.FIRECRAWL_LOCAL]).toEqual([file, "on"]);
+  expect([file, config.DATABASE_URL.startsWith("sqlite:///")]).toEqual([file, true]);
+  expect([file, c.services.postgres]).toEqual([file, undefined]);
+  expect([file, c.services["whatsapp-db"]]).toEqual([file, undefined]);
 
   // WhatsApp: the app reaches the gateway at its own port, with the key the gateway checks, and gets its events back.
   const whatsapp = c.services.whatsapp;
@@ -220,13 +223,12 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
     Object.entries(environmentOf(whatsapp)).map(([k, v]) => [k, interpolate(v, dotenv)]),
   );
   expect([file, whatsapp?.image]).toEqual([file, `\${WHATSAPP_GATEWAY_IMAGE:-${WHATSAPP_GATEWAY_IMAGE}}`]);
-  expect(config.WHATSAPP_GATEWAY_URL).toBe(`http://whatsapp:${whatsappEnv.SERVER_PORT}`);
+  const listen = whatsappEnv.LISTEN_ADDR ?? `:${whatsappEnv.SERVER_PORT}`;
+  const port = listen.startsWith(":") ? listen.slice(1) : new URL(`http://${listen}`).port;
+  expect(config.WHATSAPP_GATEWAY_URL).toBe(`http://whatsapp:${port}`);
   expect(config.WHATSAPP_GATEWAY_KEY?.length).toBeGreaterThanOrEqual(16);
-  expect(config.WHATSAPP_GATEWAY_KEY).toBe(whatsappEnv.GLOBAL_API_KEY);
+  expect(config.WHATSAPP_GATEWAY_KEY).toBe(whatsappEnv.WHATSAPP_GATEWAY_KEY ?? whatsappEnv.GLOBAL_API_KEY);
   expect(new URL(config.WHATSAPP_HOOK_URL ?? "").host).toBe(`${app}:3000`);
-  expect(c.services["whatsapp-db"]).toBeDefined();
-  expect(whatsapp?.depends_on).toMatchObject({ "whatsapp-db": { condition: "service_completed_successfully" } });
-  expect(c.services["whatsapp-db"]?.depends_on).toMatchObject({ postgres: { condition: "service_healthy" } });
 
   // The meeting bot: the app's bridge is the egress's control port with the egress's key; the bot reaches the
   // internet only through the egress's proxy, on a network with no way out.
@@ -249,8 +251,11 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
   // The egress also stands on a network that leaves the machine.
   expect(networksOf(egress).some((n) => n !== "meeting-media" && c.networks?.[n]?.internal !== true)).toBe(true);
   for (const name of ["meeting-egress", "meeting-bot"]) {
-    const same = compose("docker-compose.yml").services[name]?.image;
-    expect([file, name, c.services[name]?.image]).toEqual([file, name, same]);
+    expect([file, name, c.services[name]?.image]).toEqual([
+      file,
+      name,
+      expect.stringContaining(`ghcr.io/talosapp/${name}:latest`),
+    ]);
   }
   return { config, compose: c };
 }
@@ -313,9 +318,9 @@ describe("OVH, DougBot's own server", () => {
   test("its own mail domain and wallet win: direct, and the mail relay served with no setting of its own", () => {
     const config = loadConfig({
       NODE_ENV: "production",
-      DATABASE_URL: "postgres://dougbot@postgres:5432/dougbot",
-      DOUGBOT_SECRET: SECRET,
-      PUBLIC_URL: "https://dougbot.app",
+      DATABASE_URL: "sqlite:////var/lib/talos/talos.db",
+      TALOS_SECRET: SECRET,
+      PUBLIC_URL: "https://talos.app",
       ...OVH_ENV,
       MARKETPLACE_FEED_SIGNING_KEY: feedKey(),
     });
@@ -383,7 +388,7 @@ describe("OVH, DougBot's own server", () => {
     expect(services.capabilities.gifs).toBe(true);
     const craft = await app.request("/api/wallet-relay/v1/craft/unlock", {
       method: "POST",
-      headers: { ...auth, "x-dougbot-org": "0193eeee-0000-4000-8000-00000000c0c0" },
+      headers: { ...auth, "x-talos-org": "0193eeee-0000-4000-8000-00000000c0c0" },
     });
     expect(craft.status).toBe(200);
     expect(((await craft.json()) as { key: string }).key).toBe(OVH_ENV.DOUG_CRAFT_RELAY_KEY);
@@ -438,12 +443,13 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
 
   test("the setup's first .env gives WhatsApp, the meeting bot, Firecrawl Local and every relay", () => {
     const dotenv = firstRun();
-    expect(Object.keys(dotenv).sort()).toEqual(["DOUGBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
-    const { compose: c } = assertDockerParity("docker-compose.yml", "dougbot", dotenv);
-    expect(c.services.dougbot?.image).toBe(`\${DOUGBOT_IMAGE:-${IMAGE}}`);
+    expect(Object.keys(dotenv).sort()).toEqual(["PUBLIC_URL", "SERVICES_SECRET", "TALOS_SECRET"]);
+    const { compose: c } = assertDockerParity("docker-compose.yml", "talos", dotenv);
+    expect(c.services.talos?.image).toBe(`\${TALOS_IMAGE:-\${DOUGBOT_IMAGE:-${IMAGE}}}`);
     // The optional services are pulled from DougBot's own images, the same ones the setup puts back in a .env.
-    expect(c.services.backup?.image).toBe(`\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}`);
-    expect(c.services.speech?.image).toBe(`\${DOUGBOT_SPEECH_IMAGE:-${SERVICE_IMAGES.DOUGBOT_SPEECH_IMAGE}}`);
+    expect(c.services.backup?.image).toBe(
+      `\${TALOS_BACKUP_IMAGE:-\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}}`,
+    );
     // A fresh .env names no image, so nothing of it is rewritten on the next run.
     expect(
       ownImageEntries(
@@ -464,7 +470,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
       expect(source).not.toMatch(/\bNODE_ENV\s*[:=]\s*["']?(development|test)/);
     }
     // The installer runs the setup its own server serves (`/install/setup.js`, built from this package).
-    expect(installer).toMatch(/^\s*INSTALL_URL=https:\/\/dougbot\.app\/install$/m);
+    expect(installer).toMatch(/^\s*INSTALL_URL=https:\/\/talos\.app\/install$/m);
     expect(installer).toContain('fetch "$INSTALL_URL/setup.js"');
     expect(text("Dockerfile")).toMatch(
       /bun build packages\/setup\/src\/index\.ts .*--outfile apps\/web\/dist\/install\/setup\.js/,
@@ -489,7 +495,7 @@ describe("SWAS, the clients the team runs (deploy/swas)", () => {
       __OWNER_CLAIM_SHA256__: "a".repeat(64),
       __CHAVE_DA_CASA__: "",
       __TETO_DA_CASA__: "",
-      __POSTGRES_PASSWORD__: randomBytes(24).toString("hex"),
+      __SERVICES_SECRET__: randomBytes(24).toString("hex"),
       __PORTA__: "4164",
     };
     const filled = text("deploy/swas/cliente.env.example").replace(/__[A-Z0-9_]+__/g, (p) => fill[p] ?? p);
@@ -508,9 +514,7 @@ describe("SWAS, the clients the team runs (deploy/swas)", () => {
   test("the same services as docker-compose.yml, each one capped and with its log rotated", () => {
     const dotenv = clientEnv();
     const { compose: c } = assertDockerParity(SWAS, "agentes", dotenv);
-    expect(Object.keys(c.services).sort()).toEqual(
-      ["agentes", "meeting-bot", "meeting-egress", "postgres", "whatsapp", "whatsapp-db"].sort(),
-    );
+    expect(Object.keys(c.services).sort()).toEqual(["agentes", "meeting-bot", "meeting-egress", "whatsapp"].sort());
     for (const [name, service] of Object.entries(c.services)) {
       expect([name, service.logging?.options?.["max-size"]]).toEqual([name, "10m"]);
       expect([name, Boolean(service.mem_limit && service.cpus !== undefined)]).toEqual([name, true]);
@@ -530,13 +534,13 @@ describe("Coolify (deploy/coolify/docker-compose.yaml)", () => {
   test("the same services as docker-compose.yml, wired with Coolify's own secrets", () => {
     // What Coolify fills from its magic variables.
     const coolify = {
-      SERVICE_URL_AGENTES: "https://dougbot.coolify.example",
-      SERVICE_PASSWORD_POSTGRES: randomBytes(24).toString("hex"),
+      SERVICE_URL_AGENTES: "https://talos.coolify.example",
+      SERVICE_HEX_64_SERVICESSECRET: randomBytes(32).toString("hex"),
       SERVICE_HEX_64_AGENTESSECRET: randomBytes(32).toString("hex"),
     };
     const { config, compose: c } = assertDockerParity("deploy/coolify/docker-compose.yaml", "agentes", coolify);
     expect(config.PUBLIC_URL).toBe(coolify.SERVICE_URL_AGENTES);
-    for (const name of ["whatsapp", "whatsapp-db", "meeting-egress", "meeting-bot"])
+    for (const name of ["whatsapp", "meeting-egress", "meeting-bot"])
       expect([name, Boolean(c.services[name])]).toEqual([name, true]);
   });
 });
@@ -644,8 +648,8 @@ describe("the desktop app's server on a Mac (native.ts + launchEnv)", () => {
 describe("the desktop app's server on Windows (native.ts + launchEnv)", () => {
   const base = {
     NODE_ENV: "production",
-    DATABASE_URL: "pglite:///C:/Users/ana/.agentes/db",
-    DOUGBOT_SECRET: SECRET,
+    DATABASE_URL: "sqlite:///C:/Users/ana/.agentes/talos.db",
+    TALOS_SECRET: SECRET,
     PUBLIC_URL: "http://127.0.0.1:4310",
   };
 
@@ -791,7 +795,7 @@ describe("the terminal's native package (native.ts + scripts/native-package.ts)"
     const config = loadConfig(env);
     expect(config).toMatchObject({ NODE_ENV: "production", HOST: "127.0.0.1", FIRECRAWL_LOCAL: "on" });
     expect(config.PUBLIC_URL).toBe(publicUrl);
-    expect(config.DATABASE_URL.startsWith("pglite:///")).toBe(true);
+    expect(config.DATABASE_URL.startsWith("sqlite:///")).toBe(true);
     expect(relaysOn(config)).toEqual(ALL_RELAYS);
     expect(env.PATH?.split(":")[0]).toBe(join(pkg, "bin"));
     expect(config.SERVER_BROWSER_BIN).toBe(join(pkg, "bin", "agent-browser"));
@@ -903,8 +907,8 @@ describe("the phone app (apps/mobile): an agent's own mailbox", () => {
 describe("precedence: what a server or a workspace has of its own always wins over DougBot's relay", () => {
   const base = {
     NODE_ENV: "production",
-    DATABASE_URL: "postgres://dougbot@postgres:5432/dougbot",
-    DOUGBOT_SECRET: SECRET,
+    DATABASE_URL: "sqlite:////var/lib/talos/talos.db",
+    TALOS_SECRET: SECRET,
     PUBLIC_URL: "https://self.example",
   };
 
@@ -918,10 +922,10 @@ describe("precedence: what a server or a workspace has of its own always wins ov
       ...base,
       AGENT_MAIL_DOMAIN: "mail.self.test",
       AGENT_MAIL_SECRET: "m".repeat(40),
-      AGENT_MAIL_RELAY_URL: "https://dougbot.app/api/agent-mail-relay/v1",
+      AGENT_MAIL_RELAY_URL: "https://talos.app/api/agent-mail-relay/v1",
       ZIM_MEDIA_URL: "https://wallet.self.test",
       ZIM_MEDIA_SECRET: "w".repeat(32),
-      WALLET_RELAY_URL: "https://dougbot.app/api/wallet-relay/v1",
+      WALLET_RELAY_URL: "https://talos.app/api/wallet-relay/v1",
     });
     expect(agentMailModeOf(both)).toBe("direct");
     expect(walletModeOf(loadConfig(base))).toBe("relay");

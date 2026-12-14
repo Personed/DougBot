@@ -16,7 +16,7 @@ export async function enableSvgRasterizer(): Promise<boolean> {
     const fontBuffers = brandFontFiles();
     setSvgRasterizer(async (svg) => {
       const drawing = new resvg.Resvg(new TextDecoder().decode(svg), {
-        font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: "Onest" },
+        font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: "Geist" },
       });
       try {
         return drawing.render().asPng();

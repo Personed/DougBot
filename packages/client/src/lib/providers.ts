@@ -1,4 +1,4 @@
-import { customModelId, endpointModelId, parseCustomModel } from "@dougbot/providers/catalog";
+import { customModelId, endpointModelId, parseCustomModel } from "@talos/providers/catalog";
 import type { TFunction } from "i18next";
 import type { AiStatus, Credential, Model } from "../api/types";
 import { CUSTOM_PROVIDER } from "./endpoints";
@@ -88,7 +88,7 @@ export const PROVIDERS = [
   {
     id: "zai",
     label: "Z.ai",
-    pattern: /^(?!sk-|AQ\.|AIza)[A-Za-z0-9._-]{16,}$/,
+    pattern: /^(?!sk-|nvapi-|AQ\.|AIza)[A-Za-z0-9._-]{16,}$/,
     site: "z.ai/manage-apikey/apikey-list",
     plans: true,
   },
@@ -96,7 +96,7 @@ export const PROVIDERS = [
     id: "minimax",
     label: "MiniMax",
     // `sk-cp-` keys are its coding plan's.
-    pattern: /^(?!sk-ant-|sk-cp-|sk-or-|AQ\.|AIza)[A-Za-z0-9._-]{16,}$/,
+    pattern: /^(?!sk-ant-|sk-cp-|sk-or-|nvapi-|AQ\.|AIza)[A-Za-z0-9._-]{16,}$/,
     site: "platform.minimax.io/user-center/basic-information/interface-key",
     plans: true,
   },
@@ -113,6 +113,29 @@ export const PROVIDERS = [
     label: "OpenDesign",
     site: "open-design.ai/cloud/dashboard",
     privacy: true,
+  },
+  {
+    id: "nvidia",
+    label: "NVIDIA NIM",
+    placeholder: "nvapi-…",
+    pattern: /^nvapi-[A-Za-z0-9_-]{16,}$/,
+    site: "build.nvidia.com/settings/api-keys",
+    privacy: true,
+  },
+  {
+    id: "subq",
+    label: "SubQ",
+    site: "console.subq.ai/api-keys",
+  },
+  {
+    id: "chatgpt",
+    label: "ChatGPT",
+    site: "chatgpt.com",
+  },
+  {
+    id: "github",
+    label: "GitHub Models",
+    site: "github.com/marketplace/models",
   },
 ] as const satisfies readonly ProviderEntry[];
 
@@ -294,6 +317,8 @@ export const keyRuns = (
 /** A key as the connect flows hold it: its endpoint's models, each with the last test of it (`custom` only). */
 type KeyWithEndpoint = Pick<Credential, "id" | "provider"> & Partial<Pick<Credential, "endpoint">>;
 
+const CHATGPT_DEFAULT_MODEL = "chatgpt/gpt-5.4";
+
 /**
  * What a connect flow saves as the agent's model with this key: nothing while the key runs the model it had, Automático
  * for a catalog key, and for a workspace endpoint one of its own models — an endpoint has no tiers (ADR 0146), and
@@ -301,6 +326,7 @@ type KeyWithEndpoint = Pick<Credential, "id" | "provider"> & Partial<Pick<Creden
  * so switching between endpoints doesn't lose it; otherwise the server's own pick (`endpointModelId`).
  */
 export function modelOnKey(key: KeyWithEndpoint, model: string | undefined, models: readonly Model[]) {
+  if (key.provider === "chatgpt") return model?.startsWith("chatgpt/") ? {} : { model: CHATGPT_DEFAULT_MODEL };
   if (keyRuns(key, model, models)) return {};
   if (key.provider !== "custom") return { model: AUTO };
   const own =
@@ -342,4 +368,4 @@ export const apiModelName = (t: TFunction, model: string, label: string | undefi
   isAuto(model) ? (maker ? providerLabel(maker) : t("brain.auto.label")) : (label ?? model);
 
 /** Automático's sizes and the server's own tier rule (`modelForTier`): a tier's default reads as the one that runs. */
-export { MODEL_TIERS, nearestTier } from "@dougbot/providers/catalog";
+export { MODEL_TIERS, nearestTier } from "@talos/providers/catalog";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { typingTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { consolidateItem } from "@dougbot/engine";
+import { typingTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
+import { consolidateItem } from "@talos/engine";
 import { parseClientFrame } from "../src/realtime/ws";
 import { browser, createTestServer, listen, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

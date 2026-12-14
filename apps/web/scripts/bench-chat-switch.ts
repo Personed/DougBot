@@ -9,10 +9,10 @@
  * The waits that were fixed timers (the avatars, the stylesheet, the socket) are not CPU: they are reported as the
  * schedule each path follows, at 60 frames a second, with the numbers taken from the code.
  */
-import type { Agent, ApiClient, FormerAgent, Member, OrgRoles, WorkspaceBoot } from "@dougbot/client";
-import { keys, markBoot, seedBoot } from "@dougbot/client/boot";
-import { allAgentsQuery, formerAgentsQuery, membersQuery, rolesQuery } from "@dougbot/client/core-queries";
-import { parseMarkdown } from "@dougbot/client/lib/markdown";
+import type { Agent, ApiClient, FormerAgent, Member, OrgRoles, WorkspaceBoot } from "@talos/client";
+import { keys, markBoot, seedBoot } from "@talos/client/boot";
+import { allAgentsQuery, formerAgentsQuery, membersQuery, rolesQuery } from "@talos/client/core-queries";
+import { parseMarkdown } from "@talos/client/lib/markdown";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { buildDirectory, createDirectoryStore, type DirectoryInput } from "../src/hooks/useDirectory";

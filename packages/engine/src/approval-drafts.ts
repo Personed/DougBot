@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, inArray, isNull, or, schema, sql } from "@talos/db";
 import { CONNECTOR_CATALOG, fillTitle } from "./connectors/catalog";
 import { type ConnectorConnection, toolPrefixOfConnection } from "./connectors/connections";
 import { COMPOSIO_ANY_ACTION, COMPOSIO_EXECUTOR, isCustom } from "./connectors/custom";
@@ -491,7 +491,11 @@ export async function editedFields(
 ): Promise<DraftField[]> {
   if (!approval.decidedByUserId) return [];
   const [row] = await db
-    .select({ edited: sql<unknown>`${auditLog.details} -> 'edited'` })
+    .select({
+      edited: sql<unknown>`${auditLog.details} -> 'edited'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(auditLog)
     .where(
       and(

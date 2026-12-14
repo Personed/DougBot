@@ -10,20 +10,20 @@ import {
   type ServerCheck,
   type ServerProblem,
   serverHost,
-} from "@dougbot/client/lib/server";
+} from "@talos/client/lib/server";
 import { appServer, serverName } from "./server";
 
 export type FirstScreen = "choose" | "install" | "connect" | "here" | "link" | "pair";
 
 /**
  * Esc in the first run: back a screen, or the window closes (when a server is open already); never while
- * DougBot is being set up here (`busy`), which keeps going whatever the window shows.
+ * TALOS is being set up here (`busy`), which keeps going whatever the window shows.
  */
 export const escapeAction = (screensBack: number, busy: boolean): "stay" | "back" | "close" =>
   busy ? "stay" : screensBack > 0 ? "back" : "close";
 
 /** The one-command setup, for a server without a screen. */
-export const INSTALL_COMMAND = "curl -fsSL https://dougbot.app/install | sh";
+export const INSTALL_COMMAND = "curl -fsSL https://talos.app/install | sh";
 
 /**
  * Discovery: how long the app may take to list the candidates (this computer's ports, and `tailscale status`, which
@@ -44,13 +44,13 @@ export interface Found extends Candidate {
   problem?: ConnectProblem;
 }
 
-/** Problems a DougBot server answers with: such a server is listed with its problem, never hidden. */
+/** Problems a TALOS server answers with: such a server is listed with its problem, never hidden. */
 const LISTED_PROBLEMS: ReadonlySet<ServerProblem> = new Set(["server-too-old", "app-too-old", "certificate"]);
 
 /**
- * The candidates that answered as DougBot servers, listed by their own address, once each: usable, or with what
+ * The candidates that answered as TALOS servers, listed by their own address, once each: usable, or with what
  * keeps them from being used (an update on either side, a certificate, no owner yet). Those that didn't answer, or
- * aren't DougBot, aren't listed.
+ * aren't TALOS, aren't listed.
  */
 export function foundServers(candidates: readonly Candidate[], checks: readonly (ServerCheck | null)[]): Found[] {
   const out: Found[] = [];
@@ -125,7 +125,7 @@ const problemOf = (check: Extract<ServerCheck, { ok: false }>): ConnectProblem =
 };
 
 /**
- * `own`: the addresses of the DougBot this computer runs (its loopback and, with reach on, its Tailscale one).
+ * `own`: the addresses of the TALOS this computer runs (its loopback and, with reach on, its Tailscale one).
  * Picked there, it opens at once at the address people use: no sheet about another host, which is still this one.
  */
 export function connectOutcome(asked: string, check: ServerCheck, own: readonly string[] = []): ConnectOutcome {
@@ -137,12 +137,12 @@ export function connectOutcome(asked: string, check: ServerCheck, own: readonly 
     : { kind: "confirm", server: check.server };
 }
 
-/** The addresses of the DougBot this computer runs, from its status (`connectOutcome`'s `own`). */
+/** The addresses of the TALOS this computer runs, from its status (`connectOutcome`'s `own`). */
 export const ownAddresses = (status: { url: string | null; publicUrl: string | null } | null): string[] =>
   status ? [status.url, status.publicUrl].filter((u): u is string => !!u) : [];
 
 /**
- * How to start the DougBot installed from the terminal in `dir`, for a person to copy: the default folder in
+ * How to start the TALOS installed from the terminal in `dir`, for a person to copy: the default folder in
  * the home (`~/.agentes` on a Mac or Linux, `%USERPROFILE%\.agentes` on Windows) needs no `--data`.
  */
 export const terminalStartCommand = (dir: string) =>

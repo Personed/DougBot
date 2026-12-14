@@ -34,11 +34,11 @@ respected. Measured on the code as it was (`main` at `eaf0f357b0`):
    place with nothing moving; a section's full list ("Ver todos") shows the quiet rows instead of the word
    "Carregando". No fade over the swap: one tried on Conversas left the list empty for about 300 ms between the quiet
    rows and the rows, frame by frame on the screen harness.
-5. **Live files load only where they open.** The root of `@dougbot/client` re-exported the whole of live files
-   (`export * from "./live"`), so every screen that imported the client loaded Yjs, `lib0` and `@dougbot/live` at
+5. **Live files load only where they open.** The root of `@talos/client` re-exported the whole of live files
+   (`export * from "./live"`), so every screen that imported the client loaded Yjs, `lib0` and `@talos/live` at
    launch (104 modules before the home). The root now exports the light part (`live/light.ts`: the API, its queries,
-   events, signals and types); the socket, the room and its hooks come from `@dougbot/client/live`, imported by the
-   live-file screens of the three apps and their tests; `live/api.ts` takes `fromBase64` from `@dougbot/live/base64`.
+   events, signals and types); the socket, the room and its hooks come from `@talos/client/live`, imported by the
+   live-file screens of the three apps and their tests; `live/api.ts` takes `fromBase64` from `@talos/live/base64`.
 6. **Light lists.** A section's full list of conversations is a `LegendList` (virtualized, recycled; already the
    conversation's list, so no new dependency; FlashList would be a second library for the same job). The rows of the
    lists that grow long (tasks, the task manager's ended and returning work, the Vault's items, the calendar's days,

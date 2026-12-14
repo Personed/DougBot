@@ -15,7 +15,7 @@ export const mediaKeys = {
   topup: (orgId: string, id: string) => ["org", orgId, "media", "topup", id] as const,
 };
 
-/** A server whose media goes through dougbot.app and never reached it: not one without media. */
+/** A server whose media goes through talos.app and never reached it: not one without media. */
 export const mediaUnreached = (error: unknown) =>
   error instanceof ApiError && error.code === "media.off" && error.params?.reason === "unreached";
 

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
 import { deflateSync, gzipSync } from "node:zlib";
-import { DELETE_BRANCHES_POINTER, NO_TERMINAL_COMMANDS, otherBranchPointer } from "@dougbot/adapters/command-policy";
-import { and, eq, schema } from "@dougbot/db";
+import { DELETE_BRANCHES_POINTER, NO_TERMINAL_COMMANDS, otherBranchPointer } from "@talos/adapters/command-policy";
+import { and, eq, schema } from "@talos/db";
 import {
   agentCommitEmail,
   type ConnectorDeps,
@@ -928,7 +928,7 @@ describe("branches that aren't the agent's own", () => {
 });
 
 describe("the computer", () => {
-  test("agents commit as handle@agents.<our host>: theo@agents.agentes.chat on DougBot", () => {
+  test("agents commit as handle@agents.<our host>: theo@agents.agentes.chat on TALOS", () => {
     expect(agentCommitEmail("https://agentes.chat", "theo")).toBe("theo@agents.agentes.chat");
     expect(agentCommitEmail("https://agentes.chat/api/git/o/c/", "theo")).toBe("theo@agents.agentes.chat");
     expect(agentCommitEmail("http://localhost:3000", "theo")).toBe("theo@agents.localhost");
@@ -982,7 +982,7 @@ describe("the computer", () => {
     const post = github.calls.find((c) => c.method === "POST");
     expect(post?.auth).toBe(`Bearer ${GH_TOKEN}`);
     // Signed for the person who asked (ADR 0156), though the model wrote no body.
-    expect(JSON.parse(post?.text ?? "{}").body).toBe(`${SIGNATURE_MARK}\n<sub>Dev, agente de ana no DougBot</sub>`);
+    expect(JSON.parse(post?.text ?? "{}").body).toBe(`${SIGNATURE_MARK}\n<sub>Dev, agente de ana no TALOS</sub>`);
   });
 });
 

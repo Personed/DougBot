@@ -1,4 +1,4 @@
-import { and, eq, isNull, schema, sql } from "@dougbot/db";
+import { and, eq, isNull, schema, sql } from "@talos/db";
 import { grantBrowserProfile, onSingleModeMachine } from "../browser/profiles";
 import {
   ALL_TOOLS,

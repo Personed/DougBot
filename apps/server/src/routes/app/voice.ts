@@ -1,21 +1,19 @@
-import { SPEECH_KEY_PROVIDERS } from "@dougbot/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { SPEECH_KEY_PROVIDERS } from "@talos/adapters";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
+import { pinnedOwner, requirePermission } from "@talos/engine/organizations";
+import type { SpeechSettings } from "@talos/engine/speech-settings";
+import { isAgentesCloud } from "@talos/engine/telemetry";
 import {
   acceptVoiceClip,
   dictateVoice,
-  isAgentesCloud,
-  MAX_MESSAGE_LENGTH,
-  NotFoundError,
-  pinnedOwner,
-  requirePermission,
-  type SpeechSettings,
-  ValidationError,
   VOICE_MAX_BYTES,
   type VoiceDeps,
   voiceAllowed,
   voiceClipAudio,
   voiceOn,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/voice";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { rangedResponse } from "../../http/byte-range";
@@ -324,9 +322,9 @@ const SaveKey = z.object({
   model: z.string().trim().max(100).optional().openapi({ description: "`local`: the model it loads." }),
 });
 
-const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on DougBot itself.";
+const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on TALOS itself.";
 
-/** Who turns voice into text on this server (ADR 0100): only its pinned owner, and never on DougBot's servers. */
+/** Who turns voice into text on this server (ADR 0100): only its pinned owner, and never on TALOS's servers. */
 export function speechKeyRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);

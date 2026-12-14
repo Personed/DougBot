@@ -12,7 +12,7 @@ showed a blue pixel agent there, and every other pick replaced the Doug with ups
 ## Decision
 
 **Every app icon is drawn from the Doug, by the identity's drawer.** `apps/mobile/src/brand/doug-icons.js` builds each
-icon as SVG from `dougbot-avatar.js` (pure ESM, no dependency): the phone draws the picker's previews with it, Bun
+icon as SVG from `talos-avatar.js` (pure ESM, no dependency): the phone draws the picker's previews with it, Bun
 writes the committed files with it and the phone's build plugin, under Node, draws the made icons with it. The
 shipped icon's files (`scripts/brand-assets.ts`) come from the same function, so the icon and its picks never drift.
 
@@ -39,7 +39,7 @@ and dark looks.
   layers and the icon before Android 8; previews) and the web's (`favicon.ico`, `apple-touch-icon.png`, `icon-512.png`,
   each ready icon's `.ico` and picture). A tab's icon is his head close up, upright, on its ground.
 - `scripts/made-icons.mjs`: the made icons, at build time (never committed), in a few threads; the plugin keeps them
-  in `node_modules/.cache/app-icons` while `made-icons.mjs`, `doug-icons.js` and `dougbot-avatar.js` stay the same.
+  in `node_modules/.cache/app-icons` while `made-icons.mjs`, `doug-icons.js` and `talos-avatar.js` stay the same.
   On Android a made icon shares its back layer with the icons of its ground and color, and its one-color layer with
   those of its face.
 - `apps/desktop/scripts/icons.ts`: the Dock's (macOS's shape) and the windows' pictures of each ready icon. The

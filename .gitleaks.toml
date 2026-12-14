@@ -62,6 +62,15 @@ description = "The desktop's VNC password alphabet"
 targetRules = ["generic-api-key"]
 regexes = ['''^ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789$''']
 
+# The conduct policy's plain-language words "private/outbound data" made the generic rule read
+# "private/outbound" as a key in a commit already on main. Only that exact non-secret string, in this file.
+[[allowlists]]
+description = "Plain-language private/outbound words in the conduct policy"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^packages/engine/src/conduct-policy\.ts$''']
+regexes = ['''^private/outbound$''']
+
 # Chrome uses this bundled RSA public key only to give the offline extension a stable ID.
 # Limit this exception to this exact key and file; other keys in the manifest still fail.
 [[allowlists]]

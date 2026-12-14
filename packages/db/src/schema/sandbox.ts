@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, timestamp, uuid } from "../sqlite-core";
 import { organizations } from "./tenancy";
 
 /**

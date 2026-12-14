@@ -27,12 +27,13 @@ import {
   type WalletRelayClient,
   type WebPushSender,
   type WhatsAppGateway,
+  whatsmeowWebhookAuthorization,
   type ZimMedia,
   type ZimMediaTransport,
-} from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@talos/adapters";
+import { testConfig } from "@talos/config";
+import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   createEmbeddedApprovalPortal,
   createFakeJudge,
@@ -47,15 +48,17 @@ import {
   type MeetingHubDeps,
   type ResolveHost,
   type ToolSource,
-} from "@dougbot/engine";
-import type { ClientOverrides } from "@dougbot/modules";
-import { PROVIDER_IDS } from "@dougbot/providers";
-import { createFakeEmbeddings, createFakeProvider } from "@dougbot/providers/testing";
+} from "@talos/engine";
+import type { ClientOverrides } from "@talos/modules";
+import { PROVIDER_IDS } from "@talos/providers";
+import { createFakeEmbeddings, createFakeProvider } from "@talos/providers/testing";
 import { createApp } from "../src/app";
 import { type AppleTokenRevoker, createAuth } from "../src/auth";
+import { seedInitialAdmin } from "../src/bootstrap-admin";
 import { buildEngine } from "../src/engine";
 import { createHumanCheck } from "../src/http/human-check";
 import { createLogger } from "../src/logger";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import { createServerPushSenders } from "../src/push-senders";
 import { createLiveSockets } from "../src/realtime/live";
 import { createMachineSockets } from "../src/realtime/machines";
@@ -64,6 +67,8 @@ import { createRealtime, type SocketData } from "../src/realtime/ws";
 import type { GoogleSignIn } from "../src/routes/google-relay";
 
 export const ORIGIN = "http://localhost:3000";
+export const TEST_WHATSAPP_GATEWAY_KEY = "test-whatsapp-gateway-key";
+export const TEST_WHATSAPP_WEBHOOK_AUTH = whatsmeowWebhookAuthorization(TEST_WHATSAPP_GATEWAY_KEY);
 
 const WORKDAYS = ["MO", "TU", "WE", "TH", "FR"];
 /** What the fake schedule reader answers for the phrases these tests write (a lookup table, not a parser). */
@@ -139,7 +144,7 @@ export async function createTestServer(
     approvalPortalEmbedded?: boolean;
     /** The Zim Mídia service (ADR doug-0011); absent = no media generation. */
     zimMedia?: ZimMedia | null;
-    /** DougBot's wallet relay as an installation reaches it (docs/adr/doug-0135-doug-wallet.md); absent = none. */
+    /** TALOS's wallet relay as an installation reaches it (docs/adr/doug-0135-doug-wallet.md); absent = none. */
     walletRelay?: WalletRelayClient | null;
     /** The wallet service as this server's wallet relay reaches it (`WALLET_RELAY_SERVE`); absent = signed with `ZIM_MEDIA_*`. */
     walletRelayTransport?: ZimMediaTransport;
@@ -150,7 +155,7 @@ export async function createTestServer(
     /** GIF search (ADR 0091); absent = the fake provider (`createFakeGifs`), null = none, as without its key. */
     gifs?: GifProvider | null;
     /**
-     * A fake GIPHY: GIFs then come, as on a server that isn't DougBot's own, from the provider that follows the
+     * A fake GIPHY: GIFs then come, as on a server that isn't TALOS's own, from the provider that follows the
      * installation's key (`GIPHY_API_KEY` or the one saved in Settings), and it answers a key's check before a save.
      * Absent: `gifs` serves them, and a saved key is kept unchecked (tests never reach the network).
      */
@@ -191,11 +196,14 @@ export async function createTestServer(
   const config = testConfig({
     PUBLIC_URL: ORIGIN,
     AGENT_MAX_OUTPUT_TOKENS: "1000",
-    // Off unless a test asks: feedback would otherwise go to the DougBot team's inbox, over the network.
+    // Off unless a test asks: feedback would otherwise go to the TALOS team's inbox, over the network.
     FEEDBACK_RELAY: "false",
+    ...(options.whatsapp ? { WHATSAPP_GATEWAY_KEY: TEST_WHATSAPP_GATEWAY_KEY } : {}),
     ...options.env,
   });
   const log = createLogger("error", options.errors);
+  // As start.ts does before the app serves.
+  await seedInitialAdmin(db, config, log);
   const email = createFakeEmailSender({ delivers: options.emailDelivers ?? true });
   const push = createFakePushSender();
   const webPush = options.webPush === undefined ? createFakeWebPushSender() : options.webPush;
@@ -210,7 +218,7 @@ export async function createTestServer(
       })
     : null;
   const { giphyFetch } = options;
-  // The installation's GIPHY key, as `start.ts` makes it off DougBot (ADR 0091, amended 2026-10-31).
+  // The installation's GIPHY key, as `start.ts` makes it off TALOS (ADR 0091, amended 2026-10-31).
   const gifKey = createGifKey({
     db,
     keyWrapper,
@@ -438,6 +446,13 @@ export async function planOfLast(t: TestServer, table: string, read: () => Promi
     tracingLogger.logQuery = counts;
   }
   const [statement = "", params = []] = seen.filter(([query]) => query.includes(`from "${table}"`)).at(-1) ?? [];
+  const sqliteExplain = (
+    t.db as unknown as { __talosSqliteExplain?: (q: string, p: unknown[]) => { detail: string }[] }
+  ).__talosSqliteExplain;
+  if (sqliteExplain)
+    return sqliteExplain(statement, params)
+      .map((row) => row.detail)
+      .join("\n");
   const written = statement.replace(/\$(\d+)/g, (_, n) => `'${params[Number(n) - 1]}'`);
   return t.db.transaction(async (tx) => {
     for (const setting of ["enable_seqscan", ...off]) await tx.execute(sql.raw(`set local ${setting} = off`));
@@ -507,7 +522,7 @@ export function browser(t: TestServer) {
     }
     return res;
   };
-  return Object.assign(request, { cookie: () => cookie });
+  return Object.assign(request, { cookie: () => cookie, server: t });
 }
 
 export type Browser = ReturnType<typeof browser>;
@@ -647,9 +662,16 @@ export async function deletionsDue(t: TestServer) {
 }
 
 export async function signUp(b: Browser, email: string) {
-  const res = await b("/api/auth/sign-up/email", {
-    json: { email, password: "correct horse battery", name: email.split("@")[0] },
-  });
+  const json = { email, password: "correct horse battery", name: email.split("@")[0] };
+  let res = await b("/api/auth/sign-up/email", { json });
+  // Since the secure first-owner setup, the first ordinary sign-up proves the installation token. Tests use it
+  // through the same endpoint so Better Auth's verification and onboarding side effects stay under test.
+  if (res.status === 403 && (await b.server.db.select().from(schema.users)).length === 0) {
+    res = await b("/api/auth/sign-up/email", {
+      json,
+      headers: { "x-talos-owner-token": fallbackOwnerClaimToken(b.server.config) },
+    });
+  }
   if (res.status !== 200) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`);
   return res;
 }

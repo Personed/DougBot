@@ -2,7 +2,7 @@
 
 Accepted 2026-12-14. Supersedes the build location of doug-0113 and the two-repository timer in doug-0104.
 
-The website, Electron feed and desktop builds follow `DougBotAPP/DougBot`. The timer compares the healthy
+The website, Electron feed and desktop builds follow `TALOSAPP/talos`. The timer compares the healthy
 deployment with `main` and dispatches `auto` with that exact SHA. It never pushes code between repositories.
 The workflow rejects a moved ref before tagging. The release tag identifies the actual build, including the
 version-only commit. A release stays a draft until GitHub's asset digests match all local files.

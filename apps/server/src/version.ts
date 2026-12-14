@@ -1,4 +1,4 @@
-import type { Config } from "@dougbot/config";
+import type { Config } from "@talos/config";
 import pkg from "../package.json" with { type: "json" };
 
 /** Server version, taken from apps/server/package.json. */
@@ -7,7 +7,7 @@ export const version: string = pkg.version;
 type Build = Pick<Config, "APP_VERSION" | "DOUG_COMMIT" | "DOUG_BUILT_AT">;
 
 /**
- * An image's name from its commit and that commit's date, as DougBot's releases are named (`2026.12.04-132086b`), so a
+ * An image's name from its commit and that commit's date, as TALOS's releases are named (`2026.12.04-132086b`), so a
  * self-hosted server's version reads like the newer one it is told of. Null where the image doesn't say both.
  */
 export const buildName = ({ DOUG_COMMIT, DOUG_BUILT_AT }: Build) =>

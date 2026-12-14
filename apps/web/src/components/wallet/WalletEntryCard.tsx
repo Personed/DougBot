@@ -1,6 +1,6 @@
-import { useWallet } from "@dougbot/client";
-import { walletEntryText } from "@dougbot/client/lib/wallet-words";
-import { Button, Card, CardHeader } from "@dougbot/ui";
+import { useWallet } from "@talos/client";
+import { walletEntryText } from "@talos/client/lib/wallet-words";
+import { Button, Card, CardHeader } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org-context";

@@ -1,4 +1,4 @@
-import type { Memory, WikiPageSummary } from "@dougbot/client";
+import type { Memory, WikiPageSummary } from "@talos/client";
 
 /**
  * Memória's notes (the lab's notes page): the wiki's pages by title, and one note per agent that has memories in

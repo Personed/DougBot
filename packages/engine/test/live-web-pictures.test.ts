@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { OutboundAddressError } from "@dougbot/adapters";
-import { fakeImagePng } from "@dougbot/providers/testing";
+import { OutboundAddressError } from "@talos/adapters";
+import { fakeImagePng } from "@talos/providers/testing";
 import {
   createWebToolSource,
   extractPageMedia,

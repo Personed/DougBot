@@ -17,7 +17,7 @@ function web(landing: boolean) {
     modules: [],
     pingDatabase: async () => {},
     webDir: directory,
-    services: { db, auth, adapters, config: { ...config, LANDING_PAGE: landing } },
+    services: { db, auth, adapters, config: { ...config, ALLOW_SIGNUP: true, LANDING_PAGE: landing } },
   });
 }
 

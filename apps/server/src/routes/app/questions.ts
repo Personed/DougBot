@@ -1,5 +1,6 @@
-import { answerQuestion, dismissQuestion, getQuestion, MAX_MESSAGE_LENGTH } from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
+import { answerQuestion, dismissQuestion, getQuestion } from "@talos/engine/questions";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Chat"];

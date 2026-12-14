@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { type AiStatusDeps, agentAiState } from "./ai-status";
 import { canTalkTo, speakerFor } from "./audience";
 import { recordAudit } from "./audit";

@@ -1,32 +1,30 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { createIssueColumn, deleteIssueColumn, listIssueColumns, updateIssueColumn } from "@talos/engine/issue-columns";
+import { deleteIssue } from "@talos/engine/issue-deletion";
+import {
+  createIssueProject,
+  deleteIssueProject,
+  listIssueProjects,
+  PROJECT_NAME_MAX,
+  updateIssueProject,
+} from "@talos/engine/issue-projects";
 import {
   askAgentToImplement,
   commentIssue,
   createIssue,
-  createIssueColumn,
-  createIssueProject,
-  deleteIssue,
-  deleteIssueColumn,
-  deleteIssueProject,
   getIssueDetail,
   type IssueDeps,
   issueFromMessage,
   listIssueActivity,
-  listIssueColumns,
-  listIssueProjects,
   listIssues,
-  moveInQueue,
   openTaskConversation,
-  PROJECT_NAME_MAX,
-  ROLE_COLORS,
   setCriterion,
   setIssueAudience,
-  TEAM_AGENDA_DAYS_MAX,
-  teamAgenda,
   updateIssue,
-  updateIssueColumn,
-  updateIssueProject,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/issues";
+import { ROLE_COLORS } from "@talos/engine/permissions";
+import { moveInQueue } from "@talos/engine/task-queue";
+import { TEAM_AGENDA_DAYS_MAX, teamAgenda } from "@talos/engine/team-agenda";
 import {
   type AppDeps,
   body,

@@ -1,4 +1,4 @@
-import { type ApiClient, type ArtifactDetail, isLiveFileKind, keys, useApi } from "@dougbot/client";
+import { type ApiClient, type ArtifactDetail, isLiveFileKind, keys, useApi } from "@talos/client";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Directory, File, Paths } from "expo-file-system";
 import * as MediaLibrary from "expo-media-library";

@@ -1,6 +1,6 @@
-import type { LiveFileStatus, LiveKind, LiveMode, LiveRoomError } from "@dougbot/client";
-import type { Peer } from "@dougbot/live/awareness";
-import { colIds, formatA1Range, indexOf, rowIds, sheetIds, sheetName } from "@dougbot/live/spreadsheet";
+import type { LiveFileStatus, LiveKind, LiveMode, LiveRoomError } from "@talos/client";
+import type { Peer } from "@talos/live/awareness";
+import { colIds, formatA1Range, indexOf, rowIds, sheetIds, sheetName } from "@talos/live/spreadsheet";
 import type * as Y from "yjs";
 
 /**

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Routine } from "@dougbot/client";
+import type { ApiClient, Routine } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { MOVE_TO_SERVER_URL, thisComputerKind } from "@/components/SleepsNotice";
 import { STORAGE_KEYS } from "@/lib/storage";

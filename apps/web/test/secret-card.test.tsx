@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readFileSync } from "node:fs";
-import type { SecretBox, SecretRequest, SecretTarget } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { secretAad } from "@dougbot/client/lib/secret-box";
+import type { SecretBox, SecretRequest, SecretTarget } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { secretAad } from "@talos/client/lib/secret-box";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 // The computer's side, from the server code: what the card seals must open there.
 import { generateSecretKeyPair, openSecret } from "../../../packages/adapters/src/secret-box";
@@ -194,7 +194,7 @@ describe("secret requests (ADR 0027)", () => {
     const site = { kind: "site" as const, site: "https://accounts.google.com" };
     await withRequest("u-walter", pair.publicKey, site, "LIA_GOOGLE_PASSWORD", undefined, {
       label: "Senha da Conta Google",
-      username: "lia@dougbot.app",
+      username: "lia@talos.app",
       site: site.site,
       purpose: "Preciso entrar na minha Conta Google.",
     });
@@ -204,7 +204,7 @@ describe("secret requests (ADR 0027)", () => {
     const why = card.querySelector(".rq__why");
     expect(why?.textContent).toBe("Preciso entrar na minha Conta Google.");
     expect(card.querySelector(".rq__heading b")?.textContent).toBe("Senha da Conta Google");
-    expect(card.querySelector(".rq__where")?.textContent).toContain("lia@dougbot.app");
+    expect(card.querySelector(".rq__where")?.textContent).toContain("lia@talos.app");
     expect(within(card).getByLabelText("Senha da Conta Google")).not.toBeNull();
     expect(within(card).queryByLabelText("Usuário")).toBeNull();
   });

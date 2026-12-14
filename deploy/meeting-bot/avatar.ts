@@ -1,27 +1,27 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-/** Where the official DougBot icon PNG may be: `MEETING_LOGO_PNG`, beside this file, or the web app's in a checkout. */
-export function dougBotLogoPngCandidates(): string[] {
+/** Where the official TALOS icon PNG may be: `MEETING_LOGO_PNG`, beside this file, or the web app's in a checkout. */
+export function talosLogoPngCandidates(): string[] {
   return [
     process.env.MEETING_LOGO_PNG ?? "",
-    join(import.meta.dir, "assets", "dougbot-logo.png"),
+    join(import.meta.dir, "assets", "talos-logo.png"),
     join(import.meta.dir, "..", "..", "apps", "web", "public", "icon-512.png"),
   ].filter(Boolean);
 }
 
 /** The first official logo PNG that exists, or null. */
-export function findDougBotLogoPng(candidates: readonly string[] = dougBotLogoPngCandidates()): string | null {
+export function findTALOSLogoPng(candidates: readonly string[] = talosLogoPngCandidates()): string | null {
   return candidates.find((p) => existsSync(p)) ?? null;
 }
 
 /**
  * Generates a static 1 FPS Y4M (640x360) virtual camera asset displaying the official
- * DougBot mark on a dark stage for `--use-file-for-fake-video-capture` (docs/adr/doug-0126-meeting-bot.md).
+ * TALOS mark on a dark stage for `--use-file-for-fake-video-capture` (docs/adr/doug-0126-meeting-bot.md).
  *
- * The official app icon PNG (`assets/dougbot-logo.png`, the same file as `apps/web/public/icon-512.png`) is
+ * The official app icon PNG (`assets/talos-logo.png`, the same file as `apps/web/public/icon-512.png`) is
  * composited by `ffmpeg` onto a `#0a0a0a` 640x360 frame with rounded corners (docs/adr/doug-0127-meetings-hub.md).
- * When the PNG is missing, or `ffmpeg` can't read it, a procedural PPM badge (`#9cfa05` squircle, `#0a0a0a` Doug
+ * When the PNG is missing, or `ffmpeg` can't read it, a procedural PPM badge (`#d97706` squircle, `#0a0a0a` Doug
  * silhouette with white eyes) is drawn instead, so minimal containers still get a camera (~10-20 MB/h at 1 FPS).
  */
 
@@ -34,8 +34,8 @@ function inRoundedRect(x: number, y: number, cx: number, cy: number, halfW: numb
   return dx * dx + dy * dy <= r * r;
 }
 
-/** Draws a crisp 640x360 PPM buffer with the DougBot badge centered on the dark canvas. */
-export function renderDougBotCameraPpm(): Uint8Array {
+/** Draws a crisp 640x360 PPM buffer with the TALOS badge centered on the dark canvas. */
+export function renderTALOSCameraPpm(): Uint8Array {
   const header = Buffer.from(`P6\n${WIDTH} ${HEIGHT}\n255\n`, "ascii");
   const pixels = new Uint8Array(WIDTH * HEIGHT * 3);
 
@@ -51,7 +51,7 @@ export function renderDougBotCameraPpm(): Uint8Array {
       let g = Math.round(10 + 250 * glow);
       let b = Math.round(10 + 5 * glow);
 
-      // Outer DougBot green squircle (`#9cfa05`, 144x144 centered)
+      // Outer TALOS green squircle (`#d97706`, 144x144 centered)
       if (inRoundedRect(x, y, cx, cy, 72, 72, 34)) {
         r = 156;
         g = 250;
@@ -77,13 +77,13 @@ export function renderDougBotCameraPpm(): Uint8Array {
         }
       }
 
-      // Subtle recording status dot (`#9cfa05`) at bottom center
+      // Subtle recording status dot (`#d97706`) at bottom center
       if (Math.hypot(x - (cx - 48), y - (cy + 104)) <= 5) {
         r = 156;
         g = 250;
         b = 5;
       }
-      // Subtle horizontal pill bar indicating "DougBot Notes"
+      // Subtle horizontal pill bar indicating "TALOS Notes"
       if (inRoundedRect(x, y, cx + 12, cy + 104, 46, 3, 2)) {
         r = 210;
         g = 218;
@@ -142,14 +142,14 @@ export function logoCompositeArgs(logoPng: string, targetPath: string): string[]
  * Ensures a 1 FPS static `.y4m` virtual camera file exists at `targetPath`: the official logo PNG when there is one,
  * else the procedural badge. Returns null if `ffmpeg` is absent.
  */
-export async function ensureDougBotLogoY4m(
+export async function ensureTALOSLogoY4m(
   targetPath: string,
   options: { logoPng?: string | null } = {},
 ): Promise<string | null> {
   if (existsSync(targetPath)) return targetPath;
   mkdirSync(dirname(targetPath), { recursive: true });
 
-  const logoPng = options.logoPng === undefined ? findDougBotLogoPng() : options.logoPng;
+  const logoPng = options.logoPng === undefined ? findTALOSLogoPng() : options.logoPng;
   if (
     logoPng &&
     existsSync(logoPng) &&
@@ -159,8 +159,8 @@ export async function ensureDougBotLogoY4m(
     return targetPath;
   }
 
-  const ppmPath = join(dirname(targetPath), "dougbot-logo.ppm");
-  writeFileSync(ppmPath, renderDougBotCameraPpm());
+  const ppmPath = join(dirname(targetPath), "talos-logo.ppm");
+  writeFileSync(ppmPath, renderTALOSCameraPpm());
   const ok = await ffmpeg(["-i", ppmPath, "-vf", "format=yuv420p", "-r", "1", "-f", "yuv4mpegpipe", targetPath]);
   return ok && existsSync(targetPath) ? targetPath : null;
 }

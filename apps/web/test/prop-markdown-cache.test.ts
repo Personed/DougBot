@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { parseMarkdown, SAFE_URL } from "@dougbot/client/lib/markdown";
-import { resources } from "@dougbot/i18n";
-import { type RecurrenceRule, WEEKDAYS, type Weekday } from "@dougbot/ui";
+import { parseMarkdown, SAFE_URL } from "@talos/client/lib/markdown";
+import { resources } from "@talos/i18n";
+import { type RecurrenceRule, WEEKDAYS, type Weekday } from "@talos/ui";
 import { cleanup, render } from "@testing-library/react";
 import i18next, { type TFunction } from "i18next";
 import { createElement } from "react";

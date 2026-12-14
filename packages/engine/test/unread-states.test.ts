@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { chatActivityTopic, type RealtimeEvent, userTopic } from "@dougbot/adapters";
+import { chatActivityTopic, type RealtimeEvent, userTopic } from "@talos/adapters";
 import {
   activityAudience,
   addChannelMember,

@@ -2,10 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { MachineRequest } from "@dougbot/adapters";
-import { accountCodeAad, OPENCODE_KEY_PROVIDER } from "@dougbot/adapters/machine-protocol";
-import { sealSecret } from "@dougbot/adapters/secret-box";
-import { OPENCODE_DEFAULT_MODEL, OPENCODE_GO_DEFAULT_MODEL } from "@dougbot/providers/plans";
+import type { MachineRequest } from "@talos/adapters";
+import { accountCodeAad, OPENCODE_KEY_PROVIDER } from "@talos/adapters/machine-protocol";
+import { sealSecret } from "@talos/adapters/secret-box";
+import { OPENCODE_DEFAULT_MODEL, OPENCODE_GO_DEFAULT_MODEL } from "@talos/providers/plans";
 import { setTool } from "../../runner/access";
 import { AccountManager, accountEnv, opencodeKeyOf } from "../../runner/accounts";
 import { AcpError } from "../../runner/acp";
@@ -250,6 +250,7 @@ test("updates: text streamed, a paragraph after a tool, OpenCode's own calls exe
       executed: { content: "a.txt <redacted>" },
     },
     { type: "tool_call", id: "c2", name: "read", input: {}, executed: { content: "no such file", isError: true } },
+    { type: "reasoning_delta", text: "thinking" },
     { type: "text_delta", text: "\n\nAll good." },
   ]);
   expect(reader.streamed).toBe("Let me check.\n\nAll good.");

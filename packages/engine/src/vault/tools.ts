@@ -1,5 +1,5 @@
-import { vaultRule, vaultRuleLabel } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { vaultRule, vaultRuleLabel } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { cutText } from "../format";
 import { VAULT_LIST_TOOL, VAULT_READ_SCOPE, VAULT_SAVE_TOOL, VAULT_WRITE_SCOPE } from "../tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";

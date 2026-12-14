@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Resvg } from "@resvg/resvg-js";
 import {
   APP_ICONS,
   DEFAULT_APP_ICON,
@@ -12,8 +13,7 @@ import {
   madeIconId,
   madeIconOf,
   madeIcons,
-} from "@dougbot/client/lib/app-icons";
-import { Resvg } from "@resvg/resvg-js";
+} from "@talos/client/lib/app-icons";
 import { opaquePng, png } from "../scripts/icon-png.mjs";
 import * as Doug from "../src/brand/doug-icons.js";
 import { iconOfNativeName, nativeIconName, phoneIcons } from "../src/features/me/app-icon-names";

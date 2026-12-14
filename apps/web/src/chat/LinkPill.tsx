@@ -1,5 +1,5 @@
-import { linkPillLabel, linkPillText, type LinkPill as Pill } from "@dougbot/client/lib/link-pills";
-import { Icon, type IconName } from "@dougbot/ui";
+import { linkPillLabel, linkPillText, type LinkPill as Pill } from "@talos/client/lib/link-pills";
+import { Icon, type IconName } from "@talos/ui";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { besideClick } from "@/lib/extension";

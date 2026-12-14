@@ -53,7 +53,7 @@ import { useNoticesButton } from "./useTabPlaces";
 export { TOP_BOTTOM, TOP_GAP, TOP_ROW, tabHeaderHeight, tabRootEnd };
 
 /**
- * The top of every tab root (rule 5; the owner, 4 December 2026): one line, the workspace's own logo (DougBot's where
+ * The top of every tab root (rule 5; the owner, 4 December 2026): one line, the workspace's own logo (TALOS's where
  * it has none) and its name in bold with the chevron to the others, then what waits on the person (`NoticesButton`: the
  * bell and its count, out of the tab bar), then their face, which opens the settings sheet (rule 4). The same on every
  * phone: the search is the tab bar's round button on iOS 26, else a field under Conversas' title (`SearchUnderTitle`),
@@ -122,7 +122,7 @@ export function TabTop({
                 maxFontSizeMultiplier={CHROME_MAX_SCALE}
                 style={[styles.brand, { color: ink.ink }]}
               >
-                {orgName || "DougBot"}
+                {orgName || "TALOS"}
               </RNText>
               <Icon name="chev" size={14} color={ink.ink2} />
             </View>
@@ -257,7 +257,7 @@ function useTitleFit(title: string, actions: number | null) {
 }
 
 /**
- * The page's title, small (≈22 Manrope 800), with the small search field beside it (rule 5). With `find`, the field
+ * The page's title, small (≈22 Space Grotesk 700), with the small search field beside it (rule 5). With `find`, the field
  * is the page's own search: a tap grows it over the title, full width with "Cancelar" beside it, and the page
  * filters as the words come; "Cancelar" clears them and puts the title back. Without it, the field opens the
  * workspace's search.
@@ -416,7 +416,7 @@ function SearchInPlace({
     input.current?.blur();
     setOpen(false);
   };
-  const lime = scheme === "dark" ? "#C5FF52" : ink.green;
+  const lime = scheme === "dark" ? "#F59E0B" : ink.green;
   return (
     <View>
       <View
@@ -541,7 +541,7 @@ export function SmallSearchField({
         autoCorrect={false}
         maxFontSizeMultiplier={CHROME_MAX_SCALE}
         keyboardAppearance={scheme}
-        selectionColor={scheme === "dark" ? "#C5FF52" : ink.green}
+        selectionColor={scheme === "dark" ? "#F59E0B" : ink.green}
         style={[styles.searchText, styles.searchInput, { color: ink.ink }]}
       />
     </View>

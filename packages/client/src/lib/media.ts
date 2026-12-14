@@ -1,4 +1,4 @@
-import { messageFileOf } from "@dougbot/ui/message-file";
+import { messageFileOf } from "@talos/ui/message-file";
 import type { TFunction } from "i18next";
 import type {
   AgentMediaLevel,

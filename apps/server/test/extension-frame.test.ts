@@ -14,16 +14,13 @@ test("the side panel's extensions, and nobody else, may frame the app", () => {
   expect(extensionFrameCsp(undefined, true)).toStartWith("frame-ancestors chrome-extension:; ");
 });
 
-test("DougBot's own extension frames the app by default: the store's id and the one its manifest's key gives", async () => {
-  const { DOUGBOT_EXTENSION_ID, DOUGBOT_STORE_EXTENSION_ID, envVars } = await import("@dougbot/config");
-  expect(envVars.BROWSER_EXTENSION_IDS.schema.parse(undefined)).toEqual([
-    DOUGBOT_STORE_EXTENSION_ID,
-    DOUGBOT_EXTENSION_ID,
-  ]);
+test("TALOS's own extension frames the app by default: the store's id and the one its manifest's key gives", async () => {
+  const { TALOS_EXTENSION_ID, TALOS_STORE_EXTENSION_ID, envVars } = await import("@talos/config");
+  expect(envVars.BROWSER_EXTENSION_IDS.schema.parse(undefined)).toEqual([TALOS_STORE_EXTENSION_ID, TALOS_EXTENSION_ID]);
   const manifest = (await Bun.file(new URL("../../extension/static/manifest.json", import.meta.url)).json()) as {
     key: string;
   };
   const digest = new Bun.CryptoHasher("sha256").update(Buffer.from(manifest.key, "base64")).digest("hex").slice(0, 32);
   const id = [...digest].map((c) => String.fromCharCode(97 + Number.parseInt(c, 16))).join("");
-  expect(id).toBe(DOUGBOT_EXTENSION_ID);
+  expect(id).toBe(TALOS_EXTENSION_ID);
 });

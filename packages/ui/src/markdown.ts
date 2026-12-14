@@ -1,4 +1,4 @@
-import { EVERYONE_WORDS } from "@dougbot/i18n/everyone";
+import { EVERYONE_WORDS } from "@talos/i18n/everyone";
 import { type AnswerDirective, parseAnswerDirective, withoutStrayDirectives } from "./answer/cards";
 import { codeAndBoldParts } from "./code-words-parts";
 

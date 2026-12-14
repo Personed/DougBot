@@ -4,8 +4,8 @@ import {
   readDraftBook,
   withDraft,
   withDraftAttachments,
-} from "@dougbot/client/lib/composer-drafts";
-import { joinDrafts } from "@dougbot/client/lib/message-length";
+} from "@talos/client/lib/composer-drafts";
+import { joinDrafts } from "@talos/client/lib/message-length";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 

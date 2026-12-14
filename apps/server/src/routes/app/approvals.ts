@@ -1,24 +1,22 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { COVER_MODES, endCover, getMyCovers, setMyCover } from "@talos/engine/approval-covers";
+import type { ApprovalEdits } from "@talos/engine/approval-drafts";
+import { listApprovalRules, removeApprovalRule } from "@talos/engine/approval-rules";
 import {
   APPROVAL_REASON_MAX,
-  type ApprovalEdits,
-  COVER_MODES,
   cancelAheadApproval,
   decideApproval,
   decideApprovals,
-  endCover,
   getApproval,
-  getMyCovers,
-  getRightHandApprovals,
-  listApprovalRules,
   listApprovals,
-  memoryJudging,
+} from "@talos/engine/approvals";
+import { memoryJudging } from "@talos/engine/context/summaries";
+import {
+  getRightHandApprovals,
   RIGHT_HAND_CAPS,
-  removeApprovalRule,
-  setMyCover,
   setRightHandApprovals,
   undoRightHandDecision,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/right-hand-approvals";
 import {
   type AppDeps,
   body,

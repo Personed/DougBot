@@ -13,7 +13,7 @@ import {
   parseServerFrame,
   T3_CODE_ALLOWED_TOOLS,
   T3_CODE_PROTOCOL,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import type { AccountFolders, AccountGrant } from "../../runner/accounts";
 import { AGENT_USERS_FILE, type AgentUser } from "../../runner/agent-users";
 import { describeRequest, type HandlerContext, handleRequest } from "../../runner/handlers";
@@ -434,7 +434,7 @@ describe("T3 Code protocol & runner account mirroring (ADR doug-0137)", () => {
     expect(existsSync(claudeSubDir)).toBe(true);
   });
 
-  test("syncT3SettingsFile preserves user instances, writes mode 0600, and keeps dougbot-* when instances is undefined", () => {
+  test("syncT3SettingsFile preserves user instances, writes mode 0600, and keeps talos-* when instances is undefined", () => {
     const baseDir = tempDir("t3-settings-");
     dirs.push(baseDir);
     const userdata = path.join(baseDir, "userdata");
@@ -445,13 +445,13 @@ describe("T3 Code protocol & runner account mirroring (ADR doug-0137)", () => {
         theme: "dark",
         providerInstances: {
           "custom-local": { driver: "codex", displayName: "Custom", enabled: true },
-          "dougbot-codex-stale": { driver: "codex", displayName: "Stale", enabled: true },
+          "talos-codex-stale": { driver: "codex", displayName: "Stale", enabled: true },
         },
       }),
     );
 
     const { settingsPath } = syncT3SettingsFile(baseDir, {
-      "dougbot-claude-code-c1": {
+      "talos-claude-code-c1": {
         driver: "claudeAgent",
         displayName: "Claude",
         enabled: true,
@@ -463,7 +463,7 @@ describe("T3 Code protocol & runner account mirroring (ADR doug-0137)", () => {
     expect(parsed1.enableProviderUpdateChecks).toBe(false);
     expect(Object.keys(parsed1.providerInstances as Record<string, unknown>)).toEqual([
       "custom-local",
-      "dougbot-claude-code-c1",
+      "talos-claude-code-c1",
     ]);
     if (process.platform !== "win32") {
       expect(statSync(settingsPath).mode & 0o777).toBe(0o600);
@@ -473,7 +473,7 @@ describe("T3 Code protocol & runner account mirroring (ADR doug-0137)", () => {
     const parsed2 = JSON.parse(readFileSync(settingsPath, "utf8")) as Record<string, unknown>;
     expect(Object.keys(parsed2.providerInstances as Record<string, unknown>)).toEqual([
       "custom-local",
-      "dougbot-claude-code-c1",
+      "talos-claude-code-c1",
     ]);
   });
 

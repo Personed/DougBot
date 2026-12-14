@@ -9,7 +9,7 @@ import type {
   VaultKeysImportInput,
   VaultKeysImportResult,
   VaultScope,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   useConnectVault,
   useCreateVaultItem,
@@ -21,8 +21,8 @@ import {
   useSyncVaultConnection,
   useUpdateVaultConnection,
   useUpdateVaultItem,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";
 

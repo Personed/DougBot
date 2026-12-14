@@ -1,4 +1,4 @@
-import { and, type Database, type Executor, eq, inArray, like, schema } from "@dougbot/db";
+import { and, type Database, type Executor, eq, inArray, like, schema } from "@talos/db";
 import { type Agent, getAgent } from "../agents";
 import { audienceError, canTalkTo, managesAgent, speakerFor } from "../audience";
 import { recordAudit } from "../audit";

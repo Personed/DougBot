@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
-const dir = mkdtempSync(join(tmpdir(), "dougbot-services-"));
+const dir = mkdtempSync(join(tmpdir(), "talos-services-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const identity = {
@@ -64,41 +64,43 @@ function machine(fails = "") {
 }
 
 describe("deploy/publish-service-images.sh", () => {
-  test("with no names it publishes backup, speech, the meeting bot's two and the WhatsApp gateway as DougBot's, for both platforms", () => {
+  test("with no names it publishes backup, the meeting bot's two and the WhatsApp gateway as TALOS's, for both platforms", () => {
     const m = machine();
     const { code, builds, out } = m.run("publish-service-images.sh");
     expect(code).toBe(0);
     expect(builds.map((call) => call.split(" ").at(-1))).toEqual([
       "deploy/backup",
-      "deploy/speech",
       "deploy/meeting-egress",
       "deploy/meeting-bot",
-      "deploy/whatsapp",
+      ".",
     ]);
-    for (const name of ["backup", "speech", "whatsapp"]) {
-      const call = builds.find((b) => b.endsWith(`deploy/${name}`)) as string;
+    expect(builds[3]).toContain("-f gateway/whatsmeow/Dockerfile");
+    for (const [name, call] of [
+      ["backup", builds[0]],
+      ["whatsapp", builds[3]],
+    ] as const) {
       expect(call).toContain("--platform linux/amd64,linux/arm64");
-      expect(call).toContain(`-t ghcr.io/dougbotapp/${name}:doug-${m.commit} -t ghcr.io/dougbotapp/${name}:latest`);
+      expect(call).toContain(`-t ghcr.io/talosapp/${name}:doug-${m.commit} -t ghcr.io/talosapp/${name}:latest`);
       expect(call).toContain(`--label org.opencontainers.image.revision=${m.commit}`);
       expect(call).toContain("--output type=image,push=true");
-      expect(out).toContain(`published ghcr.io/dougbotapp/${name}:doug-${m.commit}`);
+      expect(out).toContain(`published ghcr.io/talosapp/${name}:doug-${m.commit}`);
     }
     expect(out).not.toContain("agentes-chat");
   });
 
   test("names pick the images, and --dry-run pushes none", () => {
-    const { code, builds } = machine().run("publish-service-images.sh", ["--dry-run", "speech"]);
+    const { code, builds } = machine().run("publish-service-images.sh", ["--dry-run", "backup"]);
     expect(code).toBe(0);
     expect(builds).toHaveLength(1);
-    expect(builds[0]).toEndWith("deploy/speech");
+    expect(builds[0]).toEndWith("deploy/backup");
     expect(builds[0]).toContain("push=false");
   });
 
   test("one that fails keeps the others going, and the run fails naming it", () => {
-    const { code, builds, out } = machine("speech").run("publish-service-images.sh");
-    expect(builds).toHaveLength(5);
+    const { code, builds, out } = machine("backup").run("publish-service-images.sh");
+    expect(builds).toHaveLength(4);
     expect(code).toBe(1);
-    expect(out).toContain("not published: speech");
+    expect(out).toContain("not published: backup");
   });
 
   test("anything else is refused before building", () => {

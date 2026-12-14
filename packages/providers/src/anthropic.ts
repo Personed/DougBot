@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import type {
   BetaContentBlock,
   BetaContentBlockParam,
@@ -87,8 +86,8 @@ export function createAnthropicProvider(
 ): ModelProvider {
   const id = options.id ?? "anthropic";
   const { compat } = options;
-  const client = (apiKey: string, workspaceId?: string, baseURL?: string) =>
-    new Anthropic({
+  const client = async (apiKey: string, workspaceId?: string, baseURL?: string) =>
+    new (await import("@anthropic-ai/sdk")).default({
       apiKey,
       baseURL: baseURL ?? options.baseURL,
       maxRetries: options.maxRetries ?? 2,
@@ -101,7 +100,7 @@ export function createAnthropicProvider(
     id,
     async stream(input, { apiKey, workspaceId, endpoint, onDelta, onReasoning, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
-      // A key that names its own address (a workspace endpoint, or DougBot's wallet relay serving a house key,
+      // A key that names its own address (a workspace endpoint, or TALOS's wallet relay serving a house key,
       // docs/adr/doug-0135-doug-wallet.md §8.5) is sent there instead of the provider's.
       const baseURL = endpoint?.style === "anthropic" ? endpoint.baseURL : undefined;
       const info = MODEL_CATALOG[request.model];
@@ -184,7 +183,7 @@ export function createAnthropicProvider(
       // Pre-warm (`maxTokens` 0): the API writes the prompt to the cache and answers nothing, billing no output.
       if (request.maxTokens === 0 && !compat) {
         try {
-          const message = await client(apiKey, workspaceId, baseURL).beta.messages.create(
+          const message = await (await client(apiKey, workspaceId, baseURL)).beta.messages.create(
             { ...params(true), max_tokens: 0, stream: false },
             { signal: request.signal },
           );
@@ -208,7 +207,7 @@ export function createAnthropicProvider(
         }
       }
       const call = async (withThinking: boolean): Promise<ModelResult> => {
-        const stream = client(apiKey, workspaceId, baseURL).beta.messages.stream(params(withThinking), {
+        const stream = (await client(apiKey, workspaceId, baseURL)).beta.messages.stream(params(withThinking), {
           signal: request.signal,
         });
         stream.on("streamEvent", (event) => {
@@ -303,7 +302,7 @@ export function createAnthropicProvider(
       : {
           async countTokens(request: ModelRequest, { apiKey, workspaceId }: { apiKey: string; workspaceId?: string }) {
             try {
-              const result = await client(apiKey, workspaceId).beta.messages.countTokens({
+              const result = await (await client(apiKey, workspaceId)).beta.messages.countTokens({
                 model: request.model,
                 system: toSystem(request),
                 messages: toMessageParams(request.messages, id),
@@ -462,9 +461,18 @@ function fromContentBlock(block: BetaContentBlock, provider: string): ContentBlo
   return { type: "opaque", provider, data: block as unknown as Record<string, unknown> };
 }
 
+type ProviderApiError = Error & { status?: number; type?: string; error?: unknown };
+function isSdkError(error: unknown, name: string): error is ProviderApiError {
+  if (!(error instanceof Error)) return false;
+  for (let current: object | null = error; current; current = Object.getPrototypeOf(current)) {
+    if (current.constructor?.name === name) return true;
+  }
+  return false;
+}
+
 /** A 400 about the thinking sent back (a signature it can't verify, a block out of place): worth a call without it. */
 const refusesThinking = (error: unknown) =>
-  error instanceof Anthropic.BadRequestError && /thinking|signature/i.test(error.message);
+  isSdkError(error, "BadRequestError") && /thinking|signature/i.test(error.message);
 
 function mapStopReason(reason: string | null): StopReason {
   if (reason === "end_turn" || reason === "max_tokens" || reason === "refusal" || reason === "tool_use") return reason;
@@ -472,7 +480,7 @@ function mapStopReason(reason: string | null): StopReason {
 }
 
 /** What the API said about a refused request. */
-function saidIn(error: InstanceType<typeof Anthropic.APIError>) {
+function saidIn(error: ProviderApiError) {
   const body = error.error as { error?: { message?: unknown } } | undefined;
   return (typeof body?.error?.message === "string" && shortSaid(body.error.message)) || undefined;
 }
@@ -483,8 +491,8 @@ function saidIn(error: InstanceType<typeof Anthropic.APIError>) {
  * it names, and a tool input the model sampled wrong, stay as they are.
  */
 function brokenOff(error: unknown): unknown {
-  if (error instanceof ProviderError || error instanceof Anthropic.APIUserAbortError) return error;
-  if (error instanceof Anthropic.APIError) {
+  if (error instanceof ProviderError || isSdkError(error, "APIUserAbortError")) return error;
+  if (isSdkError(error, "APIError")) {
     const serverSide = !error.type || error.type === "api_error" || error.type === "overloaded_error";
     if (error.status !== undefined || !serverSide) return error;
   } else if (error instanceof Error && error.message.startsWith("Unable to parse tool parameter JSON")) return error;
@@ -495,14 +503,14 @@ function brokenOff(error: unknown): unknown {
 function toProviderError(error: unknown): ProviderError {
   if (error instanceof ProviderError) return error;
   // Most specific first: rate limits and server errors are worth retrying, bad requests and auth are not.
-  if (error instanceof Anthropic.RateLimitError) return new ProviderError("rate limited by provider", true, 429);
-  if (error instanceof Anthropic.AuthenticationError) return new ProviderError("invalid provider API key", false, 401);
-  if (error instanceof Anthropic.PermissionDeniedError) return deniedError(error.type, saidIn(error));
-  if (error instanceof Anthropic.InternalServerError) return new ProviderError("provider error", true, error.status);
-  if (error instanceof Anthropic.APIConnectionTimeoutError) return new ProviderError("provider timed out", true);
-  if (error instanceof Anthropic.APIConnectionError) return new ProviderError("could not reach provider", true);
-  if (error instanceof Anthropic.APIUserAbortError) return new ProviderError("request aborted", false);
-  if (error instanceof Anthropic.APIError) {
+  if (isSdkError(error, "RateLimitError")) return new ProviderError("rate limited by provider", true, 429);
+  if (isSdkError(error, "AuthenticationError")) return new ProviderError("invalid provider API key", false, 401);
+  if (isSdkError(error, "PermissionDeniedError")) return deniedError(error.type, saidIn(error));
+  if (isSdkError(error, "InternalServerError")) return new ProviderError("provider error", true, error.status);
+  if (isSdkError(error, "APIConnectionTimeoutError")) return new ProviderError("provider timed out", true);
+  if (isSdkError(error, "APIConnectionError")) return new ProviderError("could not reach provider", true);
+  if (isSdkError(error, "APIUserAbortError")) return new ProviderError("request aborted", false);
+  if (isSdkError(error, "APIError")) {
     const status = error.status;
     const said = saidIn(error);
     // Failed mid-stream with no words: the request was taken, so nothing says it was refused.
@@ -517,7 +525,7 @@ function toProviderError(error: unknown): ProviderError {
     );
   }
   // With eager input streaming a tool input can arrive as unparseable JSON: retrying the turn is the fix.
-  if (error instanceof Anthropic.AnthropicError || error instanceof SyntaxError) {
+  if (isSdkError(error, "AnthropicError") || error instanceof SyntaxError) {
     return new ProviderError(`could not read the model's reply: ${error.message}`, true);
   }
   return new ProviderError(error instanceof Error ? error.message : String(error), false);

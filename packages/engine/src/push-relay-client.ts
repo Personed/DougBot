@@ -1,5 +1,5 @@
-import type { KeyWrapper, RelayCredentials } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import type { KeyWrapper, RelayCredentials } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "./crypto";
 
 const { instancePush } = schema;

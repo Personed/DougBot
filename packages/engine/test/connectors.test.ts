@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { eq, schema } from "@talos/db";
 import {
   type ConnectorDeps,
   clientRefused,

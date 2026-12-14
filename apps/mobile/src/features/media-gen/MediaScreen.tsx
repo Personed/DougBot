@@ -1,5 +1,5 @@
-import { mediaUnreached, useMediaGenerations, useMediaOverview } from "@dougbot/client";
-import { isGone } from "@dougbot/client/lib/errors";
+import { mediaUnreached, useMediaGenerations, useMediaOverview } from "@talos/client";
+import { isGone } from "@talos/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";

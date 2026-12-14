@@ -12,7 +12,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";

@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { hiddenInstructionsLine } from "@dougbot/client/lib/hidden-instructions";
+import type { Message } from "@talos/client";
+import { hiddenInstructionsLine } from "@talos/client/lib/hidden-instructions";
 import { useTranslation } from "react-i18next";
 import { ReplyNoteLine } from "./ReplyNoteLine";
 

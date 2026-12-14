@@ -26,7 +26,7 @@ export function WorkspacesSheet() {
   const { height } = useWindowDimensions();
   const rows = switcherRows(groups, orgId);
   const cap = Math.round(height * 0.62);
-  // The mock's lines: "dougbot.app · ana@" on the open one, "· outra conta" on another account's.
+  // The mock's lines: "talos.app · ana@" on the open one, "· outra conta" on another account's.
   const where = (r: (typeof rows)[number]) =>
     [r.place, r.whose ?? (r.otherAccount ? t("mobile.vidro.workspaces.otherAccount") : null)]
       .filter(Boolean)
@@ -138,12 +138,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  initial: { fontFamily: "Manrope_800ExtraBold", fontSize: 15 },
+  initial: { fontFamily: "SpaceGrotesk_700Bold", fontSize: 15 },
   here: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#B5F92A",
+    backgroundColor: "#f9b32a",
     alignItems: "center",
     justifyContent: "center",
   },

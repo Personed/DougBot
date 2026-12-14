@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { AvatarGif, BlobStore, MediaGeneration, MediaModel, PubSub, ZimMedia } from "@dougbot/adapters";
-import { AVATAR_GIF_MAX_BYTES, AVATAR_GIF_UPLOAD_SECONDS, AvatarGifTooHeavy, ZimMediaError } from "@dougbot/adapters";
-import { and, type Database, desc, eq, inArray, ne, schema, sql } from "@dougbot/db";
+import type { AvatarGif, BlobStore, MediaGeneration, MediaModel, PubSub, ZimMedia } from "@talos/adapters";
+import { AVATAR_GIF_MAX_BYTES, AVATAR_GIF_UPLOAD_SECONDS, AvatarGifTooHeavy, ZimMediaError } from "@talos/adapters";
+import { and, type Database, desc, eq, inArray, ne, schema, sql } from "@talos/db";
 import {
   agentPhotoKey,
   agentPhotoUrl,
@@ -729,6 +729,7 @@ async function pruneOldPortraits(deps: AgentPictureDeps, orgId: string, agentId:
     .from(agentPictures)
     .where(and(eq(agentPictures.agentId, agentId), eq(agentPictures.orgId, orgId), eq(agentPictures.kind, "portrait")))
     .orderBy(desc(agentPictures.createdAt))
+    .limit(1_000_000_000)
     .offset(PORTRAITS_KEPT);
   if (old.length === 0) return;
   for (const r of old)

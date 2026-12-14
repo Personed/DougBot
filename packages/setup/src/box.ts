@@ -11,7 +11,7 @@ import type { Text } from "./text/en";
 /** "1" where AppArmor lets only the programs a profile names make a user namespace (Ubuntu 23.10 and newer). */
 export const APPARMOR_USERNS_FILE = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
 export const APPARMOR_DIR = "/etc/apparmor.d";
-export const PASTA_PROFILE_NAME = "dougbot-pasta";
+export const PASTA_PROFILE_NAME = "talos-pasta";
 
 /**
  * pasta alone may make a user namespace, as Ubuntu allows a program that needs one (its own profiles for browsers and
@@ -19,7 +19,7 @@ export const PASTA_PROFILE_NAME = "dougbot-pasta";
  * the box's bubblewrap needs none of its own. Ubuntu 24.04's passt package brings a profile for `passt` and not for
  * `pasta`.
  */
-export const PASTA_PROFILE = `# DougBot: the agents' box (bubblewrap, pasta, nftables) needs pasta to make a user namespace.
+export const PASTA_PROFILE = `# TALOS: the agents' box (bubblewrap, pasta, nftables) needs pasta to make a user namespace.
 # Only pasta; kernel.apparmor_restrict_unprivileged_userns stays as it is.
 abi <abi/4.0>,
 include <tunables/global>
@@ -166,7 +166,7 @@ export interface BoxCommands {
   requirements: string;
   /** Restarts the runner. */
   restart: string;
-  /** `dougbot-runner`, run as the runner's user. */
+  /** `talos-runner`, run as the runner's user. */
   runner: string;
   /** The runner's log. */
   log: string;

@@ -1,10 +1,10 @@
-import type { Agent } from "@dougbot/client";
-import { useRoutines } from "@dougbot/client";
-import type { PlanOffer } from "@dougbot/client/lib/billing";
-import { firstJob } from "@dougbot/client/lib/onboarding";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Chip, HintLine, Icon, Spinner } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { useRoutines } from "@talos/client";
+import type { PlanOffer } from "@talos/client/lib/billing";
+import { firstJob } from "@talos/client/lib/onboarding";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Chip, HintLine, Icon, Spinner } from "@talos/ui";
 import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOpenBilling } from "@/components/BillingLinkButton";
@@ -79,6 +79,7 @@ export function PlanStep({
           {/* Why the Cloud costs, where the price is: one's own server is free, said here and nowhere louder. */}
           <HintLine name={t("hosting.whyPaid")} hint={t("hosting.whyPaidText")}>
             {offer ? (
+              // @ts-expect-error compiler capacity on the merged translation union, not a key mismatch
               <Trans
                 i18nKey={offer.price ? "onboarding.flow.plan.price" : "onboarding.flow.plan.name"}
                 values={{ name: offer.name, price: offer.price }}

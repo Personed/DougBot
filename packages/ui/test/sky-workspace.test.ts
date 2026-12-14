@@ -22,9 +22,9 @@ describe("which sky a server gets", () => {
       "app.agentes.chat",
       "AGENTES.CHAT",
       "agentes.chat:443",
-      "dougbot.app",
-      "app.dougbot.app",
-      "DOUGBOT.APP:443",
+      "talos.app",
+      "app.talos.app",
+      "TALOS.APP:443",
     ])
       expect(skyHourOf(host)).toBe("day");
   });
@@ -34,7 +34,7 @@ describe("which sky a server gets", () => {
       "chat.acme.com",
       "localhost:5173",
       "notagentes.chat",
-      "notdougbot.app",
+      "nottalos.app",
       "",
     ])
       expect(skyHourOf(host)).toBe("dusk");

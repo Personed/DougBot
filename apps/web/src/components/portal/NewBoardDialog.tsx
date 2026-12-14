@@ -1,6 +1,6 @@
-import { type PortalMadeAs, useAuthConfig, useMakePortalClient } from "@dougbot/client";
-import { portalErrorText } from "@dougbot/client/lib/portal";
-import { Button, type ButtonProps, Dialog, DialogBody, DialogFooter, Field, Input, Menu, MenuItem } from "@dougbot/ui";
+import { type PortalMadeAs, useAuthConfig, useMakePortalClient } from "@talos/client";
+import { portalErrorText } from "@talos/client/lib/portal";
+import { Button, type ButtonProps, Dialog, DialogBody, DialogFooter, Field, Input, Menu, MenuItem } from "@talos/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

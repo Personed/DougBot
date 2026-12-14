@@ -11,7 +11,7 @@ each run guesses again what "done" means for its job, and an agent that books cu
 went out, with nothing saved in the booking system and no confirmation sent.
 
 Writing on how to automate work (an end and a process kept apart, the judgment a person would apply, the checks that
-say it is done) asks the person to think like someone who automates. DougBot's promise is the opposite: any person,
+say it is done) asks the person to think like someone who automates. TALOS's promise is the opposite: any person,
 technical or not, gets the result, and the thinking is the Doug's. So the structure is the Doug's to infer and never
 the person's to fill.
 

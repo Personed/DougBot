@@ -1,7 +1,7 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Button, Card, CardFooter, CardHeader, Chip, Field, Input, List, Segmented } from "@dougbot/ui";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatDuration } from "@talos/client/lib/work";
+import { Button, Card, CardFooter, CardHeader, Chip, Field, Input, List, Segmented } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
@@ -11,7 +11,7 @@ import { MeetingJoinDialog } from "./MeetingJoinDialog";
 import { meetingFailureText, meetingStatusText } from "./words";
 
 /**
- * Settings › Voice panel for controlling the external Meeting Bot inside DougBot
+ * Settings › Voice panel for controlling the external Meeting Bot inside TALOS
  * (docs/adr/doug-0126-meeting-bot.md). Hidden entirely when `MEETING_BRIDGE_URL` is unset.
  */
 export function MeetingSettingsCard() {

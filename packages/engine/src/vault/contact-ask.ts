@@ -4,7 +4,7 @@
  * nothing looked yet. It never refuses twice, never holds a choice, a sign-in or a code, and any failure lets the
  * question through.
  */
-import { and, eq, or, schema, sql } from "@dougbot/db";
+import { and, eq, or, schema, sql } from "@talos/db";
 import { addRunStep } from "../runs";
 import { VAULT_LIST_TOOL } from "../tools/scopes";
 import type { ToolContext } from "../tools/types";

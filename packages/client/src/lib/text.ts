@@ -104,10 +104,10 @@ export function jwtEmail(token: string): string | undefined {
 }
 
 /**
- * The names the app's service has had in a compose file: today's, and the one of an install made before the DougBot
+ * The names the app's service has had in a compose file: today's, and the one of an install made before the TALOS
  * name (`LEGACY_APP_SERVICE` in the setup).
  */
-export const APP_SERVICE_NAMES = ["dougbot", "agentes"] as const;
+export const APP_SERVICE_NAMES = ["talos", "agentes"] as const;
 
 /**
  * The command that makes a new-password link on the server itself (ADR 0158), run in the installation's folder: for

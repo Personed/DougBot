@@ -1,7 +1,7 @@
-import type { BrowserProfile, Machine } from "@dougbot/client";
-import { profileUser, useBrowserProfileMutations, useBrowserProfiles } from "@dougbot/client";
-import { profileRefusalLine, profileToolOff, profileUnavailable } from "@dougbot/client/lib/machines";
-import { can as canDo } from "@dougbot/client/lib/permissions";
+import type { BrowserProfile, Machine } from "@talos/client";
+import { profileUser, useBrowserProfileMutations, useBrowserProfiles } from "@talos/client";
+import { profileRefusalLine, profileToolOff, profileUnavailable } from "@talos/client/lib/machines";
+import { can as canDo } from "@talos/client/lib/permissions";
 import {
   AvatarStack,
   Button,
@@ -19,7 +19,7 @@ import {
   Menu,
   MenuItem,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";

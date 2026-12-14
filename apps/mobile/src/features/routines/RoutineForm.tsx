@@ -12,24 +12,24 @@ import {
   useRuleDescribe,
   useRuleParse,
   useScheduleParse,
-} from "@dougbot/client";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import { cronSentence } from "@dougbot/client/lib/cron-words";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { splitAddresses } from "@dougbot/client/lib/mail";
-import { apiModelName } from "@dougbot/client/lib/providers";
-import { routineReachWarnings } from "@dougbot/client/lib/reach";
-import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@dougbot/client/lib/routine-templates";
-import { busyOnComputer, eventWebhook, runsPerDay } from "@dougbot/client/lib/routine-view";
+} from "@talos/client";
+import { createsRoutinesFor } from "@talos/client/lib/audience";
+import { cronSentence } from "@talos/client/lib/cron-words";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { splitAddresses } from "@talos/client/lib/mail";
+import { apiModelName } from "@talos/client/lib/providers";
+import { routineReachWarnings } from "@talos/client/lib/reach";
+import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@talos/client/lib/routine-templates";
+import { busyOnComputer, eventWebhook, runsPerDay } from "@talos/client/lib/routine-view";
 import {
   connectionReader,
   mailboxReader,
   timezoneName,
   triggerChoices,
   zoneDisplayName,
-} from "@dougbot/client/lib/routines";
-import { WEEKDAYS } from "@dougbot/ui/recurrence";
+} from "@talos/client/lib/routines";
+import { WEEKDAYS } from "@talos/ui/recurrence";
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";

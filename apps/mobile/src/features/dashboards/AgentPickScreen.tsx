@@ -1,6 +1,6 @@
-import { type Agent, useAgentAccess } from "@dougbot/client";
-import { levelOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { canTalk } from "@dougbot/client/lib/audience";
+import { type Agent, useAgentAccess } from "@talos/client";
+import { levelOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { canTalk } from "@talos/client/lib/audience";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

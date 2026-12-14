@@ -1,5 +1,5 @@
-import type { Database } from "@dougbot/db";
-import type { AgendaTone } from "@dougbot/ui/blocks/spec";
+import type { Database } from "@talos/db";
+import type { AgendaTone } from "@talos/ui/blocks/spec";
 import type { ConnectorTriggerDeps } from "../connector-triggers";
 import { connectorScope } from "../connectors/catalog";
 import {

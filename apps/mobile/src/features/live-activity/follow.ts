@@ -1,5 +1,5 @@
-import type { Agent, ApiClient, LiveActivityState } from "@dougbot/client";
-import { keys } from "@dougbot/client";
+import type { Agent, ApiClient, LiveActivityState } from "@talos/client";
+import { keys } from "@talos/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { AppState } from "react-native";
 import { appPushTarget } from "@/lib/push";

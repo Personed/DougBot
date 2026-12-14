@@ -1,4 +1,4 @@
-import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale } from "@dougbot/i18n/locale";
+import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale } from "@talos/i18n/locale";
 
 export type { AppLocale };
 export { DEFAULT_LOCALE };

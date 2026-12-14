@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { OrgPlanUsage, PlanAccountUsage } from "@dougbot/client";
+import type { OrgPlanUsage, PlanAccountUsage } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, LODI_ID, ORG_ID, seedState, withRightHand } from "./fake-api";
 import { renderApp, settle, showIn } from "./render";

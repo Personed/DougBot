@@ -5,7 +5,7 @@ import {
   useWallet,
   type WalletServiceId,
   walletServiceOf,
-} from "@dougbot/client";
+} from "@talos/client";
 import { Link } from "@tanstack/react-router";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { useOrg } from "../org-context";

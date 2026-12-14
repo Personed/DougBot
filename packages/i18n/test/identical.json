@@ -1473,6 +1473,8 @@
       "liveVoice.settings.gemini",
       "mediaGen.images",
       "mediaGen.viewerFormat",
+      "ux.fileVersion",
+      "ux.approvalImage",
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.columns.total",
@@ -2095,6 +2097,8 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerFormat",
       "look.material",
+      "ux.fileVersion",
+      "ux.approvalVideo",
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "team.chart.layoutHorizontal"
@@ -2607,6 +2611,8 @@
       "governance.data.protocols.lgpd.name",
       "governance.data.catalog.kindDatabase",
       "liveVoice.settings.gemini",
+      "ux.approvalAccount",
+      "ux.approvalVideo",
       "usageSummary.input",
       "usageSummary.output",
       "runUsage.columns.output"
@@ -3421,6 +3427,8 @@
       "mediaGen.viewerDetails",
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
+      "ux.approvalAccount",
+      "ux.approvalVideo",
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.agents"
@@ -4614,6 +4622,7 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
+      "ux.approvalVideo",
       "runUsage.columns.total",
       "team.chart.layoutHorizontal"
     ],
@@ -4915,7 +4924,8 @@
       "aiGov.card.tier",
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
-      "mediaGen.viewerModel"
+      "mediaGen.viewerModel",
+      "ux.approvalVideo"
     ],
     "pl": [
       "photo.studio.styles.animated",

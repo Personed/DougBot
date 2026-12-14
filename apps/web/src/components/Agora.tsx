@@ -6,8 +6,8 @@ import {
   useNotificationCount,
   useTaskManager,
   useWaitingOnMe,
-} from "@dougbot/client";
-import { returnWhen, WORK_TICK_MS } from "@dougbot/client/lib/agent-work";
+} from "@talos/client";
+import { returnWhen, WORK_TICK_MS } from "@talos/client/lib/agent-work";
 import {
   type AgoraItem,
   type AgoraSection,
@@ -19,10 +19,10 @@ import {
   helpsWhom,
   SHORT_NAME,
   waitsOnSomeone,
-} from "@dougbot/client/lib/agora";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatLineTime } from "@dougbot/client/lib/format";
-import { linePlace, taskWaitWords, todayStart } from "@dougbot/client/lib/task-manager";
+} from "@talos/client/lib/agora";
+import { errorText } from "@talos/client/lib/errors";
+import { formatLineTime } from "@talos/client/lib/format";
+import { linePlace, taskWaitWords, todayStart } from "@talos/client/lib/task-manager";
 import {
   Button,
   cx,
@@ -34,7 +34,7 @@ import {
   PixelSpinner,
   Popover,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

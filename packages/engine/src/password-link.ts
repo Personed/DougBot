@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, type Database, type Executor, eq, like, schema } from "@dougbot/db";
+import { and, type Database, type Executor, eq, like, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { randomToken } from "./crypto";

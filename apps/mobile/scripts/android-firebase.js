@@ -4,7 +4,7 @@ const { tmpdir } = require("node:os");
 const { join, resolve } = require("node:path");
 
 const APP = resolve(__dirname, "..");
-const PACKAGE = "app.dougbot";
+const PACKAGE = "app.talos";
 
 function firebaseResources(file, packageName = PACKAGE) {
   if (!file || file === "PLACEHOLDER") {

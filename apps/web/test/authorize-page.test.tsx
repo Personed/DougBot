@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { LEAVE_MS } from "@/pages/AuthorizePage";
 import { createFakeApi, type FakeState, fakeAppsOf, ORG_ID, seedState } from "./fake-api";
@@ -72,7 +72,7 @@ describe("/autorizar: an AI app asks to act as this person (ADR 0119)", () => {
       "Ler as respostas e o que os agentes estão fazendo.",
     ]);
     const never = page().querySelector(".consent__list--never") as HTMLElement;
-    expect(never.textContent).toContain("Aprovar ações dos agentes. Quem autoriza são as pessoas no DougBot.");
+    expect(never.textContent).toContain("Aprovar ações dos agentes. Quem autoriza são as pessoas no TALOS.");
     expect(page().textContent).toContain("Volta para claude.ai");
     expect(page().textContent).toContain("Continue só se você começou esta conexão agora.");
     expect(within(page()).queryByRole("alert")).toBeNull();
@@ -337,7 +337,7 @@ describe("/autorizar: an AI app asks to act as this person (ADR 0119)", () => {
   test("a request unknown, already answered or expired: back to the app; it never revokes anything", async () => {
     const { state } = await open();
     expect(page().textContent).toContain("Este pedido expirou");
-    expect(within(page()).getByRole("link", { name: "Ir para o DougBot" }).getAttribute("href")).toBe("/");
+    expect(within(page()).getByRole("link", { name: "Ir para o TALOS" }).getAttribute("href")).toBe("/");
     expect(page().querySelector(".ac-empty:not(.consent__state)")).toBeNull();
     expect(page().textContent).toContain("Volte ao app e conecte de novo.");
     expect(calls(state, "apps.decide")).toEqual([]);
@@ -362,7 +362,7 @@ describe("/autorizar: an AI app asks to act as this person (ADR 0119)", () => {
 
   test("the server's own refusals before a request: shown without signing in, nothing of the request echoed", async () => {
     const cases: [string, string][] = [
-      ["app_desconhecido", "No Claude Code, digite /mcp, escolha doug e Clear authentication."],
+      ["app_desconhecido", "No Claude Code, digite /mcp, escolha agentes e Clear authentication."],
       ["pedido_invalido", "O app mandou um pedido de conexão incompleto."],
       [
         "endereco_de_retorno",

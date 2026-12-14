@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { connect, createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { EGRESS_DIRECT_HOSTS, STREAM_CLOSE } from "@dougbot/adapters/machine-protocol";
+import { EGRESS_DIRECT_HOSTS, STREAM_CLOSE } from "@talos/adapters/machine-protocol";
 import { accountSettingsEnv } from "../../runner/accounts";
 import { chromeLaunchArgs } from "../../runner/browser";
 import {

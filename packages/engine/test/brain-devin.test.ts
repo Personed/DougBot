@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { DEVIN_PROTOCOL } from "@dougbot/adapters";
-import { DEVIN_CLI_MODELS, sharedSignIn } from "@dougbot/providers/plans";
+import { DEVIN_PROTOCOL } from "@talos/adapters";
+import { DEVIN_CLI_MODELS, sharedSignIn } from "@talos/providers/plans";
 import { brainOptions, defaultBrainModel, devinModels, isBrainKind } from "../src/brain-settings";
 import { type BrainTurnRequest, type ComputerBrainLink, DevinBrain } from "../src/brains/codex";
 import { NO_AI_CODES, UNAVAILABLE_CODES } from "../src/brains/select";

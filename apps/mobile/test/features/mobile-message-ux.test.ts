@@ -62,7 +62,7 @@ describe("mobile hybrid Vidro message UX", () => {
     expect(approvalParts).toContain("<MessageText body={a.email.body} small selectable={false} />");
     expect(approvalParts).toContain("<MessageText body={email.body} small selectable={false} />");
 
-    expect(draftSheet).toContain("@dougbot/client/lib/approval-draft");
+    expect(draftSheet).toContain("@talos/client/lib/approval-draft");
     expect(draftSheet).toContain("export function useMobileDraftButton");
     expect(draftSheet).toContain("export function ApprovalDraftPreview");
     expect(draftSheet).toContain("<Sheet open={open} onClose={() => setOpen(false)} solid>");

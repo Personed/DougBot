@@ -1,4 +1,4 @@
-import { planState } from "@dougbot/ui/plan-state";
+import { planState } from "@talos/ui/plan-state";
 import type { AiCockpitAgent, MachineAccount } from "../api/types";
 
 export interface SlottedAccount<T extends MachineAccount = MachineAccount> {

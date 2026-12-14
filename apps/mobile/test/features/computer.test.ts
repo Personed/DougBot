@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import type { BrowserHandoff, ComputerSetup } from "@dougbot/client";
+import type { BrowserHandoff, ComputerSetup } from "@talos/client";
 import {
   type AgentComputerFacts,
   type EntryWords,
   entryLine,
   entryState,
   liveSubLine,
-} from "@dougbot/client/lib/agent-computer";
+} from "@talos/client/lib/agent-computer";
 import {
   type SetupView,
   setupEta,
@@ -14,10 +14,10 @@ import {
   setupNoticeTitleKey,
   setupView,
   statusRestatesChip,
-} from "@dougbot/client/lib/computer";
-import { clockAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { resources } from "@dougbot/i18n";
+} from "@talos/client/lib/computer";
+import { clockAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { resources } from "@talos/i18n";
 import { bannedIn, CLOUD_BANNED } from "../../../../packages/i18n/test/edition-words";
 import { offersKeyNow, pollsPlan } from "../../src/features/ai/logic";
 import { pageGapKey, stepText } from "../../src/features/browser/logic";

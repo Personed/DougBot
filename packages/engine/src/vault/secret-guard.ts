@@ -11,8 +11,8 @@
  *      it holds once with the matching server-validated key names (`vault.check_first`).
  *    - Once a saved key or login has been tried in this run (`vault_uses`), replacement cards go through.
  */
-import { SECRET_NAME, vaultRule, vaultRuleLabel } from "@dougbot/adapters";
-import { and, type Executor, eq, inArray, or, schema, sql } from "@dougbot/db";
+import { SECRET_NAME, vaultRule, vaultRuleLabel } from "@talos/adapters";
+import { and, type Executor, eq, inArray, or, schema, sql } from "@talos/db";
 import { addRunStep } from "../runs";
 import { VAULT_LIST_TOOL } from "../tools/scopes";
 import type { ToolContext } from "../tools/types";

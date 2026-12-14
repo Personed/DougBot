@@ -36,7 +36,7 @@ Measured with Chrome 156 + Xvfb + authenticated TCP-only egress proxy (`disable_
 The core server stays PostgreSQL-only (ADR 0005). External meeting support is enabled only when `MEETING_BRIDGE_URL`
 (one or more comma-separated worker URLs) and `MEETING_BRIDGE_KEY` are configured.
 
-Communication is **strictly unidirectional pull** (`dougbot -> meeting-egress -> meeting-bot`):
+Communication is **strictly unidirectional pull** (`talos -> meeting-egress -> meeting-bot`):
 - No webhooks, no `callbackUrl`, no `callbackToken`, no `MEETING_HOOK_URL`, and no raw audio stored in PostgreSQL.
 - `meeting-bot` buffers events and WebM/Opus chunks in `tmpfs` (up to 64 MiB per session, ~6 h at 24 kbps).
 - The server pulls via a 30 s row lease on `meeting_sessions` **outside the outbox**, so 4 h calls never block
@@ -52,11 +52,11 @@ under `--no-sandbox`. Horizontal scaling runs multiple `(meeting-egress, meeting
 `MEETING_BRIDGE_URL`.
 
 ```text
-dougbot ──(meeting-control, internal)── meeting-egress ──(meeting-media, internal)── meeting-bot
+talos ──(meeting-control, internal)── meeting-egress ──(meeting-media, internal)── meeting-bot
                                               └──(meeting-egress-net)── internet / fixed IP
 ```
 
-- `meeting-bot` shares **no network** with `dougbot`, `postgres`, `speech`, or other bots, and has no direct internet
+- `meeting-bot` shares **no network** with `talos`, `postgres`, `speech`, or other bots, and has no direct internet
   route. It cannot reach the Operator API or cloud metadata.
 - `meeting-egress` proxies control traffic on `meeting-control` (Bearer `MEETING_BRIDGE_KEY`) and serves an
   authenticated HTTP CONNECT proxy on `meeting-media` with SSRF checks (`publicHostAddress`), restricted ports
@@ -70,8 +70,8 @@ dougbot ──(meeting-control, internal)── meeting-egress ──(meeting-me
 ### 3. Zero disguise, zero evasion, and fail-closed Transparency Gate
 
 - Chromium uses its own explicit flag list with a unit test forbidding `AutomationControlled`.
-- The bot joins openly as `DougBot Notes` (configurable without parentheses; never a person's name), optionally exposing
-  a static 1 FPS virtual camera frame bearing the DougBot logo and `"DougBot Notes · Transcrevendo"`.
+- The bot joins openly as `TALOS Notes` (configurable without parentheses; never a person's name), optionally exposing
+  a static 1 FPS virtual camera frame bearing the TALOS logo and `"TALOS Notes · Transcrevendo"`.
 - CAPTCHA, platform bot blocks, or sign-in walls immediately terminate the session (`captcha`, `bot_blocked`,
   `signin_required`); the server never retries over another IP.
 - **Transparency Gate (fail-closed):** capture starts only after posting the notice in the call chat (teaching
@@ -120,7 +120,7 @@ dougbot ──(meeting-control, internal)── meeting-egress ──(meeting-me
 ### 6. Updater separation (ADR doug-0077)
 
 `deploy/updater/update.sh` excludes `meeting-bot` and `meeting-egress` from `services()` so an unhealthy bot never rolls
-back `dougbot` or drops an active call. Meeting services are updated in a separate non-blocking pass only when `/health`
+back `talos` or drops an active call. Meeting services are updated in a separate non-blocking pass only when `/health`
 reports `busy: false`.
 
 ## Consequences
@@ -133,11 +133,11 @@ reports `busy: false`.
 
 ## Addendum 2026-12-06: the images are published
 
-The compose file's `meetings` profile pulled `ghcr.io/dougbotapp/meeting-egress` and `ghcr.io/dougbotapp/meeting-bot`,
-but nothing built or published them, so no server could turn the bot on, dougbot.app included, and the Meetings page
+The compose file's `meetings` profile pulled `ghcr.io/talosapp/meeting-egress` and `ghcr.io/talosapp/meeting-bot`,
+but nothing built or published them, so no server could turn the bot on, talos.app included, and the Meetings page
 only said the bot wasn't on. `deploy/publish-meeting-images.sh` now builds both from `deploy/meeting-egress` and
 `deploy/meeting-bot` for amd64 and arm64 in the same buildx builder as `deploy/publish-image.sh`, tagged
-`doug-<commit>` and `latest`, and dougbot.app's update runs it beside the app's image. dougbot.app runs the profile
+`doug-<commit>` and `latest`, and talos.app's update runs it beside the app's image. talos.app runs the profile
 since this date (`MEETING_BRIDGE_URL=http://meeting-egress:8090`, a generated `MEETING_BRIDGE_KEY`).
 
 Turning it on still takes the profile and the two variables by hand. Doing it with no configuration (the key made and

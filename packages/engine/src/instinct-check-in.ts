@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, isNull, rowsOf, schema, sql } from "@talos/db";
 import { runAuthority } from "./authority";
 import { endsAsking } from "./brakes";
 import { publishDelivery } from "./delivery";

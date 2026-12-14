@@ -1,14 +1,14 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentComputer, Machine } from "@dougbot/client";
-import { ApiError, applyComputerEvent, applyMachineEvent, keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { fileIcon, formatBytes, MAX_UPLOAD_BYTES, previewKind } from "@dougbot/client/lib/files";
-import { taskNoticeOf } from "@dougbot/client/lib/missions";
+import type { AgentComputer, Machine } from "@talos/client";
+import { ApiError, applyComputerEvent, applyMachineEvent, keys } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { fileIcon, formatBytes, MAX_UPLOAD_BYTES, previewKind } from "@talos/client/lib/files";
+import { taskNoticeOf } from "@talos/client/lib/missions";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/ArtifactViewer";
@@ -435,7 +435,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     );
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Conectar outro computador" });
-    const download = within(dialog).getByRole("link", { name: "Baixar para macOS" });
+    const download = within(dialog).getByRole("link", { name: "Baixar para macOS (Apple Silicon)" });
     expect(download.getAttribute("href")).toBe(
       "http://localhost:3000/api/desktop/download/0.2.0/agentes_0.2.0_aarch64.dmg",
     );
@@ -474,7 +474,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
 
   test("download: a system with no build yet is offered disabled, marked Em breve, in the menu", async () => {
     const dialog = await computerFlow(MAC_UA);
-    expect(within(dialog).getByRole("link", { name: "Baixar para macOS" })).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Baixar para macOS (Apple Silicon)" })).toBeTruthy();
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
       ["Baixar para WindowsEm breve", true],
@@ -488,7 +488,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect([mine.disabled, mine.nextElementSibling?.textContent]).toEqual([true, "Em breve"]);
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", false],
+      ["Baixar para macOS (Apple Silicon)", false],
       ["Baixar para Linux", false],
     ]);
   });
@@ -501,7 +501,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect([mine.disabled, mine.getAttribute("aria-busy")]).toEqual([true, "true"]);
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", true],
+      ["Baixar para macOS (Apple Silicon)", true],
       ["Baixar para Linux", true],
     ]);
     expect(screen().queryByText("Em breve")).toBeNull();
@@ -514,7 +514,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect(mine.nextElementSibling?.textContent).toBe("Binnenkort");
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Andere systemen" }));
     expect(menuItems(menu)).toEqual([
-      ["Downloaden voor macOS", false],
+      ["Downloaden voor macOS (Apple Silicon)", false],
       ["Downloaden voor Linux", false],
     ]);
   });
@@ -525,7 +525,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect(within(dialog).queryByRole("button", { name: /^Downloaden voor/ })).toBeNull();
     const menu = await openMenu(within(dialog).getByRole("button", { name: "De app downloaden" }));
     expect(menuItems(menu)).toEqual([
-      ["Downloaden voor macOS", false],
+      ["Downloaden voor macOS (Apple Silicon)", false],
       ["Downloaden voor WindowsBinnenkort", true],
       ["Downloaden voor Linux", false],
     ]);
@@ -539,7 +539,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     // No Windows on ARM release yet: not listed; Windows itself says Em breve.
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", false],
+      ["Baixar para macOS (Apple Silicon)", false],
       ["Baixar para WindowsEm breve", true],
       ["Baixar para Linux", false],
     ]);
@@ -633,7 +633,7 @@ describe("an agent's folder request in the chat (ADR 0036 §8)", () => {
   const params = {
     path: "/Users/you/Projects/loja-v5",
     computer: "MacBook do Walter",
-    command: "dougbot-runner folders allow /Users/you/Projects/loja-v5 --agent ada",
+    command: "talos-runner folders allow /Users/you/Projects/loja-v5 --agent ada",
   };
   const post = (
     state: ReturnType<typeof seedState>,
@@ -851,25 +851,23 @@ describe("the computer page: pause, folders and tools (ADR 0036)", () => {
     // To grant: on the computer (the app), the terminal command as a fallback; no grant button.
     expect(screen().queryByRole("button", { name: /^(Liberar|Ligar)/ })).toBeNull();
     const grant = screen().getByRole("region", { name: "Para liberar mais" });
-    expect(grant.textContent).toContain("abra o app do DougBot nele (Preferências → Pastas).");
+    expect(grant.textContent).toContain("abra o app do TALOS nele (Preferências → Pastas).");
     expect(grant.textContent).toContain("Sem o app? No terminal do computador:");
     expect(grant.querySelector(".machine-command__code")?.textContent).toBe(
-      "dougbot-runner folders allow <pasta> --agent <agente>",
+      "talos-runner folders allow <pasta> --agent <agente>",
     );
   });
 
   test("the browser off on an app too old to switch from here: update it there, on Linux the command too", async () => {
     const card = () => document.querySelector('[aria-labelledby="sec-machine-browser"]') as HTMLElement;
     await open();
-    expect(card().textContent).toMatch(/Atualize o app do DougBot no .+ para ligar daqui\./);
+    expect(card().textContent).toMatch(/Atualize o app do TALOS no .+ para ligar daqui\./);
     expect(card().textContent).not.toContain("Preferências");
     expect(card().querySelector(".machine-command__code")).toBeNull();
     cleanup();
     await open({ os: "linux", name: "Servidor", mode: "system" });
     expect(card().textContent).toContain("Prefiro no Terminal");
-    expect(card().querySelector(".machine-command__code")?.textContent).toBe(
-      "sudo dougbot-runner tools enable browser",
-    );
+    expect(card().querySelector(".machine-command__code")?.textContent).toBe("sudo talos-runner tools enable browser");
   });
 
   test("its owner turns the browser and a coding CLI on from here; someone else's computer offers to ask them", async () => {
@@ -916,11 +914,11 @@ describe("the computer page: pause, folders and tools (ADR 0036)", () => {
       return screen().getByRole("region", { name: "Para liberar mais" }).textContent;
     };
     expect(await grantText({ os: "windows", name: "PC da Ana" })).toContain(
-      "abra o app do DougBot nele (Preferências → Pastas).Sem o app? No terminal do computador:",
+      "abra o app do TALOS nele (Preferências → Pastas).Sem o app? No terminal do computador:",
     );
     const linux = await grantText({ os: "linux", name: "Servidor", mode: "system" });
     expect(linux).toContain("Liberar é no próprio computador, no Terminal dele, como administrador:");
-    expect(linux).not.toContain("app do DougBot");
+    expect(linux).not.toContain("app do TALOS");
   });
 
   test("read-only for someone who is neither an admin nor who connected it", async () => {
@@ -1101,6 +1099,7 @@ describe("realtime: machines and agent computers", () => {
   });
   const pc: AgentComputer = {
     target: { kind: "machine", machineId: "m1", name: "Escritório", online: true },
+    remoteSandbox: false,
   };
 
   test("status, rename and delete update the list and the agents' views", () => {

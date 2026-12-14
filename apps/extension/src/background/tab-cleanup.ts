@@ -19,7 +19,7 @@ import { recordEvent } from "./diagnostics";
  * - Respects mute preference: only unmutes tabs that this extension itself muted.
  */
 
-export const CLEANUP_ALARM = "dougbot-tab-cleanup";
+export const CLEANUP_ALARM = "talos-tab-cleanup";
 const STORAGE_KEY = "trackedAgentTabs";
 
 export interface TrackedTab {

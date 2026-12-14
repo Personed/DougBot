@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { textOf } from "@dougbot/providers";
+import { asc, eq, schema } from "@talos/db";
+import { textOf } from "@talos/providers";
 import {
   actionHash,
   canonicalJson,
@@ -563,7 +563,7 @@ describe("approval flow (end to end)", () => {
       { name: "make_broken", n: 1, ms: expect.any(Number), failed: true },
     ]);
     expect(beside?.ms).toBeUndefined();
-  });
+  }, 20000);
 
   test("mention → tool call → approval → approve → resumed run → merged", async () => {
     const gh = fakeGithub();

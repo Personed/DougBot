@@ -1,9 +1,9 @@
-import { useApprovals, useDecideApprovals } from "@dougbot/client";
-import type { ApprovalsCard } from "@dougbot/client/lib/action-cards";
-import { digestCounts, digestGroups, digestRows } from "@dougbot/client/lib/approval-card";
-import { approvalDetail } from "@dougbot/client/lib/approval-review";
-import { digestLine } from "@dougbot/client/lib/approval-words";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useApprovals, useDecideApprovals } from "@talos/client";
+import type { ApprovalsCard } from "@talos/client/lib/action-cards";
+import { digestCounts, digestGroups, digestRows } from "@talos/client/lib/approval-card";
+import { approvalDetail } from "@talos/client/lib/approval-review";
+import { digestLine } from "@talos/client/lib/approval-words";
+import { errorText } from "@talos/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

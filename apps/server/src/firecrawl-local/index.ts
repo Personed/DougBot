@@ -1,4 +1,4 @@
-import type { Config } from "@dougbot/config";
+import type { Config } from "@talos/config";
 import { createFirecrawlLocal, type FirecrawlLocal, findFirecrawlChrome, findFirecrawlLocal } from "./driver";
 
 export { type FirecrawlLocal, findFirecrawlChrome, findFirecrawlLocal } from "./driver";

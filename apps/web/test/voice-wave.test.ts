@@ -49,7 +49,7 @@ describe("the voice wave", () => {
   });
 
   test("reads the identity's colors as the browser gives them", () => {
-    expect(rgbOf("#9cfa05")).toEqual([156, 250, 5]);
+    expect(rgbOf("#d97706")).toEqual([217, 119, 6]);
     expect(rgbOf(" #fff ")).toEqual([255, 255, 255]);
     expect(rgbOf("rgb(63, 102, 0)")).toEqual([63, 102, 0]);
     expect(rgbOf("")).toBeNull();

@@ -1,4 +1,4 @@
-import type { MachineErrorCode } from "@dougbot/adapters/machine-protocol";
+import type { MachineErrorCode } from "@talos/adapters/machine-protocol";
 
 /** The runner's own version, sent in `hello` and at pairing. */
 export const RUNNER_VERSION = "0.13.0";

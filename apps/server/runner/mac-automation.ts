@@ -1,6 +1,6 @@
 import type { EventEmitter } from "node:events";
-import { MAC_AUTOMATION_LIMITS, type MachineReplies } from "@dougbot/adapters/machine-protocol";
-import { redactCommon } from "@dougbot/adapters/redact";
+import { MAC_AUTOMATION_LIMITS, type MachineReplies } from "@talos/adapters/machine-protocol";
+import { redactCommon } from "@talos/adapters/redact";
 import { RunnerError } from "./errors";
 import { spawn as runnerSpawn } from "./spawn";
 

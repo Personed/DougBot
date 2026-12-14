@@ -1,4 +1,4 @@
-import { type AppLocale, appLocale } from "@dougbot/i18n/locale";
+import { type AppLocale, appLocale } from "@talos/i18n/locale";
 
 /**
  * The words of the runner's own pages (the agent's start page, a crashed tab's notice, macOS's password window for
@@ -194,20 +194,20 @@ export const CRASH_WORDS: Record<AppLocale, CrashWords> = {
 
 /** The line macOS's password window shows when the Mac sets up Xcode for an iPhone. */
 export const XCODE_PROMPT: Record<AppLocale, string> = {
-  en: "DougBot wants to put Xcode in use to connect iPhones.",
-  "pt-BR": "O DougBot quer colocar o Xcode em uso para conectar iPhones.",
-  es: "DougBot quiere usar Xcode para conectar iPhones.",
-  fr: "DougBot veut utiliser Xcode pour connecter des iPhone.",
-  de: "DougBot möchte Xcode verwenden, um iPhones zu verbinden.",
-  it: "DougBot vuole usare Xcode per collegare gli iPhone.",
-  nl: "DougBot wil Xcode gebruiken om iPhones te verbinden.",
-  ja: "DougBot が iPhone を接続するために Xcode を使おうとしています。",
+  en: "TALOS wants to put Xcode in use to connect iPhones.",
+  "pt-BR": "O TALOS quer colocar o Xcode em uso para conectar iPhones.",
+  es: "TALOS quiere usar Xcode para conectar iPhones.",
+  fr: "TALOS veut utiliser Xcode pour connecter des iPhone.",
+  de: "TALOS möchte Xcode verwenden, um iPhones zu verbinden.",
+  it: "TALOS vuole usare Xcode per collegare gli iPhone.",
+  nl: "TALOS wil Xcode gebruiken om iPhones te verbinden.",
+  ja: "TALOS が iPhone を接続するために Xcode を使おうとしています。",
   ko: "agentes.chat에서 iPhone을 연결하기 위해 Xcode를 사용하려고 해요.",
-  "zh-Hans": "DougBot 想要使用 Xcode 来连接 iPhone。",
-  id: "DougBot ingin memakai Xcode untuk menghubungkan iPhone.",
-  tr: "DougBot, iPhone'ları bağlamak için Xcode'u kullanmak istiyor.",
-  pl: "DougBot chce użyć Xcode, aby połączyć iPhone'y.",
-  ru: "DougBot хочет использовать Xcode, чтобы подключать iPhone.",
+  "zh-Hans": "TALOS 想要使用 Xcode 来连接 iPhone。",
+  id: "TALOS ingin memakai Xcode untuk menghubungkan iPhone.",
+  tr: "TALOS, iPhone'ları bağlamak için Xcode'u kullanmak istiyor.",
+  pl: "TALOS chce użyć Xcode, aby połączyć iPhone'y.",
+  ru: "TALOS хочет использовать Xcode, чтобы подключать iPhone.",
 };
 
 /**

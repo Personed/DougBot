@@ -1,4 +1,4 @@
-import { type Database, type Executor, eq, schema } from "@dougbot/db";
+import { type Database, type Executor, eq, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { NotFoundError } from "../errors";

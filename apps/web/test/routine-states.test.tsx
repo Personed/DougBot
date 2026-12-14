@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Routine, RoutineRun } from "@dougbot/client";
-import { ApiError, keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { RUN_CODES, runOutcome } from "@dougbot/client/lib/routine-view";
+import type { ApiClient, Routine, RoutineRun } from "@talos/client";
+import { ApiError, keys } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { clockAt } from "@talos/client/lib/format";
+import { RUN_CODES, runOutcome } from "@talos/client/lib/routine-view";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { createI18n } from "@/i18n";
@@ -397,6 +397,60 @@ describe("Rotinas: long lists and delivery shortcuts", () => {
 });
 
 describe("Rotinas: each routine's state, with its one-tap fix", () => {
+  test("type, status, trigger and agent filter independently and the timeline stays available", async () => {
+    const trigger = { type: "webhook" as const, url: null, signed: false, methods: ["POST" as const] };
+    const r = withRoutines([
+      routine({ id: "match", name: "Evento do Atlas", trigger }),
+      routine({ id: "other", name: "Evento da Ada", trigger, agentId: ADA_ID }),
+      routine({ id: "paused", name: "Evento pausado", trigger, active: false }),
+      routine({ id: "scheduled", name: "Por horário do Atlas" }),
+    ]);
+    const { router } = await renderApp(
+      `/org/${ORG_ID}/routines?kind=recurring&status=active&trigger=event&agent=agent:${ATLAS_ID}`,
+      { api: r.api },
+    );
+    await settle(8);
+    expect(card("Evento do Atlas")).toBeTruthy();
+    expect(screen().queryByRole("article", { name: "Evento da Ada" })).toBeNull();
+    expect(screen().queryByRole("article", { name: "Evento pausado" })).toBeNull();
+    expect(screen().queryByRole("article", { name: "Por horário do Atlas" })).toBeNull();
+    expect(screen().getByText("Ver linha do tempo")).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Limpar Gatilho" }));
+    await settle(5);
+    expect(card("Por horário do Atlas")).toBeTruthy();
+    expect(router.state.location.search).toMatchObject({
+      kind: "recurring",
+      status: "active",
+      agent: `agent:${ATLAS_ID}`,
+    });
+    expect(screen().queryByRole("article", { name: "Evento da Ada" })).toBeNull();
+  });
+
+  test("old one-off links still show the completed tasks", async () => {
+    const r = withRoutines([
+      routine({
+        id: "x",
+        name: "Resumo encerrado",
+        trigger: { type: "once", at: ago(5), timezone: "America/Sao_Paulo", description: "" },
+        active: false,
+        nextRunAt: null,
+      }),
+      routine({ id: "y", name: "Ativa" }),
+    ]);
+    await renderApp(`/org/${ORG_ID}/routines?kind=done`, { api: r.api });
+    await settle(8);
+    expect(card("Resumo encerrado")).toBeTruthy();
+    expect(screen().queryByRole("article", { name: "Ativa" })).toBeNull();
+  });
+
+  test("opens the next scheduled routine from the summary", async () => {
+    await open([routine({ id: "rt-next", name: "Resumo de erros" })]);
+    const summary = screen().getByText("Próxima execução").closest(".routines__next") as HTMLElement;
+    expect(summary.textContent).toContain("Resumo de erros");
+    await click(within(summary).getByRole("button", { name: "Abrir rotina" }));
+    await settle(4);
+    expect(screen().getByRole("dialog", { name: "Resumo de erros" })).toBeTruthy();
+  });
   test("paused because the agent left the channel: the reason and 'Adicionar agente ao grupo'", async () => {
     const { calls, state } = await open([
       routine({
@@ -928,8 +982,8 @@ describe("Rotinas: the form's two plain questions", () => {
     await open([]);
     const empty = document.querySelector(".ac-empty") as HTMLElement;
     expect(empty.querySelector(".ac-empty__title")?.textContent).toBe("Deixe o trabalho repetido com os agentes");
-    expect(within(empty).getByRole("button", { name: "Nova tarefa que se repete" })).toBeTruthy();
-    expect(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })).toHaveLength(1);
+    expect(within(empty).getByRole("button", { name: "Nova rotina" })).toBeTruthy();
+    expect(screen().getAllByRole("button", { name: "Nova rotina" })).toHaveLength(1);
     expect(document.querySelector(".ac-pagehead")?.querySelectorAll("p")).toHaveLength(1);
   });
 
@@ -937,7 +991,7 @@ describe("Rotinas: the form's two plain questions", () => {
     const api = createFakeApi(seedState());
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     // The default: only when there's news. Every routine does what its agent can: nothing to choose there.

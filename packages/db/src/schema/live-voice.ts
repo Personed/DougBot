@@ -1,11 +1,11 @@
-import { bigint, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * A workspace's OpenAI key for live voice (ADR doug-0006), sealed like provider keys (ADR 0007): never returned, shown by
  * its last 4 characters. One per workspace; the voice calls and "Ouvir" of every member spend it. Created by
- * `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
+ * the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const liveVoiceKeys = pgTable("live_voice_keys", {
   orgId: uuid()
@@ -110,7 +110,7 @@ export const liveVoiceRooms = pgTable(
     /**
      * `live`: one GPT-Live session per agent, run by the host's app. `maestro`: the server decides who speaks and what,
      * each person's words come transcribed and the agents speak by text to speech (docs/adr/doug-0006-live-voice.md
-     * §11). Created by `EXTRA_COLUMNS`.
+     * §11). Created by the SQLite baseline.
      */
     mode: text().$type<"live" | "maestro">().notNull().default("live"),
     /** What the call opens on (a maestro room started to debate something). */

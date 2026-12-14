@@ -6,8 +6,8 @@ import {
   toHtml,
   toTsv,
   type WorkbookData,
-} from "@dougbot/live/spreadsheet";
-import { cx, isApple } from "@dougbot/ui";
+} from "@talos/live/spreadsheet";
+import { cx, isApple } from "@talos/ui";
 import {
   type ClipboardEvent,
   type KeyboardEvent,

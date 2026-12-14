@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui";
+import { Button } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -14,11 +14,11 @@ function useOpenNewAgent() {
 }
 
 /** "Criar agente" on a page (Equipe, the agents' access): the new agent's dialog (ADR 0164). */
-export function CreateAgentButton() {
+export function CreateAgentButton({ primary = true }: { primary?: boolean } = {}) {
   const { t } = useTranslation();
   const open = useOpenNewAgent();
   return (
-    <Button variant="primary" icon="plus" onClick={() => open()}>
+    <Button variant={primary ? "primary" : "default"} icon="plus" onClick={() => open()}>
       {t("shell.createAgent")}
     </Button>
   );

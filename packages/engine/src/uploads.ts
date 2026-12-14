@@ -1,5 +1,5 @@
-import { type PubSub, uploadTopic } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+import { type PubSub, uploadTopic } from "@talos/adapters";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
 import { getAgentCached } from "./agents";
 import {
   ARTIFACT_LIMITS,

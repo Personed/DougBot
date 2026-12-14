@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { grantScopes, makeDefaultCredential, openPersonAgentDm, RIGHT_HAND, type ToolSource } from "@dougbot/engine";
+import { and, eq, schema } from "@talos/db";
+import { grantScopes, makeDefaultCredential, openPersonAgentDm, RIGHT_HAND, type ToolSource } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** The right hand's approvals and people cards (ADR 0137 §4): applied through the usual routes, audited via it. */

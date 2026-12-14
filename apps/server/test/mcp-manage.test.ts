@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   APP_MANAGE_TOOL_NAMES,
   APP_TOOL_NAMES,
@@ -9,7 +9,7 @@ import {
   MACHINE_CONTROL_TOPIC,
   parseScopes,
   reachableFromInternet,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { callTool, connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -515,7 +515,7 @@ describe("import_summary", () => {
       markdown: "---\nname: triage\ndescription: Sorts bugs\n---\nBody",
     });
     const summary = data(await callTool(t, app.access, "import_summary", {}));
-    expect((summary.agents as { handle: string }[]).map((a) => a.handle)).toEqual(["doug", "dev"]);
+    expect((summary.agents as { handle: string }[]).map((a) => a.handle)).toEqual(["talos", "dev"]);
     expect((summary.skills as { name: string }[]).map((s) => s.name)).toEqual(["triage"]);
     expect((summary.channels as { name: string }[]).map((c) => c.name)).toContain("general");
     expect(summary.routines).toEqual([]);

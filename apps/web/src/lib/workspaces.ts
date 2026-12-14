@@ -1,5 +1,5 @@
-import type { DeviceAccount } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import type { DeviceAccount } from "@talos/client";
+import { CLOUD_SERVER, serverHost } from "@talos/client/lib/server";
 
 /**
  * The workspace menu's "Your workspaces" by server and by account. In the desktop app (ADR 0154): this server's
@@ -52,7 +52,7 @@ export interface WorkspaceRow {
 export interface WorkspaceGroup {
   /** The server's origin. */
   server: string;
-  /** "DougBot" for the Cloud, its host otherwise (the app's own server is named by what it is instead). */
+  /** "TALOS" for the Cloud, its host otherwise (the app's own server is named by what it is instead). */
   name: string;
   cloud: boolean;
   /** The server this page is on, as the account the browser is on: its workspaces open in place. */
@@ -80,13 +80,13 @@ export interface WorkspaceGroup {
 }
 
 /** How a server reads in the menu: agentes.chat for the Cloud, its host otherwise. */
-// DougBot: the cloud server is named after the product.
-export const serverLabel = (server: string) => (server === CLOUD_SERVER ? "DougBot" : serverHost(server));
+// TALOS: the cloud server is named after the product.
+export const serverLabel = (server: string) => (server === CLOUD_SERVER ? "TALOS" : serverHost(server));
 
 /**
  * Whether the workspace menus offer New workspace, made on the server open now: when the person may make one there (on
  * agentes.chat Cloud, while sign-up is by invitation, only an invitation does, ADR 0078). In the desktop app (`groups`)
- * on DougBot, Add workspace makes one instead; its window can't make one on a server of one's own.
+ * on TALOS, Add workspace makes one instead; its window can't make one on a server of one's own.
  */
 export const offersNewWorkspace = (canCreateWorkspace: boolean | undefined, groups: WorkspaceGroup[] | null) =>
   canCreateWorkspace !== false && !groups?.some((g) => g.here && g.cloud && g.desktop);

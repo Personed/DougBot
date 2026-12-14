@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { GOOGLE_GMAIL_MODIFY_SCOPE } from "../connectors/native/google/oauth";

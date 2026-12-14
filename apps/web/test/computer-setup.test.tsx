@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, setSystemTime, spyOn, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ComputerSetup, Machine } from "@dougbot/client";
-import { en, ptBR } from "@dougbot/i18n";
+import type { ComputerSetup, Machine } from "@talos/client";
+import { en, ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { hintOf, shownText } from "./hint";
@@ -400,7 +400,7 @@ describe("Configurações → Computadores: the workspace's own computer", () =>
     expect(document.body.textContent).not.toContain("plano de IA");
     const about = screen().getByRole("link", { name: "Sobre este computador" });
     const url = new URL(about.getAttribute("href") ?? "");
-    expect(url.href).toBe("https://dougbot.app/docs/workspace-computer");
+    expect(url.href).toBe("https://talos.app/docs/workspace-computer");
     expect(about.className).toBe("ac-link ac-link--muted");
     expect(about.getAttribute("rel")).toBe("noopener noreferrer");
     const links = [...document.querySelectorAll("main a, .settings__body a")];
@@ -596,19 +596,19 @@ describe("a computer connected in system mode (each agent its own user)", () => 
     expect(system).toContain("Cada agente trabalha com o próprio usuário, na própria pasta.");
     expect(system).not.toContain("/root/agentes");
     expect(system).toContain("Liberar é no próprio computador, no Terminal dele, como administrador:");
-    expect(system).toContain("sudo dougbot-runner folders allow <pasta> --agent <agente>");
-    expect(system).not.toContain("app do DougBot");
+    expect(system).toContain("sudo talos-runner folders allow <pasta> --agent <agente>");
+    expect(system).not.toContain("app do TALOS");
 
     // One user for every agent: the folder it was connected from is theirs, and the Terminal needs no sudo.
     const single = await page(laptop.id);
     expect(single).toContain("Pasta: /home/ana/agentes");
     expect(single).toContain("Liberar é no próprio computador, no Terminal dele:");
     expect(single).not.toContain("sudo");
-    expect(single).not.toContain("app do DougBot");
+    expect(single).not.toContain("app do TALOS");
 
     // A Mac keeps the app first, the terminal as the way without it.
     const onMac = await page(mac.id);
-    expect(onMac).toContain("abra o app do DougBot nele (Preferências → Pastas).");
+    expect(onMac).toContain("abra o app do TALOS nele (Preferências → Pastas).");
     expect(onMac).toContain("Sem o app? No terminal do computador:");
   });
 });

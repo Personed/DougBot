@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeS3, createMemoryStorageHost, type StorageHost, StorageHostError } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeS3, createMemoryStorageHost, type StorageHost, StorageHostError } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   createArtifact,
   createBlobStoreResolver,

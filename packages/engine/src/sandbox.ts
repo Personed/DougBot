@@ -1,5 +1,11 @@
-import { AGENT_FOLDERS_PROTOCOL, type PubSub, type SandboxProvider } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import {
+  AGENT_FOLDERS_PROTOCOL,
+  type EphemeralSandboxes,
+  type PubSub,
+  SANDBOX_LIMITS,
+  type SandboxProvider,
+} from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { getAgent, getAgentCached } from "./agents";
 import { managesAgent } from "./audience";
 import { recordAudit } from "./audit";
@@ -29,19 +35,7 @@ import type { ToolContext } from "./tools/types";
 
 const { orgSandboxSettings } = schema;
 
-export { SANDBOX_SCOPE };
-
-export const SANDBOX_LIMITS = {
-  /** The most an organization's default command timeout (`execTimeoutSeconds`) can be. */
-  maxTimeoutSeconds: 600,
-  /** The most one command may take: connected computers run long jobs (e.g. Claude Code). */
-  machineMaxTimeoutSeconds: 3600,
-  stdoutChars: 20_000,
-  stderrChars: 8_000,
-  fileReadChars: 40_000,
-  maxFileBytes: 5 * 1024 * 1024,
-  codeChars: 100_000,
-};
+export { SANDBOX_LIMITS, SANDBOX_SCOPE };
 
 export interface SandboxDeps {
   db: Database;
@@ -57,6 +51,12 @@ export interface SandboxDeps {
   publicUrl?: string;
   /** Each workspace gets its own computer here: an agent with none waits for it (`computerPreparing`). */
   workspaceComputer?: WorkspaceComputer;
+  /** A short-lived remote sandbox for agents with no connected computer (docs/adr/0277-ephemeral-remote-sandbox.md). */
+  ephemeral?: EphemeralSandboxes | null;
+  /** Its maximum command lifetime, so tool schemas match the E2B self-destruct timeout. */
+  ephemeralTimeoutSeconds?: number;
+  /** Strict hosted mode: scripts and terminal commands never choose a connected or server-hosted computer. */
+  ephemeralExclusive?: boolean;
   /** Tells a device's owner when someone else's agent uses it (`device.in_use`). */
   pubsub?: PubSub;
 }
@@ -71,13 +71,14 @@ export const PREPARING_COMPUTER_MESSAGE =
 
 /** The computer a tool acts on (ADR 0025): a connected machine and the channel to it. */
 export interface ComputerHandle {
-  /** The machine's id (what the channel calls it). */
+  /** The machine or ephemeral sandbox id (what the channel calls it). */
   id: string;
   provider: SandboxProvider;
-  /** Our name for it, recorded with uploads: `machine:<machine id>`. */
+  /** Our name for it, recorded with uploads. */
   ref: string;
-  /** The connected machine: only it may complete its uploads. */
+  /** The connected machine or sandbox id. */
   machineId: string;
+  ephemeral?: boolean;
 }
 
 /** The organization's Run code settings: they apply on every agent's computer. */
@@ -156,6 +157,31 @@ export async function withSandbox<T>(
   fn: (computer: ComputerHandle) => Promise<T>,
   options: { allowPaused?: boolean; computer?: string; label?: string } = {},
 ): Promise<T> {
+  if (deps.ephemeral && deps.ephemeralExclusive) {
+    if (options.computer?.trim())
+      throw new SandboxUnavailableError(
+        "This installation runs code only in temporary remote sandboxes: leave `computer` out.",
+      );
+    const settings = await getSandboxSettings(deps.db, ctx.orgId);
+    if (!settings.enabled)
+      throw new SandboxUnavailableError("The agents' computers are turned off for this organization.");
+    const sandbox = await deps.ephemeral.open({
+      orgId: ctx.orgId,
+      agentId: ctx.agentId,
+      ...(ctx.signal ? { signal: ctx.signal } : {}),
+    });
+    try {
+      return await fn({
+        id: sandbox.sandboxId,
+        provider: sandbox,
+        ref: `ephemeral:${sandbox.sandboxId}`,
+        machineId: sandbox.sandboxId,
+        ephemeral: true,
+      });
+    } finally {
+      await sandbox.close().catch(() => {});
+    }
+  }
   const [agent, mission] = await Promise.all([getAgentCached(deps.db, ctx.orgId, ctx.agentId), missionOfRun(ctx)]);
   const asked = options.computer?.trim();
   if (asked) {
@@ -183,6 +209,27 @@ export async function withSandbox<T>(
   const machineId = await toolMachineId(deps.db, agent);
   if (agent && machineId) {
     return withMachine(deps, ctx, { machineId, handle: agent.handle, name: agent.name }, fn, options);
+  }
+  if (deps.ephemeral) {
+    const settings = await getSandboxSettings(deps.db, ctx.orgId);
+    if (!settings.enabled)
+      throw new SandboxUnavailableError("The agents' computers are turned off for this organization.");
+    const sandbox = await deps.ephemeral.open({
+      orgId: ctx.orgId,
+      agentId: ctx.agentId,
+      ...(ctx.signal ? { signal: ctx.signal } : {}),
+    });
+    try {
+      return await fn({
+        id: sandbox.sandboxId,
+        provider: sandbox,
+        ref: `ephemeral:${sandbox.sandboxId}`,
+        machineId: sandbox.sandboxId,
+        ephemeral: true,
+      });
+    } finally {
+      await sandbox.close().catch(() => {});
+    }
   }
   if (isRightHand(agent)) throw new SandboxUnavailableError(NO_HOME_MESSAGE);
   const preparing = await computerPreparing(deps, ctx.orgId);
@@ -302,7 +349,7 @@ export async function withConnectedMachine<T>(
 
 /** Which computer the agent's tools act on, as the agent reads it (tool descriptions, `computer_status`). */
 export async function agentComputerInfo(
-  deps: Pick<SandboxDeps, "db" | "machines" | "workspaceComputer">,
+  deps: Pick<SandboxDeps, "db" | "machines" | "workspaceComputer" | "ephemeral" | "ephemeralExclusive">,
   orgId: string,
   agentId: string,
   /** In a mission's thread: the mission's computer (ADR 0029), which may not be the agent's. */
@@ -310,6 +357,7 @@ export async function agentComputerInfo(
 ): Promise<
   /** `preparing`: the workspace's own computer is on its way (ADR 0056 §10). */
   | { kind: "none"; preparing: boolean }
+  | { kind: "ephemeral" }
   | {
       kind: "machine";
       machineId: string;
@@ -331,9 +379,13 @@ export async function agentComputerInfo(
   | { kind: "removed" }
 > {
   const agent = await getAgentCached(deps.db, orgId, agentId);
+  if (deps.ephemeral && deps.ephemeralExclusive) return { kind: "ephemeral" };
   if (machineOverride && !machineOverride.machineId) return { kind: "removed" };
   const machineId = machineOverride?.machineId ?? (await toolMachineId(deps.db, agent));
-  if (!machineId) return { kind: "none", preparing: await computerPreparing(deps, orgId) };
+  if (!machineId) {
+    if (deps.ephemeral && !machineOverride) return { kind: "ephemeral" };
+    return { kind: "none", preparing: await computerPreparing(deps, orgId) };
+  }
   const status = await deps.machines?.hub.status(machineId);
   if (!status || status.orgId !== orgId) return { kind: "removed" };
   return {

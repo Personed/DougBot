@@ -5,7 +5,7 @@ Status: accepted (2026-12-08)
 ## Context
 
 An agent's `generate_image` was paid only in credits from the workspace's wallet (doug-0011, doug-0135). People who
-already pay for ChatGPT (Codex) or Gemini asked whether DougBot could draw with that subscription instead of buying
+already pay for ChatGPT (Codex) or Gemini asked whether TALOS could draw with that subscription instead of buying
 credits. Both CLIs already run on connected computers under a person's own sign-in (ADR 0041, ADR 0059), and the
 runner already has one way to ask a plan for one answer with nothing else switched on: `brain.route` (ADR 0074,
 `GEMINI_ROUTE_PROTOCOL`). Codex has its own image tool (`image_generation`), and the Antigravity CLI has

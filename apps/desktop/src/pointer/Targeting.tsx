@@ -1,4 +1,4 @@
-import { Icon, Kbd } from "@dougbot/ui";
+import { Icon, Kbd } from "@talos/ui";
 import { type MouseEvent, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useHost } from "../app";
 import type { PointerAgent, ScreenHitRect, ScreenHitTarget } from "../host/types";

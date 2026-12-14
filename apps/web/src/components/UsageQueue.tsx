@@ -1,8 +1,8 @@
-import type { UsageQueue, UsageQueueClosedRow } from "@dougbot/client";
-import { useCancelUsageQueue, useUsageQueue } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { UsageQueue, UsageQueueClosedRow } from "@talos/client";
+import { useCancelUsageQueue, useUsageQueue } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   usageQueueChain,
   usageQueueMeta,
@@ -15,8 +15,8 @@ import {
   usageQueueWhere,
   usageQueueWho,
   usageWaitingText,
-} from "@dougbot/client/lib/usage-queue";
-import { Button, Chip, Dialog, DialogBody, DialogFooter, InfoHint, Segmented, useNow } from "@dougbot/ui";
+} from "@talos/client/lib/usage-queue";
+import { Button, Chip, Dialog, DialogBody, DialogFooter, InfoHint, Segmented, useNow } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

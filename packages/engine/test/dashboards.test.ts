@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { orgTopic, type RealtimeEvent, userTopic } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { DASHBOARDS_MAX, WIDGET_SCHEDULED_MAX, WIDGETS_PER_DASHBOARD_MAX } from "@dougbot/ui/widgets/spec";
+import { orgTopic, type RealtimeEvent, userTopic } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
+import { DASHBOARDS_MAX, WIDGET_SCHEDULED_MAX, WIDGETS_PER_DASHBOARD_MAX } from "@talos/ui/widgets/spec";
 import {
   assertScheduledRoom,
   createDashboard,

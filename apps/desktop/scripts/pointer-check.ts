@@ -71,7 +71,7 @@ export async function checkPointer<Page extends { url: string; webSocketDebugger
     for (const page of await pages()) {
       if (
         !page.url.startsWith("http") &&
-        (await evaluate(page, "window.__dougbotElectron?.window").catch(() => null)) === label
+        (await evaluate(page, "window.__talosElectron?.window").catch(() => null)) === label
       ) {
         return page;
       }
@@ -84,7 +84,7 @@ export async function checkPointer<Page extends { url: string; webSocketDebugger
     async () =>
       (await evaluate(
         popover,
-        `window.__dougbotElectron.invoke('workspaces_get').then(list => list.some(server => server.signedIn && server.orgs.length))`,
+        `window.__talosElectron.invoke('workspaces_get').then(list => list.some(server => server.signedIn && server.orgs.length))`,
       )) === true,
   );
   if (!readyWorkspace) throw new Error("The desktop session did not discover the workspace");
@@ -98,7 +98,7 @@ export async function checkPointer<Page extends { url: string; webSocketDebugger
   const trigger = pointer ? (process.platform === "win32" ? "Right Alt" : "Option+Shift+Space") : "menu IPC";
   console.log("Pointer trigger:", trigger);
   if (!pointer) {
-    await evaluate(popover, `window.__dougbotElectron.invoke('pointer_open', {mode: 'pointing'})`);
+    await evaluate(popover, `window.__talosElectron.invoke('pointer_open', {mode: 'pointing'})`);
     pointer = await until(() => find("pointer"));
   }
   if (!pointer) throw new Error("No native Pointer window");

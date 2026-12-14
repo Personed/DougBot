@@ -1,6 +1,6 @@
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { Icon, Popover } from "@dougbot/ui";
-import { DougLogoImage } from "@dougbot/ui/boot";
+import { badgeCount } from "@talos/client/lib/unread";
+import { Icon, Popover } from "@talos/ui";
+import { DougLogoImage } from "@talos/ui/boot";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

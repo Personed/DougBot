@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { createFakeZimMedia } from "@dougbot/adapters";
-import { createHttpApi } from "@dougbot/client/api/http-client";
-import { clearHouseLineCache } from "@dougbot/engine";
+import { createFakeZimMedia } from "@talos/adapters";
+import { createHttpApi } from "@talos/client/api/http-client";
+import { clearHouseLineCache } from "@talos/engine";
 import {
   type Browser,
   browser,
@@ -17,7 +17,7 @@ import {
 
 /**
  * The phone app's own requests for "Nova sessão" and for asking the Doug to call, against the server's routes: the
- * phone calls them through `@dougbot/client`'s `api.sessions` and `api.phoneCalls` (the web's client), and this runs
+ * phone calls them through `@talos/client`'s `api.sessions` and `api.phoneCalls` (the web's client), and this runs
  * those exact calls on `createApp`. The routes come with the web's change (docs/adr/doug-0056-conversation-sessions.md,
  * `routes/app/sessions-calls.ts`); on a tree without them there is nothing to check yet, and the phone takes its
  * older-server way (doug-0057 §6).

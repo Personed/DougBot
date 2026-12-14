@@ -9,12 +9,8 @@ import {
   type ImapMailboxStatus,
   type ImapMessageMeta,
   type ImapSession,
-  MAIL_PRESETS,
-  type MailAccountRef,
-  MailAuthError,
-  MailError,
   type SmtpClient,
-} from "../src";
+} from "../src/imap";
 import {
   classifyTestError,
   decodePartText,
@@ -35,6 +31,8 @@ import {
   searchLimit,
   toMailError,
 } from "../src/imap-parse";
+import { type MailAccountRef, MailAuthError, MailError } from "../src/mail";
+import { MAIL_PRESETS } from "../src/mail-presets";
 
 // ---------------------------------------------------------------------------
 // Fixtures

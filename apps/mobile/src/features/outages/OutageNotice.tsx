@@ -1,4 +1,4 @@
-import { outageKey } from "@dougbot/client/lib/outages";
+import { outageKey } from "@talos/client/lib/outages";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

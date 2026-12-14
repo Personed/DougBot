@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ModelRequest, systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { type ModelRequest, systemText } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   type ArmGradeRow,
   CONDUCT_CASES,

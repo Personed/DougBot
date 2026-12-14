@@ -1,11 +1,11 @@
-import type { CanvasPreview, DocumentPreview, LiveKind, LiveOrigin, SheetPreview, SlidesPreview } from "@dougbot/live";
-import * as live from "@dougbot/live";
+import type { CanvasPreview, DocumentPreview, LiveKind, LiveOrigin, SheetPreview, SlidesPreview } from "@talos/live";
+import * as live from "@talos/live";
 import * as Y from "yjs";
 
 /**
  * What the server reads out of a live document (ADR 0196 §7): the small preview cards and the Drive draw, the text
  * search finds it by, the rules of shape it must keep, and the cheap count of what it holds that the sockets check
- * after every change. The document's shape itself is `@dougbot/live`'s; this is the engine's one door to it.
+ * after every change. The document's shape itself is `@talos/live`'s; this is the engine's one door to it.
  */
 
 /** A live file's `content` as `getArtifact` returns it: its kind and preview (and a document's Markdown). */

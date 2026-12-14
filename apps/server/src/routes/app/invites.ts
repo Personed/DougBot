@@ -1,19 +1,23 @@
-import { nameIsPassword } from "@dougbot/client/lib/text";
+import { createRoute, z } from "@hono/zod-openapi";
+import { nameIsPassword } from "@talos/client/lib/text";
+import { inviteLinkToken, randomToken, sha256 } from "@talos/engine/crypto";
+import type { QueuedEmail } from "@talos/engine/email/delivery";
+import { CODE_LENGTH } from "@talos/engine/email-codes";
+import {
+  INVITE_CHOICES_MAX,
+  INVITE_LINK_MAX_USES,
+  INVITE_LINK_TTL_KEYS,
+  neverExpires,
+} from "@talos/engine/invite-choices";
 import {
   approveJoinRequest,
   askToJoin,
-  CODE_LENGTH,
   cancelSuggestion,
   checkJoinCode,
   claimJoinRequest,
   createInviteLink,
   denyJoinRequest,
   editInviteLink,
-  INVITE_CHOICES_MAX,
-  INVITE_LINK_MAX_USES,
-  INVITE_LINK_TTL_KEYS,
-  inviteLink,
-  inviteLinkToken,
   JOIN_NAME_MAX,
   JOIN_NOTE_MAX,
   JOIN_REASON_MAX,
@@ -21,18 +25,13 @@ import {
   listInviteLinks,
   listMySuggestions,
   listWaitingJoinRequests,
-  neverExpires,
-  type QueuedEmail,
-  randomToken,
   renewInviteLink,
-  requestLocale,
   requestNewInvitation,
   sendJoinCode,
-  sha256,
   suggestPerson,
   turnOffInviteLink,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/invite-requests";
+import { inviteLink, requestLocale } from "@talos/engine/organizations";
 import { hashPassword, mintUserSignIn, NAME_IS_PASSWORD, NAME_IS_PASSWORD_MESSAGE, sessionUser } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";

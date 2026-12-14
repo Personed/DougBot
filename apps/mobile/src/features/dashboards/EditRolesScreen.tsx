@@ -1,4 +1,4 @@
-import { roleSeesBoard } from "@dougbot/client";
+import { roleSeesBoard } from "@talos/client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

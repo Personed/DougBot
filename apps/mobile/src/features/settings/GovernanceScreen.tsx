@@ -1,18 +1,13 @@
-import {
-  type GovernanceOverview,
-  useGovernanceOverview,
-  useSetAgentPause,
-  useSetWorkspacePause,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+import { type GovernanceOverview, useGovernanceOverview, useSetAgentPause, useSetWorkspacePause } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   activeGuardrailPoliciesCount,
   canOpenGovernance,
   isWorkspacePaused,
   neverAskAgentsCount,
-} from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/governance";
+import { can } from "@talos/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import {

@@ -614,7 +614,7 @@ export async function stopRun(server: string, orgId: string, runId: string): Pro
   if (res.status < 200 || res.status >= 300) throw `status ${res.status}`;
 }
 
-/** Registers the island's commands, which answer the notch alone. `open` takes the main window to a conversation; `openApp` brings DougBot forward when the idle notch is clicked. */
+/** Registers the island's commands, which answer the notch alone. `open` takes the main window to a conversation; `openApp` brings TALOS forward when the idle notch is clicked. */
 export function registerCommands(
   open: (url: URL) => Promise<void>,
   openApp: () => Promise<void> = async () => {},

@@ -8,9 +8,9 @@ import {
   useClearPhotoMoods,
   useDrawPortrait,
   useSetMoodFile,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, Field, overLimit, PixelSpinner, Segmented, Textarea } from "@dougbot/ui";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, Field, overLimit, PixelSpinner, Segmented, Textarea } from "@talos/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

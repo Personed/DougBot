@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import type { AgentScope, MachineRequest, RunnerAccess } from "@dougbot/adapters/machine-protocol";
+import type { AgentScope, MachineRequest, RunnerAccess } from "@talos/adapters/machine-protocol";
 import type { ServerWebSocket } from "bun";
 import type { DesktopSessions } from "../../runner/desktop-session";
 import { type HandlerContext, handleRequest, type RequestScope } from "../../runner/handlers";

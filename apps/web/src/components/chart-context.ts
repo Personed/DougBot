@@ -1,8 +1,8 @@
-import type { AgentColor } from "@dougbot/ui/boot";
+import type { AgentColor } from "@talos/ui/boot";
 import { createContext } from "react";
 
 /**
- * The color of the agent who wrote the message (its charts take its tones); sky elsewhere. In DougBot (`PIXEL_ART`
+ * The color of the agent who wrote the message (its charts take its tones); sky elsewhere. In TALOS (`PIXEL_ART`
  * off) its bot's own color, a hex (`botColorOf`).
  */
 export const ChartAccent = createContext<AgentColor>("sky");

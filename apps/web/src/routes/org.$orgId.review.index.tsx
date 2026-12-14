@@ -1,4 +1,4 @@
-import { labShape } from "@dougbot/client/boot";
+import { labShape } from "@talos/client/boot";
 import { createFileRoute } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import { useOrg } from "@/components/org-context";
@@ -12,13 +12,18 @@ import { VideoReviewsPage } from "@/pages/VideoReviewPage";
  * (docs/adr/doug-0055-redesign-vidro.md), or with `?view=list` every review by who made it.
  */
 export const Route = createFileRoute("/org/$orgId/review/")({
-  validateSearch: (search: Record<string, unknown>): { view?: "list"; part?: ReviewPart } => ({
+  validateSearch: (search: Record<string, unknown>): { view?: "list"; part?: ReviewPart; request?: string } => ({
+    ...(search.part === "decisions" && typeof search.request === "string" && search.request.length <= 200
+      ? { request: search.request }
+      : {}),
     ...(search.view === "list" ? { view: "list" as const } : {}),
     ...(search.part === "decisions" || search.part === "materials" ? { part: search.part } : {}),
   }),
   component: function VideoReviews() {
     const { org } = useOrg();
-    const { view, part } = Route.useSearch();
-    return <Main>{labShape(org) ? <LabReview part={part} /> : <VideoReviewsPage view={view} />}</Main>;
+    const { view, part, request } = Route.useSearch();
+    return (
+      <Main>{labShape(org) ? <LabReview part={part} request={request} /> : <VideoReviewsPage view={view} />}</Main>
+    );
   },
 });

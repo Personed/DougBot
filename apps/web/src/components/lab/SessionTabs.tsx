@@ -19,10 +19,10 @@ import {
   useReopenSession,
   useSessions,
   useStartSession,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { sessionFresh } from "@talos/client/lib/session-fresh";
 import {
   closeSessionTab,
   FIRST_SESSION_KEY,
@@ -30,9 +30,9 @@ import {
   resolveSessionTabs,
   type SessionTab,
   sessionRootKey,
-} from "@dougbot/client/lib/session-tabs";
-import { usageLine } from "@dougbot/client/lib/usage";
-import { Icon, Menu, MenuItem } from "@dougbot/ui";
+} from "@talos/client/lib/session-tabs";
+import { usageLine } from "@talos/client/lib/usage";
+import { Icon, Menu, MenuItem } from "@talos/ui";
 import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

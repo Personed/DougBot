@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Routine, RoutineRun } from "@dougbot/client";
-import { futureRunsByRoutine } from "@dougbot/client/lib/routine-view";
+import type { Routine, RoutineRun } from "@talos/client";
+import { futureRunsByRoutine } from "@talos/client/lib/routine-view";
 import {
   cleanFilter,
   draftChanges,

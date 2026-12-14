@@ -3,8 +3,8 @@ import {
   earlyAccessState,
   INVITATION_MAIL_HEADER,
   INVITATION_TOKEN_HEADER,
-} from "@dougbot/client/lib/guards";
-import { humanCheckHeaders } from "@dougbot/client/lib/human-check";
+} from "@talos/client/lib/guards";
+import { humanCheckHeaders } from "@talos/client/lib/human-check";
 import { createAuthClient } from "better-auth/client";
 import { announceAccountChange, leaveFor, loadAs } from "@/lib/accounts";
 import type { AuthClient, AuthResult } from "./client";
@@ -130,6 +130,13 @@ export function createBetterAuthClient(origin = window.location.origin, language
           null,
         )
       )?.signedIn === true,
-    ownerClaim: (input) => toResult(client.$fetch("/owner-claim", { method: "POST", body: input })),
+    ownerClaim: ({ token, ...input }) =>
+      toResult(
+        client.$fetch("/owner-claim", {
+          method: "POST",
+          body: input,
+          headers: { "x-talos-owner-token": token },
+        }),
+      ),
   };
 }

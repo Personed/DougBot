@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { type CommandProfile, shellWords } from "@dougbot/adapters/command-policy";
+import { type CommandProfile, shellWords } from "@talos/adapters/command-policy";
 import {
   type AgentScope,
   type BrainCompactionStatus,
@@ -18,7 +18,7 @@ import {
   isBrainIdleTier,
   isContextTokens,
   type ProviderFailureCause,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,

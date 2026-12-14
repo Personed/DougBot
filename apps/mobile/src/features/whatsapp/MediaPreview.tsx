@@ -21,7 +21,7 @@ import { useWhatsAppWords } from "./words";
 
 const WHITE = "#FFFFFF";
 const DIM = "rgba(255,255,255,0.72)";
-const LIME = "#9CFA05";
+const LIME = "#D97706";
 const INK = "#0A0A0A";
 const THUMB = 56;
 

@@ -19,13 +19,14 @@ import {
   useTaskConversation,
   useThreadMessages,
   useWhatsAppChatAgent,
-} from "@dougbot/client";
-import { approvalCardItems } from "@dougbot/client/lib/approval-card";
-import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
+} from "@talos/client";
+import { labShape } from "@talos/client/boot";
+import { approvalCardItems } from "@talos/client/lib/approval-card";
+import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@talos/client/lib/approval-lead";
+import { approvalOriginWords } from "@talos/client/lib/approval-origin";
+import { approvalTitle, publicationFacts } from "@talos/client/lib/approval-words";
+import { appCreatedLine } from "@talos/client/lib/apps";
+import { channelTitle } from "@talos/client/lib/channel-name";
 import {
   approvalAsks,
   type DecisionFilter,
@@ -33,14 +34,14 @@ import {
   inDecisionFilter,
   matchesQuery,
   notificationTexts,
-} from "@dougbot/client/lib/decisions";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { errorText, restrictionLine } from "@dougbot/client/lib/errors";
-import { daysBetween, formatShortDate, formatTime, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar, isFeminineName } from "@dougbot/client/lib/grammar";
-import { plainLine } from "@dougbot/client/lib/markdown";
-import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@dougbot/client/lib/media";
-import { latestText } from "@dougbot/client/lib/message-body";
+} from "@talos/client/lib/decisions";
+import { deviceNoticeOf } from "@talos/client/lib/devices";
+import { errorText, restrictionLine } from "@talos/client/lib/errors";
+import { daysBetween, formatShortDate, formatTime, namesText } from "@talos/client/lib/format";
+import { agentGrammar, isFeminineName } from "@talos/client/lib/grammar";
+import { plainLine } from "@talos/client/lib/markdown";
+import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@talos/client/lib/media";
+import { latestText } from "@talos/client/lib/message-body";
 import {
   allItems,
   askersOf,
@@ -62,12 +63,12 @@ import {
   WIDGET_NOTICES,
   widgetNoticeOf,
   workspaceHeadline,
-} from "@dougbot/client/lib/notifications";
-import { usageLimitLine } from "@dougbot/client/lib/person-usage";
-import { routineNotificationWords } from "@dougbot/client/lib/routine-view";
-import { secretNoticeLine } from "@dougbot/client/lib/secret-requests";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { usageCapNoticeLine } from "@dougbot/client/lib/usage-caps";
+} from "@talos/client/lib/notifications";
+import { usageLimitLine } from "@talos/client/lib/person-usage";
+import { routineNotificationWords } from "@talos/client/lib/routine-view";
+import { secretNoticeLine } from "@talos/client/lib/secret-requests";
+import { shownName } from "@talos/client/lib/shown-name";
+import { usageCapNoticeLine } from "@talos/client/lib/usage-caps";
 import {
   Button,
   Chip,
@@ -89,8 +90,9 @@ import {
   prefersReducedMotion,
   Segmented,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import {
   Fragment,
@@ -108,7 +110,7 @@ import { ApprovalAsk, ApprovalGroupAsk } from "@/components/ApprovalAsk";
 import { useConnectAi } from "@/components/ConnectAi";
 import { DeviceNoticeActions, deviceNoticeLine } from "@/components/devices/DeviceNotice";
 import { ErrorState, LoadingCards } from "@/components/Loading";
-import { COMPACT_QUERY, useMediaQuery } from "@/components/NavDrawer";
+
 import { useNotificationHref, useNotificationOpener } from "@/components/NotificationOpen";
 import { type Dir, Face, Headline, joinerOf, nameOf, SystemFace, sayWords } from "@/components/NotificationParts";
 import { useOrg } from "@/components/org-context";
@@ -126,7 +128,14 @@ import { lookOf } from "@/lib/look";
 import { useToast } from "@/lib/toast";
 import { useLiveStore } from "@/realtime/context";
 import { ApproveButton } from "./approvals-helpers";
-import { approvalPictureId, DecisionLead, DecisionsHead, TeamIdeas, usePictureUrl } from "./Decisions";
+import {
+  approvalPictureId,
+  DECISION_FILTER_LABELS,
+  DecisionLead,
+  DecisionsHead,
+  TeamIdeas,
+  usePictureUrl,
+} from "./Decisions";
 import "./notifications.css";
 
 /** Where an item's actions are a row under it, shown by a tap (notifications.css). */
@@ -1027,6 +1036,7 @@ function WaitCard({
   resolving,
   channelName,
   nested = false,
+  onReview,
 }: {
   n: AppNotification;
   s: RowState;
@@ -1037,6 +1047,7 @@ function WaitCard({
   channelName: (id: string) => string;
   /** Opened under its row on Decisões: the row is the item the keys move to, this only its whole card. */
   nested?: boolean;
+  onReview?: (n: AppNotification) => void;
 }) {
   const { t } = useTranslation();
   const first = n.actors[0];
@@ -1118,6 +1129,20 @@ function WaitCard({
     card = (
       <WaitApproval
         approvalId={approvalId}
+        reviewAction={
+          onReview && (
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReview(n);
+              }}
+            >
+              {t("ux.openInReview")}
+            </Button>
+          )
+        }
         agent={agent}
         members={dir.memberById}
         fallback={l.title ?? l.text ?? label}
@@ -1253,6 +1278,7 @@ function WaitCard({
  */
 function WaitApproval({
   approvalId,
+  reviewAction,
   agent,
   members,
   fallback,
@@ -1260,6 +1286,7 @@ function WaitApproval({
   tail,
 }: {
   approvalId: string;
+  reviewAction?: ReactNode;
   agent: Agent | undefined;
   members: Map<string, Member>;
   /** Who asks, before the kind. */
@@ -1284,14 +1311,15 @@ function WaitApproval({
         who={who}
         mine
         lead={fallback}
+        actions={reviewAction}
         end={tail}
         what={fallback}
       />
     );
   const items = a.messageId ? approvalCardItems(approvals.data, a.messageId, a) : [a];
-  if (items.filter((x) => x.status === "pending").length > 1)
+  if (!reviewAction && items.filter((x) => x.status === "pending").length > 1)
     return <ApprovalGroupAsk items={items} agent={agent} members={members} who={who} tail={tail} />;
-  return <ApprovalAsk approval={a} agent={agent} members={members} who={who} tail={tail} />;
+  return <ApprovalAsk approval={a} reviewAction={reviewAction} agent={agent} members={members} who={who} tail={tail} />;
 }
 
 /**
@@ -1487,7 +1515,7 @@ function DecisionRow({
   const asked = n.kind === "approval" || n.kind === "agent_question";
   // An approval says what it is about where its detail has a last part of its own ("Instagram do Café Aurora ·
   // amanhã 10h" → "amanhã 10h"), as the mock; else when it came.
-  const about = a?.detail.includes(" · ") ? a.detail.split(" · ").pop()?.trim() : undefined;
+  const about = a ? publicationFacts(a, i18n.language).line || a.detail.split(" · ").at(1)?.trim() : undefined;
   const meta = (
     connectAsk ? [name, l.text, when] : [asked ? name : waitSubLine(t, i18n.language, n, dir), where, about || when]
   )
@@ -1496,16 +1524,36 @@ function DecisionRow({
   const icon: IconName =
     kind === "approve" ? "approve" : kind === "connect" ? "plug" : kind === "spend" ? "coin" : (source?.[0] ?? "bell");
   const act = (() => {
+    // While expanded the original card owns the decision, including any required slide to confirm.
+    if (open && n.kind === "approval")
+      return (
+        <Button size="sm" aria-expanded onClick={() => h.onToggle(n)}>
+          {t("decisionsPage.act.fold")}
+        </Button>
+      );
     // The words by what it asks, as the mock: a spend opens to be seen first ("Ver", its Aprovar inside), a piece for
     // the client goes to the portal ("Enviar ao portal"), the rest "Aprovar".
     if (a && a.status === "pending" && a.canDecide && !grouped && asks === "spend")
       return (
         <Button size="sm" aria-expanded={open} onClick={() => h.onToggle(n)}>
-          {open ? t("decisionsPage.act.fold") : t("decisionsPage.act.see")}
+          {open ? t("decisionsPage.act.fold") : t("ux.decisionSeeSpend")}
         </Button>
       );
-    if (a && a.status === "pending" && a.canDecide && !grouped)
-      return <ApproveButton approval={a} label={asks === "portal" ? t("decisionsPage.act.portal") : undefined} />;
+    if (a && a.status === "pending" && a.canDecide && !grouped) {
+      const label =
+        asks === "portal"
+          ? t("ux.decisionSendToClient")
+          : approvalPictureId(a.params)
+            ? t("ux.decisionReviewPost")
+            : undefined;
+      return label ? (
+        <Button size="sm" aria-expanded={open} onClick={() => h.onToggle(n)}>
+          {open ? t("decisionsPage.act.fold") : label}
+        </Button>
+      ) : (
+        <ApproveButton approval={a} />
+      );
+    }
     if (n.kind === "agent_question")
       return (
         <Button size="sm" variant="primary" icon="reply" onClick={() => h.onReply(n)}>
@@ -1645,12 +1693,17 @@ function useArrivals(items: AppNotification[], filter: NotificationFilter, ready
 export function NotificationsPage({
   waitingOnly = false,
   embedded = false,
+  request,
+  inboxFilter,
+  onFilterChange,
 }: {
   waitingOnly?: boolean;
   embedded?: boolean;
+  request?: string;
+  inboxFilter?: NotificationFilter;
+  onFilterChange?: (filter: NotificationFilter) => void;
 }) {
-  // A phone's Decisões puts the team's ideas before the clients' change requests (phone.html?s=dec).
-  const phone = useMediaQuery(COMPACT_QUERY);
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
@@ -1658,7 +1711,9 @@ export function NotificationsPage({
   const toast = useToast();
   const qc = useQueryClient();
   const live = useLiveStore();
-  const [filter, setFilter] = useState<NotificationFilter>(waitingOnly ? "waiting" : "all");
+  const [localFilter, setLocalFilter] = useState<NotificationFilter>("all");
+  const filter = waitingOnly ? "waiting" : onFilterChange ? (inboxFilter ?? "all") : localFilter;
+  const setFilter = onFilterChange ?? setLocalFilter;
   const list = useNotifications(org.id, filter);
   // "Esperando você" is Decisões now, one of the five places (docs/adr/doug-0055-redesign-vidro.md).
   const title = waitingOnly ? t("places.decisions") : t("notifications.title");
@@ -1693,6 +1748,30 @@ export function NotificationsPage({
   // "Concluídas": by when each was marked done, waiting or not.
   const doneView = filter === "done";
   const waiting = doneView ? [] : sortWaiting(items.filter((n) => n.waiting));
+  // Open precisely the notification the person followed, even if it is on a later page.
+  // Never reopen it on a live update after they collapse it or complete the decision.
+  const reached = useRef<string | undefined>(undefined);
+  const target = request && waiting.find((n) => n.id === request && n.kind === "approval")?.id;
+  const { hasNextPage, fetchNextPage, isFetching, isSuccess, isPlaceholderData } = list;
+  useEffect(() => {
+    if (!request || reached.current === request || !isSuccess || isPlaceholderData) return;
+    if (!target) {
+      if (hasNextPage && !isFetching) void fetchNextPage();
+      return;
+    }
+    reached.current = request;
+    setCur(target);
+    setOpen(new Set([target]));
+  }, [request, target, hasNextPage, fetchNextPage, isFetching, isSuccess, isPlaceholderData]);
+  useEffect(() => {
+    if (!target || target !== cur || !open.has(target)) return;
+    const frame = requestAnimationFrame(() => {
+      const row = element(target);
+      row?.focus({ preventScroll: true });
+      row?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target, cur, open]);
   const rest = doneView ? items : items.filter((n) => !n.waiting);
   const days = groupByDay(rest, undefined, doneView ? (n) => n.doneAt ?? n.updatedAt : undefined);
   const unreadTotal = counts?.unread ?? badge.data?.unread ?? 0;
@@ -1804,7 +1883,17 @@ export function NotificationsPage({
   // Its computer is ready and its agents have no AI yet: what comes next is connecting one.
   const connectsAi = (n: AppNotification) => connect !== null && opensConnectAi(n, aiStatus.data);
   /** "Abrir": the same place a click on its browser notification goes (`useNotificationOpener`). */
+  const openReview = (n: AppNotification) => {
+    markRead(n);
+    void navigate({
+      to: "/org/$orgId/review",
+      params: { orgId: org.id },
+      search: { part: "decisions", request: n.id },
+    });
+  };
   const openItem = (n: AppNotification) => {
+    if (!waitingOnly && labShape(org) && n.kind === "approval" && n.waiting && n.source.approvalId)
+      return openReview(n);
     markRead(n);
     openNotification(n, org.id, { ai: aiStatus.data });
   };
@@ -2089,6 +2178,29 @@ export function NotificationsPage({
         ) && matchesQuery(query, notificationTexts(n, [nameOf(t, dir, n.actors[0]), sourceOf(t, n, channelName)?.[1]])),
     );
     const narrowed = kindFilter !== "all" || query.trim() !== "";
+    const empty = list.isSuccess && kindFilter !== "proposals" && shown.length === 0 && (
+      <EmptyState
+        size="panel"
+        agent={narrowed ? undefined : calmLook}
+        mood="deal"
+        actions={
+          narrowed ? (
+            <Button
+              onClick={() => {
+                setKindFilter("all");
+                setQuery("");
+              }}
+            >
+              {t("decisionsPage.showAll")}
+            </Button>
+          ) : undefined
+        }
+      >
+        {narrowed
+          ? t("ux.noDecisionMatch", { filter: t(DECISION_FILTER_LABELS[kindFilter]) })
+          : t("notifications.noneWaiting")}
+      </EmptyState>
+    );
     return (
       <div className={embedded ? "nt dc dc--part" : "page page--list nt dc"}>
         <DecisionsHead
@@ -2105,29 +2217,19 @@ export function NotificationsPage({
         />
         {list.isPending && <LoadingCards count={3} />}
         {list.isError && !list.data && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isSuccess && shown.length === 0 && (
-          <EmptyState
-            size="panel"
-            agent={narrowed ? undefined : calmLook}
-            mood="deal"
-            actions={
-              narrowed ? (
-                <Button
-                  onClick={() => {
-                    setKindFilter("all");
-                    setQuery("");
-                  }}
-                >
-                  {t("decisionsPage.showAll")}
-                </Button>
-              ) : undefined
-            }
-          >
-            {narrowed ? t("decisionsPage.noneHere") : t("notifications.noneWaiting")}
-          </EmptyState>
+        {request && !target && !hasNextPage && list.isSuccess && reached.current !== request && (
+          <p role="status" className="muted">
+            {t("ux.requestNoLongerWaiting")}
+          </p>
         )}
+        {kindFilter !== "all" && empty}
         {shown.length > 0 && (
           <section className="dc-section dc-section--first" aria-label={t("notifications.wait.title")}>
+            <h2 className="vd-label dc-section__label">
+              {t(shown.every((n) => n.kind === "approval") ? "ux.decisionApprovals" : "notifications.wait.title")} ·{" "}
+              {shown.length}
+              {hasNextPage && "+"}
+            </h2>
             <ul className="dc-grid">
               {shown.map((n) => (
                 <DecisionRow
@@ -2157,13 +2259,9 @@ export function NotificationsPage({
             </Button>
           </div>
         )}
-        {/* The clients' change requests, read from the portal, and the team's ideas, from the proposals: no store of
-            their own. Under a chip, only the ideas (a yes or no) stay, with Aprovar. */}
-        {/* A phone has the team's ideas right under the decisions (phone.html?s=dec, on its first screen); the
-            clients' change requests follow. The wide screen keeps the mock's order: the requests, then the ideas. */}
-        {phone && (kindFilter === "all" || kindFilter === "approve") && <TeamIdeas query={query} />}
+        {kindFilter === "all" && <TeamIdeas query={query} empty={empty} />}
         {kindFilter === "all" && <ClientChanges query={query} />}
-        {!phone && (kindFilter === "all" || kindFilter === "approve") && <TeamIdeas query={query} />}
+        {kindFilter === "proposals" && <TeamIdeas query={query} showEmpty />}
       </div>
     );
   }
@@ -2258,6 +2356,7 @@ export function NotificationsPage({
             <div className="nt-wait__cards">
               {waiting.map((n) => (
                 <WaitCard
+                  onReview={labShape(org) ? openReview : undefined}
                   key={n.id}
                   n={n}
                   s={stateOf(n)}

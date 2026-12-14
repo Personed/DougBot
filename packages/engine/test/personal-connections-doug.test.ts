@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { calendarConnection, customScope, frameioConnections, grantScopes } from "../src";
 import { composioToolkitUrl } from "../src/connectors/presets";
 import { addMember, type Fixture, setup } from "./fixtures";

@@ -1,7 +1,7 @@
-import type { ArtifactAuthor, ArtifactDetail, ArtifactRef } from "@dougbot/client";
-import { keys } from "@dougbot/client/boot";
-import { isPreviewImage } from "@dougbot/client/lib/files";
-import { filePath } from "@dougbot/client/lib/message-links";
+import type { ArtifactAuthor, ArtifactDetail, ArtifactRef } from "@talos/client";
+import { keys } from "@talos/client/boot";
+import { isPreviewImage } from "@talos/client/lib/files";
+import { filePath } from "@talos/client/lib/message-links";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useOrg } from "@/components/org-context";

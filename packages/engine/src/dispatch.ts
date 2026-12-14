@@ -13,7 +13,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { audienceSql } from "./audience";
 import { messageRoot, personOfMessage, routinePostRun, runAuthorityById } from "./authority";
 import { effectiveBusyMessageModeInTx } from "./busy-mode";
@@ -580,7 +580,7 @@ export async function reportMentionReplies(
               and ${agentRuns.transcript}->'waitingForBrain'->>'code' = 'busy')))
         or exists (${parkedWakes(orgId, input.triggerId, input.agentId)})) as yes`),
     );
-    if (working?.yes === true || working?.yes === "t") {
+    if (working?.yes === true || (working?.yes as unknown) === 1 || working?.yes === "t") {
       const look = input.look + 1;
       await enqueue(db, {
         orgId,

@@ -8,18 +8,18 @@ import { bodyOf, type DougTeamTexts, safeSkillFilePath, textsOfBundle } from "./
  * The texts the image carries when it was built with them (docs/adr/doug-0063-protected-house-material.md, addendum
  * 2026-12-03; `scripts/doug-team-image.ts`): outside the code tree, the web app and `FILES_DIR`, so no route serves it.
  */
-export const BUNDLED_DOUG_TEAM_TEXTS = "/usr/local/share/dougbot/doug-team-texts.json";
+export const BUNDLED_DOUG_TEAM_TEXTS = "/usr/local/share/talos/doug-team-texts.json";
 
 /**
  * The same texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): an image built with a sealing
  * key carries this instead, opened only in memory with `DOUG_TEAM_TEXTS_KEY` or the wallet relay's unlock.
  */
-export const BUNDLED_DOUG_TEAM_TEXTS_ENC = "/usr/local/share/dougbot/doug-team-texts.enc";
+export const BUNDLED_DOUG_TEAM_TEXTS_ENC = "/usr/local/share/talos/doug-team-texts.enc";
 
 /**
  * The sealed texts a server without Docker carries (docs/adr/doug-0063-protected-house-material.md, addendum
  * 2026-12-06): `scripts/native-package.ts` puts them in its `server/` folder, beside `lib/`, where the bundle reads its
- * migrations and assets. The desktop app's own server and the native packages have no `/usr/local/share/dougbot`.
+ * migrations and assets. The desktop app's own server and the native packages have no `/usr/local/share/talos`.
  */
 export const SHIPPED_DOUG_TEAM_TEXTS_ENC = fileURLToPath(new URL("../doug-team-texts.enc", import.meta.url));
 
@@ -55,7 +55,7 @@ export interface LoadDougTeamTextsOptions {
   token?: string;
   /** The key a sealed bundle opens with (`DOUG_TEAM_TEXTS_KEY`). */
   key?: string;
-  /** Asked for the key when a sealed bundle came and `key` is unset: DougBot's wallet relay's `craft/unlock`. */
+  /** Asked for the key when a sealed bundle came and `key` is unset: TALOS's wallet relay's `craft/unlock`. */
   relayUnlock?: () => Promise<string | null>;
   fetch?: typeof fetch;
 }
@@ -91,7 +91,7 @@ export async function loadDougTeamTexts(
 
 /**
  * A file's or an answer's bytes: a sealed bundle opened with its key, else the bundle as JSON. Also what a server with
- * no texts of its own opens once DougBot's wallet relay sent it the sealed bundle (`craft/bundle`, doug-0136 addendum
+ * no texts of its own opens once TALOS's wallet relay sent it the sealed bundle (`craft/bundle`, doug-0136 addendum
  * 2026-12-06).
  */
 export async function dougTeamTextsOfBytes(

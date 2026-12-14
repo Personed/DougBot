@@ -4,9 +4,9 @@ Status: accepted (2026-12-03)
 
 ## Context
 
-Teams adopting DougBot often want ready-to-use specialist agents and repeatable skills without drafting standing instructions, initial knowledge, and skill files from scratch. They also build valuable bots and skills inside a workspace and want to share them inside their organization or across workspaces on the same instance.
+Teams adopting TALOS often want ready-to-use specialist agents and repeatable skills without drafting standing instructions, initial knowledge, and skill files from scratch. They also build valuable bots and skills inside a workspace and want to share them inside their organization or across workspaces on the same instance.
 
-At the same time, DougBot enforces strict workspace isolation, role-based editing boundaries, credential guardrails, and protected house material rules (`docs/adr/doug-0063-protected-house-material.md`). The marketplace must fit these guarantees without adding numbered Drizzle migrations or exposing protected material.
+At the same time, TALOS enforces strict workspace isolation, role-based editing boundaries, credential guardrails, and protected house material rules (`docs/adr/doug-0063-protected-house-material.md`). The marketplace must fit these guarantees without adding numbered Drizzle migrations or exposing protected material.
 
 ## Decision
 
@@ -50,7 +50,7 @@ Both tables carry `org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE C
 
 - **Protected house material (`docs/adr/doug-0063-protected-house-material.md`)**:
   - Built-in catalog bots and skills are 100% original and never copy protected house templates or client details.
-  - Publishing refuses any agent with `houseTemplate !== null` or `isRightHand(agent)`, refuses any skill with `houseSkill !== null`, refuses publishing another person's personal skill (`marketplace.personal_skill`), and refuses the reserved curated author name `"DougBot"` (`marketplace.reserved_author`).
+  - Publishing refuses any agent with `houseTemplate !== null` or `isRightHand(agent)`, refuses any skill with `houseSkill !== null`, refuses publishing another person's personal skill (`marketplace.personal_skill`), and refuses the reserved curated author name `"TALOS"` (`marketplace.reserved_author`).
 - **Private memory and secret filtering**:
   - Publishing refuses bots whose standing instructions match `looksLikeSecret`, skills whose joined metadata or body match `looksLikeSecret`, and listing metadata (`name`, `role`, `summary`, `description`, `tags`, `authorName`) matching `looksLikeSecret`.
   - When previewing or publishing a bot, only active, non-superseded, `scopeType = "agent"`, non-playbook, empty-`channelIds`, `trust = "high"`, non-disputed knowledge items and team non-house skills free of `looksLikeSecret` (checked across joined title/content and skill fields) are included. Person-scoped, channel-bound, playbook, low-trust, disputed, secret-like, personal, and house items never leave the workspace.

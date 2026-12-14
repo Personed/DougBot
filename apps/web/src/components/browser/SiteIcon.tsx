@@ -1,4 +1,4 @@
-import { siteName } from "@dougbot/client/lib/sites";
+import { siteName } from "@talos/client/lib/sites";
 import { useEffect, useState } from "react";
 
 export { siteName };

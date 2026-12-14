@@ -190,6 +190,7 @@
         tag === "svg" ||
         tag === "img" ||
         tag === "canvas" ||
+        tag === "boop-face" ||
         !node.childNodes.length ||
         (hasSurface(style(node)) && !node.matches("[class*='remove']"))
       ) {
@@ -248,6 +249,7 @@
   const glyphOf = (el) => {
     if (el.tagName.toLowerCase() === "svg") return el;
     if (el.matches("button,a,[role=button]") || visibleText(el) || hasSurface(style(el))) return null;
+    if (el.querySelector("boop-face")) return null;
     const svgs = [...el.querySelectorAll("svg")].filter(seen);
     if (svgs.length !== 1) return null;
     for (let p = svgs[0].parentElement; p && p !== el; p = p.parentElement) if (hasSurface(style(p))) return null;
@@ -840,18 +842,35 @@
       for (const el of document.body.querySelectorAll("*")) {
         if (!ownText(el) || !seen(el) || el.closest("svg,pre,code,table") || style(el).hyphens === "auto") continue;
         let rawWords = 0;
-        let count = 0;
-        const wideBox = el.getBoundingClientRect().width >= 180;
         const tops = new Set();
+        const nodes = [];
         for (const n of el.childNodes) {
           if (n.nodeType !== 3) continue;
-          const tokens = n.textContent.trim().split(/\s+/).filter(Boolean);
+          const tokens = [...n.textContent.matchAll(/\S+/g)];
           rawWords += tokens.length;
-          for (const tok of tokens)
-            count += wideBox && tok.length >= 24 && /[/:._-]/.test(tok) ? Math.ceil(tok.length / 22) : 1;
+          nodes.push([n, tokens]);
           for (const r of textRange(n).getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
         }
-        if (rawWords >= 2 && tops.size >= 3 && tops.size > count)
+        // No box with no more lines than words has a broken word: only then measure the long tokens' own lines.
+        if (rawWords < 2 || tops.size < 3 || tops.size <= rawWords) continue;
+        let count = 0;
+        for (const [n, tokens] of nodes) {
+          for (const tok of tokens) {
+            if (tok[0].length < 24) {
+              count += 1;
+              continue;
+            }
+            // A very long token (an address, a paste with no spaces) has to take several lines however wide the box
+            // is: count the lines it really takes, so only the words around it can read as broken.
+            const range = document.createRange();
+            range.setStart(n, tok.index);
+            range.setEnd(n, tok.index + tok[0].length);
+            const tokenTops = new Set();
+            for (const r of range.getClientRects()) if (r.width > 0) tokenTops.add(Math.round(r.top));
+            count += Math.max(1, tokenTops.size);
+          }
+        }
+        if (tops.size > count)
           out.push({ rule: "midword", node: el, el: sig(el), box: placeOf(el), lines: tops.size, text: words(el) });
       }
     },
@@ -2843,8 +2862,11 @@
         while (frame !== main && !hasSurface(style(frame)) && style(frame).overflowX === "visible")
           frame = frame.parentElement;
         const edges = (el) => {
-          const left = el.getBoundingClientRect().left + el.clientLeft;
-          return { left, right: left + el.clientWidth };
+          const r = el.getBoundingClientRect();
+          // A menu overlay scales the app under it: client widths are layout sizes, the rect's scaled ones.
+          const scale = el.offsetWidth ? r.width / el.offsetWidth : 1;
+          const left = r.left + el.clientLeft * scale;
+          return { left, right: left + el.clientWidth * scale };
         };
         const area = edges(main);
         const box = edges(frame);
@@ -2951,7 +2973,11 @@
 
   window.geometry = {
     /** Puts a captured screen in the page and waits for the type its words use. */
-    async load(html) {
+    async load(html, htmlAttrs = {}) {
+      const wanted = { lang: "pt-BR", "data-theme": "light", "data-pointer": "", ...htmlAttrs };
+      for (const attr of [...document.documentElement.attributes])
+        if (!(attr.name in wanted)) document.documentElement.removeAttribute(attr.name);
+      for (const [name, value] of Object.entries(wanted)) document.documentElement.setAttribute(name, value);
       document.body.innerHTML = html;
       // The tests' DOM measures nothing, so a captured popover says it has no room (-24px) and its cap folds it to
       // nothing: it gets the window's, as Radix gives a card on a side with the room.

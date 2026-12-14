@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type ComputerSetup, NetworkError } from "@dougbot/client";
+import { type ComputerSetup, NetworkError } from "@talos/client";
 import { cleanup } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, fakeBrowserOf, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -124,7 +124,7 @@ describe("Configurações → Computadores on self-host", () => {
     expect(body()).not.toMatch(/na nuvem|computador na nuvem|in the cloud/i);
     // What it all means is one help page, linked once at the end.
     const how = screen().getByRole("link", { name: "Como os dispositivos funcionam" });
-    expect(new URL(how.getAttribute("href") ?? "").href).toBe("https://dougbot.app/docs/computers");
+    expect(new URL(how.getAttribute("href") ?? "").href).toBe("https://talos.app/docs/computers");
     expect(how.className).toBe("ac-link ac-link--muted");
     expect([...document.querySelectorAll(".settings__body a")].at(-1)).toBe(how);
   });
@@ -135,7 +135,7 @@ describe("Configurações → Computadores on self-host", () => {
     // The install page's steps, on the public docs: the repository's own guide isn't public.
     expect(missing.textContent).toContain("Este servidor também pode ser o computador dos agentes: veja como.");
     const link = [...missing.querySelectorAll("a")].find((a) => a.textContent === "veja como");
-    expect(link?.getAttribute("href")).toBe("https://dougbot.app/docs/install-on-a-server#computers");
+    expect(link?.getAttribute("href")).toBe("https://talos.app/docs/install-on-a-server#computers");
     expect(link?.getAttribute("target")).toBe("_blank");
     cleanup();
     // Open sign-up: the server refuses a computer of its own, so nothing to suggest.

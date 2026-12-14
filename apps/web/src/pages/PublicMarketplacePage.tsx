@@ -1,6 +1,6 @@
-import type { PublicMarketplaceCard } from "@dougbot/client";
-import { useImportPublicMarketplace, useMe, usePublicMarketplace, usePublicMarketplaceItem } from "@dougbot/client";
-import { Button, FilterToggle, matchesWords, PixelSpinner, SearchField, Segmented, Toolbar } from "@dougbot/ui";
+import type { PublicMarketplaceCard } from "@talos/client";
+import { useImportPublicMarketplace, useMe, usePublicMarketplace, usePublicMarketplaceItem } from "@talos/client";
+import { Button, FilterToggle, matchesWords, PixelSpinner, SearchField, Segmented, Toolbar } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

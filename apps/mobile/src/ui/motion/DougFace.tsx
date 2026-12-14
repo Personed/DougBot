@@ -1,5 +1,5 @@
-import { type DougArt, type DougFaceName, eyeShape, eyeStroke, faceSwap } from "@dougbot/ui/motion/doug-face";
 import { Canvas, Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
+import { type DougArt, type DougFaceName, eyeShape, eyeStroke, faceSwap } from "@talos/ui/motion/doug-face";
 import { memo, useEffect, useId, useMemo } from "react";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated, {
@@ -271,7 +271,7 @@ export function DougEyes({ eyes, ink }: { eyes: ReturnType<typeof useDougEyes>; 
 
 /**
  * The Doug's face that moves (docs/adr/doug-0060-animations.md): the identity's own drawing, still, with his eyes drawn
- * over it by Skia from `@dougbot/ui/motion/doug-face`, every change on the UI thread (Reanimated drives Skia's values
+ * over it by Skia from `@talos/ui/motion/doug-face`, every change on the UI thread (Reanimated drives Skia's values
  * directly: no render, no JS loop). Idle he blinks now and then; the faces are idle, looking left or right, happy,
  * thinking, sleeping, surprised and a wink. One component for the launch, empty states and his avatar (pull to refresh
  * draws his head and these eyes in its own masked canvas, `PullDoug`). Hidden from screen readers (the place around it

@@ -1,5 +1,5 @@
-import { BLANK_LOOK } from "@dougbot/client/lib/new-agent";
-import { type AgentAppearance, type AgentFullLook, normalizeAppearance, type RunWho } from "@dougbot/ui/boot";
+import { BLANK_LOOK } from "@talos/client/lib/new-agent";
+import { type AgentAppearance, type AgentFullLook, normalizeAppearance, type RunWho } from "@talos/ui/boot";
 
 /** An agent's look for `<Avatar appearance>` (unknown values fall back to the default). */
 export const lookOf = (agent: { appearance?: unknown } | undefined | null): AgentAppearance | undefined =>
@@ -22,4 +22,5 @@ export const fullLook = (a: AgentAppearance | undefined): AgentFullLook => ({
   ...(a?.shape ? { shape: a.shape } : {}),
   ...(a?.figure ? { figure: a.figure } : {}),
   ...(a?.material ? { material: a.material } : {}),
+  ...(a?.boop ? { boop: a.boop } : {}),
 });

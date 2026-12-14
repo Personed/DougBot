@@ -1,5 +1,5 @@
-import { liveTopic, type PubSub } from "@dougbot/adapters";
-import { and, type Executor, eq, isNull, schema } from "@dougbot/db";
+import { liveTopic, type PubSub } from "@talos/adapters";
+import { and, type Executor, eq, isNull, schema } from "@talos/db";
 import * as Y from "yjs";
 import { type ArtifactAuthor, type ArtifactDeps, isLiveArtifactKind, touchLiveArtifact } from "../artifacts";
 import { enqueue, type JobHandlers, type OutboxJob } from "../outbox";

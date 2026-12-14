@@ -1,4 +1,4 @@
-import type { BrainKind, BrainOption } from "@dougbot/client";
+import type { BrainKind, BrainOption } from "@talos/client";
 import {
   BROWSER_TOOL_SCOPE,
   keys,
@@ -7,7 +7,7 @@ import {
   useAgentScopes,
   useComputer,
   useMachines,
-} from "@dougbot/client";
+} from "@talos/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { NO_COMPUTER } from "@/components/AgentComputer";
 import { useOrg } from "@/components/org-context";
@@ -33,6 +33,8 @@ export function useWork() {
   const scopes = useAgentScopes(org.id, agent.id);
   const machines = useMachines(org.id, owner);
   const granted = (scopes.data ?? []).some((s) => s.connectionId === null && s.scope === BROWSER_TOOL_SCOPE);
+  const sandboxGranted = (scopes.data ?? []).some((s) => s.connectionId === null && s.scope === "sandbox:run");
+  const remoteSandbox = computer.data?.remoteSandbox === true;
   const target = computer.data?.target;
   const machineId = target?.kind === "machine" ? target.machineId : NO_COMPUTER;
   const browserWord: BrowserWord = !granted
@@ -42,7 +44,19 @@ export function useWork() {
       : (browser.data.allowedDomains ?? []).length > 0
         ? "only"
         : "any";
-  return { brain, computer, browser, scopes, machines, granted, machineId, target, browserWord };
+  return {
+    brain,
+    computer,
+    browser,
+    scopes,
+    machines,
+    granted,
+    sandboxGranted,
+    remoteSandbox,
+    machineId,
+    target,
+    browserWord,
+  };
 }
 
 /** After a save: what depends on the computer, the brain and the browser refetches. */

@@ -6,7 +6,7 @@ import type { AppNotification, Approval, PortalPipelineEntry } from "../api/type
  * asks to do, `connect` an app, account, key or computer to connect, `spend` money or a limit. `other` (a question,
  * a notice) shows only under Tudo.
  */
-export const DECISION_FILTERS = ["all", "approve", "connect", "spend"] as const;
+export const DECISION_FILTERS = ["all", "approve", "connect", "proposals", "spend"] as const;
 export type DecisionFilter = (typeof DECISION_FILTERS)[number];
 export type DecisionKind = Exclude<DecisionFilter, "all"> | "other";
 
@@ -17,7 +17,6 @@ const APPROVE = new Set<string>([
   "company_request",
   "skill_update",
   "dashboard_proposal",
-  "proposal_waiting",
   "device.join_request",
   "device.access_request",
   "device.tool_request",
@@ -62,6 +61,7 @@ export function decisionKindOf(
   n: Pick<AppNotification, "kind" | "latest">,
   approval?: Pick<Approval, "tool" | "scope">,
 ): DecisionKind {
+  if (n.kind === "proposal_waiting") return "proposals";
   if (approval && n.kind === "approval" && approvalAsks(approval) === "spend") return "spend";
   const reason = n.latest.reason ?? "";
   if (n.kind === "team_watch")

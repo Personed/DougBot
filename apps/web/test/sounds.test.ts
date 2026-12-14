@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { DEFAULT_SOUND_STYLE } from "@dougbot/ui/sfx";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { DEFAULT_SOUND_STYLE } from "@talos/ui/sfx";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 

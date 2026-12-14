@@ -7,7 +7,7 @@ import { recordEvent } from "./diagnostics";
  * Never steals focus from the user's active window.
  */
 
-const STORAGE_KEY = "dougbotAgentWindowId";
+const STORAGE_KEY = "talosAgentWindowId";
 const serialize = serialQueue();
 let windowId: number | undefined;
 let restored: Promise<void> | undefined;

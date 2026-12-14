@@ -1,13 +1,13 @@
 /**
- * DougBot's runner homes out of the folder it shared with the agentes.chat app. Both apps ran every home in
+ * TALOS's runner homes out of the upstream DougBot folder. Both apps ran every home in
  * `~/.agentes-runner/orgs`, so with both on one computer the one that opened first ran the other's workspaces too, with
- * its own runner and under its own name in the system (issue #527). DougBot's homes now live in `~/.dougbot-runner/orgs`
- * (`paths.ts`), and the ones it had in the shared folder move there.
+ * its own runner and under its own name in the system (issue #527). TALOS's homes now live in `~/.agentes-runner/orgs`
+ * (`paths.ts`), and the ones it had in the upstream folder move there.
  *
  * Which ones is decided once, on the first start that finds no plan (`runner-homes-moved.json` in the app's data folder),
- * so a home the agentes.chat app pairs later for a server both apps open is never taken. A home is DougBot's by the
- * server its `config.json` names: one DougBot opens (its `servers.json`, the server here's loopback address), DougBot
- * Cloud, never agentes.chat's own cloud nor a server only the agentes.chat app opens; any other is DougBot's only when
+ * so a home the agentes.chat app pairs later for a server both apps open is never taken. A home is TALOS's by the
+ * server its `config.json` names: one TALOS opens (its `servers.json`, the server here's loopback address), TALOS
+ * Cloud, never agentes.chat's own cloud nor a server only the agentes.chat app opens; any other is TALOS's only when
  * the agentes.chat app was never on this computer (its config folder isn't there), as it was the only app reading the
  * folder then. A home whose runner another process runs now waits: it moves on a later try, once that runner stopped.
  */
@@ -40,8 +40,8 @@ export function listedServers(configDir: string): string[] {
 }
 
 export interface Owners {
-  /** The servers DougBot opens, and the server here's loopback address while it runs. */
-  dougbot: readonly string[];
+  /** The servers TALOS opens, and the server here's loopback address while it runs. */
+  talos: readonly string[];
   /** The servers the agentes.chat app opens. */
   agentes: readonly string[];
   /** The agentes.chat app is, or was, on this computer. */
@@ -50,11 +50,11 @@ export interface Owners {
 
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
-/** Whether a home pointing at `server` (its config's) is DougBot's. */
-export function dougbotServer(server: unknown, owners: Owners): boolean {
+/** Whether a home pointing at `server` (its config's) is TALOS's. */
+export function talosServer(server: unknown, owners: Owners): boolean {
   const origin = typeof server === "string" ? originOf(server) : null;
   if (origin) {
-    if (owners.dougbot.includes(origin)) return true;
+    if (owners.talos.includes(origin)) return true;
     const host = new URL(origin).hostname;
     if (under(host, new URL(CLOUD_SERVER).hostname)) return true;
     if (under(host, "agentes.chat") || owners.agentes.includes(origin)) return false;
@@ -62,8 +62,8 @@ export function dougbotServer(server: unknown, owners: Owners): boolean {
   return !owners.agentesHere;
 }
 
-/** The ids of DougBot's homes in `shared`: signed in (a `config.json`) and of a DougBot server. */
-export function dougbotHomes(shared: string, owners: Owners): string[] {
+/** The ids of TALOS's homes in `shared`: signed in (a `config.json`) and of a TALOS server. */
+export function talosHomes(shared: string, owners: Owners): string[] {
   let entries: import("node:fs").Dirent[];
   try {
     entries = readdirSync(shared, { withFileTypes: true });
@@ -74,7 +74,7 @@ export function dougbotHomes(shared: string, owners: Owners): string[] {
     .filter((e) => e.isDirectory() && validHomeId(e.name))
     .filter((e) => {
       const config = readJson(join(shared, e.name, "config.json"));
-      return isRecord(config) && dougbotServer(config.server, owners);
+      return isRecord(config) && talosServer(config.server, owners);
     })
     .map((e) => e.name)
     .sort();
@@ -160,7 +160,7 @@ function writePlan(file: string, pending: readonly string[]): void {
   }
 }
 
-/** Host-managed homes in `shared` belonging to DougBot's own local server (`ownServer`), even after initial planning. */
+/** Host-managed homes in `shared` belonging to TALOS's own local server (`ownServer`), even after initial planning. */
 function ownHostHomes(shared: string, ownServer: string | null): string[] {
   const ownOrigin = ownServer ? originOf(ownServer) : null;
   if (!ownOrigin) return [];
@@ -186,19 +186,19 @@ function ownHostHomes(shared: string, ownServer: string | null): string[] {
 }
 
 /**
- * Moves DougBot's homes out of the shared folder (deciding which on the first call ever, `ownServer` the server here's
+ * Moves TALOS's homes out of the shared folder (deciding which on the first call ever, `ownServer` the server here's
  * loopback address when it runs): how many moved now, and how many still wait for their runner to stop.
  */
-export function moveDougBotHomes(ownServer: string | null): { moved: number; waiting: number } {
+export function moveTalosHomes(ownServer: string | null): { moved: number; waiting: number } {
   const file = join(appDataDir(), PLAN_FILE);
   let pending = readPlan(file);
   if (pending === null) {
     const owners: Owners = {
-      dougbot: [...listedServers(appConfigDir()), ...(ownServer ? [ownServer] : [])],
+      talos: [...listedServers(appConfigDir()), ...(ownServer ? [ownServer] : [])],
       agentes: listedServers(agentesAppConfigDir()),
       agentesHere: existsSync(agentesAppConfigDir()),
     };
-    pending = dougbotHomes(sharedOrgsRoot(), owners);
+    pending = talosHomes(sharedOrgsRoot(), owners);
     writePlan(file, pending);
   } else if (ownServer) {
     // If `startAll()` planned before the local server finished booting (`ownServer === null`), still pick up this

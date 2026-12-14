@@ -4,7 +4,7 @@ import { SvgXml } from "react-native-svg";
 import { iconSvg } from "@/brand/doug-icons.js";
 
 /**
- * DougBot's official logo, also Doug's own face everywhere (rule 6 of the redesign): the lime piece with the Doug
+ * TALOS's official logo, also Doug's own face everywhere (rule 6 of the redesign): the lime piece with the Doug
  * peeking from the corner, drawn once by the identity's code.
  */
 export const DOUG_LOGO_XML = iconSvg({ ground: "day", color: "green", face: "normal", pose: "peek" });

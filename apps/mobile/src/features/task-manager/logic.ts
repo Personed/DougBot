@@ -1,4 +1,4 @@
-import type { EndedTask, ManagedTask } from "@dougbot/client";
+import type { EndedTask, ManagedTask } from "@talos/client";
 import {
   type AgentTasks,
   delegationText,
@@ -9,13 +9,13 @@ import {
   taskWhere,
   waitsFor,
   waitsOnPerson,
-} from "@dougbot/client/lib/task-manager";
+} from "@talos/client/lib/task-manager";
 import type { TFunction } from "i18next";
 import { type AppHref, chatHref } from "../links/logic";
 
 /**
  * What the phone's task manager says (ADR 0128): its list, a task's screen, an agent's tasks screen and the count in
- * its DM's header, from the shared model (`@dougbot/client/lib/task-manager`).
+ * its DM's header, from the shared model (`@talos/client/lib/task-manager`).
  */
 
 /** A conversation: a channel's (or a DM's) main timeline, or one of its threads. */

@@ -1,8 +1,8 @@
-import { instanceQuery } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { appPairsWith, serverHost } from "@dougbot/client/lib/server";
-import { Button, Card, ComputerPortrait, Icon, type PortraitKind, ProviderLogo } from "@dougbot/ui";
+import { instanceQuery } from "@talos/client";
+import { formatBytes } from "@talos/client/lib/files";
+import { PHONE_STORES } from "@talos/client/lib/phone-stores";
+import { appPairsWith, serverHost } from "@talos/client/lib/server";
+import { Button, Card, ComputerPortrait, Icon, type PortraitKind, ProviderLogo } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -31,7 +31,7 @@ export function useIphoneBeta() {
 }
 
 /**
- * Configurações › Apps do DougBot: the desktop app for the computer this page is open on (its build, version and
+ * Configurações › Apps do TALOS: the desktop app for the computer this page is open on (its build, version and
  * size, the other systems in a menu, the public `/download` page for the install steps), the iPhone app through
  * TestFlight while the server offers it (doug-0055), the Android APK while the server offers one, and the phone apps
  * once the stores list them. Inside the desktop app, the computer part says so instead of offering it again.
@@ -227,7 +227,7 @@ function AndroidApkCard({ href }: { href: string }) {
 }
 
 /** Per person on this browser: the Home's card about the apps, once closed or followed, never comes back. */
-const nudgeKey = (userId: string) => `dougbot.appsNudge.${userId}`;
+const nudgeKey = (userId: string) => `talos.appsNudge.${userId}`;
 
 function nudgeSeen(userId: string): boolean {
   try {
@@ -238,8 +238,8 @@ function nudgeSeen(userId: string): boolean {
 }
 
 /**
- * Início's one line about the apps (docs/adr/doug-0055-plug-and-play-install.md): DougBot on the Mac, Windows and the
- * iPhone, to Configurações › Apps do DougBot. Closed or followed, it is gone on this browser for good.
+ * Início's one line about the apps (docs/adr/doug-0055-plug-and-play-install.md): TALOS on the Mac, Windows and the
+ * iPhone, to Configurações › Apps do TALOS. Closed or followed, it is gone on this browser for good.
  */
 export function AppsNudge({ orgId, userId }: { orgId: string; userId: string }) {
   const { t } = useTranslation();

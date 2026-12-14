@@ -1,4 +1,4 @@
-import { composes, typingInField } from "@dougbot/ui/boot";
+import { composes, typingInField } from "@talos/ui/boot";
 
 /**
  * What a person types while arriving in a new workspace, before the message box can take it: under the "workspace

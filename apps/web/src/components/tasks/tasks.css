@@ -264,6 +264,21 @@
     white-space: normal;
   }
 }
+/* The same confirmation in a docked agent panel follows the panel's width, not the window's: its 640px ceiling is
+   too narrow for the question, the reason and two buttons on one line. */
+@container thread-dock (max-width: 560px) {
+  .tm-cfm {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .tm-cfm__text {
+    max-width: none;
+  }
+  .tm-cfm__text > :last-child {
+    white-space: normal;
+  }
+}
 
 /* "Dizer por quê": the reason's field and Mandar, side by side (the chat's stopped line, the task's panel). */
 .tm-saywhy {

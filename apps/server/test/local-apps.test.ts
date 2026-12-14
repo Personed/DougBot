@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createApiKeyConnection, createArtifact, STARTER_APPS } from "@dougbot/engine";
+import { createApiKeyConnection, createArtifact, STARTER_APPS } from "@talos/engine";
 import { fakeGithubMcp } from "../../../packages/engine/test/fake-mcp";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -36,7 +36,7 @@ test("disabled by default: auth-config reports localApps=false and local-apps ro
   }
 
   const rpcRes = await owner(`${base}/${appId}/rpc`, {
-    json: { method: "dougbot/state/keys", params: {} },
+    json: { method: "talos/state/keys", params: {} },
   });
   expect(rpcRes.status).toBe(404);
   expect(await rpcRes.json()).toEqual({
@@ -126,7 +126,7 @@ test("HTTP CRUD, auth/CSRF, Cache-Control on /document, starter restore, and RPC
   expect(
     await (
       await owner(`${base}/${saved.app.id}/rpc`, {
-        json: { method: "dougbot/state/set", params: { key: "view", value: "compact" } },
+        json: { method: "talos/state/set", params: { key: "view", value: "compact" } },
       })
     ).json(),
   ).toEqual({ ok: true, result: { key: "view", saved: true } });
@@ -134,14 +134,14 @@ test("HTTP CRUD, auth/CSRF, Cache-Control on /document, starter restore, and RPC
   expect(
     await (
       await owner(`${base}/${saved.app.id}/rpc`, {
-        json: { method: "dougbot/state/get", params: { key: "view" } },
+        json: { method: "talos/state/get", params: { key: "view" } },
       })
     ).json(),
   ).toEqual({ ok: true, result: { value: "compact" } });
 
   // Starter sample RPC is forbidden over HTTP, while deleting and restoring a starter works.
   const starterRpc = await owner(`${base}/la_starter_ledger__/rpc`, {
-    json: { method: "dougbot/state/keys", params: {} },
+    json: { method: "talos/state/keys", params: {} },
   });
   expect(starterRpc.status).toBe(403);
 
@@ -164,7 +164,7 @@ test("HTTP CRUD, auth/CSRF, Cache-Control on /document, starter restore, and RPC
 
   const callRes = await member(`${base}/${saved.app.id}/rpc`, {
     json: {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: { connector: "github", tool: "pull_request_read", args: { owner: "acme", repo: "app", pullNumber: 9 } },
     },
   });
@@ -174,7 +174,7 @@ test("HTTP CRUD, auth/CSRF, Cache-Control on /document, starter restore, and RPC
   // Undeclared tool returns 403.
   const deniedRes = await member(`${base}/${saved.app.id}/rpc`, {
     json: {
-      method: "dougbot/connectors/call",
+      method: "talos/connectors/call",
       params: { connector: "github", tool: "merge_pull_request", args: { owner: "acme", repo: "app", pullNumber: 9 } },
     },
   });

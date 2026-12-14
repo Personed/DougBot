@@ -1,4 +1,4 @@
-import type { ArtifactDetail } from "@dougbot/client";
+import type { ArtifactDetail } from "@talos/client";
 import { Image } from "expo-image";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

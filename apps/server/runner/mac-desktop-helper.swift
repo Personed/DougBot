@@ -261,7 +261,7 @@ func handleCapture(_ req: [String: Any]) -> HelperReply {
     guard CGPreflightScreenCaptureAccess() else {
         return HelperReply(ok: false, data: nil, error: "Screen Recording permission is required.", code: "not_allowed")
     }
-    let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("dougbot-cap-\(UUID().uuidString).jpg")
+    let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("talos-cap-\(UUID().uuidString).jpg")
     defer { try? FileManager.default.removeItem(at: tmp) }
     var args = ["-x", "-t", "jpg"]
     if let region = req["region"] as? [String: Any],

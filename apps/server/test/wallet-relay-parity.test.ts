@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeGifs, createKeyedGifs, createMemoryBlobStore, createRelayedGifs } from "@dougbot/adapters";
-import { eq, isNull, schema } from "@dougbot/db";
+import { createFakeGifs, createKeyedGifs, createMemoryBlobStore, createRelayedGifs } from "@talos/adapters";
+import { eq, isNull, schema } from "@talos/db";
 import {
   bunDialSocket,
   clearHouseLineCache,
@@ -19,9 +19,9 @@ import {
   startPhoneCallerIdVerification,
   takeOverPhoneCall,
   walletRelayModelAccess,
-} from "@dougbot/engine";
-import { costNanoUsd } from "@dougbot/providers/catalog";
-import { GEMINI_LIVE_MODEL } from "@dougbot/providers/live-voice";
+} from "@talos/engine";
+import { costNanoUsd } from "@talos/providers/catalog";
+import { GEMINI_LIVE_MODEL } from "@talos/providers/live-voice";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import { walletRelayAiSettled } from "../src/routes/wallet-relay/ai";
 import { WALLET_RELAY_GIFS_SEARCH_LIMIT } from "../src/routes/wallet-relay/gifs";
@@ -111,7 +111,7 @@ describe("GIFs through the relay", () => {
     let refused = 0;
     for (let i = 0; i < WALLET_RELAY_GIFS_SEARCH_LIMIT.limit + 2; i++) {
       const res = await relay.app.request("/gifs/trending?limit=1", {
-        headers: { authorization: `Bearer ${key}`, "x-dougbot-org": ORG },
+        headers: { authorization: `Bearer ${key}`, "x-talos-org": ORG },
       });
       await res.body?.cancel();
       if (res.status === 429) refused++;
@@ -490,7 +490,7 @@ describe("the house phone line through the relay", () => {
     });
     const { id, secret } = (await other.json()) as { id: string; secret: string };
     const read = await p.relay.app.request(`/phone/calls/${relayCall?.id}/events`, {
-      headers: { authorization: `Bearer ${id}.${secret}`, "x-dougbot-org": fx.org.id },
+      headers: { authorization: `Bearer ${id}.${secret}`, "x-talos-org": fx.org.id },
     });
     expect(read.status).toBe(404);
   }, 30_000);

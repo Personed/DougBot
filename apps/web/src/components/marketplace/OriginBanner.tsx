@@ -4,8 +4,8 @@ import {
   useSetMarketplaceSkillAutoUpdate,
   useSyncMarketplaceAgent,
   useSyncMarketplaceSkill,
-} from "@dougbot/client";
-import { Alert, Button, Chip, type ChipTone, Switch } from "@dougbot/ui";
+} from "@talos/client";
+import { Alert, Button, Chip, type ChipTone, Switch } from "@talos/ui";
 import { useId } from "react";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

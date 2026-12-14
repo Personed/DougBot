@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { EMBEDDING_DIMENSIONS, type EmbeddingProvider } from "@dougbot/providers";
-import { createFakeEmbeddings } from "@dougbot/providers/testing";
+import { EMBEDDING_DIMENSIONS, type EmbeddingProvider } from "@talos/providers";
+import { createFakeEmbeddings } from "@talos/providers/testing";
 import { indexSource, insertContextItem, retrieveForRun } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

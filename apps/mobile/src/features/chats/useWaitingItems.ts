@@ -1,5 +1,5 @@
-import { useMissionList, useNotifications } from "@dougbot/client";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
+import { useMissionList, useNotifications } from "@talos/client";
+import { approvalTitle } from "@talos/client/lib/approval-words";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrgId } from "../shared/hooks";

@@ -42,7 +42,7 @@ const PLACED_BY_HAND: Record<string, string> = {
     "an import plan row's 18px check column centres on the row's 26px lead tile (.imp-row__lead), not on its text",
   "apps/web/src/components/video-review/review-rounds.css .rr-notice .ac-icon":
     "a 14px glyph inside a sentence of small text, among its words (no row of its own): it sits on their baseline",
-  "apps/web/src/lab.css .lab-usage__plan:has(> .lab-usage__copy) > :first-child":
+  "apps/web/src/lab.css .lab-usage__plan > :first-child":
     "the rail's usage card is a subgrid of 18px lines shared by every row: the 16px mark sits on the name's line, 1px down",
 };
 

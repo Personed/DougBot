@@ -4,7 +4,7 @@
  * moving as copies do. Everything goes through the `copy`, `cut` and `paste` events of the focused field, which is
  * also what the Mac app's Edit menu sends.
  */
-import type { ClipCell, ClipSource } from "@dougbot/live/spreadsheet";
+import type { ClipCell, ClipSource } from "@talos/live/spreadsheet";
 
 /** Our own cells on the clipboard (browsers keep custom types between pages of the same browser). */
 export const CELLS_TYPE = "application/x-agentes-cells+json";

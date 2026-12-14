@@ -1,4 +1,4 @@
-import { useMe } from "@dougbot/client";
+import { useMe } from "@talos/client";
 import type { HeaderAction } from "@/ui";
 import { useDirectory, useMeId } from "./hooks";
 import { usePersonPhoto } from "./photo";
@@ -17,7 +17,7 @@ export function useMyFace(): { name: string; photo: ReturnType<typeof usePersonP
 }
 
 /**
- * The bar of the tabs: DougBot's signature alone in the middle, nothing on its sides. The workspace and your photo
+ * The bar of the tabs: TALOS's signature alone in the middle, nothing on its sides. The workspace and your photo
  * live in Ajustes (its tab, and Workspaces inside it); "New" is a row of Início's "Mais". A tab adds its own buttons
  * to `actions` (Pendentes' "clear all").
  */

@@ -1,8 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { WHATSAPP_AGENT_JOB } from "@dougbot/engine";
-import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { WHATSAPP_AGENT_JOB } from "@talos/engine";
+import {
+  type Browser,
+  browser,
+  createTestServer,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
+  type TestServer,
+} from "./harness";
 
 /**
  * The approval portal's notices on WhatsApp (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-11-16):
@@ -49,10 +57,10 @@ async function start(
   const hook = (payload: unknown) => {
     const connect = gateway?.last("connect");
     if (!connect) throw new Error("never connected");
-    return t.app.request(`/api/webhooks/whatsapp/${connect.webhookUrl.split("/").at(-1)}`, {
+    return t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
+      body: JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: connect.token }),
     });
   };
   let account: Account | null = null;
@@ -76,20 +84,18 @@ async function start(
 describe("the approval portal's notices on WhatsApp", () => {
   test("sends the text from the connected number and keeps it in the conversation as the number's own", async () => {
     const { api, notice, sends, account } = await start();
-    const res = await notice({ to: CLARA, text: "Nova versão do post Black Friday: https://dougbot.app/p/42" });
+    const res = await notice({ to: CLARA, text: "Nova versão do post Black Friday: https://talos.app/p/42" });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { ok: boolean; messageId: string };
     expect(body.ok).toBe(true);
     expect(body.messageId).toMatch(/^[0-9a-f-]{36}$/);
     expect(sends()).toMatchObject([
-      { to: `${CLARA}@s.whatsapp.net`, text: "Nova versão do post Black Friday: https://dougbot.app/p/42" },
+      { to: `${CLARA}@s.whatsapp.net`, text: "Nova versão do post Black Friday: https://talos.app/p/42" },
     ]);
 
     // The conversation was made, and the message is the number's: nobody of the workspace wrote it, and no agent.
     const { chats } = (await (await api(`/accounts/${account.id}/chats`)).json()) as { chats: Chat[] };
-    expect(chats).toMatchObject([
-      { unread: 0, lastText: "Nova versão do post Black Friday: https://dougbot.app/p/42" },
-    ]);
+    expect(chats).toMatchObject([{ unread: 0, lastText: "Nova versão do post Black Friday: https://talos.app/p/42" }]);
     const [row] = await t.db
       .select()
       .from(schema.whatsappMessages)

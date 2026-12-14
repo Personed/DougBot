@@ -7,11 +7,11 @@ import type {
   MemberPresence,
   MemberStatus,
   Person,
-} from "@dougbot/client";
-import { keys, useApi } from "@dougbot/client/boot";
-import { agentWork } from "@dougbot/client/lib/agent-work";
-import { type AgentFace, agentFaceOf, agentStatusText, isAgentOff, liveLine } from "@dougbot/client/lib/presence";
-import { agentStateIn, agentWorkingIn } from "@dougbot/client/realtime/streams";
+} from "@talos/client";
+import { keys, useApi } from "@talos/client/boot";
+import { agentWork } from "@talos/client/lib/agent-work";
+import { type AgentFace, agentFaceOf, agentStatusText, isAgentOff, liveLine } from "@talos/client/lib/presence";
+import { agentStateIn, agentWorkingIn } from "@talos/client/realtime/streams";
 import { useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useCallback, useMemo } from "react";

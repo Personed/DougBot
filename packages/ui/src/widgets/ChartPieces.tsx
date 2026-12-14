@@ -96,7 +96,7 @@ export function paintLineArea(
  * A line over its dither area, in an agent's tones, as wide as its box: no axes, no tips. `bleed` runs it edge to
  * edge (a sparkline), `dot` marks the last point with a square, as a widget's line ends.
  *
- * DougBot (`PIXEL_ART` off): the same line in the bot's color over glass, a wash of that color fading down from the
+ * TALOS (`PIXEL_ART` off): the same line in the bot's color over glass, a wash of that color fading down from the
  * curve, and its last point a round dot. No canvas, nothing blown up from cells.
  */
 export function DitherLine({

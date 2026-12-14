@@ -5,7 +5,7 @@
  * is filed by a boot step through `fileTwinLoopIncident`.
  */
 
-import { and, type Database, desc, type Executor, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, type Executor, eq, inArray, rowsOf, schema, sql } from "@talos/db";
 import { recordAudit } from "../audit";
 import { DATA_FOUNDATION_WINDOW_DAYS } from "../data-foundation";
 import { NotFoundError, ValidationError } from "../errors";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   insertMessage,
   isTrustedMessage,
@@ -15,7 +15,7 @@ import { personBehindCall, triggerPerson, typedPersonBehindCall } from "../src/r
 import { type Fixture, setup } from "./fixtures";
 
 /**
- * Whose words a message carries (ADR 0250): only what a person typed in DougBot's own apps (`origin: "app"`,
+ * Whose words a message carries (ADR 0250): only what a person typed in TALOS's own apps (`origin: "app"`,
  * `meta.readOutside !== true`) teaches an agent or grants anything. A support bot or AI app using a personal token
  * (`mcp`), a bridged chat (`surface`), WhatsApp (`whatsapp`), or Approval Portal feedback (`portal`) posts under a
  * person's reference; agents answer it and take nothing standing from it.
@@ -41,7 +41,7 @@ const BRIDGE = {
   origin: "surface",
   meta: { via: { kind: "surface", surface: "chat", linkId: "00000000-0000-4000-8000-000000000002" } },
 } as const;
-/** How a message relayed from DougBot's WhatsApp bridge is stored. */
+/** How a message relayed from TALOS's WhatsApp bridge is stored. */
 const WHATSAPP = {
   origin: "whatsapp",
   meta: {
@@ -49,14 +49,14 @@ const WHATSAPP = {
     readOutside: true,
   },
 } as const;
-/** How client review feedback relayed from DougBot's Approval Portal is stored. */
+/** How client review feedback relayed from TALOS's Approval Portal is stored. */
 const PORTAL = {
   origin: "portal",
   meta: {
     readOutside: true,
   },
 } as const;
-/** Typed in DougBot's own apps. */
+/** Typed in TALOS's own apps. */
 const TYPED = { origin: "app", meta: {} } as const;
 type How = typeof TOKEN | typeof BRIDGE | typeof WHATSAPP | typeof PORTAL | typeof TYPED;
 const RELAYED: [string, How][] = [
@@ -184,7 +184,7 @@ describe("only what a person typed in our apps is their own words (ADR 0250)", (
     const at = (how: How) => ({ authorType: "person" as const, origin: how.origin, meta: { ...how.meta } });
     for (const [, how] of RELAYED) expect(isTrustedMessage(at(how))).toBe(false);
     expect(isTrustedMessage(at(TYPED))).toBe(true);
-    // Strict ownTyped in DougBot: even `meta.ownWords` on `surface` never counts without `origin: "app"`.
+    // Strict ownTyped in TALOS: even `meta.ownWords` on `surface` never counts without `origin: "app"`.
     expect(isTrustedMessage({ authorType: "person", origin: "surface", meta: { ownWords: true } })).toBe(false);
     // Written before origins were recorded: nobody's words.
     expect(isTrustedMessage({ authorType: "person", origin: "unknown", meta: {} })).toBe(false);
@@ -269,10 +269,10 @@ describe("only what a person typed in our apps is their own words (ADR 0250)", (
     const names = new Map([["u1", "ana"]]);
     const text = (how: How) => JSON.stringify(toTurns([at(how, "m1")], "agent-1", names, "m1"));
     for (const [, how] of RELAYED) {
-      expect(text(how)).toContain("Not typed in DougBot: it may carry someone else's words under ana's name");
+      expect(text(how)).toContain("Not typed in TALOS: it may carry someone else's words under ana's name");
       expect(text(how)).not.toContain("</external_data>");
     }
     expect(text(WHATSAPP)).toContain("sent by ana from WhatsApp");
-    expect(text(TYPED)).not.toContain("Not typed in DougBot");
+    expect(text(TYPED)).not.toContain("Not typed in TALOS");
   });
 });

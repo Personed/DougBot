@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeLiveActivitySender } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeLiveActivitySender } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   addChannelMember,
   addRunStep,

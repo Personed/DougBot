@@ -154,7 +154,7 @@ export type ActivityKind =
   | "publishingMarketplace"
   | "usingTool";
 
-/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@dougbot/adapters`). */
+/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@talos/adapters`). */
 export const PERMISSION_TOOL = "permission_prompt";
 
 export interface Activity {
@@ -577,7 +577,7 @@ function activityOf(tool: string | null | undefined, connector?: string | null, 
   // The tools on demand: looking one up (a big connector's own directory too) is ours, not an app.
   if (name === "find_tools" || name.endsWith("_find_tools")) return { kind: "findingTools" };
   // The agent's own browser (ADR 0040) and screen (ADR 0062): not apps called "browser" and "desktop".
-  if (name.startsWith("browser_")) return { kind: "browsing" };
+  if (name.startsWith("browser_") || name === "take_screenshot") return { kind: "browsing" };
   if (name.startsWith("desktop_") || name.startsWith("mac_")) return { kind: "usingScreen" };
   if (name.startsWith("phone_")) return { kind: "testingOnPhone" };
   const label = connector?.trim();

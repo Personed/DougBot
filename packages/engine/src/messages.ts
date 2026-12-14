@@ -1,4 +1,4 @@
-import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@dougbot/adapters";
+import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -16,12 +16,12 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { mentionsEveryone } from "@dougbot/i18n/everyone";
-import { withoutStrayDirectives } from "@dougbot/ui/answer/cards";
-import { CHANNEL_REF } from "@dougbot/ui/channel-refs";
-import { clipWhole } from "@dougbot/ui/clip";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@talos/db";
+import { mentionsEveryone } from "@talos/i18n/everyone";
+import { withoutStrayDirectives } from "@talos/ui/answer/cards";
+import { CHANNEL_REF } from "@talos/ui/channel-refs";
+import { clipWhole } from "@talos/ui/clip";
+import { plainLine } from "@talos/ui/markdown";
 import { type AgentActionView, actionsFor } from "./agent-actions";
 import { currentHandles } from "./agents";
 import { withDeletedArtifacts } from "./artifacts";
@@ -637,7 +637,7 @@ export interface NewMessage {
   body: string;
   meta?: Record<string, unknown>;
   /**
-   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in DougBot's own
+   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in TALOS's own
    * apps): whatever posts one from anywhere else (a token, an AI app, WhatsApp, the Approval Portal, a bridge, the
    * server itself) says so here.
    */
@@ -716,8 +716,19 @@ async function isThreadArchived(db: Executor, orgId: string, rootId: string) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asDate = (v: Date | string | null) => (v === null ? null : v instanceof Date ? v : new Date(v));
-const parseUuidArray = (v: string[] | string | null) =>
-  Array.isArray(v) ? v : v ? v.replace(/^{|}$/g, "").split(",").filter(Boolean) : [];
+const parseUuidArray = (v: string[] | string | null) => {
+  if (Array.isArray(v)) return v;
+  if (!v) return [];
+  if (v.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(v);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+  return v.replace(/^{|}$/g, "").split(",").filter(Boolean);
+};
 const parseJson = <T>(v: T | string | null, fallback: T): T =>
   typeof v === "string" ? (JSON.parse(v) as T) : (v ?? fallback);
 
@@ -812,7 +823,7 @@ export async function insertMessageWithRuns(
   // A quote reply's quoted message (`replyRefFor` wrote it, never the client).
   const quotedId = person ? (input.meta?.replyTo as ReplyRef | undefined)?.messageId : undefined;
   const quotedMessageId = quotedId && UUID.test(quotedId) ? quotedId : null;
-  // Only a person's reply answers an agent's question. Typed in DougBot's own apps, where the question is a card, only a
+  // Only a person's reply answers an agent's question. Typed in TALOS's own apps, where the question is a card, only a
   // quote of that card answers it (docs/adr/doug-0152-task-scoped-cards.md): any other message is a new request and the
   // card waits for its own answer. Where no card shows (WhatsApp, a bridged chat, an AI app), the person's next words
   // there still answer it.
@@ -895,8 +906,8 @@ export async function insertMessageWithRuns(
     everyoneShapeOf(input.meta)?.answer === "one" ? (everyoneShapeOf(input.meta)?.by ?? null) : null;
   const threadOk = threadId
     ? sql`exists (
-          select 1 from ${messages} r where r.id = ${threadId}::uuid and r.org_id = ${input.orgId}::uuid
-            and r.channel_id = ${input.channelId}::uuid and r.thread_id is null)`
+          select 1 from ${messages} tm where tm.id = ${threadId}::uuid and tm.org_id = ${input.orgId}::uuid
+            and tm.channel_id = ${input.channelId}::uuid and tm.thread_id is null)`
     : sql`true`;
   /**
    * A part that can find no row for this message (what decides it is known here: who writes it, where, whom it names,
@@ -1268,29 +1279,31 @@ export async function insertMessageWithRuns(
           coalesce((select array_agg(user_id) from (select user_id from mentioned_people
             union select user_id from task_readers_named) mp), '{}'::text[]),
           -- Only this statement says a message mentions everyone.
-          (${JSON.stringify(input.meta ?? {})}::jsonb - 'mentionsEveryone' - 'everyoneAgentIds' - 'everyoneShape')
-            || coalesce((select jsonb_build_object('mentionsEveryone', true)
-                || jsonb_strip_nulls(jsonb_build_object('everyoneShape',
-                  ${JSON.stringify(input.meta ?? {})}::jsonb -> 'everyoneShape')) from everyone), '{}'::jsonb)
+          pg_json_merge_many(
+            pg_json_remove(pg_json_remove(pg_json_remove(${JSON.stringify(input.meta ?? {})}::jsonb,
+              'mentionsEveryone'), 'everyoneAgentIds'), 'everyoneShape'),
+            coalesce((select pg_json_merge_many(jsonb_build_object('mentionsEveryone', true),
+                jsonb_strip_nulls(jsonb_build_object('everyoneShape',
+                  ${JSON.stringify(input.meta ?? {})}::jsonb -> 'everyoneShape'))) from everyone), '{}'::jsonb),
             -- The agents only the mention of everyone woke: they may stay quiet (reply-policy.ts).
-            || coalesce((select jsonb_build_object('everyoneAgentIds', jsonb_agg(id)) from everyone_agents
-                having count(*) > 0), '{}'::jsonb)
-            || ${channelNames.length > 0 ? channelRefsSql(input.orgId, input.channelId, channelNames) : sql`'{}'::jsonb`}
-            || coalesce((select jsonb_build_object('answersQuestionId', id) from answered), '{}'::jsonb)
+            coalesce((select jsonb_build_object('everyoneAgentIds', jsonb_agg(id)) from everyone_agents
+                having count(*) > 0), '{}'::jsonb),
+            ${channelNames.length > 0 ? channelRefsSql(input.orgId, input.channelId, channelNames) : sql`'{}'::jsonb`},
+            coalesce((select jsonb_build_object('answersQuestionId', id) from answered), '{}'::jsonb),
             -- For an agent's background work, answered by its own reply turn: nobody routes it again.
-            || coalesce((select jsonb_build_object('forWork', true) from work_thread limit 1), '{}'::jsonb)
+            coalesce((select jsonb_build_object('forWork', true) from work_thread limit 1), '{}'::jsonb),
             -- For the task's agent, which answers it as in a DM: nobody routes it again.
-            || coalesce((select jsonb_build_object('forTask', true) from task_agent
-                where agent_id in (select agent_id from addressed)), '{}'::jsonb)
+            coalesce((select jsonb_build_object('forTask', true) from task_agent
+                where agent_id in (select agent_id from addressed)), '{}'::jsonb),
             -- Delivered to a task in progress: nobody routes it again (no second run).
-            || coalesce((select jsonb_build_object('steeredRunIds', jsonb_agg(st.id)) from steered st
-                having count(*) > 0), '{}'::jsonb)
+            coalesce((select jsonb_build_object('steeredRunIds', jsonb_agg(st.id)) from steered st
+                having count(*) > 0), '{}'::jsonb),
             -- Addressed the mission's agent without the right to: a suggestion the owner decides.
-            || coalesce((select jsonb_build_object('missionSuggestion',
+            coalesce((select jsonb_build_object('missionSuggestion',
                   jsonb_build_object('status', 'pending', 'missionId', mu.mission_id))
                 from muted mu where mu.agent_id in (select agent_id from addressed)
                   -- A plain reply there by someone who takes no part: a suggestion too, so the owner sees it.
-                  or (mu.outsider and not exists (select 1 from mentioned)) limit 1), '{}'::jsonb),
+                  or (mu.outsider and not exists (select 1 from mentioned)) limit 1), '{}'::jsonb)),
           ${origin}
         where ${threadOk}
           -- An archived thread is read only for people (ADR 0029); an agent's run already going still lands.
@@ -1452,7 +1465,7 @@ export async function insertMessageWithRuns(
     blocked: parseJson(row.blocked ?? null, [] as string[]),
     steered: parseJson(row.steered ?? null, [] as { id: string; agentId: string }[]),
     answered: parseJson<{ id: string | null; agentId: string } | null>(row.answered ?? null, null),
-    reopened: row.reopened === true || (row.reopened as unknown) === "t",
+    reopened: row.reopened === true || (row.reopened as unknown) === 1 || (row.reopened as unknown) === "t",
     duplicate: false,
   };
 }
@@ -1571,7 +1584,7 @@ export async function postPersonMessage(
      */
     screen?: ScreenRefInput | null;
     /**
-     * Typed in the DougBot panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
+     * Typed in the TALOS panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
      * 2026-12-07): stored as `meta.fromBrowser`, read by the agent as "do this turn's web work in their browser".
      */
     fromBrowser?: boolean;
@@ -1596,7 +1609,7 @@ export async function postPersonMessage(
      * as `meta.qa`, read by the agent as "test what this names in their browser, then report" (`qaModeLine`).
      */
     qa?: boolean;
-    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in DougBot's own apps. */
+    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in TALOS's own apps. */
     origin?: "app" | "mcp" | "surface" | "whatsapp" | "portal";
   },
   /**
@@ -1639,7 +1652,7 @@ export async function postPersonMessage(
   const comment = input.comment && liveRef ? OPEN_COMMENT : null;
   const page = input.page ? cleanPageRef(input.page) : null;
   const screen = input.screen ? cleanScreenRef(input.screen) : null;
-  // Only what the person typed in DougBot's own apps can say it came from their browser.
+  // Only what the person typed in TALOS's own apps can say it came from their browser.
   const fromBrowser = input.fromBrowser === true && (input.origin ?? "app") === "app";
   const qa = fromBrowser && input.qa === true;
   const tabLink =

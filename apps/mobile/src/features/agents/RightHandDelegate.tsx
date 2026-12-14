@@ -1,7 +1,7 @@
-import type { CardDelegate } from "@dougbot/client";
-import { useUndoRightHand } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
+import type { CardDelegate } from "@talos/client";
+import { useUndoRightHand } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

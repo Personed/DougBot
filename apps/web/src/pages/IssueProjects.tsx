@@ -1,12 +1,12 @@
-import type { IssueProject, IssueProjectRef, IssueProjects } from "@dougbot/client";
-import { useIssueProjectAction, useIssueProjects } from "@dougbot/client";
+import type { IssueProject, IssueProjectRef, IssueProjects } from "@talos/client";
+import { useIssueProjectAction, useIssueProjects } from "@talos/client";
 import {
   NO_PROJECT,
   PROJECT_COLORS,
   PROJECT_NAME_MAX,
   pickableProjects,
   projectFilterRows,
-} from "@dougbot/client/lib/issue-projects";
+} from "@talos/client/lib/issue-projects";
 import {
   Button,
   ColorDot,
@@ -14,13 +14,18 @@ import {
   Dialog,
   DialogBody,
   DialogFooter,
+  FILTER_SEARCH_AFTER,
   Field,
   FilterChip,
   type FilterOption,
   Input,
   Locked,
-} from "@dougbot/ui";
-import { useState } from "react";
+  MenuHeading,
+  MenuItem,
+  MenuSeparator,
+  SearchField,
+} from "@talos/ui";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFilterCopy } from "@/components/filters";
 import { useOrg } from "@/components/org-context";
@@ -185,7 +190,9 @@ export function ProjectChip({
   value,
   onChange,
   onNew,
+  inMenu,
 }: {
+  inMenu?: boolean;
   data: IssueProjects | undefined;
   /** A project's id, `none`, or nothing. */
   value: string | undefined;
@@ -195,6 +202,7 @@ export function ProjectChip({
 }) {
   const { t } = useTranslation();
   const copy = useFilterCopy();
+  const [query, setQuery] = useState("");
   const projects = data?.projects ?? [];
   const row = (p: IssueProject | null): FilterOption =>
     p
@@ -210,6 +218,50 @@ export function ProjectChip({
   // has no chip.
   if (projects.length === 0 && !onNew) return null;
   const options = projects.length === 0 ? [] : projectFilterRows(projects).map(row);
+  if (inMenu) {
+    // A flyout beside the filter menu would be offscreen on a phone. Search and pick in the same column.
+    const filtered = options.filter((o) => o.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    return (
+      <>
+        <MenuHeading>{t("issues.projects.label")}</MenuHeading>
+        {options.length > FILTER_SEARCH_AFTER && (
+          <div className="ac-tz__searchrow">
+            <SearchField
+              size="sm"
+              aria-label={t("issues.projects.label")}
+              placeholder={t("issues.projects.label")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key.length === 1) e.stopPropagation();
+              }}
+            />
+          </div>
+        )}
+        <fieldset className="issues-project-options" aria-label={t("issues.projects.label")}>
+          {filtered.map((o, i) => (
+            <Fragment key={o.value}>
+              {o.group && o.group !== filtered[i - 1]?.group && <MenuHeading>{o.group}</MenuHeading>}
+              <MenuItem
+                current={o.value === value}
+                leading={o.leading}
+                hint={o.count}
+                onSelect={() => onChange(o.value === value ? undefined : o.value)}
+              >
+                {o.label}
+              </MenuItem>
+            </Fragment>
+          ))}
+        </fieldset>
+        {onNew && (
+          <MenuItem icon="plus" onSelect={onNew}>
+            {t("issues.projects.new")}
+          </MenuItem>
+        )}
+        <MenuSeparator />
+      </>
+    );
+  }
   return (
     <FilterChip
       label={t("issues.projects.label")}

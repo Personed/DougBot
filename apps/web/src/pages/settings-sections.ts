@@ -1,13 +1,13 @@
-import type { AuthConfig, OrgSummary } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
-import { canOpenGovernance } from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
-import { personalSettingsShort } from "@dougbot/client/lib/personal-view";
-import { SETTINGS_PARTS, type SettingsParts, settingsEntry } from "@dougbot/client/lib/settings-nav";
-import { DEV_SETTINGS, SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { supportContactOf } from "@dougbot/client/lib/support";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import type { IconName } from "@dougbot/ui";
+import type { AuthConfig, OrgSummary } from "@talos/client";
+import { showsAbout } from "@talos/client/lib/about";
+import { canOpenGovernance } from "@talos/client/lib/governance";
+import { can } from "@talos/client/lib/permissions";
+import { personalSettingsShort } from "@talos/client/lib/personal-view";
+import { SETTINGS_PARTS, type SettingsParts, settingsEntry } from "@talos/client/lib/settings-nav";
+import { DEV_SETTINGS, SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS, showsAdvanced } from "@talos/client/lib/simple-mode";
+import { supportContactOf } from "@talos/client/lib/support";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import type { IconName } from "@talos/ui";
 
 import {
   isSettingsSection,
@@ -107,7 +107,7 @@ export const SETTINGS_SECTIONS: {
   { id: "import", icon: "archiveBox", allowed: (o) => can(o, "create_agents") },
   // What agents did and people changed: only for who may see it (it shows everyone's work).
   { id: "audit", icon: "shield", allowed: (o) => can(o, "view_audit") },
-  // The companies that asked for DougBot on the page: the installation's owner alone, on a self-hosted server.
+  // The companies that asked for TALOS on the page: the installation's owner alone, on a self-hosted server.
   {
     id: "companies",
     icon: "mail",

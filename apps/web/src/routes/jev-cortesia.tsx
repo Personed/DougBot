@@ -3,8 +3,8 @@ import { requireUser } from "@/app/guards";
 import { JevCourtesyPage } from "@/pages/JevCourtesyPage";
 
 /**
- * `/jev-cortesia?return&state&code_challenge` on DougBot's own site (docs/adr/doug-0105-jev-courtesy-relay.md): a
- * self-hosted server sends its owner here to start DougBot's courtesy week of Jev. Signed out, the person signs in
+ * `/jev-cortesia?return&state&code_challenge` on TALOS's own site (docs/adr/doug-0105-jev-courtesy-relay.md): a
+ * self-hosted server sends its owner here to start TALOS's courtesy week of Jev. Signed out, the person signs in
  * first and comes back with the same request.
  */
 export const Route = createFileRoute("/jev-cortesia")({

@@ -7,8 +7,8 @@ import {
   type PubSub,
   type RateLimiter,
   trimReferences,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Database } from "@talos/db";
 import {
   AGENT_MAIL_RELAY_LIMITS,
   AGENT_MAIL_RELAY_TOPIC,
@@ -28,7 +28,7 @@ import {
   releaseRelayAddress,
   ValidationError,
   verifyRelaySendOwnership,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";

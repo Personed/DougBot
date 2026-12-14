@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -42,8 +42,9 @@ function acme(role: "owner" | "member") {
   return state;
 }
 const go = async (state: State, path = `c/${ENG_ID}`) => {
-  await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
+  const app = await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
   await settle(8);
+  return app;
 };
 const nav = () => screen().getByRole("navigation", { name: "Navegação do workspace" });
 const sections = () => [...nav().querySelectorAll(".sidebar__section-toggle")].map((b) => b.textContent);
@@ -73,7 +74,7 @@ describe("what a member's sidebar lists", () => {
 
   test("@ offers only the agents that answer them", async () => {
     await go(acme("member"));
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     await typeIn(box, "oi @a");
     const offered = within(screen().getByRole("listbox", { name: "Pessoas e agentes" }))
       .getAllByRole("option")
@@ -92,7 +93,7 @@ describe("what a member's sidebar lists", () => {
     await go(state, `c/${GENERAL_ID}`);
     // No suggestion chips (docs/adr/doug-0055-redesign-vidro.md).
     expect(document.querySelector(".channel__suggestions")).toBeNull();
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     await typeIn(box, "/");
     await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
     expect(box.value).toBe("@atlas monte um relatório sobre ");
@@ -130,10 +131,10 @@ describe("what a member's sidebar lists", () => {
 describe("Equipe, a tile of Ferramentas (docs/adr/doug-0055-redesign-vidro.md)", () => {
   test("a tile of Ferramentas, which is marked while the page is open", async () => {
     await go(acme("owner"), "tools");
-    // Its tile by the mock's name, Time, among the first tiles (a lone last one takes the row).
+    // Its tile uses the same label as the destination.
     expect(
       within(document.querySelector(".tools-page") as HTMLElement)
-        .getByRole("link", { name: /^Time/ })
+        .getByRole("link", { name: /^Equipe/ })
         .getAttribute("href"),
     ).toBe(`/org/${ORG_ID}/team`);
     cleanup();
@@ -161,11 +162,14 @@ describe("bringing agents from another app, where agents are made", () => {
 
   const importButton = () => screen().queryByRole("button", { name: "Trazer agentes de outro app" });
 
-  test("Equipe links to Importar e exportar for who creates agents; Criar agente opens the import in place", async () => {
+  test("the team keeps three actions and makes import available inside Criar agente", async () => {
     await go(as("owner"), "team");
-    expect(toImport()?.getAttribute("href")).toBe(`/org/${ORG_ID}/settings/import`);
-    cleanup();
-    await go(as("owner"), "agents/new");
+    expect(screen().queryByRole("button", { name: "Gerenciar equipe" })).toBeNull();
+    expect(screen().getByRole("button", { name: "Instruções comuns" })).toBeTruthy();
+    expect(screen().getByRole("link", { name: "Painel de IA" })).toBeTruthy();
+    expect(toImport()).toBeNull();
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Criar agente" })));
+    await settle(8);
     expect(importButton()).not.toBeNull();
   });
 

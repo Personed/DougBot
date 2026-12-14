@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CHAT_RHYTHM } from "@dougbot/client/lib/chat-look";
+import { CHAT_RHYTHM } from "@talos/client/lib/chat-look";
 import { atRule, builtCss, declarations, rules, topLevel } from "./built-css";
 
 const SHEETS = [

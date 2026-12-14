@@ -18,8 +18,8 @@ import {
   type ThreadFollowEvent,
   type ThreadInfo,
   useApi,
-} from "@dougbot/client";
-import { playSound, soundForEvent } from "@dougbot/client/lib/sounds";
+} from "@talos/client";
+import { playSound, soundForEvent } from "@talos/client/lib/sounds";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AppState } from "react-native";

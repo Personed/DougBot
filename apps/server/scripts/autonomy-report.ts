@@ -9,9 +9,9 @@
  * In the server's container: `docker compose exec agentes bun run report:autonomy`.
  */
 import { parseArgs } from "node:util";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase } from "@dougbot/db";
-import { autonomyReport, autonomyTable } from "@dougbot/engine";
+import { loadConfig } from "@talos/config";
+import { createDatabase } from "@talos/db";
+import { autonomyReport, autonomyTable } from "@talos/engine";
 
 const { values } = parseArgs({ options: { day: { type: "string" }, org: { type: "string" } } });
 const day = values.day ?? new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);

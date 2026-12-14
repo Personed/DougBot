@@ -28,7 +28,10 @@ test("Run code settings, the agent's computer, and the access tree shows 'Run co
   });
   expect((await api("/sandbox-settings", { method: "PUT", json: { execTimeoutSeconds: 1 } })).status).toBe(400);
   // No computer chosen yet; turning one on, off or deleting it went with the cloud computer.
-  expect(await (await api(`/agents/${agentId}/computer`)).json()).toEqual({ target: { kind: "none" } });
+  expect(await (await api(`/agents/${agentId}/computer`)).json()).toEqual({
+    target: { kind: "none" },
+    remoteSandbox: false,
+  });
   expect((await api(`/agents/${agentId}/computer/start`, { json: {} })).status).toBe(404);
 
   const tree = (await (await api(`/agents/${agentId}/access`)).json()) as {
@@ -39,6 +42,18 @@ test("Run code settings, the agent's computer, and the access tree shows 'Run co
   expect(sandbox).toMatchObject({ label: "Run code", state: "granted" });
   expect(sandbox?.tools.map((x) => x.name)).toContain("run_code");
   expect(sandbox?.tools.map((x) => x.name)).not.toContain("computer_start");
+});
+
+test("the computer endpoint reports when E2B is configured", async () => {
+  t = await createTestServer({
+    env: { REMOTE_SANDBOX: "e2b", E2B_API_KEY: "test-e2b-key" },
+  });
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, agentId } = await seedOrg(owner);
+  const response = await owner(`/api/app/organizations/${orgId}/agents/${agentId}/computer`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ target: { kind: "none" }, remoteSandbox: true });
 });
 
 test("the agent's browser: unavailable without a connected computer; its sites are validated and saved", async () => {

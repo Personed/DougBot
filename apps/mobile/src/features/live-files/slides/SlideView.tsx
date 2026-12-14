@@ -1,5 +1,5 @@
-import type { ChartSpec } from "@dougbot/client/lib/chart";
-import type { RichDoc } from "@dougbot/live/rich";
+import type { ChartSpec } from "@talos/client/lib/chart";
+import type { RichDoc } from "@talos/live/rich";
 import {
   type ElementView,
   type SlideBackground,
@@ -8,8 +8,8 @@ import {
   type ThemeId,
   textLook,
   themeOf,
-} from "@dougbot/live/slides";
-import type { HexColor } from "@dougbot/ui/agent/engine";
+} from "@talos/live/slides";
+import type { HexColor } from "@talos/ui/agent/engine";
 import { Image, type ImageSource } from "expo-image";
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";

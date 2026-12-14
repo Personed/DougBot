@@ -1,4 +1,4 @@
-import type { DecidedBy, Message, SteerState } from "@dougbot/client";
+import type { DecidedBy, Message, SteerState } from "@talos/client";
 import {
   type MessageReceipt,
   quotaText,
@@ -11,14 +11,14 @@ import {
   useApi,
   useReactions,
   useSteerState,
-} from "@dougbot/client";
-import { errorText, runFailureLine } from "@dougbot/client/lib/errors";
-import { joinNames, sentAtLine } from "@dougbot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { retryAnswer } from "@dougbot/client/lib/retry-answer";
-import { deciderOf, everyoneLineOf } from "@dougbot/client/lib/routing";
-import { AvatarStack, HintLine, Icon, type IconName, PixelSpinner, Popover } from "@dougbot/ui";
+} from "@talos/client";
+import { errorText, runFailureLine } from "@talos/client/lib/errors";
+import { joinNames, sentAtLine } from "@talos/client/lib/format";
+import { mayConnectAi, plansNotYoursOf } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { retryAnswer } from "@talos/client/lib/retry-answer";
+import { deciderOf, everyoneLineOf } from "@talos/client/lib/routing";
+import { AvatarStack, HintLine, Icon, type IconName, PixelSpinner, Popover } from "@talos/ui";
 import { lazy, type ReactNode, Suspense, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";

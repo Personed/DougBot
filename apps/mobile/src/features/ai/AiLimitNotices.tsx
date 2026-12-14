@@ -1,6 +1,6 @@
-import { type AiLimit, useAiLimits, useChooseBackup } from "@dougbot/client";
-import { aiLimitAccount, aiLimitWords, backupWay, changeAiAgent, shownAiLimits } from "@dougbot/client/lib/ai-limits";
-import { errorText } from "@dougbot/client/lib/errors";
+import { type AiLimit, useAiLimits, useChooseBackup } from "@talos/client";
+import { aiLimitAccount, aiLimitWords, backupWay, changeAiAgent, shownAiLimits } from "@talos/client/lib/ai-limits";
+import { errorText } from "@talos/client/lib/errors";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

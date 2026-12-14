@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "DougBot memakai mikrofon untuk merekam pesan suara dan berbicara dalam panggilan suara.";
-"NSSpeechRecognitionUsageDescription" = "DougBot memakai pengenalan ucapan untuk mengubah ucapanmu menjadi teks saat kamu mendikte pesan.";
+"NSMicrophoneUsageDescription" = "TALOS memakai mikrofon untuk merekam pesan suara dan berbicara dalam panggilan suara.";
+"NSSpeechRecognitionUsageDescription" = "TALOS memakai pengenalan ucapan untuk mengubah ucapanmu menjadi teks saat kamu mendikte pesan.";
 "NSDesktopFolderUsageDescription" = "Membuat agen yang bekerja di Mac ini bisa membuka file di Desktop-mu.";
 "NSDocumentsFolderUsageDescription" = "Membuat agen yang bekerja di Mac ini bisa membuka file di folder Dokumen.";
 "NSDownloadsFolderUsageDescription" = "Membuat agen yang bekerja di Mac ini bisa membuka file di folder Unduhan.";

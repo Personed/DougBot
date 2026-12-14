@@ -1,5 +1,5 @@
 /**
- * The servers this app opens and the one open now (`servers.json` in the app's config folder): DougBot Cloud, a server
+ * The servers this app opens and the one open now (`servers.json` in the app's config folder): TALOS Cloud, a server
  * of the person's own (an https address, or plain http on this computer), or several. The main window loads the
  * current one.
  */
@@ -12,8 +12,8 @@ import { goodId, hasControlOrSpace } from "./ids";
 import { appConfigDir } from "./paths";
 import { DEFAULT_PARTITION, partitionFor } from "./sessions";
 
-/** DougBot Cloud: the app's cloud server is this fork's own site. */
-export const CLOUD_SERVER = "https://dougbot.app";
+/** TALOS Cloud: the app's cloud server is this fork's own site. */
+export const CLOUD_SERVER = "https://talos.app";
 const FILE = "servers.json";
 /** Servers kept in the list; choosing another past this drops the oldest that isn't open. */
 export const MAX_SERVERS = 20;
@@ -60,7 +60,7 @@ export function pagePathAllowed(page: string): boolean {
 }
 
 /**
- * Whether agents may work on this computer for `origin`: any server elsewhere, DougBot Cloud included (people bring
+ * Whether agents may work on this computer for `origin`: any server elsewhere, TALOS Cloud included (people bring
  * their own computers there too), never a server on this computer itself, the server here included at its Tailscale
  * address (`serverHere`: its own computer is set up with it).
  */

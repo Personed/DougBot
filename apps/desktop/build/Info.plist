@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <!-- The reference for `mac.extendInfo` in electron-builder.yml (test/i18n.test.ts holds the two together). The ready languages of @dougbot/i18n/locale (the Mac App Store lists them): the system's own menus (text fields, sharing, dialogs) follow
+  <!-- The reference for `mac.extendInfo` in electron-builder.yml (test/i18n.test.ts holds the two together). The ready languages of @talos/i18n/locale (the Mac App Store lists them): the system's own menus (text fields, sharing, dialogs) follow
        the Mac's language instead of staying in English. -->
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
@@ -29,11 +29,11 @@
        copied into the bundle by electron-builder.yml (`mac.extraResources`). A change here goes there too. -->
   <!-- Voice messages and voice calls: what the Mac says when the site first asks for the microphone. -->
   <key>NSMicrophoneUsageDescription</key>
-  <string>DougBot uses the microphone for voice messages and voice calls.</string>
+  <string>TALOS uses the microphone for voice messages and voice calls.</string>
   <!-- Dictation: the site falls back to the browser's own speech recognition (webkitSpeechRecognition) where the workspace
        has no speech engine; WebKit ends the app without this text the first time it listens. -->
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>DougBot uses speech recognition to turn what you say into text when you dictate a message.</string>
+  <string>TALOS uses speech recognition to turn what you say into text when you dictate a message.</string>
   <!-- What the Mac says if something the app runs opens one of these folders while Full Disk Access is off
        (ADR 0165): the agents on this Mac, the app's children, ask in the app's name. -->
   <key>NSDesktopFolderUsageDescription</key>

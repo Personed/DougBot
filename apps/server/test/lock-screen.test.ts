@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeLiveActivitySender } from "@dougbot/adapters";
+import { createFakeLiveActivitySender } from "@talos/adapters";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /** The lock screen's routes (docs/adr/doug-0021-lock-screen.md): Live Activities and a block's button pressed there. */
@@ -57,7 +57,7 @@ describe("Live Activities", () => {
     expect(start.start.agentName).toBe("Dev");
     const put = await owner(`/api/app/organizations/${orgId}/live-activities`, {
       method: "PUT",
-      json: { token: TOKEN, since: start.start.since, appId: "app.dougbot", locale: "pt-BR" },
+      json: { token: TOKEN, since: start.start.since, appId: "app.talos", locale: "pt-BR" },
     });
     expect(put.status).toBe(204);
     const away = await owner("/api/app/push/live-activities/presence", { json: { token: TOKEN, present: false } });

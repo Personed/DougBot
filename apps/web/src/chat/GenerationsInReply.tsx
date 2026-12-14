@@ -1,4 +1,4 @@
-import { type Message, pendingGenerationsOf, useMediaGenerationsOf } from "@dougbot/client";
+import { type Message, pendingGenerationsOf, useMediaGenerationsOf } from "@talos/client";
 import { GenCard, type GenSlide } from "@/components/artifacts/GenCard";
 import { IMAGE_EXPECTED_MS } from "@/components/artifacts/ImageMaking";
 import { useOrg } from "@/components/org-context";

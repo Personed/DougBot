@@ -1,13 +1,11 @@
-import type { Channel, ThreadInfo } from "@dougbot/client";
-import { type PLACE_PATHS, type Place, placeOfPath } from "@dougbot/client/lib/places";
-import type { MobilePlaceGlyph, MobileTabItem } from "@dougbot/ui";
+import type { Channel, ThreadInfo } from "@talos/client";
+import { type PLACE_PATHS, type Place, placeOfPath } from "@talos/client/lib/places";
+import { looksUnread } from "@talos/client/lib/unread";
+import type { MobilePlaceGlyph, MobileTabItem } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { mobileTabBadge, onNoticesPage } from "./phone-places";
 
 export { countToSchedule, mobileTabBadge, phoneNotices } from "./phone-places";
-
-const looksUnread = (c: Pick<Channel, "isMember" | "unreadCount" | "muted">) =>
-  c.isMember && !c.muted && (c.unreadCount ?? 0) > 0;
 
 /** A place of the phone's tab bar: what waits on the person is the top bar's bell (`PhoneNotices`), never a tab. */
 export type MobileTabId = Exclude<Place, "decisions">;
@@ -22,7 +20,7 @@ export const MOBILE_TABS: readonly {
   to: `/org/$orgId${(typeof PLACE_PATHS)[MobileTabId]}`;
   glyph: MobilePlaceGlyph;
 }[] = [
-  { id: "conversations", mobilePlace: "chats", to: "/org/$orgId/home", glyph: "chat" },
+  { id: "conversations", mobilePlace: "chats", to: "/org/$orgId/conversations", glyph: "chat" },
   { id: "portal", mobilePlace: "portal", to: "/org/$orgId/portal", glyph: "portal" },
   { id: "review", mobilePlace: "review", to: "/org/$orgId/review", glyph: "review" },
   { id: "tools", mobilePlace: "tools", to: "/org/$orgId/tools", glyph: "tools" },
@@ -72,7 +70,19 @@ export function mobileTabItems(
       glyph: tab.glyph,
       href,
       active: active === tab.id,
-      ...(badge ? { badge, badgeLabel: t("notifications.summaryWaiting", { count: rawCount }) } : {}),
+      ...(badge
+        ? {
+            badge,
+            badgeLabel: t(
+              tab.id === "conversations"
+                ? "ux.chatUnread"
+                : tab.id === "review"
+                  ? "ux.materialsWaiting"
+                  : "notifications.summaryWaiting",
+              { count: rawCount },
+            ),
+          }
+        : {}),
     };
   });
 }

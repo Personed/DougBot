@@ -1,5 +1,5 @@
-import type { BrowserHandoff, BrowserStep, ScreenKind } from "@dougbot/client";
-import { HELD_STALE_MS, isHeldTakeover, useAgentBrowserHandoff } from "@dougbot/client";
+import type { BrowserHandoff, BrowserStep, ScreenKind } from "@talos/client";
+import { HELD_STALE_MS, isHeldTakeover, useAgentBrowserHandoff } from "@talos/client";
 import type { TFunction } from "i18next";
 import { useOrg } from "@/components/org-context";
 import { useStreams } from "@/realtime/context";
@@ -21,6 +21,7 @@ const BROWSER_STEPS = [
   "browser_make_password",
   "browser_wait",
   "browser_screenshot",
+  "take_screenshot",
   "browser_ask_person",
   "browser_close",
 ] as const;

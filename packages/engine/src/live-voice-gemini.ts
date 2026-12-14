@@ -1,4 +1,4 @@
-import { type GeminiVoiceTokens, geminiVoiceCost } from "@dougbot/providers/live-voice";
+import { type GeminiVoiceTokens, geminiVoiceCost } from "@talos/providers/live-voice";
 import {
   HOUSE_BASE_INSTRUCTIONS_MAX_CHARS,
   type HouseSessionSetup,

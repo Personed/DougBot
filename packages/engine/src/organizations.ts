@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   arrayContains,
@@ -16,8 +16,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { type AppLocale, appLocale, isAppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
+} from "@talos/db";
+import { type AppLocale, appLocale, isAppLocale, LOCALE_CODES } from "@talos/i18n/locale";
 import { enqueueAccountContact } from "./account-contacts";
 import { type AgentStyle, isAgentStyle, saveAgentStyle } from "./agent-style";
 import { dropAgentRules } from "./approval-rules";
@@ -160,16 +160,30 @@ export function outranks(actor: Pick<Membership, "role" | "rank">, rank: number 
 }
 
 type MembershipRow = Omit<Membership, "permissions"> & { keys: string[] };
+export const arraySqlValue = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.map(String);
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) return parsed.map(String);
+    } catch {}
+  }
+  return [];
+};
 const withPermissions = ({ keys, ...row }: MembershipRow): Membership => ({
   ...row,
-  permissions: resolvePermissions(row.role === "owner", keys),
+  // PostgreSQL drivers decode array_agg; SQLite carries it as JSON text.
+  permissions: resolvePermissions(row.role === "owner", arraySqlValue(keys)),
+  roleIds: arraySqlValue(row.roleIds),
 });
 
 /** A member's roles (`org_roles` ids), not `everyone`. */
 export const MEMBER_ROLE_IDS = sql<
   string[]
 >`coalesce((select array_agg(mr.role_id::text) from organization_member_roles mr
-    where mr.org_id = ${organizationMembers.orgId} and mr.user_id = ${organizationMembers.userId}), '{}'::text[])`;
+    where mr.org_id = ${organizationMembers.orgId} and mr.user_id = ${organizationMembers.userId}), '{}'::text[])`.mapWith(
+  arraySqlValue,
+);
 
 const ROLE_COLUMNS = {
   keys: memberKeysSql({ orgId: organizationMembers.orgId, userId: organizationMembers.userId }),
@@ -558,7 +572,7 @@ export async function pinnedOwner(db: Database): Promise<string | null> {
 export interface SignupPolicy {
   /** `ALLOW_SIGNUP`: anyone. */
   allowSignup: boolean;
-  /** An owner link (`OWNER_CLAIM_SHA256`) or the desktop app's owner key (`OWNER_KEY_SHA256`) makes the first account (ADR 0060 §6). */
+  /** The first account is made only by protected owner setup: `TALOS_ADMIN_*`, an owner link/key, or the boot-derived setup token (ADR 9012). */
   ownerByLink: boolean;
   /** `HOST_COMPUTER_TOKEN`: agents run on this server's own machine, so the live mode never opens sign-up. */
   hostComputer?: boolean;
@@ -575,8 +589,8 @@ export async function signupOpenToAll(db: Database, policy: SignupPolicy) {
 export type SignupAdmission = "open" | "first" | "invitation" | "early_access" | "bug_invite" | "bug_desk";
 
 /**
- * Who may create an account (ADR 0006, ADR 0078): the first account may always register (there is no other way
- * in), unless the installation waits for its owner's link or key, which make it on their own path. After that,
+ * Who may create an account (ADR 0006, ADR 0078): with sign-up closed, the first account waits for the
+ * installation's protected owner setup (ADR 9012). After that,
  * anyone with `ALLOW_SIGNUP` or while the sign-up mode is `open` (`signupOpenToAll`); else only a pending workspace
  * invitation for that email (not into a workspace being deleted), or an early-access link (`access`) sent to it.
  * An invitation link never opens it (ADR 0068): whoever holds one asks to join without an account. Open sign-up
@@ -807,8 +821,8 @@ export async function assignHandle(db: Executor, orgId: string, userId: string) 
       await db.execute(sql`select handle from ${organizationMembers}
           where org_id = ${orgId}::uuid and handle like ${like}
         union select handle from ${agents} where org_id = ${orgId}::uuid and handle like ${like}
-        union select h from ${agents} cross join unnest(previous_handles) as u(h)
-          where org_id = ${orgId}::uuid and h like ${like}`),
+        union select value as handle from "agents" cross join json_each("agents"."previous_handles")
+          where org_id = ${orgId}::uuid and value like ${like}`),
     ).map((r) => r.handle),
   );
   let handle = base;

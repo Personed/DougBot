@@ -22,14 +22,14 @@ test("Electron packaging identity, version, and update feed match the release ch
     author?: { name?: string };
   };
   expect(pkg.version).toMatch(SEMVER);
-  expect(pkg.author?.name).toBe("DougBot");
+  expect(pkg.author?.name).toBe("TALOS");
 
   const config = Bun.YAML.parse(await Bun.file(join(desktop, "electron-builder.yml")).text()) as {
     appId: string;
     productName: string;
     publish: { url: string };
   };
-  expect(config.appId).toBe("app.dougbot.desktop");
-  expect(config.productName).toBe("DougBot");
+  expect(config.appId).toBe("app.talos.desktop");
+  expect(config.productName).toBe("TALOS");
   expect(config.publish.url).toBe(FEED_URL);
 });

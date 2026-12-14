@@ -1,5 +1,5 @@
-import { brandTree } from "@dougbot/i18n/brand";
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
+import { brandTree } from "@talos/i18n/brand";
+import type { LocaleStrings } from "@talos/i18n/plurals";
 import type { Platform } from "../control/platform";
 import type { DesktopTranslations } from "./keys.en";
 import type { AppLocale } from "./locale";

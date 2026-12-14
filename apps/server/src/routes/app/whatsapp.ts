@@ -1,35 +1,54 @@
-import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@dougbot/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@talos/adapters";
 import {
-  clearWhatsAppBrain,
-  createKanbanCardFromWhatsAppChat,
+  listWhatsAppAccountShares,
+  makeWhatsAppLinkCode,
+  setSharedGroupWorkspace,
+  shareWhatsAppAccount,
+  unshareWhatsAppAccount,
+} from "@talos/engine";
+import { requireActiveMembership, requirePermission } from "@talos/engine/organizations";
+import {
   createMetaWhatsAppAccount,
   createWhatsAppAccount,
-  createWhatsAppQuickReply,
-  deleteWhatsAppMessage,
-  deleteWhatsAppQuickReply,
-  dismissWhatsAppSuggestion,
-  draftWhatsAppInstructions,
-  forwardWhatsAppMessage,
-  generateWhatsAppDossier,
-  getWhatsAppBrain,
-  getWhatsAppChatDetails,
-  getWhatsAppGroupConfig,
-  listWhatsAppAccountShares,
   listWhatsAppAccounts,
+  logoutWhatsAppAccount,
+  reconnectWhatsAppAccount,
+  removeWhatsAppAccount,
+  updateWhatsAppAccount,
+  WHATSAPP_AGENT_MODES,
+  WHATSAPP_AGENT_STYLE_BOUNDS,
+  WHATSAPP_INSTRUCTIONS_MAX,
+  WHATSAPP_LABEL_MAX,
+} from "@talos/engine/whatsapp/accounts";
+import {
+  generateWhatsAppDossier,
+  pauseWhatsAppChatAgent,
+  simulateWhatsAppReply,
+  suggestWhatsAppReply,
+  WhatsAppAgentBusy,
+  type WhatsAppAgentDeps,
+} from "@talos/engine/whatsapp/agent";
+import {
+  clearWhatsAppBrain,
+  getWhatsAppBrain,
+  setWhatsAppBrain,
+  WHATSAPP_BRAIN_KINDS,
+} from "@talos/engine/whatsapp/brain";
+import { setWhatsAppContact, whatsappPortalClients } from "@talos/engine/whatsapp/contacts";
+import {
+  createKanbanCardFromWhatsAppChat,
+  deleteWhatsAppMessage,
+  dismissWhatsAppSuggestion,
+  forwardWhatsAppMessage,
+  getWhatsAppChatDetails,
   listWhatsAppChatMedia,
   listWhatsAppChats,
   listWhatsAppMessages,
-  listWhatsAppQuickReplies,
   listWhatsAppStickers,
-  makeWhatsAppLinkCode,
-  pauseWhatsAppChatAgent,
   reactToWhatsAppMessage,
   readWhatsAppChat,
-  reconnectWhatsAppAccount,
-  removeWhatsAppAccount,
   requestWhatsAppHistory,
-  requireActiveMembership,
-  requirePermission,
   retryWhatsAppMessage,
   sendWhatsAppDriveFile,
   sendWhatsAppFile,
@@ -38,45 +57,39 @@ import {
   sendWhatsAppSuggestion,
   sendWhatsAppText,
   sendWhatsAppVoiceText,
-  setSharedGroupWorkspace,
-  setWhatsAppBrain,
-  setWhatsAppContact,
-  setWhatsAppGroupConfig,
-  shareWhatsAppAccount,
-  simulateWhatsAppReply,
-  suggestWhatsAppReply,
-  transcribeWhatsAppMessage,
   typingInWhatsAppChat,
-  unshareWhatsAppAccount,
-  updateWhatsAppAccount,
   updateWhatsAppChatMeta,
-  updateWhatsAppQuickReply,
-  WHATSAPP_AGENT_MODES,
-  WHATSAPP_AGENT_STYLE_BOUNDS,
-  WHATSAPP_BRAIN_KINDS,
   WHATSAPP_CHAT_FILTERS,
-  WHATSAPP_DIRECTION_AUDIO_MAX_BYTES,
-  WHATSAPP_DIRECTION_MAX,
   WHATSAPP_FORWARD_MAX,
+  WHATSAPP_MEDIA_TABS,
+  WHATSAPP_PAGE_MAX,
+  WHATSAPP_TEXT_MAX,
+  whatsappChatPhoto,
+  whatsappMessageFileOnDisk,
+  whatsappMessageThumb,
+} from "@talos/engine/whatsapp/conversations";
+import {
+  getWhatsAppGroupConfig,
+  setWhatsAppGroupConfig,
   WHATSAPP_GROUP_ALLOWLIST_MAX,
   WHATSAPP_GROUP_INSTRUCTIONS_MAX,
   WHATSAPP_GROUP_QUIET_MAX,
-  WHATSAPP_INSTRUCTIONS_MAX,
-  WHATSAPP_LABEL_MAX,
-  WHATSAPP_MEDIA_TABS,
-  WHATSAPP_PAGE_MAX,
-  WHATSAPP_QUICK_REPLY_MAX,
-  WHATSAPP_SEND_FILE_MAX_BYTES,
-  WHATSAPP_TEXT_MAX,
-  WhatsAppAgentBusy,
-  type WhatsAppAgentDeps,
-  whatsappChatPhoto,
   whatsappGroupInfo,
-  whatsappMessageFileOnDisk,
-  whatsappMessageThumb,
-  whatsappPortalClients,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/whatsapp/groups";
+import {
+  draftWhatsAppInstructions,
+  WHATSAPP_DIRECTION_AUDIO_MAX_BYTES,
+  WHATSAPP_DIRECTION_MAX,
+} from "@talos/engine/whatsapp/instructions";
+import { WHATSAPP_SEND_FILE_MAX_BYTES } from "@talos/engine/whatsapp/media";
+import {
+  createWhatsAppQuickReply,
+  deleteWhatsAppQuickReply,
+  listWhatsAppQuickReplies,
+  updateWhatsAppQuickReply,
+  WHATSAPP_QUICK_REPLY_MAX,
+} from "@talos/engine/whatsapp/quick-replies";
+import { transcribeWhatsAppMessage } from "@talos/engine/whatsapp/transcribe";
 import type { Context } from "hono";
 import { servedFile } from "../../http/byte-range";
 import { apiError, errorResponse } from "../../http/errors";
@@ -556,6 +569,26 @@ export function whatsappRoutes(deps: AppDeps) {
       }
       const again = await reaching(c, () => reconnectWhatsAppAccount(wa, user.id, orgId, accountId));
       return again.refused ?? c.json(again.value, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/whatsapp/accounts/{accountId}/logout",
+      tags,
+      security,
+      summary: "Disconnect a number's WhatsApp Web session (manage_connectors)",
+      description:
+        "Ends the session on the phone and clears the gateway's keys. The number and conversations stay here; reconnecting shows a new QR code. " +
+        "`offline` while the gateway doesn't answer.",
+      request: { params: AccountParams },
+      responses: { 200: json(Account), ...gatewayDown, ...errors },
+    }),
+    async (c) => {
+      const { orgId, accountId } = c.req.valid("param");
+      const out = await reaching(c, () => logoutWhatsAppAccount(wa, c.get("user").id, orgId, accountId));
+      return out.refused ?? c.json(out.value, 200);
     },
   );
 

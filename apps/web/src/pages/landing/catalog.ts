@@ -1,5 +1,5 @@
-export const GITHUB_URL = "https://github.com/DougBotAPP/DougBot";
-export const SUPPORT_EMAIL = "dev@dougbot.app";
+export const GITHUB_URL = "https://github.com/TALOSAPP/TALOS";
+export const SUPPORT_EMAIL = "dev@talos.app";
 export const TEAM = {
   doug: "Doug",
   rosa: "Rosa",

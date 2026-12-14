@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -184,5 +184,5 @@ test("a server without agent mailboxes has no E-mail tab in the pane", async () 
     within(pane)
       .getAllByRole("radio")
       .map((r) => r.textContent),
-  ).toEqual(["Agora", "Tela", "Arquivos", "Ajustes"]);
+  ).toEqual(["Agora", "Arquivos", "Ajustes"]);
 });

@@ -1,16 +1,14 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { accessMatrix, getAgentAccess, setAgentAccess } from "@talos/engine/access";
 import {
-  accessMatrix,
-  getAgentAccess,
   getAgentMergeRepositories,
   getAgentRepositories,
-  isRightHandId,
   MAX_AGENT_REPOSITORIES,
-  publishMachineAgentsChanged,
-  setAgentAccess,
   setAgentMergeRepositories,
   setAgentRepositories,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/git/repos";
+import { publishMachineAgentsChanged } from "@talos/engine/machines";
+import { isRightHandId } from "@talos/engine/right-hand";
 import { OthersQuery } from "./connectors-custom";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
@@ -58,6 +56,7 @@ const ToolRef = z.object({ connectionId: z.uuid().nullable(), name: z.string().m
  */
 export function accessRoutes(deps: AppDeps) {
   const { db } = deps;
+  const infra = deps.config.TALOS_ADMIN_EMAIL ? { adminEmail: deps.config.TALOS_ADMIN_EMAIL } : {};
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
   const AgentParams = OrgParams.extend({ agentId: z.uuid() });
@@ -75,7 +74,7 @@ export function accessRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
       const others = c.req.valid("query").others === "1";
-      return c.json(await getAgentAccess(db, c.get("user").id, orgId, agentId, { others }), 200);
+      return c.json(await getAgentAccess(db, c.get("user").id, orgId, agentId, { others, ...infra }), 200);
     },
   );
 
@@ -106,6 +105,7 @@ export function accessRoutes(deps: AppDeps) {
       const { orgId, agentId } = c.req.valid("param");
       const tree = await setAgentAccess(db, c.get("user").id, orgId, agentId, c.req.valid("json"), {
         others: c.req.valid("query").others === "1",
+        ...infra,
       });
       // The right hand's shared seat goes with its last computer grant: the workspace's computer hears it now.
       if (await isRightHandId(db, orgId, agentId)) await publishMachineAgentsChanged(deps.adapters.pubsub, orgId);
@@ -234,7 +234,7 @@ export function accessRoutes(deps: AppDeps) {
         ...errors,
       },
     }),
-    async (c) => c.json(await accessMatrix(db, c.get("user").id, c.req.valid("param").orgId), 200),
+    async (c) => c.json(await accessMatrix(db, c.get("user").id, c.req.valid("param").orgId, infra), 200),
   );
 
   return app;

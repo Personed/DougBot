@@ -1,10 +1,10 @@
-import type { Agent, AgentAudience } from "@dougbot/client";
-import type { AccessResource, Level, LevelState } from "@dougbot/client/lib/access-levels";
-import type { EditorsValue } from "@dougbot/client/lib/audience";
-import type { agentGrammar } from "@dougbot/client/lib/grammar";
-import type { RepoChoice } from "@dougbot/client/lib/repos";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, CardHeader, Icon, type IconName } from "@dougbot/ui";
+import type { Agent, AgentAudience } from "@talos/client";
+import type { AccessResource, Level, LevelState } from "@talos/client/lib/access-levels";
+import type { EditorsValue } from "@talos/client/lib/audience";
+import type { agentGrammar } from "@talos/client/lib/grammar";
+import type { RepoChoice } from "@talos/client/lib/repos";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, CardHeader, Icon, type IconName } from "@talos/ui";
 import { createContext, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -72,9 +72,9 @@ export interface AgentEdit {
   /** "João" (the saved owner's first name), or null. */
   ownerFirst: string | null;
   /** Opens a dialog of How it works (who thinks, where it works, the browser); each saves at once. */
-  openWork: (dialog: "brain" | "computer" | "browser") => void;
+  openWork: (dialog: "brain" | "computer" | "browser" | "sandbox") => void;
   /** Which of those dialogs is open (the fact sheet marks its row). */
-  workOpen: "brain" | "computer" | "browser" | null;
+  workOpen: "brain" | "computer" | "browser" | "sandbox" | null;
   /** Saves every unsaved change, as the save bar does: false when something failed or was refused. */
   save: () => Promise<boolean>;
   saving: boolean;

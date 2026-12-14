@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, AppNotification, VideoReviewSummary } from "@dougbot/client";
+import type { ApiClient, AppNotification, VideoReviewSummary } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { notification } from "./fakes/notifications";
@@ -96,6 +96,26 @@ const railReview = () =>
 const decisionRows = () => [...document.querySelectorAll<HTMLElement>(".dc-section--first [data-n]")];
 
 describe("Revisão with decisions", () => {
+  test("the inbox opens the requested approval in Review, without deciding, and Back keeps the filter", async () => {
+    const { state, router } = await go({ path: "notifications?filter=waiting" });
+    const notice = document.querySelector('[data-n="n-ap"]') as HTMLElement;
+    expect(within(notice).queryByRole("button", { name: "Recusar" })).toBeNull();
+    expect(within(notice).queryByRole("button", { name: "Mudar quando perguntar" })).toBeNull();
+    expect(within(notice).getByRole("button", { name: "Lembrar depois" })).toBeTruthy();
+    expect(notice.querySelector(".rq__heading")).toBeTruthy();
+    await act(async () => fireEvent.click(within(notice).getByRole("button", { name: "Abrir em Revisão" })));
+    await settle(10);
+    expect(router.state.location.search).toMatchObject({ part: "decisions", request: "n-ap" });
+    const opened = document.querySelector(".dc-item.is-open") as HTMLElement;
+    expect(opened.dataset.n).toBe("n-ap");
+    expect(within(opened).getAllByRole("button", { name: "Aprovar merge" })).toHaveLength(1);
+    expect(within(opened).getByRole("button", { name: "Recusar" })).toBeTruthy();
+    expect(state.calls.some((c) => c.method === "approvals.approve" || c.method === "approvals.refuse")).toBe(false);
+    await act(async () => router.history.back());
+    await settle(8);
+    expect(router.state.location.search).toMatchObject({ filter: "waiting" });
+    expect(document.querySelector('[data-n="n-ap"] .nt-tail')).toBeTruthy();
+  });
   test("both parts: it opens on Decisões, its rows are the Decisões page's; Materiais keeps the pieces", async () => {
     const { main } = await go();
     expect(within(main).getByRole("heading", { level: 1, name: "Revisão" })).toBeTruthy();

@@ -1,4 +1,4 @@
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import type { ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
 
 const { artifacts } = schema;

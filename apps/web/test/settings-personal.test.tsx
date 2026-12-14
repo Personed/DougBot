@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { OrgRole } from "@dougbot/client";
+import type { OrgRole } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADMIN_ROLE_ID, createFakeApi, ORG_ID, seedRoles, seedState } from "./fake-api";
 import { shownText } from "./hint";
@@ -135,11 +135,11 @@ describe("a personal workspace's settings list", () => {
     // The seed's server sends no choice (doug-0045: everything shows): Modo Dev's Desenvolvedor too.
     expect(rows()).toEqual([
       "Geral",
+      "Sua conta",
       "Pessoas e agentes",
       "Governança",
       "Apps conectados",
       "IA e plano",
-      "Sua conta",
       "Desenvolvedor",
     ]);
     expect(rows()).not.toContain("Sobre você");
@@ -148,7 +148,7 @@ describe("a personal workspace's settings list", () => {
   test("⌘K lists About you, found by General too", async () => {
     await go(personal(), "settings/account");
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-    await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "geral");
+    await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "geral");
     expect(screen().queryByRole("option", { name: /Sobre você/ })).not.toBeNull();
   });
 });

@@ -7,13 +7,15 @@ import { ALWAYS_SENSITIVE } from "../tools/gateway";
  * Most people just click Continuar, so the
  * suggestion must be right on its own:
  *
- * 1. The server's annotations: `readOnlyHint` → read; `destructiveHint` →
+ * 1. A preset's own fact that a call can spend the connected plan's quota or money: approval and sensitive,
+ *    whatever the server says.
+ * 2. The server's annotations: `readOnlyHint` → read; `destructiveHint` →
  *    approval, as a suggestion an admin may change (a server's word alone
- *    never locks a tool: only our own verbs below do).
- * 2. The verb in the tool's name: get/list/search… → read;
+ *    never locks a tool: only our own rules do).
+ * 3. A preset's own read/write list, then the verb in the tool's name: get/list/search… → read;
  *    create/update/add… → write; delete/remove/send/pay… → approval (and
  *    sensitive: such a tool may only ask for approval or be off).
- * 3. Anything else is ambiguous: the shared Judge suggests a level and a
+ * 4. Anything else is ambiguous: the shared Judge suggests a level and a
  *    short reason (a code the web says in the person's language), in batches;
  *    the answer is kept per connection and tool name. When the judge fails:
  *    approval, "couldn't tell".
@@ -175,7 +177,11 @@ export function classifyByRules(
   tool: ToolToClassify,
   readTools: readonly string[] = [],
   writeTools: readonly string[] = [],
+  costlyTools: readonly string[] = [],
 ): ToolClass | null {
+  // Our own knowledge of a metered call outranks the server's hints: an agent must not spend plan quota silently.
+  if (costlyTools.includes(tool.name))
+    return { level: "approval", source: "preset", reason: "spends_money", sensitive: true };
   if (tool.readOnlyHint === true)
     return { level: "read", source: "annotation", reason: "read_only_hint", sensitive: false };
   const words = nameWords(tool.name);
@@ -414,6 +420,7 @@ export async function classifyTools(
     judge?: Judge;
     readTools?: readonly string[];
     writeTools?: readonly string[];
+    costlyTools?: readonly string[];
     /** Earlier judge answers for this connection, by tool name. */
     cached?: Map<string, ToolClass>;
   },
@@ -421,7 +428,7 @@ export async function classifyTools(
   const out = new Map<string, ToolClass>();
   const ask: ToolToClassify[] = [];
   for (const tool of tools) {
-    const byRules = classifyByRules(tool, options.readTools, options.writeTools);
+    const byRules = classifyByRules(tool, options.readTools, options.writeTools, options.costlyTools);
     const hit = options.cached?.get(tool.name);
     if (byRules) out.set(tool.name, byRules);
     else if (hit && hit.source === "judge") out.set(tool.name, hit);

@@ -1,9 +1,9 @@
-import type { Agent } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { Button, type ButtonProps } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { setDraftFor } from "@talos/client/lib/drafts";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { rightHandOf } from "@talos/client/lib/right-hand";
+import { Button, type ButtonProps } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,5 +1,5 @@
-import { type CrmDedupeMode, type KanbanBoard, useImportCrmContactsCsv, useImportKanbanCsv } from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Select, Textarea } from "@dougbot/ui";
+import { type CrmDedupeMode, type KanbanBoard, useImportCrmContactsCsv, useImportKanbanCsv } from "@talos/client";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Select, Textarea } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

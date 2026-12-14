@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { PhoneCall, PhoneCallerIdProfile, PhoneCallReadiness, PhoneLine } from "@dougbot/client";
+import type { PhoneCall, PhoneCallerIdProfile, PhoneCallReadiness, PhoneLine } from "@talos/client";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { PhoneCallDialog } from "@/components/ConversationPill";
 import { PhoneCallCardView } from "@/components/PhoneCallCard";
@@ -125,7 +125,7 @@ describe("native phone calls UI (docs/adr/doug-0035-phone-calls.md)", () => {
     await settle(6);
 
     const region = screen().getByRole("region", { name: "Ligações por telefone" });
-    expect(region.textContent).toContain("Pronto para ligar com a linha integrada do DougBot.");
+    expect(region.textContent).toContain("Pronto para ligar com a linha integrada do TALOS.");
     expect(region.textContent).toContain("Ligar com o seu número");
 
     const numInput = within(region).getByLabelText("Seu número") as HTMLInputElement;

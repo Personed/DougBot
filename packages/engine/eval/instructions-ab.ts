@@ -20,7 +20,7 @@ import "../test/doug-team-texts";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   type ContentBlock,
   laidOut,
@@ -28,7 +28,7 @@ import {
   type ModelRequest,
   type ModelResult,
   systemText,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import {
   callInstructions,
   contextSections,

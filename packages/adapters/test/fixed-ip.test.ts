@@ -115,7 +115,7 @@ describe("Zim Mídia's fixed IP", () => {
       `DELETE /api/v1/wallets/${org}/proxy`,
       `POST /api/v1/wallets/${org}/proxy/replace`,
     ]);
-    expect(calls.every((c) => c.auth?.startsWith("ZimMidia client=dougbot,"))).toBe(true);
+    expect(calls.every((c) => c.auth?.startsWith("ZimMidia client=talos,"))).toBe(true);
     expect(JSON.parse(calls[3]?.body ?? "")).toEqual({ reason: "unreachable" });
   });
 

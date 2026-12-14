@@ -1,9 +1,9 @@
-import type { Mission } from "@dougbot/client";
-import { useChannels, useMissionList } from "@dougbot/client";
-import { formatShortDate, relativeTime } from "@dougbot/client/lib/format";
-import { isOpenMission, missionCells, missionCellTitles, waitingText } from "@dougbot/client/lib/missions";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, EmptyState, GroupHeading, Icon, Menu } from "@dougbot/ui";
+import type { Mission } from "@talos/client";
+import { useChannels, useMissionList } from "@talos/client";
+import { formatShortDate, relativeTime } from "@talos/client/lib/format";
+import { isOpenMission, missionCells, missionCellTitles, waitingText } from "@talos/client/lib/missions";
+import { can } from "@talos/client/lib/permissions";
+import { Button, EmptyState, GroupHeading, Icon, Menu } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

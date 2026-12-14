@@ -1,7 +1,7 @@
 # doug-0074: A connector before the browser, and the social connectors of our own
 
 Status: accepted (2026-11-27) · This instance's own · Ports ADR 0216 and the built parts of ADR 0170 from the original
-project · Builds on docs/adr/doug-0039-connect-and-continue.md and docs/adr/doug-0072-connectors-via-dougbot.md
+project · Builds on docs/adr/doug-0039-connect-and-continue.md and docs/adr/doug-0072-connectors-via-talos.md
 
 ## Context
 
@@ -18,7 +18,7 @@ This instance diverged before both landed.
    `packages/engine/src/tools/connector-first.ts`, called by the Tool Gateway beside `connectorFirst`. It reuses what
    is here: the way in is the same `wayIn` as for a key (the agent's tools, `request_permission`, or
    `offer_connect_app`'s card), and Instagram, Facebook and the rest of Composio's apps count as connectable because
-   this instance reaches them through DougBot's relay (doug-0072). Nothing new for `request_connection` (doug-0039): a
+   this instance reaches them through TALOS's relay (doug-0072). Nothing new for `request_connection` (doug-0039): a
    person who accepts the card connects, and the agent's next try finds the tools.
    - Here, `CONNECTOR_NAMES` is read after the presets' own `aliases` in `catalogConnector`.
    - TikTok Ads (TikTok for Business' own MCP server) joins the presets as `tiktok-ads`, with `ads.tiktok.com` among

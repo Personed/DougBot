@@ -36,6 +36,8 @@ export interface VideoReviewSummary {
   cover: string | null;
   /** Which version `cover` belongs to, for requesting its slide 1 preview. */
   coverVersion?: number | null;
+  /** Earlier standalone files from this review, if the server includes file history. */
+  earlierFiles?: { id: string; version: number }[];
   /** How many slides `coverVersion` has; 0 for a video. Absent on an older server. */
   pageCount?: number;
   /** Whose post the piece is: the Gestão client's name and Instagram handle, else the client named; null: none. */

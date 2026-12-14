@@ -4,8 +4,8 @@ import {
   type WalletRelayIdentity,
   WalletRelayIdentityError,
   walletRelayUrlForm,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "../crypto";
 
 const { instanceWalletRelay } = schema;
@@ -13,7 +13,7 @@ const { instanceWalletRelay } = schema;
 const SECRET_AAD = "instance_wallet_relay:secret";
 
 /**
- * This installation's identity at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), in the
+ * This installation's identity at TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), in the
  * `instance_wallet_relay` row (id 1), the secret sealed with the installation's key, as the connector relay's is
  * (`composioRelayCredentials`). The workspaces' credits at the relay hang on this identity, so it is never read as
  * none while a row exists: a row for another relay (compared in a normal form, `walletRelayUrlForm`) or one this
@@ -26,7 +26,7 @@ export function walletRelayCredentials(
   wrappers: () => KeyWrapper[],
   url: string,
 ): WalletRelayCredentials & {
-  /** Replaces the stored identity: only the owner's `wallet-relay-attach`, with what DougBot's operator gave. */
+  /** Replaces the stored identity: only the owner's `wallet-relay-attach`, with what TALOS's operator gave. */
   attach(credentials: WalletRelayIdentity): Promise<void>;
 } {
   const relay = walletRelayUrlForm(url);

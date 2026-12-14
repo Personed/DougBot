@@ -14,8 +14,8 @@ import { readCapped } from "./read-capped";
 import { verifyStandardWebhook } from "./standard-webhooks";
 
 /**
- * Composio through DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md). A server without a
- * Composio key of its own (`COMPOSIO_API_KEY`) asks the relay on dougbot.app for everything it would ask Composio:
+ * Composio through TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md). A server without a
+ * Composio key of its own (`COMPOSIO_API_KEY`) asks the relay on talos.app for everything it would ask Composio:
  * Connect Links, connected accounts, tool lists, tool runs and mail triggers. It registers there on first use (no
  * account, nothing to configure), as with the push relay (ADR 0152), and keeps what the relay gave it. The relay holds
  * the Composio key and the accounts' tokens; this server never sees either. The relay forwards Composio's events
@@ -49,7 +49,7 @@ export class ComposioRelayRefusedError extends ComposioKeyError {
 type RelayErrorBody = { error?: { code?: string; message?: string; params?: Record<string, unknown> } };
 
 export interface ComposioRelayClientOptions {
-  /** The relay's base, e.g. `https://dougbot.app/api/composio-relay/v1`. */
+  /** The relay's base, e.g. `https://talos.app/api/composio-relay/v1`. */
   url: string;
   credentials: ComposioRelayCredentials;
   /** This server's address (`PUBLIC_URL`): where the relay forwards its Composio events. */
@@ -64,10 +64,10 @@ export interface ComposioRelayClientOptions {
   now?: () => number;
 }
 
-/** DougBot's connector relay gave no answer (down, or this server can't get out to it): said as such, never a 500. */
+/** TALOS's connector relay gave no answer (down, or this server can't get out to it): said as such, never a 500. */
 export class ComposioRelayUnreachableError extends MailError {
   constructor(cause: unknown) {
-    super(`could not reach DougBot's connector relay: ${String(cause)}`, true);
+    super(`could not reach TALOS's connector relay: ${String(cause)}`, true);
     this.name = "ComposioRelayUnreachableError";
   }
 }
@@ -80,7 +80,7 @@ export class ComposioRelayUnreachableError extends MailError {
 export function createComposioRelayClient(options: ComposioRelayClientOptions): ComposioClient {
   const http = options.fetch ?? fetch;
   const base = options.url.replace(/\/+$/, "");
-  const userAgent = `dougbot/${options.version ?? "dev"}`;
+  const userAgent = `talos/${options.version ?? "dev"}`;
   const timeoutMs = options.timeoutMs ?? 60_000;
   const now = options.now ?? Date.now;
   let registering: Promise<ComposioRelayIdentity> | null = null;
@@ -111,7 +111,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
         typeof payload.secret !== "string" ||
         typeof payload.webhookSecret !== "string"
       ) {
-        throw new MailError("DougBot's connector relay answered the registration without credentials", true);
+        throw new MailError("TALOS's connector relay answered the registration without credentials", true);
       }
       const credentials = {
         instanceId: payload.instanceId,
@@ -145,7 +145,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
             "content-type": "application/json",
             "user-agent": userAgent,
             authorization: `Bearer ${who.instanceId}.${who.secret}`,
-            "x-dougbot-public-url": options.publicUrl,
+            "x-talos-public-url": options.publicUrl,
           },
           body: JSON.stringify(body ?? {}),
           signal: AbortSignal.timeout(timeoutMs),
@@ -196,7 +196,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
 
   const createUpload: ComposioClient["createUpload"] = async (input) => {
     const out = await call<{ key?: string; url?: string | null }>("/files/upload", input);
-    if (!out.key) throw new MailError("DougBot's connector relay did not return a place for the file", false);
+    if (!out.key) throw new MailError("TALOS's connector relay did not return a place for the file", false);
     return { key: out.key, url: out.url ?? null };
   };
 
@@ -220,7 +220,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
     async createConnectLink(input) {
       const out = await call<{ connectedAccountId?: string; redirectUrl?: string }>("/connect-links", input);
       if (!out.connectedAccountId || !out.redirectUrl) {
-        throw new MailError("DougBot's connector relay did not return a connect link", false);
+        throw new MailError("TALOS's connector relay did not return a connect link", false);
       }
       return { connectedAccountId: out.connectedAccountId, redirectUrl: out.redirectUrl };
     },
@@ -252,7 +252,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
 
     async createMailTrigger(input) {
       const out = await call<{ triggerId?: string }>("/triggers/mail", input);
-      if (!out.triggerId) throw new MailError("DougBot's connector relay did not return a trigger id", false);
+      if (!out.triggerId) throw new MailError("TALOS's connector relay did not return a trigger id", false);
       return { triggerId: out.triggerId };
     },
 
@@ -277,7 +277,7 @@ export function createComposioRelayClient(options: ComposioRelayClientOptions): 
 /** The relay's refusal as the error the direct client would throw for the same thing. */
 function failure(status: number, payload: RelayErrorBody): Error {
   const code = payload.error?.code ?? "";
-  const message = `DougBot's connector relay: ${payload.error?.message ?? `HTTP ${status}`}`;
+  const message = `TALOS's connector relay: ${payload.error?.message ?? `HTTP ${status}`}`;
   const retryable = payload.error?.params?.retryable === true;
   switch (code) {
     case "blocked":

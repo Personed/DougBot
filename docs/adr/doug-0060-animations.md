@@ -213,44 +213,44 @@ Approved from prototypes after the first: the run that failed was left out.
   dissolves with the stage, never two logos at once.
 - **The first question on a new phone** (`WhereBrand` and `WhereChoice` in `apps/mobile/src/features/auth`): the stage's
   logo big (a header room may ask for `big`: up to `LOGO_BIG`, drawn at that side and scaled, lower in its room), the
-  name as the signature writes it and what DougBot is in one line, then the question; the Doug's server as one featured
+  name as the signature writes it and what TALOS is in one line, then the question; the Doug's server as one featured
   card in the identity's black glass with the lime's light and its three reasons, one's own server as a quiet row.
 
-## Addendum 2026-12-05: the phone offers one's own server, and only signs in on DougBot's
+## Addendum 2026-12-05: the phone offers one's own server, and only signs in on TALOS's
 
-The launch is self-hosted: DougBot is installed on a server of one's own, free, or set up for a company by the DougBot
-team, and sign-up on DougBot's own server is by invitation. A self-hosted test showed the phone's first question
+The launch is self-hosted: TALOS is installed on a server of one's own, free, or set up for a company by the TALOS
+team, and sign-up on TALOS's own server is by invitation. A self-hosted test showed the phone's first question
 recommending that server ("ready now, nothing to install") and leading to "to sign in or create your account", where a
 person with no invitation could do neither. This replaces the 2026-11-30 bullet on the first question.
 
 - **The first question** offers one way: one's own server, by the QR code its computer shows or by its address, with a
-  line on how to install one. A quiet "I already have an account on dougbot.app" signs in there.
-- **On DougBot's own server** (`cloud`, as the server says) the apps only sign in. The e-mail's line says so, and an
+  line on how to install one. A quiet "I already have an account on talos.app" signs in there.
+- **On TALOS's own server** (`cloud`, as the server says) the apps only sign in. The e-mail's line says so, and an
   address with no account reads why (by invitation, as the server's sign-up says) with the way to one's own server and
   how to install it. Invitations keep their screens, and an early-access link still opens a sign-up (not on iOS).
 - **The sign-in's Change** goes to one's own server on the phone. On the web it opens a sheet with the server's address
-  alone, with the same quiet line to DougBot's sign-in elsewhere. Neither recommends DougBot's server nor shows a plan.
-- **Add workspace** on the phone offers a new one on DougBot only to who is signed in there.
+  alone, with the same quiet line to TALOS's sign-in elsewhere. Neither recommends TALOS's server nor shows a plan.
+- **Add workspace** on the phone offers a new one on TALOS only to who is signed in there.
 - **The desktop app's first screen** (`FirstRun.tsx`'s `Choose`) offers the same two ways: "My server" (its address)
   and "Install my own, free" (this computer, where the build carries the server, with the always-on computer's
-  one-command install as the line under its button; that install alone where it doesn't). DougBot's server is no
-  longer a choice nor recommended: a quiet "I already have an account on dougbot.app" at the foot signs in there, and
-  when adding a workspace with DougBot already signed in here, that line makes a new workspace there instead.
+  one-command install as the line under its button; that install alone where it doesn't). TALOS's server is no
+  longer a choice nor recommended: a quiet "I already have an account on talos.app" at the foot signs in there, and
+  when adding a workspace with TALOS already signed in here, that line makes a new workspace there instead.
 
 ## Addendum 2026-12-06: two doors of one size, every time
 
-A person with an account on their own server opened the app, which went straight to the e-mail on DougBot Cloud (the
+A person with an account on their own server opened the app, which went straight to the e-mail on TALOS Cloud (the
 app's default server), and signed in with Google there. The Cloud makes no accounts, Better Auth refused, and the app
 said only "the sign-in didn't finish": the refusal's reason never reached it, since the Expo plugin keeps nothing of
 the link back but its cookie. People who find the app in a store have neither a server nor an invitation. This
 replaces the 2026-12-05 bullet on the first question.
 
 - **Every sign-in starts on the question**, not only a new phone's: two doors as large as each other, one's own server
-  first (its QR code or its address, or "Continue on <host>" when the phone already points at one) and DougBot Cloud,
+  first (its QR code or its address, or "Continue on <host>" when the phone already points at one) and TALOS Cloud,
   which says it is by invitation only. Under both, for who has neither, how to install one's own, free. The e-mail
   comes first only when something already says where to go: an invitation, an e-mail that came along, a code just
   read, or a door just chosen (the server's change remounts the screens, `leavingServer`/`movedServer`).
-- **The e-mail says where it goes** over its question (`ServerTag`: DougBot Cloud or the host), and its foot's "Change
+- **The e-mail says where it goes** over its question (`ServerTag`: TALOS Cloud or the host), and its foot's "Change
   server" goes back to the two doors.
 - **A sign-in refused at the provider's return says why.** The phone's one-time code (ADR 0035, addendum 2026-11-11)
   also stands for a refusal: the callback stores Better Auth's code with the app's challenge, `/phone/redeem` gives it
@@ -261,15 +261,15 @@ replaces the 2026-12-05 bullet on the first question.
 
 The owner's review of the first question, against how other agent apps open: a person reaches their own server before
 any e-mail or Google button, and the store's curious downloads find a computer's code to read rather than a sign-in to
-try. DougBot Cloud stays for who was invited there and the companies the DougBot team set up (the launch sells the
+try. TALOS Cloud stays for who was invited there and the companies the TALOS team set up (the launch sells the
 installation, not accounts). This replaces the 2026-12-06 bullet's "two doors as large as each other".
 
 - **The first question's main button reads the QR code** a computer shows (or "Continue on <host>" when the phone
   already points at one's own server, with "Another server" under it). No e-mail field and no Google button on it.
-- **DougBot Cloud is the quieter answer under it**: its button in the plate look, and one line on who it is for.
+- **TALOS Cloud is the quieter answer under it**: its button in the plate look, and one line on who it is for.
 - **"Where's the QR code?"** opens, in place, where the computer shows the code, the address for who has none to read,
   and how to install one's own, free. The rest of the 2026-12-06 addendum holds: the e-mail says where it goes, and its
   foot goes back to the question.
 - **The Cloud's e-mail step warns first**: before anything is typed, one line in a glass card says an e-mail works there
-  only for a company the DougBot team set up or for someone invited there. An invitation's sign-in, which already has
+  only for a company the TALOS team set up or for someone invited there. An invitation's sign-in, which already has
   its place, shows no warning.

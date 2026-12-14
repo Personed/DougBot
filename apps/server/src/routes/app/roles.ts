@@ -1,17 +1,16 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { COMPUTER_STEPS, PERMISSION_ROWS } from "@talos/engine/permissions";
 import {
-  COMPUTER_STEPS,
   createRole,
   deleteRole,
   listRoles,
-  PERMISSION_ROWS,
   ROLE_NAME_MAX,
   reorderRoles,
   roleMailLoss,
   setMemberRoles,
   setRowHolders,
   updateRole,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/roles";
 import {
   type AppDeps,
   body,

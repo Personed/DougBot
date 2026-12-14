@@ -1,6 +1,6 @@
-import { withoutRelayLine } from "@dougbot/ui/agent-talk";
-import { plainLine } from "@dougbot/ui/markdown";
+import { withoutRelayLine } from "@talos/ui/agent-talk";
+import { plainLine } from "@talos/ui/markdown";
 
-export * from "@dougbot/ui/markdown";
+export * from "@talos/ui/markdown";
 
 export const previewOf = (text: string) => plainLine(withoutRelayLine(text));

@@ -6,12 +6,12 @@ import {
   useOrgApprovalRules,
   useRemoveOrgApprovalRule,
   useSetAgentPause,
-} from "@dougbot/client";
-import { approvalRuleServer, approvalRuleWords } from "@dougbot/client/lib/approval-words";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Card, CardHeader, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Input } from "@dougbot/ui";
+} from "@talos/client";
+import { approvalRuleServer, approvalRuleWords } from "@talos/client/lib/approval-words";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Card, CardHeader, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Input } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

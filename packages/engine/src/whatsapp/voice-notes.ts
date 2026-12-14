@@ -1,8 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bareJid, DEFAULT_VOICE_OUT, VOICE_OUT_MAX_CHARS, type WhatsAppMessage } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import { bareJid, DEFAULT_VOICE_OUT, VOICE_OUT_MAX_CHARS, type WhatsAppMessage } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
 import {
   accountToken,
   gatewayForAccount,
@@ -100,7 +100,7 @@ export async function sendVoiceNote(
   let isOgg = false;
   let seconds: number | null = null;
   let waveform: number[] | null = null;
-  const tools = account.provider === "meta" ? whatsappMedia(deps) : null;
+  const tools = whatsappMedia(deps);
   if (tools) {
     const dir = await mkdtemp(join(tmpdir(), "wa-tts-"));
     try {
@@ -146,7 +146,7 @@ export async function sendVoiceNote(
     text: words,
     replyTo: null,
     media: {
-      mimeType: account.provider !== "meta" || isOgg ? "audio/ogg; codecs=opus" : sendMime,
+      mimeType: isOgg ? "audio/ogg; codecs=opus" : sendMime,
       fileName: null,
       seconds: audioOut.seconds,
     },

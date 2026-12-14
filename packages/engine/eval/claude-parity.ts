@@ -1,5 +1,5 @@
 /**
- * Comprehensive End-to-End Quality Parity Benchmark: Direct Claude Code vs DougBot Before vs DougBot After.
+ * Comprehensive End-to-End Quality Parity Benchmark: Direct Claude Code vs TALOS Before vs TALOS After.
  *
  * Covers two independent tracks using the real `claude` CLI:
  *   1. `rosa` track: Natural creative direction & luxury-jewelry HTML/PDF moodboard brief (no step-by-step recipe)
@@ -22,12 +22,7 @@ import { AGENT_CONDUCT_POLICY, FOLLOW_THROUGH } from "../src/conduct-policy";
 import { chatFormatBlock } from "../src/context";
 
 type TrackId = "rosa" | "general";
-type ArmId =
-  | "direct-claude"
-  | "dougbot-before-auto"
-  | "dougbot-before-fable"
-  | "dougbot-after-auto"
-  | "dougbot-after-fable";
+type ArmId = "direct-claude" | "talos-before-auto" | "talos-before-fable" | "talos-after-auto" | "talos-after-fable";
 
 interface PluginSkillInput {
   slug: string;
@@ -381,8 +376,8 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
       },
       {
         track,
-        id: "dougbot-before-auto",
-        label: "DougBot Before Automático (sonnet / medium)",
+        id: "talos-before-auto",
+        label: "TALOS Before Automático (sonnet / medium)",
         model: "sonnet",
         effort: "medium",
         disableSlashCommands: true,
@@ -400,8 +395,8 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
         ? ([
             {
               track,
-              id: "dougbot-before-fable",
-              label: "DougBot Before Fable 5.2 (fable / medium)",
+              id: "talos-before-fable",
+              label: "TALOS Before Fable 5.2 (fable / medium)",
               model: "fable",
               effort: "medium",
               disableSlashCommands: true,
@@ -419,8 +414,8 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
         : []),
       {
         track,
-        id: "dougbot-after-auto",
-        label: "DougBot After Automático (opus / high)",
+        id: "talos-after-auto",
+        label: "TALOS After Automático (opus / high)",
         model: "opus",
         effort: "high",
         toolsFlag: POST_FIX_BUILTIN_TOOLS.join(","),
@@ -435,8 +430,8 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
       },
       {
         track,
-        id: "dougbot-after-fable",
-        label: "DougBot After Fable 5.2 (fable / high)",
+        id: "talos-after-fable",
+        label: "TALOS After Fable 5.2 (fable / high)",
         model: "fable",
         effort: "high",
         toolsFlag: POST_FIX_BUILTIN_TOOLS.join(","),

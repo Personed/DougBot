@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
+import type { Message } from "@talos/client";
 import { act, cleanup, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, LODI_ID, ORG_ID, seedDm, seedState, withRightHand } from "./fake-api";
 import { renderApp, screen, settle, showIn } from "./render";

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
+import { asc, eq, schema } from "@talos/db";
 import { approvalTarget, decideApproval, drainOutbox, postPersonMessage, type ToolSource } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

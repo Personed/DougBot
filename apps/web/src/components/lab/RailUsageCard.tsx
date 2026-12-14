@@ -1,7 +1,7 @@
-import { formatPercent, formatTokensShort, formatUsd } from "@dougbot/client/lib/format";
-import { planModelUsage } from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { Icon, modelQuota, ProviderLogo, planWindowSections, planWindows, useNow } from "@dougbot/ui";
+import { formatPercent, formatTokensShort, formatUsd } from "@talos/client/lib/format";
+import { planModelUsage } from "@talos/client/lib/plan-usage";
+import { planName } from "@talos/client/lib/plans";
+import { Icon, modelQuota, ProviderLogo, planWindowSections, planWindows, useNow } from "@talos/ui";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { planMeterText } from "@/lib/plan-usage";

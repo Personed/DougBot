@@ -1,7 +1,7 @@
 /*
  * Page layout of the app's screens, as classes.
  * Only structure and spacing: colors, shapes and type come from tokens and
- * the @dougbot/ui components.
+ * the @talos/ui components.
  */
 html,
 body,
@@ -4065,6 +4065,16 @@ html:not([data-pointer]) .profile-trigger:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.profile-menu .ac-menu__item:not(:has(> .ac-menu__leading > .ac-avatar)) .ac-menu__label {
+  flex-direction: column;
+  align-items: stretch;
+  overflow: visible;
+}
+.profile-menu .ac-menu__item:not(:has(> .ac-menu__leading > .ac-avatar)) .ac-menu__desc {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
 
 /* #channel links in messages: the mention's chip, as a link; archived ones muted and struck through */
 .channel-ref {
@@ -4092,17 +4102,20 @@ html:not([data-pointer]) .channel-ref:focus-visible {
 }
 /* A message's link (MessageRef): the #channel pill with its parts in a row, "# general › 💬". */
 .message-ref {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  display: inline;
   padding: 0 4px;
-  vertical-align: bottom;
   white-space: nowrap;
 }
+/* Inline, its words keep the message's baseline at every text size; the glyph sits on them as a link pill's does. */
 .message-ref .ac-icon {
-  flex: none;
+  --glyph: 14px;
+  vertical-align: calc(var(--cap-top) - var(--cap-mid) - var(--glyph) / 2);
+}
+.message-ref .ac-icon:first-child:not(:last-child) {
+  margin-right: 2px;
 }
 .message-ref__sep {
+  margin-inline: 2px;
   color: var(--ink-muted);
 }
 .message-ref--none {
@@ -4291,7 +4304,7 @@ html:not([data-pointer]) .channel-ref:focus-visible {
   height: var(--mediarow-axis);
   font-size: 13px;
 }
-@container (min-width: 480px) {
+@container (min-width: 680px) {
   .level-row > .ac-mediarow__end {
     grid-area: 1 / 4;
   }
@@ -4308,6 +4321,29 @@ html:not([data-pointer]) .channel-ref:focus-visible {
     flex: 1 1 0;
     min-width: max-content;
     padding-inline: var(--space-1);
+  }
+}
+/* From 480 to 679px there can be too little room for the name, its account and a 276px level control on one line.
+   There the level goes under the name, before the row's other lines, and keeps its own width. Under 480px the kit's
+   MediaRow rule already does the same, with the choices sharing the row. */
+@container (min-width: 480px) and (max-width: 679px) {
+  .level-row > .ac-mediarow__end--wrap {
+    grid-area: auto / 1 / auto / -1;
+    order: 1;
+    justify-self: start;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    max-width: 100%;
+    height: auto;
+  }
+  .level-row:has(> .ac-mediarow__end--wrap) > :is(.ac-mediarow__face, .ac-mediarow__head) {
+    --mediarow-axis: var(--mediarow-face);
+  }
+  .level-row > .ac-mediarow__body {
+    order: 2;
+  }
+  .level-row__side {
+    height: var(--mediarow-face);
   }
 }
 /* In a narrow list the level goes right under the name, before the row's other lines, and takes the row's width: its
@@ -5848,7 +5884,7 @@ html:not([data-pointer]) .catalog-tile:focus-visible {
 .level-row__owner {
   gap: var(--space-1);
 }
-/* Desligar ends on the list's edge, as the level controls do, at every width. */
+/* Desligar ends on the list's edge where the row is wide; in a narrow list it wraps under the name as any MediaRow action. */
 .level-row > .ac-mediarow__end:not(.ac-mediarow__end--wrap) {
   grid-area: 1 / 4;
 }
@@ -6036,7 +6072,7 @@ html:not([data-pointer]) .catalog-tile:focus-visible {
   inset: -10px;
   z-index: -1;
   border-radius: 22px;
-  background: radial-gradient(closest-side, rgba(156, 250, 5, 0.6), rgba(156, 250, 5, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 6, 0.6), rgba(217, 119, 6, 0));
   opacity: 0;
 }
 @keyframes cflow-plug {
@@ -8711,19 +8747,6 @@ html:not([data-pointer]) .sky-welcome__close:focus-visible {
   z-index: 50;
   background: #0a3f9c;
 }
-.sky-boot__in {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #fff;
-  font-weight: 650;
-  text-shadow: 0 1px 6px rgba(4, 32, 63, 0.6);
-}
-
 /* Sidebar: the workspace's header, working agents, the horizon */
 .sidebar__org {
   position: relative;
@@ -10345,7 +10368,6 @@ html:not([data-pointer]) .onb__step:focus-visible {
 html:not([data-pointer]) .newag__role:focus-visible,
 html:not([data-pointer]) .newag__tip:focus-visible,
 html:not([data-pointer]) .newag__opt:focus-visible,
-html:not([data-pointer]) .newag__swatch:focus-visible,
 html:not([data-pointer]) .newag__tog:focus-visible,
 html:not([data-pointer]) .newag__addrow:focus-visible {
   outline: none;
@@ -10489,38 +10511,8 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   flex-direction: column;
   gap: 8px;
 }
-.newag__swatches,
-.newag__opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.newag__swatch {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-agent);
-  background: linear-gradient(170deg, var(--a), var(--b));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  cursor: pointer;
-  transition: transform 0.2s var(--spring);
-}
-.newag__swatch:hover {
-  transform: scale(1.12);
-}
 .newag__swatch--custom {
   background: conic-gradient(from 200deg, #f58aa6, #f3c25c, #5fcf8b, #4cd0c0, #8cc3ff, #7d8bff, #ae8cf7, #f58aa6);
-}
-.newag__swatch[aria-pressed="true"] {
-  /* The gap is the face it sits on (the kit's `--stack-ring` on a card or dialog), not a step up. */
-  box-shadow:
-    0 0 0 2px var(--stack-ring, var(--raised)),
-    0 0 0 4px var(--ink);
-}
-.newag__opts {
-  gap: 6px;
 }
 .newag__opts--acc {
   display: grid;
@@ -10560,13 +10552,6 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   color: var(--ink);
   box-shadow: var(--chosen-shadow);
   transform: var(--chosen-lift);
-}
-.newag__stage {
-  flex: 1;
-  display: grid;
-  place-items: end center;
-  width: 100%;
-  color: var(--faint);
 }
 /* Instructions */
 .newag__textarea.ac-input {
@@ -10769,6 +10754,7 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
 @media (max-width: 820px) {
   .newag {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content auto;
     align-content: start;
   }
   .newag .onb__rail {
@@ -10778,8 +10764,9 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
     height: auto;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--line);
     background: color-mix(in srgb, var(--sunken) 92%, transparent);
@@ -10889,7 +10876,6 @@ html:not([data-pointer]) .newag__addrow:focus-visible {
   .newag__role,
   .newag__tip,
   .newag__opt,
-  .newag__swatch,
   .newag__tog,
   .newag__check {
     animation: none;
@@ -12515,6 +12501,217 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   display: flex;
   flex-direction: column;
 }
+.boop-ed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.boop-ed fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.boop-ed__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+.boop-ed__preview {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.boop-ed__stage-controls {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.boop-ed__inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.boop-ed__row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.boop-ed__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.boop-ed__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+.boop-ed__chip:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+.boop-ed__chip.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+.boop-ed__range {
+  width: 100%;
+  accent-color: var(--accent, var(--ink));
+}
+.boop-ed__colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.boop-ed__swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+}
+.boop-ed__swatch.is-active {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.boop-ed__color-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.boop-ed__color-custom input[type="color"],
+.boop-ed__eye-picker {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.boop-ed__skin-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 210px);
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .boop-ed__skin-bar {
+    grid-template-columns: 1fr;
+  }
+}
+.boop-ed__skins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+}
+.boop-ed__skin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .boop-ed__skin {
+    height: 40px;
+  }
+}
+.boop-ed__skin:hover {
+  border-color: var(--ink-3);
+}
+.boop-ed__skin.is-active {
+  border-color: var(--ink);
+  background: var(--surface-2, var(--sunken));
+  font-weight: 600;
+}
+.boop-ed__skin-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+.boop-ed__skin-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.boop-ed__toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px 14px;
+}
+.boop-ed__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--sunken);
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.boop-ed__policies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
 .agp-spent {
   display: flex;
   flex-direction: column;
@@ -13096,21 +13293,6 @@ html:not([data-pointer]) button.agp-roletag:focus-visible .agp-roletag__pen {
   align-items: stretch;
   gap: 8px;
   min-width: 0;
-}
-.agp-look__row .newag__swatch {
-  width: 28px;
-  height: 28px;
-}
-/* Room around the agent: it never touches the tile's top, the name sits clear of it. */
-.newag__car .newag__opt {
-  /* Long names ("Chapéu de festa") stay on one line: the tile grows instead of wrapping. */
-  width: auto;
-  min-width: 80px;
-  height: 92px;
-  padding: 12px 10px 9px;
-  white-space: nowrap;
-  gap: 8px;
-  font-size: 11.5px;
 }
 /* Phones: the tile above its card, both on the left edge, the card as wide as the page (sized to its words, a long
    role or name ran past the edge); the role's field takes the rest of its line (wrapping under the @ when that is
@@ -15899,6 +16081,29 @@ html:not([data-pointer]) .voice-tile:has(.voice-tile__radio:focus-visible) {
   background: none;
   box-shadow: none;
 }
+/* Bare, the icon of a row with a line under its name is a glyph beside the first line rather than a tile beside the
+   whole media row: its middle is the first line's capitals' middle even when the name wraps. */
+.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) {
+  align-items: start;
+}
+.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child,
+.rh-flat .settings-row__lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child {
+  align-self: start;
+  margin-block-start: 0;
+}
+.rh-flat
+  .settings-row--lead:has(> .settings-row__text > :nth-child(2))
+  > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)),
+.rh-flat
+  .settings-row__lead:has(> .settings-row__text > :nth-child(2))
+  > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+  align-self: start;
+  margin-block-start: -3px;
+}
+.rh-flat .settings-row--lead.settings-row--open:has(> .settings-row__text > :nth-child(2)) > .settings-row__chevron {
+  align-self: start;
+  margin-block-start: 3px;
+}
 /* What a switch holds while it is on (the approvals' kinds, budget and guidance): under it, indented to its words. */
 .rh-flat__sub {
   display: flex;
@@ -15980,6 +16185,48 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
     min-width: 0;
     padding-left: 44px;
     translate: none;
+  }
+  /* The right hand's flat rows follow the same narrow-pane layout. Their bare icon is 20px rather than a card row's
+     28px tile, so their second line starts 32px in. */
+  .rh-flat .settings-row--lead:has(> .settings-row__value),
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) {
+    align-items: start;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__text,
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) > .settings-row__text {
+    align-self: start;
+    margin-block-start: 0;
+  }
+  .rh-flat
+    .settings-row--lead:has(> .settings-row__value, > .settings-row__end > :not(.ac-switch))
+    > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+    align-self: start;
+    margin-block-start: -3px;
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__end:has(> .ac-switch) {
+    align-self: start;
+    margin-block-start: 1px;
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__value,
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) > .settings-row__end {
+    order: 1;
+    width: 100%;
+    flex-basis: auto;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding-left: calc(20px + var(--space-3));
+  }
+}
+/* On a phone the name already keeps the icon's height in its padding; lifting the icon would put it 3px above that
+   line's middle. */
+@media (max-width: 760px) {
+  .rh-flat
+    .settings-rows
+    .settings-row--lead:has(> .settings-row__value)
+    > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+    margin-block-start: 0;
   }
 }
 /* Wide enough for its placeholder ("Padrão do workspace", longer in es, de, ru) after "US$". */
@@ -16323,7 +16570,7 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
 }
 
 /*
- * Replies on X (docs/adr/doug-0148-x-replies.md): DougBot's mark, a dotted line and X's on top of each step, the two
+ * Replies on X (docs/adr/doug-0148-x-replies.md): TALOS's mark, a dotted line and X's on top of each step, the two
  * steps as numbered dots under them, the agent as one raised row, and step 1's lines as empty rings to follow.
  */
 .xr-join {
@@ -16412,4 +16659,46 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
 .xr-agent__face img {
   display: block;
   border-radius: var(--radius-agent);
+}
+.oauth-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.oauth-ai__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.oauth-ai__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+}
+.oauth-ai__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.oauth-ai__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.oauth-ai__code {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--well);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }

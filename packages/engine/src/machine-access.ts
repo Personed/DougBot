@@ -12,9 +12,9 @@ import {
   type RunnerInfo,
   type RunnerToolchains,
   type RunnerTools,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@talos/adapters";
+import { and, type Database, eq, isNull, schema, sql } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -531,7 +531,7 @@ async function notifyFolderRequest(
 /** The terminal command that allows the folder on a machine without the app (ADR 0036 §8). */
 export function allowFolderCommand(path: string, handle: string) {
   const quoted = /^[\w./~:-]+$/.test(path) ? path : `'${path.replace(/'/g, `'\\''`)}'`;
-  return `dougbot-runner folders allow ${quoted} --agent ${handle}`;
+  return `talos-runner folders allow ${quoted} --agent ${handle}`;
 }
 
 /**

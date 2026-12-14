@@ -1,4 +1,4 @@
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import type { Peer, PeerUser } from "@talos/live/awareness";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type * as Y from "yjs";
 import { useApi } from "../api/context";

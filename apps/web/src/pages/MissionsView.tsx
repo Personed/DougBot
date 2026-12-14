@@ -1,6 +1,6 @@
-import { MISSIONS_WAITING_COUNT, useMissionList } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Icon, PageHeader, SearchField, Toolbar } from "@dougbot/ui";
+import { MISSIONS_WAITING_COUNT, useMissionList } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Icon, PageHeader, SearchField, Toolbar } from "@talos/ui";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFilterCopy } from "@/components/filters";

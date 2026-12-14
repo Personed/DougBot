@@ -1,5 +1,5 @@
-import type { MailAdapters } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { MailAdapters } from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { type MailAccountRow, mailProviders, orgMailAccounts, usableAccount } from "../mail/accounts";
 import type { ToolDefinition } from "../tools/types";
 import { CONNECTOR_CATALOG, type ConnectorCategory } from "./catalog";
@@ -18,6 +18,7 @@ import { CONNECTOR_NAMES } from "./sites";
  * flatten (PayPal's three blues, Canva's gradient).
  */
 export const CONNECTOR_BRANDS: Record<string, { file: string; color: string | null; own?: true }> = {
+  devin: { file: "devin", color: null },
   github: { file: "github", color: null },
   linear: { file: "linear", color: "#5E6AD2" },
   sentry: { file: "sentry", color: null },
@@ -40,6 +41,8 @@ export const CONNECTOR_BRANDS: Record<string, { file: string; color: string | nu
   cloudflare: { file: "cloudflare", color: "#F38020" },
   intercom: { file: "intercom", color: null },
   zapier: { file: "zapier", color: "#FF4F00" },
+  composio: { file: "composio", color: "#31AAFF" },
+  vertra: { file: "vertra", color: "#FF6100" },
   webflow: { file: "webflow", color: "#146EF5" },
   square: { file: "square", color: null },
   paypal: { file: "paypal", color: null, own: true },
@@ -122,7 +125,7 @@ export interface ConnectorListingEntry {
   available: boolean;
   /** Optional incremental OAuth permission bundles enabled on this server (`google-workspace`). */
   availableBundles?: string[];
-  /** A one-click server whose vendor hasn't approved DougBot yet, which Composio doesn't serve here ("Em breve"). */
+  /** A one-click server whose vendor hasn't approved TALOS yet, which Composio doesn't serve here ("Em breve"). */
   soon: boolean;
   /**
    * A connector of ours that signs in only through a developer app, on a self-hosted server that hasn't registered it:
@@ -163,11 +166,13 @@ export interface ServerCatalog {
   composio?: ComposioConnectors | null;
   /** The agentes.chat Cloud: a one-click server marked `cloudOAuthOnly` takes no key there. */
   cloud?: boolean;
+  /** Include hosting/infrastructure control planes. True only after the server checked the person is an admin. */
+  includeInfra?: boolean;
 }
 
 /**
  * The one way a preset connects here (ADR 0107 §1): the vendor's server when it connects today, else Composio when this
- * server is set up for it, else "Em breve" for a vendor that hasn't approved DougBot, else unavailable.
+ * server is set up for it, else "Em breve" for a vendor that hasn't approved TALOS, else unavailable.
  */
 function presetWay(p: McpPreset, composio: ComposioConnectors | null | undefined) {
   const viaComposio = p.composio ? composioToolkitUrl(p.composio.toolkit) : null;
@@ -226,24 +231,28 @@ export function connectorListing(server: ServerCatalog): ConnectorListingEntry[]
       })),
     });
   }
-  const presets = MCP_PRESETS.filter((p) => !builtinWins.has(p.id)).map((p): ConnectorListingEntry => {
-    const way = presetWay(p, server.composio);
-    return {
-      id: p.id,
-      label: p.label,
-      description: p.description,
-      kind: "remote_mcp",
-      category: p.category,
-      // A service through Composio signs in there; a vendor's own server takes a key too.
-      auth:
-        way.via === "composio" || p.pasteBack || (p.cloudOAuthOnly && server.cloud) ? ["oauth"] : ["oauth", "api_key"],
-      oauthConfigured: true,
-      ...way,
-      ...brand(p.icon),
-      scopes: [],
-      tools: [],
-    };
-  });
+  const presets = MCP_PRESETS.filter((p) => !builtinWins.has(p.id) && (server.includeInfra || !p.adminOnly)).map(
+    (p): ConnectorListingEntry => {
+      const way = presetWay(p, server.composio);
+      return {
+        id: p.id,
+        label: p.label,
+        description: p.description,
+        kind: "remote_mcp",
+        category: p.category,
+        // A service through Composio signs in there; a vendor's own server takes a key too.
+        auth:
+          way.via === "composio" || p.pasteBack || (p.cloudOAuthOnly && server.cloud)
+            ? ["oauth"]
+            : ["oauth", "api_key"],
+        oauthConfigured: true,
+        ...way,
+        ...brand(p.icon),
+        scopes: [],
+        tools: [],
+      };
+    },
+  );
   const entries = [...builtins, ...presets];
   if (oauthApps["google-workspace"]) {
     const idx = entries.findIndex((e) => e.id === "google-workspace" && e.available);
@@ -262,7 +271,7 @@ export interface MissingConnector {
   /** What names it in a search: its label, its ids (`drive`) and its other names (`CONNECTOR_NAMES`). */
   names: string[];
   /**
-   * `unavailable`: this server can't connect it; `soon`: its vendor hasn't approved DougBot yet (a `soon`
+   * `unavailable`: this server can't connect it; `soon`: its vendor hasn't approved TALOS yet (a `soon`
    * preset); `not_connected`: the workspace hasn't; `not_given`: the agent lacks it; `needs_reconnect`: a mailbox or
    * a Composio account of it stopped working.
    */

@@ -10,7 +10,7 @@ import {
   type KanbanLabelInput,
   type KanbanList,
   type KanbanTemplate,
-} from "@dougbot/client";
+} from "@talos/client";
 
 /**
  * Pure rules of the phone's boards (Quadros, docs/adr/doug-0050-boards.md): label colors, what a template sends, where

@@ -5,9 +5,9 @@ import {
   type MachineRequest,
   STREAM_CLOSE,
   type StreamRequest,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   authorizeStream,
   BROWSER_SCOPE,
@@ -770,7 +770,7 @@ describe("the agent asks for help on its desktop", () => {
     ).toEqual({
       title: "Dev precisa de você no computador",
       // "a computer" alone would read as the agent's own: a laptop, where the screen is helped.
-      body: "Abra o DougBot num notebook para ajudar.",
+      body: "Abra o TALOS num notebook para ajudar.",
     });
   });
 

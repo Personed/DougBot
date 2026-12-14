@@ -1,5 +1,5 @@
 /**
- * Expo config plugin: the app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off unless `DOUGBOT_CARPLAY=1` when the
+ * Expo config plugin: the app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off unless `TALOS_CARPLAY=1` when the
  * config is read (app.config.ts leaves the plugin out, so a build without it is the build of before: no entitlement,
  * no scene, no Swift). On, Apple must have given the team the entitlement, or a device build can't be signed.
  * The Swift goes in the app's own target: a pod would be there in every build.
@@ -35,7 +35,7 @@ function withCarScene(plist) {
         [ROLE]: [
           {
             UISceneClassName: "CPTemplateApplicationScene",
-            UISceneConfigurationName: "DougBot CarPlay",
+            UISceneConfigurationName: "TALOS CarPlay",
             UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).DougCarSceneDelegate",
           },
         ],

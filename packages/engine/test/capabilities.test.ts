@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import {
   CAPABILITIES_LIMIT,
   COMPUTER_TOOLS_NOTE,
@@ -43,6 +43,23 @@ test("capabilities come from the granted tools, grouped, with what needs approva
   const none = describeCapabilities([]);
   expect(none).toContain("You only write messages in this chat");
   expect(none).not.toContain("Download PDF");
+});
+
+test("workspace tools are told as real capabilities, in full and compact prompts", () => {
+  const tools = [
+    { name: "take_screenshot", description: "Capture a URL.", scope: "browser:use" },
+    { name: "execute_bash", description: "Run shell.", scope: "sandbox:run" },
+    { name: "read_file", description: "Read a workspace file.", scope: "sandbox:run" },
+    { name: "write_file", description: "Write a workspace file.", scope: "sandbox:run" },
+  ];
+  const full = describeCapabilities(tools);
+  expect(full).toContain("`take_screenshot(url)`");
+  expect(full).toContain("`execute_bash(command)`");
+  expect(full).toContain("`read_file`/`write_file`");
+  expect(full).toContain("never refuse screenshots, page inspection or file work as impossible");
+  const compact = describeCapabilities(tools, [], false, { compact: true });
+  expect(compact).toContain("take_screenshot(url), execute_bash(command), read_file/write_file");
+  expect(compact).toContain("never refuse screenshots, page inspection or file work as impossible");
 });
 
 test("a CLI session's text: the same rules in fewer words, only the tools behind its search, big apps counted", () => {

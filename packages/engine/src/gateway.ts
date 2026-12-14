@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ErrorReporter, KeyWrapper, PlatformCredentials, PubSub, SearchKind } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, isNull, lt, rowsOf, schema, sql } from "@dougbot/db";
+import type { ErrorReporter, KeyWrapper, PlatformCredentials, PubSub, SearchKind } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gte, isNull, lt, rowsOf, schema, sql } from "@talos/db";
 import {
   costNanoUsd,
   customModelOf,
@@ -35,7 +35,7 @@ import {
   promptChars,
   type SystemPrompt,
   type ToolSpec,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import { type Agent, getAgent } from "./agents";
 import { caches } from "./cache";
 import { clearCredentialRefusal, decryptCredential, markCredentialRefused, usableCredentialRow } from "./credentials";
@@ -50,6 +50,7 @@ import {
 import { publishUserEvent } from "./events";
 import { DEFAULT_GUARDRAILS, getGuardrailsConfig, isFreeApiModel } from "./guardrails";
 import { chargeHouseAi, type HouseAi, houseAiState, onHouseAi } from "./house-ai";
+import { CHATGPT_OAUTH_SECRET_PREFIX, resolveChatGptOAuthAccessToken } from "./oauth-ai";
 import { maySql, type RolePermission } from "./permissions";
 import { addPersonSpend, assertPersonUnderLimit, personSpendAdded } from "./person-usage";
 import { assertCanWork, standingRefusal } from "./standing";
@@ -84,7 +85,7 @@ export interface ModelGatewayDeps {
    */
   navigatorKey?: string | null;
   /**
-   * The navigator through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5), on a server that reaches the
+   * The navigator through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5), on a server that reaches the
    * wallet through it: the last way when neither the server nor the workspace has an OpenRouter key, paid by the
    * workspace's wallet. Absent: no such way.
    */
@@ -118,7 +119,7 @@ export interface ModelGatewayDeps {
   log?: UsageCapLog;
 }
 
-/** The navigator at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
+/** The navigator at TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
 export interface NavigatorRelay {
   /** Whether the workspace's wallet pays it now (`DougWallet.ready(orgId, "navigator")` is `ready`). */
   ready(orgId: string): Promise<boolean>;
@@ -334,7 +335,7 @@ const masked = (
     error.said && clean(error.said),
   );
   // A workspace's own endpoint has no name of its own: people know it by its address.
-  // DougBot's wallet relay passes the provider's own answer on: named as that provider.
+  // TALOS's wallet relay passes the provider's own answer on: named as that provider.
   out.provider =
     key.endpoint && !key.relayed
       ? redactCredentials(key.endpoint.baseURL.replace(/^https?:\/\//, "").split("/")[0] ?? "")
@@ -383,7 +384,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     credentialId: string | null;
     /** The house AI's key: its calls are billed to the workspace's wallet (`chargeHouseAi`). */
     house?: true;
-    /** A house key at DougBot's wallet relay (doug-0135 §8.5): `endpoint` is the relay, and its calls the wallet's. */
+    /** A house key at TALOS's wallet relay (doug-0135 §8.5): `endpoint` is the relay, and its calls the wallet's. */
     relayed?: true;
     /** The server's navigator key paid by the workspace's wallet on a `direct` server (doug-0135 §8.5). */
     walletPaid?: true;
@@ -391,19 +392,33 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   const label = (provider: string) => (PROVIDERS as Record<string, { label: string }>)[provider]?.label ?? provider;
   const noKey = (provider: string) =>
     new MissingCredentialError(`Add an API key for ${label(provider)} in the workspace settings`);
-  const keyOf = (c: Awaited<ReturnType<typeof decryptCredential>>, credentialId: string | null): Key | null =>
-    c
-      ? {
-          apiKey: c.apiKey,
-          workspaceId: c.workspaceId,
-          organization: c.options?.organization,
-          project: c.options?.project,
-          ...(c.options?.endpoint
-            ? { endpoint: { style: c.options.endpoint.style, baseURL: c.options.endpoint.baseURL } }
-            : {}),
-          credentialId,
-        }
-      : null;
+  const keyOf = async (
+    orgId: string,
+    c: Awaited<ReturnType<typeof decryptCredential>>,
+    credentialId: string | null,
+  ): Promise<Key | null> => {
+    if (!c) return null;
+    let apiKey = c.apiKey;
+    let workspaceId = c.workspaceId;
+    if (c.provider === "chatgpt" || apiKey.startsWith(CHATGPT_OAUTH_SECRET_PREFIX)) {
+      const wrapper = deps.keyWrappers[0];
+      if (wrapper) {
+        const resolved = await resolveChatGptOAuthAccessToken(db, wrapper, orgId, credentialId, apiKey);
+        apiKey = resolved.accessToken;
+        if (resolved.accountId) workspaceId = resolved.accountId;
+      }
+    }
+    return {
+      apiKey,
+      workspaceId,
+      organization: c.options?.organization,
+      project: c.options?.project,
+      ...(c.options?.endpoint
+        ? { endpoint: { style: c.options.endpoint.style, baseURL: c.options.endpoint.baseURL } }
+        : {}),
+      credentialId,
+    };
+  };
 
   /**
    * One resolution order for every call: the agent's own credential → the
@@ -416,7 +431,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     if (agentCredentialId && onHouseAi({ credentialId: agentCredentialId })) {
       const house = deps.house;
       if (!house || (await houseAiState(db, house, orgId)) !== "ready") throw noKey(provider);
-      // On a server that reaches the wallet through DougBot's relay, the call goes to the relay, which answers with
+      // On a server that reaches the wallet through TALOS's relay, the call goes to the relay, which answers with
       // its own key and charges (docs/adr/doug-0135-doug-wallet.md §8.5).
       if (house.relay)
         return {
@@ -438,12 +453,12 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           `This agent's model is from ${label(provider)}, but the chosen key is from ${label(credential.provider)}`,
         );
       }
-      return keyOf(credential, agentCredentialId) as Key;
+      return (await keyOf(orgId, credential, agentCredentialId)) as Key;
     }
     const defaultId = await orgDefaultCredentialId(orgId, provider);
     if (defaultId) {
       const credential = await decryptCredential(db, deps.keyWrappers, orgId, defaultId);
-      if (credential && credential.provider === provider) return keyOf(credential, defaultId) as Key;
+      if (credential && credential.provider === provider) return (await keyOf(orgId, credential, defaultId)) as Key;
     }
     const platform = await deps.platformCredentials.resolve(orgId, provider);
     if (!platform) throw noKey(provider);
@@ -494,7 +509,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   const orgKey = (orgId: string, provider: string, model: string) => resolveKey(orgId, provider, pinnedKey(model));
   /**
    * The navigator's key, in Doug Wallet's order (docs/adr/doug-0135-doug-wallet.md §1): the server's own for it, else
-   * the workspace's OpenRouter key (never a platform key), else DougBot's wallet relay paid by the workspace's wallet.
+   * the workspace's OpenRouter key (never a platform key), else TALOS's wallet relay paid by the workspace's wallet.
    */
   const navigatorKeyFor = async (orgId: string): Promise<Key> => {
     const paidKey = deps.navigatorWallet ? deps.navigatorKey : null;
@@ -565,7 +580,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   const workspaceOpenRouterKey = async (orgId: string): Promise<Key | null> => {
     const defaultId = await orgDefaultCredentialId(orgId, "openrouter");
     const credential = defaultId ? await decryptCredential(db, deps.keyWrappers, orgId, defaultId) : null;
-    return credential?.provider === "openrouter" ? (keyOf(credential, defaultId) as Key) : null;
+    return credential?.provider === "openrouter" ? await keyOf(orgId, credential, defaultId) : null;
   };
 
   /**
@@ -870,7 +885,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     usage: ModelUsage;
     reportedCost?: number;
     /**
-     * `house`: the house AI's call, paid from the workspace's wallet; `wallet`: the navigator through DougBot's wallet
+     * `house`: the house AI's call, paid from the workspace's wallet; `wallet`: the navigator through TALOS's wallet
      * relay (docs/adr/doug-0135-doug-wallet.md §8.5); absent: the usual `org`.
      */
     billedTo?: "house" | "wallet";

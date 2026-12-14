@@ -7,9 +7,9 @@ import {
   createComposioRelayClient,
   createFakeComposioClient,
   createMemoryRateLimiter,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   acceptCustomSuggestion,
   appsCatalog,
@@ -49,8 +49,8 @@ import {
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
 
-// DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): a self-hosted server without a Composio key
-// reaches Composio's apps through dougbot.app. Here both sides share one test database (their tables differ): the
+// TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md): a self-hosted server without a Composio key
+// reaches Composio's apps through talos.app. Here both sides share one test database (their tables differ): the
 // relay's logic with a fake Composio behind it, and the self-host's relay client talking to it through `fetch`.
 
 let f: Fixture;
@@ -60,7 +60,7 @@ afterEach(async () => {
   await current?.close();
 });
 
-const RELAY = "https://dougbot.example/api/composio-relay/v1";
+const RELAY = "https://talos.example/api/composio-relay/v1";
 const SELF = "https://chat.customer.example";
 const IG = composioToolkitUrl("instagram");
 const IG_VERSION = mcpPreset("instagram")?.composio?.version ?? "";
@@ -87,7 +87,7 @@ function fakeRelay(relay: ComposioRelayDeps) {
     const who = await authenticateComposioRelay(
       relay.db,
       headers.get("authorization"),
-      headers.get("x-dougbot-public-url"),
+      headers.get("x-talos-public-url"),
     );
     if (who === "unauthorized") return answer(401, { error: { code: "unauthorized", message: "unknown" } });
     if (who === "blocked") return answer(403, { error: { code: "blocked", message: "cut off" } });
@@ -244,7 +244,7 @@ describe("a self-hosted server through the relay", () => {
     expect(out.isError).toBe(false);
     expect(out.data).toEqual({ id: "c1", caption: "Lançamento" });
     expect(fake.state.executions.at(-1)?.account.userId).toBe(link?.userId ?? "");
-    // DougBot sees what it cost, per installation and toolkit.
+    // TALOS sees what it cost, per installation and toolkit.
     const [usage] = await f.db.select().from(schema.composioRelayUsageDays);
     expect(usage).toMatchObject({ toolkit: "instagram", connections: 1 });
     expect(usage?.executions).toBeGreaterThanOrEqual(1);
@@ -283,7 +283,7 @@ describe("a self-hosted server through the relay", () => {
     ).rejects.toThrow("Not one of this installation's accounts");
     await relayDeleteAccount(relay, them, { id: code });
     expect(fake.state.deletedAccounts).toEqual([]);
-    // An action of another toolkit, a toolkit DougBot doesn't offer, a user id that isn't a workspace's: refused.
+    // An action of another toolkit, a toolkit TALOS doesn't offer, a user id that isn't a workspace's: refused.
     const [mine] = await f.db
       .select()
       .from(schema.composioRelayInstallations)
@@ -296,9 +296,9 @@ describe("a self-hosted server through the relay", () => {
         args: {},
       }),
     ).rejects.toThrow("is not an action of instagram");
-    await expect(relayListTools(relay, { toolkit: "github", version: "1" })).rejects.toThrow("not one DougBot offers");
+    await expect(relayListTools(relay, { toolkit: "github", version: "1" })).rejects.toThrow("not one TALOS offers");
     expect(() => relayUserId(mine.id, "relay_x_org_y")).toThrow();
-    // Deleting through the relay never revokes at the provider: the grant is shared across DougBot's project.
+    // Deleting through the relay never revokes at the provider: the grant is shared across TALOS's project.
     await relayDeleteAccount(relay, mine, { id: code });
     expect(fake.state.grantsKept).toEqual([code]);
   });
@@ -316,7 +316,7 @@ describe("a self-hosted server through the relay", () => {
     const over = await session.callTool("get_user_info", {}).catch((e: unknown) => e);
     expect(over).toBeInstanceOf(ComposioLimitError);
     expect((await composioFailure({ db: f.db }, connection, over)).data.code).toBe("composio.monthly_limit");
-    expect(String((over as Error).message)).toContain("calls to apps through DougBot this month");
+    expect(String((over as Error).message)).toContain("calls to apps through TALOS this month");
 
     const [installation] = await f.db.select().from(schema.composioRelayInstallations);
     await setRelayInstallationBlocked({ db: f.db, client: relay.client }, installation?.id ?? "", true);

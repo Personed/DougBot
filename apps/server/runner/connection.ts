@@ -11,7 +11,7 @@ import {
   type RunnerFrame,
   type RunnerInfo,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { type Admission, type HandlerContext, handleRequest, type RequestObserver, RequestRunner } from "./handlers";
 import type { McpBridge } from "./mcp";
 

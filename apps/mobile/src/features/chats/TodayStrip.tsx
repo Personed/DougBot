@@ -1,4 +1,4 @@
-import { usePortalOverview } from "@dougbot/client";
+import { usePortalOverview } from "@talos/client";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, ScrollView, StyleSheet, View } from "react-native";
@@ -106,7 +106,7 @@ export function TodayStrip() {
           >
             <View style={styles.line}>
               {/* Amber while something stopped or waits on the person (the only waiting color), else the green. */}
-              <View style={[styles.dot, { backgroundColor: summary.calls ? DB_DARK.atencao : "#7FD800" }]} />
+              <View style={[styles.dot, { backgroundColor: summary.calls ? DB_DARK.atencao : "#d8a100" }]} />
               <RNText maxFontSizeMultiplier={CHROME_MAX_SCALE} style={[styles.words, { color: ink.ink }]}>
                 {words}
               </RNText>

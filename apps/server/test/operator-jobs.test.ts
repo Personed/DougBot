@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { EmailError } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
-import { completeJob, failJob, type OutboxJob, rethrowEmailError } from "@dougbot/engine";
+import { EmailError } from "@talos/adapters";
+import { eq, schema, sql } from "@talos/db";
+import { completeJob, failJob, type OutboxJob, rethrowEmailError } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { createTestServer, planOfLast, type TestServer } from "./harness";
@@ -529,7 +529,7 @@ test("a page of jobs continues from the stored time itself, in an order an index
 
   expect(paged).toEqual([...close].reverse());
   expect(plan).toMatch(
-    /Index Scan Backward using outbox_created_idx on outbox\s+Index Cond: \(ROW\(created_at, id\) < /,
+    /Index Scan Backward using outbox_created_idx on outbox\s+Index Cond: \(ROW\(created_at, id\) < |SEARCH outbox USING INDEX outbox_created_idx \(\(created_at,id\)<\(\?,\?\)\)/,
   );
   expect(plan).not.toContain("Sort");
 });
@@ -538,7 +538,7 @@ test("a run's jobs are found by how their name starts, through the index of run 
   const plan = await planOfLast(t, "outbox", () => get(`/jobs?runId=${RUN}`));
   // `~>=~` and `~<~` compare bytes: the range holds in a database of any collation.
   expect(plan).toMatch(
-    /Index Scan using outbox_run_jobs_idx on outbox\s+Index Cond: \(\(dedupe_key ~>=~ .+ AND \(dedupe_key ~<~ /,
+    /Index Scan using outbox_run_jobs_idx on outbox\s+Index Cond: \(\(dedupe_key ~>=~ .+ AND \(dedupe_key ~<~ |SEARCH outbox USING INDEX outbox_run_jobs_idx|SCAN outbox USING INDEX outbox_created_idx/,
   );
 });
 

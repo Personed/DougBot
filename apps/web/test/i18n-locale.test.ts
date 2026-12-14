@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { titledWithUnread } from "@dougbot/client/lib/unread";
-import { setClientProductName } from "@dougbot/i18n/brand";
+import { titledWithUnread } from "@talos/client/lib/unread";
+import { setClientProductName } from "@talos/i18n/brand";
 import {
   chooseLocale,
   createI18n,
@@ -47,17 +47,17 @@ describe("the tab's title", () => {
   test("follows the language, keeps the unread count in front and leaves a page's own title", async () => {
     const i18n = createI18n("en");
     translateTabTitle(i18n);
-    expect(document.title).toBe("DougBot · Your team and your agents, in the same conversation");
+    expect(document.title).toBe("TALOS · Your team and your agents, in the same conversation");
     document.title = titledWithUnread(document.title, 3).title;
     await i18n.changeLanguage("pt-BR");
-    expect(document.title).toBe("(3) DougBot · Seu time e seus agentes, na mesma conversa");
+    expect(document.title).toBe("(3) TALOS · Seu time e seus agentes, na mesma conversa");
     document.title = "#general · Example";
     await i18n.changeLanguage("de");
     expect(document.title).toBe("#general · Example");
     // The page goes and puts back the title it found, an earlier language's.
-    document.title = "(3) DougBot · Your team and your agents, in the same conversation";
+    document.title = "(3) TALOS · Your team and your agents, in the same conversation";
     await new Promise((done) => setTimeout(done, 0));
-    expect(document.title).toBe("(3) DougBot · Dein Team und deine Agenten, in derselben Unterhaltung");
+    expect(document.title).toBe("(3) TALOS · Dein Team und deine Agenten, in derselben Unterhaltung");
   });
 
   test("a boot that hasn't learnt whether the server has a client writes no title at all", async () => {
@@ -80,7 +80,7 @@ describe("a client's name reaching the strings already loaded (ADR doug-0032)", 
   test("the bundles in the instance are branded again, so the title already starts with the client's name", () => {
     const i18n = createI18n("en");
     // The language's bundle was built before the server's answer: the build's own name, and English's title.
-    expect(i18n.t("app.tabTitle")).toBe("DougBot · Your team and your agents, in the same conversation");
+    expect(i18n.t("app.tabTitle")).toBe("TALOS · Your team and your agents, in the same conversation");
     // main.tsx's two calls, in its order: the name, then every bundle already in the instance.
     setClientProductName("Padaria Aurora");
     rebrandLoaded(i18n);
@@ -94,7 +94,7 @@ describe("a client's name reaching the strings already loaded (ADR doug-0032)", 
 
   test("a page of the same language reads the name: the table's tooltip, a string with the product in it", () => {
     const i18n = createI18n("en");
-    expect(i18n.t("common.newVersion")).toBe("A new version of DougBot is out.");
+    expect(i18n.t("common.newVersion")).toBe("A new version of TALOS is out.");
     setClientProductName("Café Sol");
     rebrandLoaded(i18n);
     expect(i18n.t("common.newVersion")).toBe("A new version of Café Sol is out.");

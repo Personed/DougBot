@@ -1,4 +1,4 @@
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@talos/adapters";
 import {
   type Brain,
   type BrainTurn,

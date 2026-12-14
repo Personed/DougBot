@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# doug-cliente: sobe, lista, para, inicia e remove os clientes do DougBot numa máquina
+# doug-cliente: sobe, lista, para, inicia e remove os clientes do TALOS numa máquina
 # (uma stack Docker isolada por cliente, atrás de um Caddy só). Passo a passo: deploy/swas/README.md.
 #
 #   doug-cliente novo <codigo> <slug> "<nome>" [--imagem <tag>] [--reusar-codigo]
@@ -22,7 +22,7 @@
 # dele; na conf é ignorado, com aviso).
 #   DOUG_CLIENTES_DIR        raiz dos clientes (padrão /opt/doug-clientes; só no ambiente)
 #   DOUG_CADDY_DIR           pasta do Caddy (padrão: caddy/ ao lado deste script)
-#   DOUG_DOMINIO             domínio dos clientes (padrão dougbot.app)
+#   DOUG_DOMINIO             domínio dos clientes (padrão talos.app)
 #   DOUG_PROXY_MODE          externo (padrão): o proxy que já existe na máquina, num contêiner, importa
 #                            os arquivos da pasta dos sites e fala com cada cliente pela rede dele;
 #                            proprio: o Caddy de deploy/swas/caddy, numa máquina dedicada
@@ -55,7 +55,7 @@
 # Contrato com doug-atualizar-clientes: pasta <raiz>/<codigo>-<slug>/ (root, 711) com compose.yml e
 # .env (root, sem escrita para grupo nem outros) e dados/; registro em <raiz>/clientes.tsv (codigo
 # slug nome porta imagem criado_em, sem cabeçalho, 600); projeto do Compose doug-<codigo>; serviços
-# `agentes` e `postgres`; DOUG_IMAGE no .env; trava única <raiz>/.lock (600, flock obrigatório);
+# `agentes`; DOUG_IMAGE no .env; trava única <raiz>/.lock (600, flock obrigatório);
 # backups em <raiz>/backups/<codigo>/ (root, 700), fora de dados/: os deste script se chamam
 # manual-<slug>-<data> e remocao-<slug>-<data>; os do atualizador são pre-<slug>-<imagem>-<data> e
 # falhou-<slug>-<imagem>-<data>, e `limpar-backups` e `remover` também os cobrem.
@@ -118,7 +118,7 @@ valor() {
 }
 
 CADDY_DIR=$(valor DOUG_CADDY_DIR "$SWAS_DIR/caddy")
-DOMINIO=$(valor DOUG_DOMINIO dougbot.app)
+DOMINIO=$(valor DOUG_DOMINIO talos.app)
 COTA_GB=$(valor DOUG_CLIENT_QUOTA_GB 40)
 PORTA_INICIAL=$(valor DOUG_PORTA_INICIAL 3100)
 PORTA_FINAL=$(valor DOUG_PORTA_FINAL 3999)
@@ -228,7 +228,7 @@ ler_argumentos() {
 
 # ─── validação ───────────────────────────────────────────────────────────────
 
-RESERVADOS=" www app api admin mail caddy doug dougbot status suporte painel "
+RESERVADOS=" www app api admin mail caddy doug talos status suporte painel "
 
 # O código vira o uid (DOUG_UID_BASE + código) e a rede (10.64.<código>.0/24) do cliente: a rede só tem
 # um terceiro número de 0 a 255, e por isso o código acaba em 255.
@@ -386,7 +386,7 @@ carrega_cliente() { # <codigo>
   valida_codigo "$1"
   linha=$(registro_linha "$1")
   [[ -n $linha ]] || erro "o cliente $1 não está em $REGISTRO (veja: doug-cliente lista)"
-  IFS=$'\t' read -r CODIGO SLUG NOME PORTA IMAGEM_REG CRIADO <<<"$linha"
+  IFS=$'\t' read -r CODIGO SLUG NOME PORTA IMAGEM_REG _ <<<"$linha"
   valida_slug "$SLUG"
   [[ $PORTA =~ ^[0-9]+$ ]] || erro "a linha do cliente $1 em $REGISTRO tem uma porta inválida: \"$PORTA\""
   PASTA=$RAIZ/$CODIGO-$SLUG
@@ -477,7 +477,7 @@ $2.$DOMINIO {
 	handle_errors 502 503 504 {
 		header Cache-Control no-store
 		header Content-Type "text/plain; charset=utf-8"
-		respond "O DougBot já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
+		respond "O TALOS já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
 	}
 }
 EOT
@@ -653,9 +653,9 @@ porta_ocupada() { # <porta>: algo já escuta nela neste host
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
 
-porta_livre() { # [<pasta a ignorar>]
+porta_livre() {
   local porta tomadas
-  tomadas=$(portas_tomadas "${1:-}")
+  tomadas=$(portas_tomadas "")
   for ((porta = PORTA_INICIAL; porta <= PORTA_FINAL; porta++)); do
     [[ $tomadas == *" $porta "* ]] && continue
     porta_ocupada "$porta" && continue
@@ -676,18 +676,6 @@ esperar_saude() { # <porta>
   return 1
 }
 
-# Espera o Postgres do cliente aceitar conexões (usado antes de um backup).
-esperar_banco() { # <codigo> <pasta>
-  local limite=$((SECONDS + 90))
-  while ((SECONDS < limite)); do
-    if compose "$1" "$2" exec -T postgres pg_isready -h 127.0.0.1 -U agentes -d agentes >/dev/null 2>&1; then
-      return 0
-    fi
-    sleep "${DOUG_HEALTH_INTERVALO:-3}"
-  done
-  return 1
-}
-
 # ─── disco ───────────────────────────────────────────────────────────────────
 
 livre_kb() { # espaço livre onde a raiz fica (ou no primeiro diretório que existir acima dela)
@@ -696,7 +684,7 @@ livre_kb() { # espaço livre onde a raiz fica (ou no primeiro diretório que exi
   df -Pk "$dir" | awk 'NR == 2 { print $4 }'
 }
 
-# Falha (e não inventa um número) se não conseguir medir: sem root o Postgres não é legível.
+# Falha (e não inventa um número) se não conseguir medir: sem root dados/app não é legível.
 usado_kb() { # <pasta do cliente>
   local kb
   [[ -d $1/dados ]] || {
@@ -714,10 +702,10 @@ cota_kb() { awk -v c="$COTA_GB" 'BEGIN { printf "%.0f", c * 1048576 }'; }
 # não registrados (caíram antes do fim; o `novo` os continua), menos a pasta ignorada. Uma pasta
 # por linha.
 pastas_de_clientes() { # [<pasta a ignorar>]
-  local codigo slug resto d
+  local codigo slug d
   declare -A vistas=()
   if [[ -s $REGISTRO ]]; then
-    while IFS=$'\t' read -r codigo slug resto || [[ -n ${codigo:-} ]]; do
+    while IFS=$'\t' read -r codigo slug _ || [[ -n ${codigo:-} ]]; do
       [[ -z ${codigo:-} || $codigo == \#* ]] && continue
       d=$RAIZ/$codigo-$slug
       [[ $d == "${1:-}" || -n ${vistas[$d]:-} ]] && continue
@@ -769,13 +757,12 @@ confere_disco() { # <pasta do cliente novo>
 
 # ─── permissões ──────────────────────────────────────────────────────────────
 
-# Só o root lê a pasta de um cliente por dentro: a pasta e dados/ deixam passar (711) para o
-# Postgres da imagem, que entra por dados/postgres (o PGDATA dele é 700 do usuário postgres), e
-# dados/files é só do uid do cliente (DOUG_UID do .env, 700): nem o de um login da máquina nem o de
-# outro cliente. dados/whatsapp (a sessão do gateway do WhatsApp, que roda como root no contêiner, sem
-# capacidades) é do root e 700. A pasta, o compose.yml e o .env são do root e sem escrita para grupo nem outros: o
-# doug-atualizar-clientes recusa o cliente que não estiver assim. Com `-hR` (o `compose`), dados/files
-# inteiro passa ao uid do .env: um cliente que veio com os arquivos de outro uid fica certo.
+# Só o root lê a pasta de um cliente por dentro: a pasta e dados/ deixam passar (711), e
+# dados/app (o SQLite) e dados/files são só do uid do cliente (DOUG_UID do .env, 700): nem o de um
+# login da máquina nem o de outro cliente. dados/whatsapp (a sessão do gateway do WhatsApp, que roda
+# como root no contêiner, sem capacidades) é do root e 700. A pasta, o compose.yml e o .env são do root e sem escrita para grupo nem outros: o
+# doug-atualizar-clientes recusa o cliente que não estiver assim. Com `-hR` (o `compose`), dados/app e dados/files
+# inteiros passam ao uid do .env: um cliente que veio com os arquivos de outro uid fica certo.
 # A decisão de "sou root" passa por `id -u`, que o teste troca.
 ajusta_permissoes() { # <pasta> [-hR]
   local p=$1 recursivo=${2:-} f uid donos=() raiz=0
@@ -783,9 +770,9 @@ ajusta_permissoes() { # <pasta> [-hR]
   uid=$(env_valor "$p/.env" DOUG_UID)
   [[ $uid =~ ^[0-9]+$ ]] || erro "$p/.env não tem DOUG_UID (doug-cliente compose <codigo> acrescenta)"
   # Um cliente de antes do WhatsApp em toda instalação ganha a pasta aqui (o `compose` passa por esta função).
-  mkdir -p "$p/dados/whatsapp"
+  mkdir -p "$p/dados/app" "$p/dados/whatsapp"
   chmod 711 "$p" "$p/dados"
-  chmod 700 "$p/dados/files" "$p/dados/whatsapp"
+  chmod 700 "$p/dados/app" "$p/dados/files" "$p/dados/whatsapp"
   chmod 644 "$p/compose.yml"
   for f in "$p/.env" "$p/link-do-dono.txt"; do
     [[ -f $f ]] && chmod 600 "$f"
@@ -796,25 +783,25 @@ ajusta_permissoes() { # <pasta> [-hR]
   # Sem root o chown não muda o dono: avisa em vez de parar (em produção este script roda como root).
   if ((raiz)); then
     chown root:root "${donos[@]}" || erro "não consegui dar $p ao root"
-    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/files" || erro "não consegui dar $p/dados/files ao uid $uid"
+    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" || erro "não consegui dar $p/dados/app e $p/dados/files ao uid $uid"
   else
     chown root:root "${donos[@]}" 2>/dev/null || true
-    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/files" 2>/dev/null \
-      || aviso "sem root, não deu para ajustar o dono de dados/files; rode com sudo (README)"
+    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" 2>/dev/null \
+      || aviso "sem root, não deu para ajustar o dono de dados/app e dados/files; rode com sudo (README)"
   fi
 }
 
 # ─── novo ────────────────────────────────────────────────────────────────────
 
 # Preenche o modelo do .env: __NOME__ vira o valor.
-preenche_env() { # <porta> <imagem> <segredo> <senha do banco> <hash do link do dono> <uid>
+preenche_env() { # <porta> <imagem> <segredo> <segredo interno dos serviços> <hash do link do dono> <uid>
   local texto
   texto=$(cat "$SWAS_DIR/cliente.env.example")
   texto=${texto//__CODIGO__/$CODIGO}
   texto=${texto//__IMAGEM__/$2}
   texto=${texto//__PUBLIC_URL__/https://$SLUG.$DOMINIO}
   texto=${texto//__AGENTES_SECRET__/$3}
-  texto=${texto//__POSTGRES_PASSWORD__/$4}
+  texto=${texto//__SERVICES_SECRET__/$4}
   texto=${texto//__OWNER_CLAIM_SHA256__/$5}
   texto=${texto//__PORTA__/$1}
   texto=${texto//__UID__/$6}
@@ -888,8 +875,8 @@ cmd_novo() {
   fi
   local existente=0
   [[ -f $pasta/.env ]] && existente=1
-  if ((!existente)) && [[ -d $pasta/dados/postgres ]] && [[ -n $(ls -A "$pasta/dados/postgres" 2>/dev/null) ]]; then
-    erro "$pasta/dados/postgres já tem dados e o .env se foi: sem a senha o banco não abre. Confira o que houve antes de seguir"
+  if ((!existente)) && [[ -s $pasta/dados/app/talos.db ]]; then
+    erro "$pasta/dados/app/talos.db já existe e o .env se foi: sem o AGENTES_SECRET as chaves guardadas não abrem. Confira o que houve antes de seguir"
   fi
 
   # A imagem: numa pasta já começada vale a do .env; pedir outra aqui é recusado, para o .env e o
@@ -944,7 +931,7 @@ cmd_novo() {
 
   if ((DRY)); then
     ((existente)) && simula "a pasta já foi começada: mantenho o .env e os segredos que ela tem"
-    simula "criar $pasta/dados/postgres, $pasta/dados/files (700, dono o uid $uid) e $pasta/dados/whatsapp (700, do root); pasta e dados/ com 711"
+    simula "criar $pasta/dados/app e $pasta/dados/files (700, dono o uid $uid) e $pasta/dados/whatsapp (700, do root); pasta e dados/ com 711"
     simula "copiar compose.cliente.yml para $pasta/compose.yml (dono root, sem escrita para grupo nem outros)"
     ((existente)) || simula "gerar $pasta/.env (root, chmod 600) com segredos de openssl rand"
     simula "docker compose -p doug-$CODIGO up -d"
@@ -957,7 +944,7 @@ cmd_novo() {
   fi
 
   passo "preparando a pasta"
-  mkdir -p "$pasta/dados/postgres" "$pasta/dados/files" "$pasta/dados/whatsapp"
+  mkdir -p "$pasta/dados/app" "$pasta/dados/files" "$pasta/dados/whatsapp"
   install -m 644 "$SWAS_DIR/compose.cliente.yml" "$pasta/compose.yml"
 
   local link=$pasta/link-do-dono.txt
@@ -1008,8 +995,8 @@ cmd_novo() {
 # ─── compose: reinstala o compose.yml e completa o .env ──────────────────────
 
 # O modelo mudou (uma variável nova, um limite): reinstala o compose.yml e acrescenta ao .env o
-# que faltar, sem mexer no que já existe. Não inventa segredo: sem AGENTES_SECRET ou
-# POSTGRES_PASSWORD o .env não é deste cliente, e um novo tornaria ilegível o que ele já guardou.
+# que faltar, sem mexer no que já existe. Não inventa segredo: sem AGENTES_SECRET ou SERVICES_SECRET
+# (o antigo POSTGRES_PASSWORD vale) o .env não é deste cliente, e um novo tornaria ilegível o que ele já guardou.
 cmd_compose() {
   ((${#POSICIONAIS[@]} == 1)) || erro "uso: doug-cliente compose <codigo>"
   ((DRY)) || trava
@@ -1017,10 +1004,11 @@ cmd_compose() {
   pasta_pronta
   local env=$PASTA/.env agentes pg imagem chave valor linha uid
   agentes=$(env_valor "$env" AGENTES_SECRET)
-  pg=$(env_valor "$env" POSTGRES_PASSWORD)
+  pg=$(env_valor "$env" SERVICES_SECRET)
+  [[ -n $pg ]] || pg=$(env_valor "$env" POSTGRES_PASSWORD)
   imagem=$(env_valor "$env" DOUG_IMAGE)
   [[ -n $imagem ]] || imagem=$IMAGEM_REG
-  [[ -n $agentes && -n $pg ]] || erro "o $env não tem AGENTES_SECRET e POSTGRES_PASSWORD: não invento segredos para um cliente que já tem dados. Confira o que houve com o arquivo"
+  [[ -n $agentes && -n $pg ]] || erro "o $env não tem AGENTES_SECRET e SERVICES_SECRET (ou o antigo POSTGRES_PASSWORD): não invento segredos para um cliente que já tem dados. Confira o que houve com o arquivo"
 
   # O uid vem do .env e não é calculado de novo. Um .env de antes do uid por cliente não o tem: o
   # primeiro uid livre entra nele agora (e dados/files passa a ele, abaixo).
@@ -1089,7 +1077,7 @@ estado_de() { # <codigo> <pasta>
     printf '?'
     return
   }
-  n=$(compose "$1" "$2" ps --status running -q 2>/dev/null | wc -l | tr -d ' ') || n=?
+  n=$(compose "$1" "$2" ps --status running -q 2>/dev/null | wc -l | tr -d ' ') || n='?'
   case $n in
     0) printf 'parado' ;;
     '?') printf '?' ;;
@@ -1105,8 +1093,8 @@ cmd_lista() {
     return 0
   fi
   printf '%-6s %-24s %-30s %-6s %-9s %s\n' CÓDIGO SLUG NOME PORTA ESTADO IMAGEM
-  local codigo slug nome porta imagem criado
-  while IFS=$'\t' read -r codigo slug nome porta imagem criado || [[ -n ${codigo:-} ]]; do
+  local codigo slug nome porta imagem
+  while IFS=$'\t' read -r codigo slug nome porta imagem _ || [[ -n ${codigo:-} ]]; do
     [[ -z ${codigo:-} || $codigo == \#* ]] && continue
     printf '%-6s %-24s %-30s %-6s %-9s %s\n' "$codigo" "$slug" "${nome:0:30}" "$porta" "$(estado_de "$codigo" "$RAIZ/$codigo-$slug")" "$imagem"
   done <"$REGISTRO"
@@ -1196,31 +1184,33 @@ slugs_de_backups() { # <codigo>
   done | sort -u
 }
 
-# Dump do banco do cliente. Escreve em DESTINO_BACKUP (<prefixo>-<slug>-<data>.dump). Devolve 1 (com a
-# causa no stderr) em vez de sair: quem chama decide o que desfazer.
+# Cópia consistente do SQLite do cliente (`VACUUM INTO`, dentro da imagem). Escreve em DESTINO_BACKUP
+# (<prefixo>-<slug>-<data>.dump). Devolve 1 (com a causa no stderr) em vez de sair: quem chama decide o que desfazer.
 faz_backup() { # <codigo> <pasta> <prefixo: manual|remocao>
-  local destino parcial
+  local destino parcial no_container rc
   pasta_backups "$1"
   destino=$RAIZ/backups/$1/$3-$SLUG-$(date +%Y%m%d-%H%M%S).dump
   parcial=$destino.parcial
-  compose "$1" "$2" up -d postgres >/dev/null || {
-    printf 'doug-cliente: não consegui subir o Postgres de %s para o backup\n' "$1" >&2
-    return 1
-  }
-  esperar_banco "$1" "$2" || {
-    printf 'doug-cliente: o Postgres de %s não ficou pronto\n' "$1" >&2
-    return 1
-  }
-  umask 077
-  if ! compose "$1" "$2" exec -T postgres pg_dump -Fc -U agentes agentes >"$parcial" || [[ ! -s $parcial ]]; then
-    rm -f "$parcial"
-    umask 022
-    printf 'doug-cliente: o pg_dump do banco de %s falhou\n' "$1" >&2
+  no_container=$2/dados/app/.backup-talos.db
+  rm -f "$no_container" "$parcial"
+  compose "$1" "$2" run --rm --no-deps -T --entrypoint bun agentes -e \
+    'const {Database}=require("bun:sqlite"); const db=new Database("/data/talos.db"); db.exec("vacuum into \"/data/.backup-talos.db\""); db.close();' >/dev/null 2>&1
+  rc=$?
+  if ((rc)) || [[ ! -s $no_container ]]; then
+    rm -f "$no_container" "$parcial"
+    printf 'doug-cliente: a cópia SQLite do banco de %s falhou\n' "$1" >&2
     return 1
   fi
-  umask 022
-  mv "$parcial" "$destino"
-  DESTINO_BACKUP=$destino
+  umask 077
+  if mv "$no_container" "$parcial" && chmod 600 "$parcial" && mv "$parcial" "$destino"; then
+    umask 022
+    DESTINO_BACKUP=$destino
+  else
+    rm -f "$no_container" "$parcial"
+    umask 022
+    printf 'doug-cliente: não consegui guardar a cópia SQLite de %s\n' "$1" >&2
+    return 1
+  fi
 }
 
 cmd_backup() {
@@ -1230,7 +1220,7 @@ cmd_backup() {
   carrega_cliente "${POSICIONAIS[0]}"
   pasta_pronta
   if ((DRY)); then
-    simula "pg_dump -Fc do banco de $CODIGO para $RAIZ/backups/$CODIGO/manual-$SLUG-<data>.dump"
+    simula "cópia consistente do SQLite de $CODIGO para $RAIZ/backups/$CODIGO/manual-$SLUG-<data>.dump"
     return 0
   fi
   faz_backup "$CODIGO" "$PASTA" manual || erro "o backup do banco de $CODIGO falhou"
@@ -1284,7 +1274,8 @@ cmd_remover() {
   [[ $PASTA == "$RAIZ"/[0-9][0-9][0-9]-* ]] || erro "pasta fora do padrão: $PASTA"
   valida_modo_proxy
 
-  local destino_pasta=$RAIZ/removidos/$CODIGO-$SLUG-$(date +%Y%m%d-%H%M%S)
+  local destino_pasta
+  destino_pasta=$RAIZ/removidos/$CODIGO-$SLUG-$(date +%Y%m%d-%H%M%S)
   diz "Remover o cliente $CODIGO ($SLUG) — $NOME"
   if ((APAGAR)); then
     diz "  1. parar o servidor dele (para nada ser gravado entre o backup e o fim), fazer o backup do banco e arquivar dados/files num tar ao lado do dump, em $RAIZ/backups/$CODIGO/"
@@ -1402,8 +1393,8 @@ cmd_religar_proxy() {
   fi
   trava
   proxy_rodando || erro "o contêiner do proxy $PROXY_CONTAINER não está rodando (ou não existe): inicie-o (docker start $PROXY_CONTAINER) e rode de novo; não liguei nem recarreguei nada"
-  local codigo slug resto ligados=0 falhas=() recarregou=1
-  while IFS=$'\t' read -r codigo slug resto || [[ -n ${codigo:-} ]]; do
+  local codigo slug ligados=0 falhas=() recarregou=1
+  while IFS=$'\t' read -r codigo slug _ || [[ -n ${codigo:-} ]]; do
     [[ -z ${codigo:-} || $codigo == \#* ]] && continue
     valida_codigo "$codigo"
     if ! rede_existe "$codigo"; then
@@ -1535,13 +1526,13 @@ cmd_cota() {
     diz "Nenhum cliente em $REGISTRO."
     return 0
   fi
-  local acima=0 achou=0 codigo slug nome porta imagem criado kb situacao
+  local acima=0 achou=0 codigo slug nome porta imagem kb situacao
   printf '%-6s %-24s %10s %10s %6s  %s\n' CÓDIGO SLUG USADO COTA '%' SITUAÇÃO
-  while IFS=$'\t' read -r codigo slug nome porta imagem criado || [[ -n ${codigo:-} ]]; do
+  while IFS=$'\t' read -r codigo slug nome porta imagem _ || [[ -n ${codigo:-} ]]; do
     [[ -z ${codigo:-} || $codigo == \#* ]] && continue
     [[ -z $so || $codigo == "$so" ]] || continue
     achou=1
-    kb=$(usado_kb "$RAIZ/$codigo-$slug") || erro "não consegui medir $RAIZ/$codigo-$slug/dados (rode como root: o Postgres do cliente só o root lê)"
+    kb=$(usado_kb "$RAIZ/$codigo-$slug") || erro "não consegui medir $RAIZ/$codigo-$slug/dados (rode como root: o SQLite do cliente só o root lê)"
     situacao=$(awk -v kb="$kb" -v cota="$COTA_GB" 'BEGIN { p = kb / (cota * 1048576) * 100; print (p > 100 ? "ACIMA DA COTA" : (p >= 80 ? "perto do limite" : "ok")) }')
     [[ $situacao == "ACIMA DA COTA" ]] && acima=1
     awk -v c="$codigo" -v s="$slug" -v kb="$kb" -v cota="$COTA_GB" -v sit="$situacao" \

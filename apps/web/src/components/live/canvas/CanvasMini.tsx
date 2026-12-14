@@ -1,7 +1,7 @@
-import { useApi } from "@dougbot/client";
-import type { CanvasPreview, CanvasPreviewShape, NoteColor } from "@dougbot/live/canvas";
-import { NOTE_COLORS, routeArrow, strokePath } from "@dougbot/live/canvas";
-import { useDarkTheme } from "@dougbot/ui";
+import { useApi } from "@talos/client";
+import type { CanvasPreview, CanvasPreviewShape, NoteColor } from "@talos/live/canvas";
+import { NOTE_COLORS, routeArrow, strokePath } from "@talos/live/canvas";
+import { useDarkTheme } from "@talos/ui";
 import { useOrgIfAny } from "@/components/org-context";
 import { isInk, SOFT } from "./palette";
 import "./canvas.css";

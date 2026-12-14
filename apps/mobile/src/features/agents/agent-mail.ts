@@ -1,4 +1,4 @@
-import type { AgentInbox, AgentInboxFolder } from "@dougbot/client";
+import type { AgentInbox, AgentInboxFolder } from "@talos/client";
 
 /*
  * The rules of an agent's own mailbox on the phone (docs/adr/doug-0134-agent-mailbox.md), the web's `AgentInbox.tsx`

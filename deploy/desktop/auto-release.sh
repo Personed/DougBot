@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # The desktop app follows production (docs/adr/doug-0104-desktop-electron.md, addendum 2026-12-06). The app carries the
-# server's own files ("Run DougBot on this computer"), so a build cut days ago runs an older DougBot than the site. Run
-# by a timer on the machine that deploys (deploy/desktop/dougbot-desktop-auto.timer), this starts the Desktop
+# server's own files ("Run TALOS on this computer"), so a build cut days ago runs an older TALOS than the site. Run
+# by a timer on the machine that deploys (deploy/desktop/talos-desktop-auto.timer), this starts the Desktop
 # workflow's `auto` release when production runs code the newest desktop release doesn't carry:
 #
 #   1. the commit production runs, read from SITE_URL's /api/health (only a deployed, healthy commit is released);
 #   2. nothing to do when the newest release already carries every shipped path (`SHIPPED`) of it, when that
 #      release is younger than MIN_HOURS (one build a day at most: a Mac build costs ten times Linux minutes), or
 #      when a Desktop run is already queued or running;
+#   3. `gh workflow run desktop.yml -f release=auto -f expected_sha=<commit>` cuts the next patch on that exact
+#      commit and publishes it in the official repository's Releases.
+#
+# Needs `gh` signed in with `workflow` on OFFICIAL_REPO. Environment: OFFICIAL_REPO (default TALOSAPP/talos),
+# SITE_URL (default https://talos.app), MIN_HOURS (default 20), STATE_DIR (default ~/.cache/talos-desktop-auto),
+# DRY_RUN=1 says what it would do and changes nothing.
 set -euo pipefail
 
-OFFICIAL_REPO=${OFFICIAL_REPO:-DougBotAPP/DougBot}
-SITE_URL=${SITE_URL:-https://dougbot.app}
+OFFICIAL_REPO=${OFFICIAL_REPO:-TALOSAPP/talos}
+SITE_URL=${SITE_URL:-https://talos.app}
 MIN_HOURS=${MIN_HOURS:-20}
-STATE_DIR=${STATE_DIR:-$HOME/.cache/dougbot-desktop-auto}
+STATE_DIR=${STATE_DIR:-$HOME/.cache/talos-desktop-auto}
 DRY_RUN=${DRY_RUN:-0}
 # What the desktop app carries: the server, the site, the app itself and the shared packages. The phone app, the
 # extension and the docs never reach it.
@@ -37,7 +43,7 @@ SHORT=$(printf '%s' "$HEALTH" | sed -nE 's/.*"version":"[^"]*-([0-9a-f]{7,40})".
 printf '%s' "$HEALTH" | grep -q '"status":"ok"' || { say "production isn't healthy: $HEALTH"; exit 0; }
 
 git fetch -q --no-tags "https://github.com/$OFFICIAL_REPO.git" "+refs/heads/main:refs/official/main" \
-  '+refs/tags/dougbot-desktop-v*:refs/official/tags/dougbot-desktop-v*'
+  '+refs/tags/talos-desktop-v*:refs/official/tags/talos-desktop-v*'
 PROD=$(git rev-parse --verify refs/official/main)
 if [[ "$PROD" != "$SHORT"* ]]; then
   say "waiting for production ($SHORT) to match $OFFICIAL_REPO main ($PROD)"
@@ -47,7 +53,7 @@ git grep -q 'expected_sha:' "$PROD" -- .github/workflows/desktop.yml || { say "p
 
 # 2. The newest release, its age and the main commit it was cut from.
 LAST=$(gh release list -R "$OFFICIAL_REPO" --limit 100 --json tagName,publishedAt,isDraft,isPrerelease \
-  | jq -r '[.[] | select(.isDraft or .isPrerelease | not) | select(.tagName | test("^dougbot-desktop-v[0-9]+[.][0-9]+[.][0-9]+$"))]
+  | jq -r '[.[] | select(.isDraft or .isPrerelease | not) | select(.tagName | test("^talos-desktop-v[0-9]+[.][0-9]+[.][0-9]+$"))]
     | max_by(.tagName | split("-v")[1] | split(".") | map(tonumber)) | select(.) | "\(.tagName) \(.publishedAt)"')
 if [ -n "$LAST" ]; then
   read -r LAST_TAG LAST_AT <<< "$LAST"

@@ -1,6 +1,6 @@
-import { seesDetails } from "@dougbot/client/lib/audience";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Button, Card } from "@dougbot/ui";
+import { seesDetails } from "@talos/client/lib/audience";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { Button, Card } from "@talos/ui";
 import { useState } from "react";
 import { AgentMarketplaceOrigin } from "@/components/marketplace/OriginBanner";
 import { PublishMarketplaceDialog } from "@/components/marketplace/PublishMarketplaceDialog";

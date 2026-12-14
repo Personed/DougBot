@@ -1,4 +1,4 @@
-import type { ActivitySaid, ControlBrowser, ControlJob } from "@dougbot/adapters/runner-control";
+import type { ActivitySaid, ControlBrowser, ControlJob } from "@talos/adapters/runner-control";
 import { browserRowState, browsersOf } from "./browser";
 import type { Home } from "./store";
 

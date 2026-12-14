@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ApprovalPortalError, createBridgeApprovalPortal } from "@dougbot/adapters";
+import { ApprovalPortalError, createBridgeApprovalPortal } from "@talos/adapters";
 import { portalOverview } from "../src/approval-portal";
 
 /**

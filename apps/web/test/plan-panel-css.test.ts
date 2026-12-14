@@ -40,7 +40,7 @@ test("what ships keeps dark's chosen press visible, the ready line apart from th
   expect(darkPress.map((l, i) => l.alpha >= 3 * (lightPress[i]?.alpha ?? 1))).toEqual([true, true]);
   expect(last(light, "--chosen-bg")).toBe("var(--sunken)");
   expect(lightPress.map((l) => +l.alpha.toFixed(2))).toEqual([0.16, 0.12]);
-  // Only the two theme blocks give the face, then DougBot's look (doug.css) its own identity's for both: no later rule
+  // Only the two theme blocks give the face, then TALOS's look (doug.css) its own identity's for both: no later rule
   // hands dark light's again.
   const giving = [...shipped.matchAll(/([^{}]+)\{[^{}]*--chosen-bg:([^;}]*)/g)].map((m) => [
     (m[1] ?? "").replace(/\s+/g, "").replace(/"/g, ""),

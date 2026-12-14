@@ -13,8 +13,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import { isObject } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@talos/adapters/command-policy";
+import { isObject } from "@talos/adapters/machine-protocol";
 import { runnerContained } from "./contained";
 import { readSmallJson } from "./json-file";
 import { CODEX_MCP_SERVER } from "./mcp";
@@ -460,7 +460,7 @@ export const agyChatAgent = (): string =>
   [
     "---",
     `name: ${AGY_CHAT_AGENT}`,
-    "description: Answers the team in DougBot through the agentes tools only.",
+    "description: Answers the team in TALOS through the agentes tools only.",
     "tools: []",
     "mainAgent: true",
     "subagent: false",

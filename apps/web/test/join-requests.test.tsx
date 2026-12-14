@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -11,10 +11,10 @@ import type {
   Member,
   NotificationLatest,
   OrgRole,
-} from "@dougbot/client";
-import { ApiError, keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { icons } from "@dougbot/ui";
+} from "@talos/client";
+import { ApiError, keys } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { icons } from "@talos/ui";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
@@ -648,7 +648,7 @@ describe("an invitation link asks to join", () => {
 
   test("the workspace's logo, on a link and an invitation alike; its initial without one", async () => {
     const mark = () => document.querySelector<HTMLImageElement>(".invite__org img.org-mark");
-    // DougBot: a workspace with no logo shows its name's first letter (OrgMark), not the product's mark.
+    // TALOS: a workspace with no logo shows its name's first letter (OrgMark), not the product's mark.
     const initial = () => document.querySelector(".invite__org .org-mark--initial");
     const logo = "/api/app/invitations/lnk/logo/0123456789abcdef.png";
     await openLink({ ...LINK, logo });
@@ -738,7 +738,7 @@ const stateOf = (row: HTMLElement) => row.querySelector(".members-row__state")?.
 const noteOf = (row: HTMLElement) => row.querySelector(".members-row__note")?.textContent ?? null;
 
 /**
- * The workspace's counts, as its menu says them: DougBot's sidebar head names the workspace and its agents, and the
+ * The workspace's counts, as its menu says them: TALOS's sidebar head names the workspace and its agents, and the
  * members' count sits in the workspace's menu, both from the workspace's overview.
  */
 const workspaceCount = (services: { queryClient: QueryClient }) => {

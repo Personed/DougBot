@@ -1,6 +1,6 @@
 /**
  * The `#channel` reference rules shared by the server (`parseChannelNames`), the apps' renderer
- * (`@dougbot/client/lib/channel-refs`) and both composers, so what one suggests the others recognise.
+ * (`@talos/client/lib/channel-refs`) and both composers, so what one suggests the others recognise.
  */
 
 /**

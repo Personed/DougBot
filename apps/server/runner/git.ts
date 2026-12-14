@@ -10,7 +10,7 @@ import {
   type GitSyncRequest,
   isGitRepoName,
   type MachineReplies,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { CONFIG_LIST_ARGS, HARDENED_GIT_ARGS, unsafeConfigMessage, unsafeRepoConfig } from "./git-guard";

@@ -1,13 +1,7 @@
-import { type Message, useIssue } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import {
-  type HandedTask,
-  handedTasksOf,
-  type IssueWorkRef,
-  issueTakenOf,
-  STATUS_ICON,
-} from "@dougbot/client/lib/issues";
-import { Chip, EventPill, Icon } from "@dougbot/ui";
+import { type Message, useIssue } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
+import { type HandedTask, handedTasksOf, type IssueWorkRef, issueTakenOf, STATUS_ICON } from "@talos/client/lib/issues";
+import { Chip, EventPill, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

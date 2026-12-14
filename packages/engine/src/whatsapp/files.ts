@@ -9,9 +9,9 @@ import {
   type WhatsAppFileKind,
   type WhatsAppMessage,
   whatsappFileMessage,
-} from "@dougbot/adapters";
-import { and, desc, eq, gt, inArray, isNull, schema } from "@dougbot/db";
-import { isAutoModel, type ModelMessage, type ToolImage, type ToolSpec } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, desc, eq, gt, inArray, isNull, schema } from "@talos/db";
+import { isAutoModel, type ModelMessage, type ToolImage, type ToolSpec } from "@talos/providers";
 import type { Agent } from "../agents";
 import { type ArtifactActor, type ArtifactDeps, artifactFileAs, createFileArtifact } from "../artifacts";
 import { autoModelFor, autoProvider, orgAutoModels } from "../auto-model";

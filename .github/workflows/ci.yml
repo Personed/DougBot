@@ -1,7 +1,7 @@
 name: CI
 
 # All verification runs here: on every pull request (when it opens and on each push to it, drafts included),
-# every push to main, every `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
+# every push to main, every numeric `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
 # workflow" in Actions). The pull request's run gives it the "CI result" check main requires. A branch with
 # no pull request starts nothing by itself.
 #
@@ -24,7 +24,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v[0-9]*"]
   workflow_dispatch:
     inputs:
       scope:
@@ -37,9 +37,8 @@ permissions:
   contents: read
 
 env:
-  APP_IMAGE: ghcr.io/agentes-chat/agentes
-  BACKUP_IMAGE: ghcr.io/agentes-chat/backup
-  SPEECH_IMAGE: ghcr.io/agentes-chat/speech
+  APP_IMAGE: ghcr.io/talosapp/talos
+  BACKUP_IMAGE: ghcr.io/talosapp/backup
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -243,11 +242,7 @@ jobs:
           bun run check:migrations
       - name: Deploy and backup scripts
         if: success() || failure()
-        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts
-      # Its logic with fake models: routing by the language heard, the queue and busy answers, OpenAI's shape.
-      - name: Speech server
-        if: success() || failure()
-        run: python3 -m unittest discover -s deploy/speech
+        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts ./deploy/vertra-deploy-branch.test.ts ./deploy/vertra-prebuilt.test.ts
       # GitHub's log storage sometimes loses logs; keep the errors as an artifact and in the summary.
       - name: Keep errors
         if: always()
@@ -321,7 +316,7 @@ jobs:
       needs.changes.outputs.shared == 'true' || needs.changes.outputs.web == 'true' ||
       needs.changes.outputs.mobile == 'true' || needs.changes.outputs.desktop == 'true'
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       SHARED: ${{ needs.changes.outputs.shared }}
       WEB: ${{ needs.changes.outputs.web }}
@@ -352,7 +347,8 @@ jobs:
       # app's CSS order and the reverse one (cascadeorder).
       - name: Geometry (the layout rules on every screen the tests reach)
         if: (success() || failure()) && (env.SHARED == 'true' || env.WEB == 'true')
-        timeout-minutes: 35
+        # A clean main run already takes about 31 minutes; hosted runners vary enough that 35 minutes was not a safe ceiling.
+        timeout-minutes: 45
         run: GEOMETRY_BROWSERS=$(nproc) bun run check:geometry "$RUNNER_TEMP/geometry" --report geometry-report.md --text-size xs,xl
       # The "Novo evento" dialog tests once aborted the whole DOM process (exit 134), so the main run
       # skips them (RUN_NEW_EVENT) and they run alone here. Alone they pass, so a failure is real.
@@ -401,9 +397,9 @@ jobs:
       - *cache-bun
       - *install
       - name: Build the app (main, preloads, pages)
-        run: bun run --filter '@dougbot/desktop' build
+        run: bun run --filter '@talos/desktop' build
       - name: Run the built preloads the way the sandbox will
-        run: bun run --filter '@dougbot/desktop' verify:preload
+        run: bun run --filter '@talos/desktop' verify:preload
       - name: Tests
         run: bun test --timeout 20000 apps/desktop/test
 
@@ -481,7 +477,7 @@ jobs:
   # here is no install), migrations on boot, the health
   # probe, the first sign-up (the installation's owner), an organization, a second sign-up refused
   # (sign-up is closed by default), the web app, the runner download and install.sh at /install,
-  # then an upgrade's steps on the same volumes, the usage report the image prints (`dougbot telemetry`),
+  # then an upgrade's steps on the same volumes, the usage report the image prints (`talos telemetry`),
   # and the backup profile: a dump and its restore.
   # amd64 only, nothing pushed.
   # Only pushes write the layer cache, which the image build below then reuses: entries scoped to a
@@ -494,8 +490,12 @@ jobs:
     timeout-minutes: 20
     env:
       # The names docker-compose.yml reads, so compose runs the images built here, not the published ones.
-      DOUGBOT_IMAGE: dougbot:ci
-      DOUGBOT_BACKUP_IMAGE: dougbot-backup:ci
+      TALOS_IMAGE: talos:ci
+      TALOS_BACKUP_IMAGE: talos-backup:ci
+      # The fork does not publish talosapp's sidecars; the boot test uses the public upstream images for them.
+      WHATSAPP_GATEWAY_IMAGE: ghcr.io/dougbotapp/whatsapp:latest
+      TALOS_MEETING_EGRESS_IMAGE: ghcr.io/dougbotapp/meeting-egress:latest
+      TALOS_MEETING_BOT_IMAGE: ghcr.io/dougbotapp/meeting-bot:latest
       URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -515,22 +515,22 @@ jobs:
             DOUG_COMMIT=${{ steps.source.outputs.commit }}
             DOUG_BUILT_AT=${{ steps.source.outputs.built_at }}
           load: true
-          tags: ${{ env.DOUGBOT_IMAGE }}
+          tags: ${{ env.TALOS_IMAGE }}
           cache-from: type=gha,scope=app-amd64
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=app-amd64,mode=max' || '' }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: deploy/backup
           load: true
-          tags: ${{ env.DOUGBOT_BACKUP_IMAGE }}
+          tags: ${{ env.TALOS_BACKUP_IMAGE }}
           cache-from: type=gha,scope=backup-amd64
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=backup-amd64,mode=max' || '' }}
       - name: Boot and use it
         run: |
-          docker image ls "$DOUGBOT_IMAGE"
+          docker image ls "$TALOS_IMAGE"
           # WALLET_RELAY_URL=off: this is the production image, which would otherwise register itself at
-          # DougBot's wallet relay on every run.
-          printf 'DOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
+          # TALOS's wallet relay on every run.
+          printf 'TALOS_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
             "$(openssl rand -base64 48)" "$(openssl rand -hex 16)" "$URL" > .env
           PASSWORD=$(openssl rand -hex 12)
           docker compose up -d
@@ -547,7 +547,11 @@ jobs:
           }
           healthy
           jq -e '.status == "ok" and .edition == "selfhost"' health.json
-          test "$(signup owner@ci.invalid -c cookies.txt)" = 200
+          # Closed sign-up never takes the first account anonymously; the boot log's protected owner token does.
+          test "$(signup intruder@ci.invalid)" = 403
+          OWNER_TOKEN=$(docker compose logs --no-color talos | sed -n 's/.*owner#claim=\([A-Za-z0-9_-]\{20,\}\).*/\1/p' | tail -n 1)
+          test -n "$OWNER_TOKEN"
+          test "$(signup owner@ci.invalid -c cookies.txt -H "x-talos-owner-token: $OWNER_TOKEN")" = 200
           curl -fs -b cookies.txt "$URL/api/app/me" | jq -e '.user.email == "owner@ci.invalid"'
           curl -fs -b cookies.txt -H "Origin: $URL" -H 'Content-Type: application/json' -d '{"name":"CI"}' \
             "$URL/api/app/organizations" | jq -e '.generalChannelId'
@@ -563,7 +567,7 @@ jobs:
             done
           done
           # Boot the real web app in headless Chromium inside the container: React must mount #root and hold .boot.
-          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp dougbot \
+          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp talos \
             /usr/bin/chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
             --user-data-dir=/tmp/ci-chrome --dump-dom --virtual-time-budget=10000 \
             http://127.0.0.1:3000/login > login-dom.html
@@ -575,7 +579,7 @@ jobs:
             echo "::error::.boot skeleton stayed unheld in headless Chromium on /login" >&2
             exit 1
           fi
-          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp dougbot \
+          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp talos \
             /usr/bin/chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
             --user-data-dir=/tmp/ci-chrome-screen --dump-dom --virtual-time-budget=5000 \
             http://127.0.0.1:3000/screen.html > screen-dom.html
@@ -589,11 +593,11 @@ jobs:
           curl -fs "$URL/install" | cmp - install.sh
           # New containers on the same volumes, migrations first: the organization must still be there.
           docker compose down
-          docker compose run --rm dougbot migrate
+          docker compose run --rm talos migrate
           docker compose up -d
           healthy
           curl -fs -b cookies.txt "$URL/api/app/me" | jq -e '.organizations | length == 1'
-          docker compose run --rm -T dougbot telemetry > report.json
+          docker compose run --rm -T talos telemetry > report.json
           jq -e '.report == 1 and .install == "docker" and .host.container and .people.total == 1' report.json
       # The bucket is rclone serving a folder over the S3 API, on the compose network. Its access key
       # id has at least 3 characters: rclone serve s3 answers a shorter one with 403 InvalidAccessKeyId.
@@ -605,9 +609,8 @@ jobs:
           docker compose run --rm backup now
           name=$(docker compose run --rm -T backup list | awk '{print $NF}')
           docker compose run --rm -T backup fetch "$name" > ci.dump
-          docker compose exec -T postgres createdb -U dougbot restored
-          docker compose exec -T postgres pg_restore -U dougbot -d restored --exit-on-error < ci.dump
-          docker compose exec -T postgres psql -U dougbot -d restored -tAc 'select email from users' | grep -x owner@ci.invalid
+          docker compose run --rm -T --entrypoint sqlite3 --volume "$PWD/ci.dump:/tmp/restore.db:ro" backup \
+            /tmp/restore.db 'select email from users' | grep -x owner@ci.invalid
       - name: Logs
         if: failure()
         run: docker compose logs --no-color
@@ -616,11 +619,8 @@ jobs:
   # request, so a tag a deployment tracks can never point at a build the tests rejected. main → :edge
   # (moving head); version tags → :1.2.3, :1.2 and :latest (metadata-action adds :latest to semver
   # tags by itself). A private copy of the repository publishes tags only (an edge image costs about
-  # 10 runner minutes there; public repositories run them free). The backup and speech services' images
-  # ship on the same tags, so the standalone compose file needs no build context. The speech image has no
-  # layer cache: its models (about 700 MB) would crowd the app's layers out of the repository's cache
-  # quota. It is optional like its service: a build that fails (its models come from Hugging Face)
-  # publishes the app without it.
+  # 10 runner minutes there; public repositories run them free). The backup service's image
+  # ships on the same tags, so the standalone compose file needs no build context.
   #
   # Each platform builds on its own native runner (Bun under QEMU emulation is slow and fragile) and
   # pushes by digest only; publish then stitches the digests into one tag per image.
@@ -701,27 +701,13 @@ jobs:
           outputs: type=image,name=${{ env.BACKUP_IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=backup-${{ matrix.slug }}
           cache-to: type=gha,scope=backup-${{ matrix.slug }},mode=max
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        id: speech
-        continue-on-error: true
-        # Within the job's 30 minutes, so a stalled download fails this step and not the app's release.
-        timeout-minutes: 12
-        with:
-          context: deploy/speech
-          platforms: ${{ matrix.platform }}
-          labels: ${{ steps.meta.outputs.labels }}
-          provenance: mode=max
-          sbom: true
-          outputs: type=image,name=${{ env.SPEECH_IMAGE }},push-by-digest=true,name-canonical=true,push=true
       - name: Export the digests
         env:
           DIGEST: ${{ steps.app.outputs.digest }}
           BACKUP_DIGEST: ${{ steps.backup.outputs.digest }}
-          SPEECH_DIGEST: ${{ steps.speech.outputs.digest }}
         run: |
-          mkdir -p /tmp/digests/app /tmp/digests/backup /tmp/digests/speech
+          mkdir -p /tmp/digests/app /tmp/digests/backup
           touch "/tmp/digests/app/${DIGEST#sha256:}" "/tmp/digests/backup/${BACKUP_DIGEST#sha256:}"
-          if [[ -n $SPEECH_DIGEST ]]; then touch "/tmp/digests/speech/${SPEECH_DIGEST#sha256:}"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digests-${{ matrix.slug }}
@@ -765,25 +751,17 @@ jobs:
         env:
           META: ${{ steps.meta.outputs.json }}
         run: |
-          app=() backup=() speech=()
+          app=() backup=()
           for tag in $(jq -r '.tags[]' <<<"$META"); do
             app+=(-t "$tag")
             backup+=(-t "$BACKUP_IMAGE:${tag##*:}")
-            speech+=(-t "$SPEECH_IMAGE:${tag##*:}")
           done
           shopt -s nullglob
-          apps=(app/*) speeches=(speech/*)
+          apps=(app/*)
           for digest in "${apps[@]}"; do app+=("$APP_IMAGE@sha256:${digest#app/}"); done
           for digest in backup/*; do backup+=("$BACKUP_IMAGE@sha256:${digest#backup/}"); done
-          for digest in "${speeches[@]}"; do speech+=("$SPEECH_IMAGE@sha256:${digest#speech/}"); done
           docker buildx imagetools create "${app[@]}"
           docker buildx imagetools create "${backup[@]}"
-          # Every platform's speech image or none: the tags stay on the last release that built them all.
-          if ((${#speeches[@]} == ${#apps[@]})); then
-            docker buildx imagetools create "${speech[@]}"
-          else
-            echo "::warning::The speech image didn't build on every platform; its tags stay where they were."
-          fi
           docker buildx imagetools inspect "$(jq -r '.tags[0]' <<<"$META")"
 
   # A version tag's GitHub release carries that version's install.sh, from a green run only, so
@@ -806,7 +784,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" > /dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "DougBot ${TAG#v}" --generate-notes
+            gh release create "$TAG" --verify-tag --title "TALOS ${TAG#v}" --generate-notes
           gh release upload "$TAG" install.sh --clobber
 
   # A version tag's release also carries agentes.chat without Docker (ADR 0060 §2): one package per
@@ -829,7 +807,7 @@ jobs:
       - *cache-bun
       - *install
       # The Doug team's texts, sealed, from the published image (docs/adr/doug-0063-protected-house-material.md, addendum
-      # 2026-12-06): a server without Docker has no /usr/local/share/dougbot, so they go in its server/ folder.
+      # 2026-12-06): a server without Docker has no /usr/local/share/talos, so they go in its server/ folder.
       - name: Take the Doug team's sealed texts
         run: |
           bun scripts/doug-texts-from-image.ts \

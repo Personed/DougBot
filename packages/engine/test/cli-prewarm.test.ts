@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { BRAIN_PREWARM_PROTOCOL } from "@dougbot/adapters/machine-protocol";
-import { eq, schema } from "@dougbot/db";
+import { BRAIN_PREWARM_PROTOCOL } from "@talos/adapters/machine-protocol";
+import { eq, schema } from "@talos/db";
 import { createCliPrewarm, PREWARM_EVERY_MS, PREWARM_RECENT_MS } from "../src/cli-prewarm";
 import { openAgentDm, openPersonAgentDm } from "../src/dms";
 import type { MachineHub } from "../src/machine-hub";

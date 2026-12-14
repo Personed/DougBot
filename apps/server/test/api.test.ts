@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
 import { z } from "@hono/zod-openapi";
+import { eq, schema } from "@talos/db";
 import { issueParams } from "../src/http/errors";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -11,9 +11,13 @@ beforeEach(async () => {
 afterEach(() => t.close());
 
 describe("sign-up policy (self-host)", () => {
-  test("first account signs up; then sign-up closes", async () => {
+  test("first account signs up with the owner token; then sign-up closes", async () => {
     const anon = browser(t);
-    expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({ signupOpen: true, firstRun: true });
+    expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({
+      signupOpen: false,
+      firstRun: true,
+      ownerClaim: true,
+    });
     await signUp(browser(t), "owner@example.com");
     expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({ signupOpen: false, firstRun: false });
     const res = await browser(t)("/api/auth/sign-up/email", {
@@ -24,7 +28,7 @@ describe("sign-up policy (self-host)", () => {
   });
 
   test("auth-config: no legal links or support address unless configured; password reset when email goes out", async () => {
-    // The test server's fake email sender delivers; people connect their own computers. DougBot's own Terms and Privacy
+    // The test server's fake email sender delivers; people connect their own computers. TALOS's own Terms and Privacy
     // Policy (`docs/legal/`) are linked only on a server that names its company (`LEGAL_COMPANY_NAME`).
     expect(await (await browser(t)("/api/app/auth-config")).json()).toMatchObject({
       termsUrl: null,
@@ -68,7 +72,7 @@ describe("sign-up policy (self-host)", () => {
     expect(await service()).toBe("agentes");
     await t.close();
     // It goes into a command people paste: nothing but a service's name.
-    await expect(createTestServer({ env: { DOUG_COMPOSE_SERVICE: "dougbot; rm -rf /" } })).rejects.toThrow(
+    await expect(createTestServer({ env: { DOUG_COMPOSE_SERVICE: "talos; rm -rf /" } })).rejects.toThrow(
       "DOUG_COMPOSE_SERVICE",
     );
     t = await createTestServer();
@@ -196,7 +200,7 @@ describe("organizations, agents and credentials", () => {
     const agents = await (await owner(`/api/app/organizations/${orgId}/agents`)).json();
     expect(agents).toMatchObject({
       agents: [
-        { handle: "doug", hasCredential: false },
+        { handle: "talos", hasCredential: false },
         { handle: "dev", model: "claude-sonnet-5-5", hasCredential: true, monthlyBudgetUsd: 50 },
       ],
     });
@@ -244,7 +248,7 @@ describe("organizations, agents and credentials", () => {
       agents: { id: string; handle: string; builtin: string | null }[];
     };
     expect(agents.map((a) => [a.handle, a.builtin])).toEqual([
-      ["doug", "right_hand"],
+      ["talos", "right_hand"],
       ["dev", null],
     ]);
     const lodi = agents[0]?.id;

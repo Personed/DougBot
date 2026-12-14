@@ -36,26 +36,26 @@ accurately when delivered directly with clear framing and predictable runner pri
   `effectiveBusyMessageMode`, `effectiveBusyMessageModeInTx`, `setWorkspaceBusyMessageMode`).
 - Exposed via `GET /settings`, `PUT /organizations/{orgId}/busy-message-mode` (permission `administrator`, audited as
   `organization.busy_message_mode`), agent CRUD routes (permission `manage_agents`, right-hand editable), and
-  `@dougbot/client`.
+  `@talos/client`.
 - **Atomic `"queue"` placement:** in `insertMessageWithRuns` (`packages/engine/src/messages.ts`), `startOrJoinRun`
   (`packages/engine/src/dispatch.ts`), and `moveToSibling` (`packages/engine/src/parallel-work.ts`), when the target run
   is `running`, effective mode is `"queue"`, and the message is not `steer: "now"`, the message is appended directly to
   `after_message_ids` instead of `pending_message_ids`. It stays invisible to the running turn and starts a fresh run
   once the current run ends (`releaseInbox`). `steer: "now"` always pierces `"queue"` mode.
 
-### 2. Fixed `<dougbot_steer>` framing and teammate framing
-- `packages/engine/src/steer-framing.ts` defines `STEER_NOTE_START` (`<dougbot_steer>`), `STEER_NOTE_END`,
+### 2. Fixed `<talos_steer>` framing and teammate framing
+- `packages/engine/src/steer-framing.ts` defines `STEER_NOTE_START` (`<talos_steer>`), `STEER_NOTE_END`,
   `steerNote`, `steerNoteFor`, `steerFramedAsUser`, and `withoutSteerNote`.
 - `renderSteered` (`packages/engine/src/live-steer.ts`) classifies each inbox message as `"user"`, `"teammate"`, or
   `"other"` (notices/routines) and sets `waitsForRunningTools = sender !== "user"`.
-- `<dougbot_steer>` is prepended for mid-run steers except when:
+- `<talos_steer>` is prepended for mid-run steers except when:
   - delivering live to `claude_code` or `grok` (whose CLIs frame live steers natively),
   - the sender is `"other"` (routine/notice),
   - a person sent a slash command (`/`), or
   - `beforeStart` is true (initial burst lines).
 - For `claude_code` live steers from a teammate agent, `steerFramedAsUser` formats the text directly as a natural
   teammate message so the CLI does not confuse prefixes with tool results.
-- `<dougbot_steer>` is never stored in `messages.body` and is stripped from `transcript.request` (`widenRequest`,
+- `<talos_steer>` is never stored in `messages.body` and is stripped from `transcript.request` (`widenRequest`,
   `taskOf`, `continue-run.ts`).
 - `packages/engine/src/context.ts` (`# How to reply`) instructs the model to treat mid-run messages accordingly and to
   stop immediately when the user asks to stop or cancel, without treating a correction as a stop.
@@ -142,5 +142,5 @@ A run that waited for its AI (a spent quota, a provider down) or a burst reads w
 called it, in one turn. The turn's closing reminder ("Current request, again") repeated only the last of them, and the
 standing rule says to answer the last message: a small model (Gemini 3.5 Flash-Lite) answered only that one, and the
 first was lost without a word (6 of 10 runs). Now the reminder repeats every message appended to the turn, and a
-`<dougbot_steer>` note after them (`unansweredNote`) says how many wait and that all must be answered. With the same
+`<talos_steer>` note after them (`unansweredNote`) says how many wait and that all must be answered. With the same
 model and questions, 10 of 10 answered both.

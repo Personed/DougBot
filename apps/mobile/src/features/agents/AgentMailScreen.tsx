@@ -6,8 +6,8 @@ import {
   useAgentInbox,
   useAgentInboxAction,
   useAgentInboxMessages,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";

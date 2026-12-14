@@ -1,12 +1,12 @@
-import type { Agent, StepOutcome } from "@dougbot/client";
-import { runsAtWork, useArtifact, useArtifacts } from "@dougbot/client";
-import { layWords } from "@dougbot/client/lib/lay-words";
-import { planNext } from "@dougbot/client/lib/run-plan";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { toolItemsLive, toolPhrase } from "@dougbot/client/lib/work";
-import { type SheetPreview, sheetLocale } from "@dougbot/live/spreadsheet";
-import { Button, Icon, Segmented } from "@dougbot/ui";
+import type { Agent, StepOutcome } from "@talos/client";
+import { runsAtWork, useArtifact, useArtifacts } from "@talos/client";
+import { layWords } from "@talos/client/lib/lay-words";
+import { planNext } from "@talos/client/lib/run-plan";
+import { shownName } from "@talos/client/lib/shown-name";
+import { simpleScreens } from "@talos/client/lib/simple-mode";
+import { toolItemsLive, toolPhrase } from "@talos/client/lib/work";
+import { type SheetPreview, sheetLocale } from "@talos/live/spreadsheet";
+import { Button, Icon, Segmented } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,7 @@ import { useAgentPresence } from "@/hooks/usePresence";
 import { AgentMailPane, useMailTab } from "@/pages/agent/AgentInbox";
 import { useStreams } from "@/realtime/context";
 
-export type RunPaneTab = "now" | "screen" | "files" | "mail" | "settings";
+export type RunPaneTab = "now" | "files" | "mail" | "settings";
 type Tab = RunPaneTab;
 
 /**
@@ -39,7 +39,6 @@ export function RunPane({
   channelId,
   idle,
   elsewhere,
-  screen,
   onClose,
   settings,
   activeTab,
@@ -51,7 +50,6 @@ export function RunPane({
   idle: ReactNode;
   /** While a run is shown here: the agent's other work, given the run's id to leave out. */
   elsewhere?: (runId: string) => ReactNode;
-  screen: ReactNode;
   /** Hides the pane, from inside it (the owner, 24 November 2026: closing belongs to the pane that opened). */
   onClose?: () => void;
   /** The agent's page under Ajustes. Without it there is no such tab. */
@@ -94,7 +92,6 @@ export function RunPane({
           onValueChange={(v) => setTab(v as Tab)}
           options={[
             { value: "now", label: t("places.run.now") },
-            { value: "screen", label: t("places.run.screen") },
             { value: "files", label: t("places.run.files") },
             ...(mail.shown ? [{ value: "mail" as const, label: t("agentPage.ficha.mail"), count: mail.unread }] : []),
             ...(settings ? [{ value: "settings" as const, label: t("agentFront.settings") }] : []),
@@ -187,7 +184,6 @@ export function RunPane({
         ) : (
           idle
         ))}
-      {tab === "screen" && screen}
       {tab === "files" && <RunFiles channelId={channelId} />}
       {tab === "mail" && <AgentMailPane agent={agent} />}
       {tab === "settings" && <div className="vd-runpane__settings">{settings}</div>}

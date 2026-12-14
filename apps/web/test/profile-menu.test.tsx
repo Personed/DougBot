@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -10,7 +10,7 @@ import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { createFakeAuth } from "./fake-auth";
 import { renderApp, screen, settle, withCollapsedSidebar } from "./render";
 
-// DougBot: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
+// TALOS: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
 // (this file's) is the collapsed sidebar's, at its foot.
 withCollapsedSidebar();
 

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, count, type Database, type Executor, eq, isNull, ne, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, count, type Database, type Executor, eq, isNull, ne, schema, sql } from "@talos/db";
 import { cleanNeverAskReason, requireNeverAskReason } from "./ai-governance/never-ask";
 import { recordAudit } from "./audit";
 import { actingFor, withAuditOperation } from "./audit-chain";

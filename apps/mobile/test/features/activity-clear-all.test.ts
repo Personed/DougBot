@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { canClearAll, canReadAll } from "@dougbot/client/lib/notifications";
-import { soundForEvent } from "@dougbot/client/lib/sounds";
+import { canClearAll, canReadAll } from "@talos/client/lib/notifications";
+import { soundForEvent } from "@talos/client/lib/sounds";
 import type { ActivityFilter } from "../../src/features/activity/logic";
 import { countsDropped, matchingPresentedIds, stalePushBatches } from "../../src/features/push/stale-logic";
 

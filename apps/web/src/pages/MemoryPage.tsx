@@ -1,11 +1,11 @@
-import type { Agent, Memory, MemoryKind } from "@dougbot/client";
-import { useMemory, useMemoryAction, useProposals } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { daysBetween, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { Agent, Memory, MemoryKind } from "@talos/client";
+import { useMemory, useMemoryAction, useProposals } from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { daysBetween, relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   Chip,
@@ -23,7 +23,7 @@ import {
   Tabs,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useRef, useState } from "react";

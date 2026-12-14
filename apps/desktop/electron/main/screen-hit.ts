@@ -165,7 +165,7 @@ for i in range(desktop.get_child_count()):
         if app.get_process_id() == own_pid:
             continue
         app_name = (app.get_name() or "").strip()
-        if not app_name or "dougbot" in app_name.lower():
+        if not app_name or any(own in app_name.lower() for own in ("talos", "dougbot")):
             continue
         for j in range(min(app.get_child_count(), 20)):
             win = app.get_child_at_index(j)
@@ -444,7 +444,7 @@ export async function isHoldTriggerPressed(): Promise<boolean> {
 }
 
 /**
- * Hit-tests the UI element under screen DIP coordinates `(x, y)` on the current OS, ignoring DougBot's own process.
+ * Hit-tests the UI element under screen DIP coordinates `(x, y)` on the current OS, ignoring TALOS's own process.
  * Returns null if no element is readable (the overlay then allows dragging a custom region).
  */
 export async function hitTestScreen(

@@ -1,6 +1,7 @@
-import { schema } from "@dougbot/db";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { schema } from "@talos/db";
+import { AUDIENCE_MODES } from "@talos/engine/audience";
 import {
-  AUDIENCE_MODES,
   OPERATOR_ASK_KINDS,
   OPERATOR_AUDIT_ACTORS,
   OPERATOR_AUDIT_DAYS,
@@ -11,9 +12,8 @@ import {
   operatorAudit,
   operatorConnections,
   operatorRoutines,
-  SYSTEM_STOP_REASONS,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/operator-workspace";
+import { SYSTEM_STOP_REASONS } from "@talos/engine/runs";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

@@ -1,5 +1,5 @@
-import type { ArtifactKind } from "@dougbot/client";
-import { isLiveFileKind, keys } from "@dougbot/client";
+import type { ArtifactKind } from "@talos/client";
+import { isLiveFileKind, keys } from "@talos/client";
 import type { QueryClient } from "@tanstack/react-query";
 import type { useNavigate } from "@tanstack/react-router";
 

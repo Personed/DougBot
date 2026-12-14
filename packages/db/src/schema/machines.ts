@@ -13,7 +13,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -31,7 +31,7 @@ export interface MachinePlanUsage {
   limited?: boolean;
   source: "turn" | "probe";
   at: string;
-  /** The models at a limit of their own, by model id (`PlanModelLimit` in `@dougbot/adapters`). */
+  /** The models at a limit of their own, by model id (`PlanModelLimit` in `@talos/adapters`). */
   models?: Record<string, { at: string; until?: string; region?: true; off?: true; inactive?: true }>;
   /** The model that last answered with the account's key (`PlanUsage.answered`). */
   answered?: string;
@@ -301,7 +301,7 @@ export const machines = pgTable(
     /**
      * ADR 0237, a person's computer (`connected`): its owner lets the workspace's own computer's web traffic go out
      * through this computer's internet. On for every computer: the owners of those paired before the choice was shown
-     * heard it once in the inbox (`device.internet_shared`, `EXTRA_COLUMNS`, docs/adr/doug-0073-internet-emprestada.md).
+     * heard it once in the inbox (`device.internet_shared`, the SQLite baseline, docs/adr/doug-0073-internet-emprestada.md).
      */
     egressShare: boolean().notNull().default(true),
     /** When it was last turned on or picked: the newest online one carries the traffic. Null: since it was paired. */
@@ -800,7 +800,7 @@ export const deviceAccessRequests = pgTable(
  * (docs/adr/doug-0160-cross-machine-agent-channels.md). The computer stays its workspace's row (`source_org_id`): this
  * row only says that `owner_user_id`, a member of both, lets this workspace see it and its state. Every read checks
  * again that the owner is still an active member of both and still the one who paired it (`resolveOrgMachine`), so a
- * person who leaves either workspace takes the link with them. Created by `EXTRA_COLUMNS`.
+ * person who leaves either workspace takes the link with them. Created by the SQLite baseline.
  */
 export const accountMachineLinks = pgTable(
   "account_machine_links",

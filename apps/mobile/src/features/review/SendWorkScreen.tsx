@@ -1,5 +1,5 @@
-import { useApi, useChannels, useIssues, useSendWork, useVideoReview, type VideoReviewSummary } from "@dougbot/client";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
+import { useApi, useChannels, useIssues, useSendWork, useVideoReview, type VideoReviewSummary } from "@talos/client";
+import { channelTitle } from "@talos/client/lib/channel-name";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";

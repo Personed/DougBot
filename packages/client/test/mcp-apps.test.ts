@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MCP_APP_LIMITS, MCP_APP_PROTOCOL, type McpAppInfo } from "@dougbot/ui/mcp-apps";
+import { MCP_APP_LIMITS, MCP_APP_PROTOCOL, type McpAppInfo } from "@talos/ui/mcp-apps";
 import { PAGE_CSP, PAGE_SANDBOX } from "../src/lib/isolated-page";
 import {
   createMcpAppBridge,
@@ -94,7 +94,7 @@ describe("ui/initialize", () => {
       id: 1,
       result: {
         protocolVersion: MCP_APP_PROTOCOL,
-        hostInfo: { name: "DougBot" },
+        hostInfo: { name: "TALOS" },
         hostContext: {
           theme: "dark",
           locale: "pt-BR",

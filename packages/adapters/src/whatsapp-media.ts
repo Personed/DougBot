@@ -2,7 +2,7 @@
  * What a file needs before WhatsApp takes it as media, and what a voice message needs before an iPhone plays it
  * (docs/adr/doug-0034-whatsapp-files.md, addendum 2026-11-21), made by ffmpeg on this server.
  *
- * The gateway (Evolution Go) checks the bytes, not the name: a video goes as one only when it really is an MP4, and a
+ * The whatsmeow gateway checks the bytes, not the name: a video goes as one only when it really is an MP4, and a
  * picture only when it is a JPEG, a PNG or a WebP. An iPhone's video is a QuickTime file (often HEVC) and its photo a
  * HEIC, so as they come they could only go as documents. And WhatsApp's voice messages are Ogg Opus, which an
  * iPhone's player can't open: the app gets them as AAC in an M4A.

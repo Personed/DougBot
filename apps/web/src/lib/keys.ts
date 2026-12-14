@@ -1,4 +1,4 @@
-import { composes, typingInField } from "@dougbot/ui/boot";
+import { composes, typingInField } from "@talos/ui/boot";
 
 /** The letter a shortcut names: the key's own letter, or on a layout without Latin letters its place on a US keyboard (as browsers do). */
 const letterOf = (e: KeyboardEvent) =>

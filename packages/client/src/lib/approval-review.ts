@@ -116,7 +116,7 @@ export function approvalPlace(a: Pick<Approval, "params">): string | null {
  * doesn't already say. The place it acts ("acme/loja"), else the connector's own name. A connector shows once: its
  * mark before the words (`marked`) when it has one of its own (`logo`), else its name in them ("acme/loja · Acme"),
  * never a monogram on a tile, and never the values it runs with ("Owner: acme · Repo: loja"). The app's own tools and a
- * mailbox go through nothing else to name: no line ("DougBot tool" said nothing; the request's screen keeps the
+ * mailbox go through nothing else to name: no line ("TALOS tool" said nothing; the request's screen keeps the
  * mailbox).
  */
 export function whereOnCard(
@@ -191,7 +191,7 @@ export type ApprovalWarning = "production" | "leaves" | "noUndo" | "revert" | "u
 /**
  * Its warning line (ADR 0273): what approving does that can't be taken back or reaches outside, from what the request
  * says (`approvalTraits`), never guessed. A merge says it can be reverted; a request with nothing to warn of says
- * nothing. `tone`: "danger" only for production (so DougBot's lime `--warn` / `amberInk` stays separate from red),
+ * nothing. `tone`: "danger" only for production (so TALOS's lime `--warn` / `amberInk` stays separate from red),
  * "warn" for what can't be taken back or leaves, "quiet" for revertible or unsent drafts.
  */
 export function approvalWarning(

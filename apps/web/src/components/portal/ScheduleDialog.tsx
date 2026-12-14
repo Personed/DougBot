@@ -1,5 +1,5 @@
-import type { PortalItem } from "@dougbot/client";
-import { useSchedulePortalItem } from "@dougbot/client";
+import type { PortalItem } from "@talos/client";
+import { useSchedulePortalItem } from "@talos/client";
 import {
   PORTAL_ZONE,
   portalAhead,
@@ -10,9 +10,9 @@ import {
   portalWhen,
   zoneInstant,
   zoneWall,
-} from "@dougbot/client/lib/portal";
-import { browserTimezone, isTimeZone, timezoneName } from "@dougbot/client/lib/routines";
-import { Button, DatePicker, Dialog, DialogBody, DialogFooter, Field, Locked, TimeSelect } from "@dougbot/ui";
+} from "@talos/client/lib/portal";
+import { browserTimezone, isTimeZone, timezoneName } from "@talos/client/lib/routines";
+import { Button, DatePicker, Dialog, DialogBody, DialogFooter, Field, Locked, TimeSelect } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -22,7 +22,7 @@ import { storage } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 
 /** The zone this device last scheduled a client's posts in: a client abroad keeps its own clock. */
-const zoneKey = (orgId: string, client: string) => `dougbot.portal.zone.${orgId}.${client}`;
+const zoneKey = (orgId: string, client: string) => `talos.portal.zone.${orgId}.${client}`;
 
 /**
  * "Schedule post" (ADR 9001), on a post the client approved: a day and a time, and the portal takes it to the

@@ -36,7 +36,7 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "dougbot-review-"));
+  root = mkdtempSync(join(tmpdir(), "talos-review-"));
 });
 afterEach(() => {
   resetHooks();
@@ -232,7 +232,7 @@ describe("the cover shown again while it fades out wakes up", () => {
       covering.show(0);
       expect(made.contents.calls.filter((c) => c.startsWith("window.__coverShown"))).toHaveLength(1);
       // Starts with a solid backdrop matching the dark ground, never transparent.
-      expect(made.backgrounds.at(-1)).toBe("#0a0a09");
+      expect(made.backgrounds.at(-1)).toBe("#050505");
 
       // The site painted: the cover is told to fade (its timers stop, `data-fading` is set, and backdrop turns transparent for the cross-fade).
       covering.hide();
@@ -244,7 +244,7 @@ describe("the cover shown again while it fades out wakes up", () => {
       // A reload starts during the fade: the cover must show again with a solid backdrop, not stay faded and transparent.
       covering.show(0);
       expect(made.contents.calls.filter((c) => c.startsWith("window.__coverShown"))).toHaveLength(2);
-      expect(made.backgrounds.at(-1)).toBe("#0a0a09");
+      expect(made.backgrounds.at(-1)).toBe("#050505");
 
       // Past the fade's own length: the close it had planned was cancelled.
       await sleep(cover.FADE_MS + 120);
@@ -307,7 +307,7 @@ describe("the cover shown again while it fades out wakes up", () => {
     try {
       cover.resetCover();
       await covering.attach();
-      expect(made.backgrounds).toEqual(["#0a0a09"]);
+      expect(made.backgrounds).toEqual(["#050505"]);
       covering.hide();
       await sleep(cover.OPENING_MS + 40);
       expect(made.backgrounds.at(-1)).toBe("#00000000");
@@ -353,7 +353,7 @@ describe("the details line names the Mac's version", () => {
     configurePaths({ home: root, platform: "linux", env: {}, resources: null });
     graphics.resetGraphics();
     await graphics.warmDetails();
-    expect(graphics.details()).toMatch(/^DougBot \S+ · Linux/);
+    expect(graphics.details()).toMatch(/^TALOS \S+ · Linux/);
     const entry = read("index.ts");
     const late = entry.slice(entry.indexOf("export async function bootLate"), entry.indexOf("function wireApp"));
     expect(late).toContain("void warmDetails();");

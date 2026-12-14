@@ -1,7 +1,7 @@
-import { useAgentTwins, useSetAgentTwin } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { timeAgo } from "@dougbot/client/lib/format";
-import { Button, Card, SettingNote, SettingRow } from "@dougbot/ui";
+import { useAgentTwins, useSetAgentTwin } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { timeAgo } from "@talos/client/lib/format";
+import { Button, Card, SettingNote, SettingRow } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

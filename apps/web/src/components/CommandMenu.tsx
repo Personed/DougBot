@@ -1,16 +1,16 @@
-import { useAuthConfig, useChannels, useVideoReviews, useWikiTree } from "@dougbot/client";
-import { AGENT_SECTIONS, AGENT_TABS, PERSONAL_AGENT_TABS } from "@dougbot/client/lib/agent-edit";
-import { canTalk, listsAgent, managesAgent, opensDm } from "@dougbot/client/lib/audience";
-import { joinable } from "@dougbot/client/lib/channel-access";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { portalHere } from "@dougbot/client/lib/sidebar-items";
-import { labShape, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Avatar, CommandPalette, Icon, type PaletteItem } from "@dougbot/ui";
+import { useAuthConfig, useChannels, useVideoReviews, useWikiTree } from "@talos/client";
+import { AGENT_SECTIONS, AGENT_TABS, PERSONAL_AGENT_TABS } from "@talos/client/lib/agent-edit";
+import { canTalk, listsAgent, managesAgent, opensDm } from "@talos/client/lib/audience";
+import { joinable } from "@talos/client/lib/channel-access";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { setDraftFor } from "@talos/client/lib/drafts";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { settingsSectionNameKey } from "@talos/client/lib/personal-view";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { portalHere } from "@talos/client/lib/sidebar-items";
+import { labShape, showsAdvanced } from "@talos/client/lib/simple-mode";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { Avatar, CommandPalette, Icon, type PaletteItem } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -132,7 +132,12 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
     ];
     const toolAllowed = (k: string) => !hiddenTools.includes(k);
     const pages = [
-      { key: "home", to: "/org/$orgId/home", icon: "home" as const, label: t("shell.home") },
+      {
+        key: "conversations",
+        to: "/org/$orgId/conversations",
+        icon: "message" as const,
+        label: t("places.conversations"),
+      },
       { key: "notifications", to: "/org/$orgId/notifications", icon: "bell" as const, label: t("shell.notifications") },
       ...(toolAllowed("dashboards")
         ? [{ key: "dashboards", to: "/org/$orgId/dashboards", icon: "chart" as const, label: t("dashboards.title") }]
@@ -196,7 +201,7 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
           ]
         : []),
       ...(toolAllowed("team")
-        ? [{ key: "team", to: "/org/$orgId/team", icon: "agent" as const, label: t("shell.team") }]
+        ? [{ key: "team", to: "/org/$orgId/team", icon: "agent" as const, label: t("team.title") }]
         : []),
       { key: "ai", to: "/org/$orgId/ai", icon: "bolt" as const, label: t("aiPanel.title") },
       { key: "members", to: "/org/$orgId/members", icon: "members" as const, label: t("shell.members") },
@@ -235,7 +240,7 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
           label: o.name,
           keywords: switchGroup,
           mark: <OrgMark logo={o.logo} name={o.name} size={18} />,
-          onSelect: () => void navigate({ to: "/org/$orgId/home", params: { orgId: o.id } }),
+          onSelect: () => void navigate({ to: "/org/$orgId/team", params: { orgId: o.id } }),
         });
       }
     }
@@ -447,11 +452,18 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
       if (!text) return [];
       const searchItem: PaletteItem = {
         key: `search:${text}`,
-        group: goTo,
+        group: t("ux.paletteSearchMessages"),
         label: `${t("searchPage.label")} “${text}”`,
         sub: t("searchPage.kinds.message"),
         mark: <Icon name="search" size={16} />,
         onSelect: () => void navigate({ to: "/org/$orgId/search", params: { orgId: org.id }, search: { q: text } }),
+      };
+      const files: PaletteItem = {
+        key: `files:${text}`,
+        group: t("ux.paletteSearchFiles"),
+        label: `${t("ux.filesTitle")} “${text}”`,
+        mark: <Icon name="drive" size={16} />,
+        onSelect: () => void navigate({ to: "/org/$orgId/drive", params: { orgId: org.id }, search: { q: text } }),
       };
       // "theo, resume a semana" → just Theo; otherwise the first three.
       const named = askable.filter((a) => text.toLowerCase().startsWith(a.name.toLowerCase()));
@@ -461,8 +473,8 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
         return {
           key: `ask:${a.id}`,
           group: t("palette.ask"),
-          label: t("palette.askLabel", { name: a.name, text: body || text }),
-          sub: t("palette.newConversation"),
+          label: t("ux.paletteDraft", { name: a.name }),
+          sub: t("ux.paletteDraftHint"),
           mark: <AgentAvatar agentId={a.id} size="sm" name={a.name} />,
           onSelect: () => {
             setDraftFor(`agent:${a.id}`, body || text);
@@ -470,10 +482,9 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
           },
         };
       });
-      // Called by name ("theo, resume a semana"), Enter asks that agent; otherwise it searches.
-      return named.length > 0 ? [...asks, searchItem] : [searchItem, ...asks];
+      return [searchItem, files, ...asks];
     },
-    [askable, goTo, navigate, org.id, t],
+    [askable, navigate, org.id, t],
   );
 
   return (
@@ -484,8 +495,8 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
         onOpenChange={setOpen}
         items={items}
         extra={extra}
-        label={t("palette.open")}
-        placeholder={t("palette.placeholder")}
+        label={t("ux.paletteOpen")}
+        placeholder={t("ux.palettePlaceholder")}
         listLabel={t("palette.results")}
         emptyText={(q) => t("palette.empty", { q })}
       />

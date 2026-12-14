@@ -148,6 +148,19 @@ describe("providers", () => {
     }
   });
 
+  test("a local server's availability follows whether its host answers", async () => {
+    const up = fake(new Response("not found", { status: 404 }));
+    await expect(
+      createSpeechEngine("local", { baseUrl: "http://speech/v1" }, options(up))?.availableFor?.("org-1"),
+    ).resolves.toBe(true);
+    const down = (async () => {
+      throw new Error("no such host");
+    }) as unknown as SpeechFetch;
+    await expect(
+      createSpeechEngine("local", { baseUrl: "http://speech:8000/v1" }, { fetch: down })?.availableFor?.("org-1"),
+    ).resolves.toBe(false);
+  });
+
   test("a server that gives no answer in time is busy, so the next engine tries", async () => {
     const hanging = (async (_url: string | URL | Request, init?: RequestInit) =>
       new Promise<Response>((_, reject) => {

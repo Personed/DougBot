@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
 
 const { portalCards, portalLists, portalPosts } = schema;
 

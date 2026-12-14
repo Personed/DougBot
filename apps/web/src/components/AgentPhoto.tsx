@@ -1,5 +1,5 @@
-import { useRemoveAgentPhoto, useSetAgentPhoto } from "@dougbot/client";
-import { Button, type PhotoMood } from "@dougbot/ui";
+import { useRemoveAgentPhoto, useSetAgentPhoto } from "@talos/client";
+import { Button, type PhotoMood } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -29,8 +29,8 @@ export const photoUrlOf = (image: CroppedPhoto) =>
   image.imageBase64.startsWith("data:") ? image.imageBase64 : `data:${image.contentType};base64,${image.imageBase64}`;
 
 /**
- * "Foto": an agent's real photo in place of its drawn bot (cut to the bot's shape, its state still shown), one made
- * with AI and animated by state (`AgentPictureStudio`, doug-0167), or back to the DougBot avatar. A row (IDENTIDADE.md §6): the preview, then the two buttons.
+ * "Foto": an agent's real photo in place of its drawn bot (cut to the bot's shape, its state still shown), or back to
+ * the TALOS avatar. A row (IDENTIDADE.md §6): the preview, then the two buttons.
  */
 export function AgentPhotoBlock({
   agent,

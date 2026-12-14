@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { HOVER_CLOSE_MS, mentionQuery } from "@dougbot/ui";
+import { HOVER_CLOSE_MS, mentionQuery } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -31,7 +31,7 @@ const typeIn = (el: HTMLTextAreaElement, value: string) =>
     fireEvent.change(el, { target: { value, selectionStart: value.length, selectionEnd: value.length } });
   });
 const keyDown = (el: Element, key: string) => act(async () => fireEvent.keyDown(el, { key }));
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
 /** The card's ⋯ (Radix opens it on pointer down): its entries. */
 const openMore = async (card: HTMLElement) => {
@@ -53,9 +53,9 @@ describe("@mention autocomplete", () => {
   test("channel members first, filter as you type, arrows and Enter insert @handle + space", async () => {
     await go(`c/${ENG_ID}`);
     const box = composer();
-    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(box.getAttribute("aria-controls")).toBeNull();
     await typeIn(box, "oi @a");
-    expect(box.getAttribute("aria-expanded")).toBe("true");
+    expect(box.getAttribute("aria-controls")).toBeTruthy();
     const list = screen().getByRole("listbox", { name: "Pessoas e agentes" });
     const options = within(list).getAllByRole("option");
     // Name matches first (Ada, Atlas), then other matches (João).
@@ -174,7 +174,7 @@ describe("@mention autocomplete", () => {
     await click(screen().getByRole("button", { name: /^Conversa( \d+)?$/ }));
     await settle(6);
     expect(screen().getByRole("heading", { name: "Conversa da tarefa" })).toBeTruthy();
-    const box = screen().getByRole("combobox", { name: /^Comentar na tarefa/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /^Comentar na tarefa/ }) as HTMLTextAreaElement;
     await typeIn(box, "@ad");
     const list = screen().getByRole("listbox", { name: "Pessoas e agentes" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Ada");
@@ -240,7 +240,7 @@ describe("profile card", () => {
       "Claude · Opus",
     );
     // Nobody chose Ada's model: "Automático" with the maker, naming no model (ADR doug-0122, addendum of 2026-12-04).
-    // DougBot's line names no computer, even beside an agent on another.
+    // TALOS's line names no computer, even beside an agent on another.
     expect(
       await model({
         [ADA_ID]: { kind: "claude_code", model: "auto", computer: "MacBook" },

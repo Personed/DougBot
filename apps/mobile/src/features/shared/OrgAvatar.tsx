@@ -7,7 +7,7 @@ import { serverOf } from "@/lib/server-choice";
 import { LogoMark } from "@/ui";
 
 /**
- * A workspace's face: its logo in the Doug's frame (rounded square), else DougBot's mark (the Doug, drawn by code).
+ * A workspace's face: its logo in the Doug's frame (rounded square), else TALOS's mark (the Doug, drawn by code).
  * The logo is cached in memory and on disk (its address changes with its content) and drawn with no fade, as the bars
  * and lists show it again and again.
  */
@@ -27,7 +27,7 @@ export function OrgAvatar({
     return photoSource(logo, serverOf(on), appHeaders(lastCookie(on)));
   }, [logo, server]);
   if (!source) return <LogoMark size={size} />;
-  // DougBot: the logo in the Doug's glass frame's corner (28 of 100), every corner the same.
+  // TALOS: the logo in the Doug's glass frame's corner (28 of 100), every corner the same.
   return (
     <Image
       source={source}

@@ -1,39 +1,43 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { NotFoundError, TooManyError } from "@talos/engine/errors";
+import { submitListingToFeed } from "@talos/engine/marketplace/feed-client";
+import { installMarketplaceOperation, OPERATION_PROJECT_MAX } from "@talos/engine/marketplace/operations";
+import {
+  PUBLIC_ITEM_ID,
+  publicMarketplaceCatalog,
+  publicMarketplaceItem,
+} from "@talos/engine/marketplace/public-catalog";
 import {
   deleteMarketplaceListing,
   importMarketplaceBot,
   importMarketplaceSkill,
-  importSharedMarketplaceItem,
-  installMarketplaceOperation,
   listMarketplaceCatalog,
-  MARKETPLACE_CATEGORIES,
   type MarketplaceDeps,
-  type MarketplaceShare as MarketplaceShareResult,
-  NotFoundError,
-  OPERATION_PROJECT_MAX,
-  PUBLIC_ITEM_ID,
   previewBotPublish,
-  previewOf,
-  publicMarketplaceCatalog,
-  publicMarketplaceItem,
   publishBotToMarketplace,
-  publishMarketplaceListingVersion,
   publishSkillToMarketplace,
+} from "@talos/engine/marketplace/service";
+import {
+  importSharedMarketplaceItem,
+  type MarketplaceShare as MarketplaceShareResult,
+  previewOf,
   reportSharedItem,
-  SHARE_ID_PATTERN,
-  setMarketplaceAgentAutoUpdate,
-  setMarketplaceSkillAutoUpdate,
   shareAddress,
   sharedMarketplaceItem,
   shareMarketplaceListing,
   shareMarketplaceSource,
-  submitListingToFeed,
+  unshareMarketplaceListing,
+} from "@talos/engine/marketplace/share";
+import { SHARE_ID_PATTERN } from "@talos/engine/marketplace/share-id";
+import {
+  publishMarketplaceListingVersion,
+  setMarketplaceAgentAutoUpdate,
+  setMarketplaceSkillAutoUpdate,
   syncMarketplaceAgent,
   syncMarketplaceSkill,
   syncOrgMarketplaceInstalls,
-  TooManyError,
-  unshareMarketplaceListing,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/marketplace/sync";
+import { MARKETPLACE_CATEGORIES } from "@talos/engine/marketplace/types";
 import { sessionUser } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";
 import { marketplaceFeedSourceOf } from "../../marketplace-feed";
@@ -103,7 +107,7 @@ const MarketplaceFeedSubmission = z
   })
   .openapi("MarketplaceFeedSubmission", {
     description:
-      "Where this workspace's listing stands on its way to every DougBot server (docs/adr/doug-0151-marketplace-feed.md).",
+      "Where this workspace's listing stands on its way to every TALOS server (docs/adr/doug-0151-marketplace-feed.md).",
   });
 
 const MarketplaceBotView = z
@@ -755,7 +759,7 @@ export function marketplaceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/marketplace/listings/{listingId}/feed",
       tags,
       security,
-      summary: "Send a workspace listing to every DougBot server, through the Marketplace feed's review",
+      summary: "Send a workspace listing to every TALOS server, through the Marketplace feed's review",
       description:
         "Its publisher or an agent manager (docs/adr/doug-0151-marketplace-feed.md). The listing goes to the feed's review queue; once a person there approves it, every server that reads the feed offers it, and its later versions follow it there by themselves. 400 `marketplace_feed.off` on a server that reads no feed.",
       request: { params: ListingParams },

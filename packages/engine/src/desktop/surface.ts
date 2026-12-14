@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { DesktopAction, DesktopLookReply, DesktopRegion, MachineReplies } from "@dougbot/adapters";
+import type { DesktopAction, DesktopLookReply, DesktopRegion, MachineReplies } from "@talos/adapters";
 import {
   normalizeWords,
   observeSnapshot,

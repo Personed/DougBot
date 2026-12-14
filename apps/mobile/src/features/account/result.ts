@@ -1,4 +1,4 @@
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@talos/client";
 
 /** What `DELETE /api/app/account` answered (pure: tested without React Native). */
 export type DeleteAccountResult =

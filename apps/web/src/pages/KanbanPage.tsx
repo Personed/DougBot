@@ -1,6 +1,6 @@
-import { type KanbanBoardSummary, useKanbanBoards } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { Button, Chip, EmptyState, Icon, PageHeader, TabPanel, Tabs } from "@dougbot/ui";
+import { type KanbanBoardSummary, useKanbanBoards } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { Button, Chip, EmptyState, Icon, PageHeader, TabPanel, Tabs } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

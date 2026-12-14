@@ -1,14 +1,14 @@
-// DougBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
-// `install.sh` fills `DOUGBOT_URL`, makes the `PENDING` bucket and sets the `DOUGBOT_SECRET` secret.
+// TALOS agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
+// `install.sh` fills `TALOS_URL`, makes the `PENDING` bucket and sets the `TALOS_SECRET` secret.
 {
-  "name": "dougbot-agent-mail",
+  "name": "talos-agent-mail",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "vars": {
-    "DOUGBOT_URL": "https://dougbot.example.com"
+    "TALOS_URL": "https://talos.example.com"
   },
-  "r2_buckets": [{ "binding": "PENDING", "bucket_name": "dougbot-agent-mail-pending" }],
+  "r2_buckets": [{ "binding": "PENDING", "bucket_name": "talos-agent-mail-pending" }],
   // Messages the server couldn't take are tried again every five minutes.
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }

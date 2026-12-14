@@ -22,10 +22,10 @@ import {
   CHROME_NEEDED,
   CHROMIUM_LINUX,
   CHROMIUM_NEEDED,
-} from "@dougbot/adapters/machine-protocol";
-import { PASTA_PROFILE } from "@dougbot/setup/src/box";
-import { lastLine, REQUIREMENTS as SETUP_REQUIREMENTS } from "@dougbot/setup/src/lib";
-import { TERM_SH } from "@dougbot/setup/src/term-sh";
+} from "@talos/adapters/machine-protocol";
+import { PASTA_PROFILE } from "@talos/setup/src/box";
+import { lastLine, REQUIREMENTS as SETUP_REQUIREMENTS } from "@talos/setup/src/lib";
+import { TERM_SH } from "@talos/setup/src/term-sh";
 import {
   expiredLinkScript,
   expiredLinkScriptPowerShell,
@@ -107,8 +107,8 @@ mkdir -p "$dir/bun-linux-aarch64" && cp "$FAKE_BUN" "$dir/bun-linux-aarch64/bun"
     if (real) symlinkSync(real, path.join(sys, tool));
   }
   const log = path.join(root, "log");
-  // DougBot's names on Linux, the earlier ones on a Mac (names.ts).
-  const names = system === "Linux" ? "dougbot" : "agentes";
+  // TALOS's names on Linux, the earlier ones on a Mac (names.ts).
+  const names = system === "Linux" ? "talos" : "agentes";
   return {
     home,
     fake,
@@ -165,7 +165,7 @@ test("the install script quotes the server URL and is valid sh", () => {
   expect(script).toContain("grep -q '\"token\"'");
   expect(script).toContain("managedBy");
   expect(installScript("https://x.test/it's")).toContain("SERVER='https://x.test/it'\\''s'\n");
-  // The look of every DougBot command line, in sh (packages/setup/src/term-sh.ts).
+  // The look of every TALOS command line, in sh (packages/setup/src/term-sh.ts).
   expect(script).toContain(`\n${TERM_SH}`);
   if (process.platform !== "win32") {
     const check = spawnSync("sh", ["-n"], { input: script, encoding: "utf8" });
@@ -192,7 +192,7 @@ test.skipIf(process.platform === "win32")(
     expect(r.runtime).toBe(path.join(pc.fake, "bun"));
     expect(r.log).not.toContain("oven-sh");
     expect(r.log).toContain(
-      `${path.join(pc.fake, "bun")} ${pc.home}/.dougbot-runner/dougbot-runner.mjs pair --server https://x.test`,
+      `${path.join(pc.fake, "bun")} ${pc.home}/.talos-runner/talos-runner.mjs pair --server https://x.test`,
     );
     pc = fakeComputer({ bun: fakeBun("1.3.1", false), homeBun: fakeBun("1.3.5", true), node: fakeNode("22.12.0") });
     expect(pc.install(matching).runtime).toBe(path.join(pc.home, ".bun/bin/bun"));
@@ -254,15 +254,15 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "the runner's names: DougBot's on a new Linux computer, the earlier ones where a runner already is and on a Mac",
+  "the runner's names: TALOS's on a new Linux computer, the earlier ones where a runner already is and on a Mac",
   () => {
     const fresh = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
     const r = fresh.install(installScript("https://x.test"), ["--no-service"]);
     expect(r.status).toBe(0);
-    expect(r.log).toContain("curl https://x.test/runner/dougbot-runner.mjs");
-    expect(existsSync(path.join(fresh.home, ".dougbot-runner/bin/dougbot-runner"))).toBe(true);
+    expect(r.log).toContain("curl https://x.test/runner/talos-runner.mjs");
+    expect(existsSync(path.join(fresh.home, ".talos-runner/bin/talos-runner"))).toBe(true);
     expect(existsSync(path.join(fresh.home, ".agentes-runner"))).toBe(false);
-    expect(readdirSync(path.join(fresh.home, ".dougbot-runner/bin"))).toEqual(["dougbot-runner"]);
+    expect(readdirSync(path.join(fresh.home, ".talos-runner/bin"))).toEqual(["talos-runner"]);
     expect(r.out).not.toContain("agentes");
 
     const earlier = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
@@ -272,9 +272,9 @@ test.skipIf(process.platform === "win32")(
     expect(again.log).toContain("curl https://x.test/runner/agentes-runner.mjs");
     expect(readdirSync(path.join(earlier.home, ".agentes-runner/bin")).sort()).toEqual([
       "agentes-runner",
-      "dougbot-runner",
+      "talos-runner",
     ]);
-    expect(existsSync(path.join(earlier.home, ".dougbot-runner"))).toBe(false);
+    expect(existsSync(path.join(earlier.home, ".talos-runner"))).toBe(false);
 
     const mac = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) }, "Darwin");
     expect(mac.install(installScript("https://x.test"), ["--no-service"]).status).toBe(0);
@@ -289,10 +289,10 @@ test.skipIf(process.platform === "win32")(
     const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
     const r = pc.install(installScript("https://x.test"));
     expect(r.status).toBe(0);
-    expect(r.out).toStartWith("DougBot connect this computer\n◇  Bun 1.4.4 (");
+    expect(r.out).toStartWith("TALOS connect this computer\n◇  Bun 1.4.4 (");
     expect(r.out).toContain("◒  Downloading the runner from https://x.test\n◇  The runner, from https://x.test\n");
     expect(r.out).toContain(
-      `●  To use the dougbot-runner command, add it to your PATH:\n     export PATH="${pc.home}/.dougbot-runner/bin:$PATH"\n`,
+      `●  To use the talos-runner command, add it to your PATH:\n     export PATH="${pc.home}/.talos-runner/bin:$PATH"\n`,
     );
     // How long it took, as term.ts's elapsed() writes it.
     expect(r.out).toMatch(/\nDone in \d+s\n$/);
@@ -375,7 +375,7 @@ test.skipIf(process.platform === "win32")(
     const site = path.join(dir, "site");
     mkdirSync(path.join(site, "runner"), { recursive: true });
     // Stands in for the runner: `pair` ends as Ctrl-C ends it.
-    writeFileSync(path.join(site, "runner", "dougbot-runner.mjs"), "process.exit(130);\n");
+    writeFileSync(path.join(site, "runner", "talos-runner.mjs"), "process.exit(130);\n");
     const r = spawnSync("sh", ["-s", "--", "--no-service"], {
       input: installScript(`file://${site}`),
       env: {
@@ -401,7 +401,7 @@ test.skipIf(process.platform === "win32")(
     // Stands in for pair at its code: Ctrl-C there interrupts every process of the terminal's group, the
     // installer's shell too, and pair says Canceled a moment later.
     writeFileSync(
-      path.join(site, "runner", "dougbot-runner.mjs"),
+      path.join(site, "runner", "talos-runner.mjs"),
       'process.on("SIGINT", () => {});\nprocess.kill(0, "SIGINT");\nsetTimeout(() => { console.log("■  Canceled"); process.exit(130); }, 300);\n',
     );
     // dash, Debian's and Ubuntu's sh, stops at once on an interrupt it doesn't catch.
@@ -455,7 +455,7 @@ test.skipIf(process.platform === "win32")("--enroll-file reaches pair, also in a
   mkdirSync(path.join(site, "runner"), { recursive: true });
   // Stands in for the runner: notes the arguments of each run.
   writeFileSync(
-    path.join(site, "runner", "dougbot-runner.mjs"),
+    path.join(site, "runner", "talos-runner.mjs"),
     `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(" ") + "\\n");\n`,
   );
   const home = path.join(dir, "home");
@@ -508,7 +508,7 @@ test.skipIf(process.platform === "win32")(
     writeFileSync(path.join(paired.home, ".agentes-runner/config.json"), '{ "token": "agm_x" }\n');
     const refused = paired.install(installScript("https://agentes.test"), ["--host-token-file", token]);
     expect(refused.status).toBe(1);
-    expect(refused.out).toContain("already connected to DougBot as a computer");
+    expect(refused.out).toContain("already connected to TALOS as a computer");
     expect(refused.log).toBe("");
 
     // Linux as a user other than root: the setup's simple mode, the agents sharing that user (ADR 0153 §5).
@@ -582,7 +582,7 @@ test.skipIf(process.platform === "win32")(
       expect(r.status).toBe(0);
       expect(r.log).toContain("service install --system --no-start");
       expect(r.out).toContain(
-        `●  The dougbot-runner command is ${pc.at("bin/dougbot-runner")}. To check this computer's connection:\n     dougbot-runner status\n\nDone in `,
+        `●  The talos-runner command is ${pc.at("bin/talos-runner")}. To check this computer's connection:\n     talos-runner status\n\nDone in `,
       );
       return Object.fromEntries(
         readdirSync(pc.at(""), { recursive: true })
@@ -602,8 +602,8 @@ test.skipIf(process.platform === "win32")(
       [`opt/browser/agent-browser-${AGENT_BROWSER_VERSION}`]: "755",
       "opt/agentes-runner.mjs": "644",
       "bin/agentes-runner": "755",
-      // The same command under DougBot's name: a link, its own mode never used.
-      "bin/dougbot-runner": "777",
+      // The same command under TALOS's name: a link, its own mode never used.
+      "bin/talos-runner": "777",
       var: "700",
     });
     expect(modes("022")).toEqual(strict);
@@ -1110,7 +1110,7 @@ test.skipIf(process.platform === "win32")(
       pc.at("apparmor.d/usr.bin.passt"),
       "profile passt /usr/bin/passt{,.avx2} {\n  /usr/bin/pasta.avx2 ix,\n}\n",
     );
-    const ours = pc.at("apparmor.d/dougbot-pasta");
+    const ours = pc.at("apparmor.d/talos-pasta");
 
     // No switch, or off: nothing of AppArmor's is written.
     for (const held of [null, "0\n"]) {
@@ -1215,7 +1215,7 @@ test.skipIf(process.platform === "win32")(
     writeFileSync(path.join(paired.at("var"), "config.json"), '{ "mode": "system", "token": "agm_x" }\n');
     const refused = paired.run();
     expect(refused.status).toBe(1);
-    expect(refused.out).toContain("already connected to DougBot as a computer");
+    expect(refused.out).toContain("already connected to TALOS as a computer");
     expect(refused.log).toBe("");
   },
 );
@@ -1234,10 +1234,10 @@ test("service files: systemd unit, launchd plist and the Windows task command", 
   // Restarting the runner (an update) leaves background tasks running.
   expect(unit).toContain("KillMode=process");
   expect(unit).toContain('Environment="AGENTES_RUNNER_HOME=/home/me/.agentes-runner"');
-  expect(unit).toContain("Description=DougBot runner (connected computer)");
+  expect(unit).toContain("Description=TALOS runner (connected computer)");
   // The server's own computer as a user unit: the setup's simple mode (ADR 0153 §5).
   expect(systemdUnit(launch, ["host", "--server", "http://127.0.0.1:3000"])).toContain(
-    "Description=DougBot runner (this server's computer)",
+    "Description=TALOS runner (this server's computer)",
   );
   // The install-time PATH, like the plist: tasks find claude, git, node.
   expect(systemdUnit({ ...launch, path: "/home/me/.local/bin:/usr/bin" })).toContain(
@@ -1270,7 +1270,7 @@ test.skipIf(process.platform === "win32")(
     const calls = path.join(dir, "calls");
     mkdirSync(path.join(site, "runner"), { recursive: true });
     writeFileSync(
-      path.join(site, "runner", "dougbot-runner.mjs"),
+      path.join(site, "runner", "talos-runner.mjs"),
       `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(" ") + "\\n");\n`,
     );
     const home = path.join(dir, "home");

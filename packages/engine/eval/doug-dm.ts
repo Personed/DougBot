@@ -18,9 +18,9 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { createModelProviders, type ModelResult } from "@dougbot/providers";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { createModelProviders, type ModelResult } from "@talos/providers";
 import {
   createSetupToolSource,
   createWhatsAppAccount,

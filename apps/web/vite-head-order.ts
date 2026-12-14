@@ -71,7 +71,7 @@ export function prioritizeHeadStylesheets(html: string): string {
 /** Reorders `<head>` during production builds so render-blocking stylesheets are discovered first. */
 export function headOrder(): Plugin {
   return {
-    name: "dougbot:head-order",
+    name: "talos:head-order",
     apply: "build",
     transformIndexHtml: {
       order: "post",

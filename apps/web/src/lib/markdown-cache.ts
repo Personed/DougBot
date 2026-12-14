@@ -1,4 +1,4 @@
-import { type MdBlock, parseMarkdown } from "@dougbot/client/lib/markdown";
+import { type MdBlock, parseMarkdown } from "@talos/client/lib/markdown";
 
 /**
  * Parsed Markdown kept by its source and options: a conversation opened again draws its messages from the blocks

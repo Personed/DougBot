@@ -1,11 +1,11 @@
-import type { Issue, IssueColumn, IssueStatus } from "@dougbot/client";
-import { BOARD, STATUSES, taskAgentId } from "@dougbot/client/lib/issues";
-import { stepPhrase } from "@dougbot/client/lib/work";
+import type { Issue, IssueColumn, IssueStatus } from "@talos/client";
+import { BOARD, STATUSES, taskAgentId } from "@talos/client/lib/issues";
+import { stepPhrase } from "@talos/client/lib/work";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";
 import { lookOf } from "@/lib/look";
 
-export * from "@dougbot/client/lib/issues";
+export * from "@talos/client/lib/issues";
 
 /** The color for the pixel pieces: the working agent's, else the first agent's (people and nobody: neutral). */
 export function useAssigneeColor() {

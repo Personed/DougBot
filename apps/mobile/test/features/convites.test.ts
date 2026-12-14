@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Agent, InviteLink, JoinRequest, OrgRole } from "@dougbot/client";
-import { changedLists, linkFull, linkNeedsAttention, plainLink } from "@dougbot/client/lib/invite-start";
+import type { Agent, InviteLink, JoinRequest, OrgRole } from "@talos/client";
+import { changedLists, linkFull, linkNeedsAttention, plainLink } from "@talos/client/lib/invite-start";
 import { arrivalOf } from "../../src/features/chat/logic";
 import { EMPTY_INVITE, type InviteDraft } from "../../src/features/members/draft";
 import {

@@ -4,16 +4,16 @@ import type {
   AiCockpit,
   MachineAccount,
   MachineAccountRole,
-} from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useSetAccountPolicy } from "@dougbot/client";
-import { breakableEmail, standInLevels, standInLevelText, stuckAtLimit } from "@dougbot/client/lib/ai-accounts";
+} from "@talos/client";
+import { keys, useAiAccounts, useApi, useSetAccountPolicy } from "@talos/client";
+import { breakableEmail, standInLevels, standInLevelText, stuckAtLimit } from "@talos/client/lib/ai-accounts";
 import {
   ceilingReservedPercent,
   escalationLadderSteps,
   partitionAccountSlots,
   type SlottedAccount,
-} from "@dougbot/client/lib/ai-cockpit";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client/lib/ai-cockpit";
+import { errorText } from "@talos/client/lib/errors";
 import {
   ANTIGRAVITY_MODELS,
   DEVIN_CLI_MODELS,
@@ -23,8 +23,8 @@ import {
   planOf,
   type StandInEffort,
   standInEfforts,
-} from "@dougbot/client/lib/plans";
-import { Button, Card, CardHeader, Checkbox, Field, PlanMeter, ProviderLogo, Select } from "@dougbot/ui";
+} from "@talos/client/lib/plans";
+import { Button, Card, CardHeader, Checkbox, Field, PlanMeter, ProviderLogo, Select } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, useId, useState } from "react";
@@ -109,9 +109,11 @@ function originLabel(t: TFunction, origin: AccountRunOrigin): string {
 export function AccountSlotsCard({
   data,
   modelOptionsByKind,
+  focusAccountId,
 }: {
   data?: Pick<AiCockpit, "accounts" | "computers">;
   modelOptionsByKind?: BrainModelChoiceList;
+  focusAccountId?: string;
 }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
@@ -125,7 +127,7 @@ export function AccountSlotsCard({
   const policyMutation = useSetAccountPolicy(org.id);
 
   const [computerId, setComputerId] = useState<string>("all");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(focusAccountId ?? null);
   const [reordering, setReordering] = useState(false);
 
   const resolved = data ?? accountsQuery.data;

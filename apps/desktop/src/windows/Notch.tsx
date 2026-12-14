@@ -7,14 +7,14 @@
  * - Zero `backdrop-filter`, zero 1 s idle/dashboard polling timers, and lightweight static SVG avatars (`staticSvg`)
  *   so this helper panel never initializes WebGL2 or heavy compositor blurs.
  * - Idle: folds cleanly into the MacBook notch (or sits quietly as a minimal pill on external displays), grows gently
- *   on hover with an animated greeting mark, and brings DougBot forward on click (`notchOpenApp`).
+ *   on hover with an animated greeting mark, and brings TALOS forward on click (`notchOpenApp`).
  * - Active: fuses local runner tasks/computer-use + remote/Cloud runs (`onIslandWorking`) and live workspace
  *   notifications (`onIslandMessage` / `onIslandRead`), allowing inline question quick-picks, pill replies, routine
  *   approvals, and one-click run cancellation without leaving the active app.
  */
 import "../notch/dynamic-island.css";
-import type { ControlAgent } from "@dougbot/adapters/runner-control";
-import { DougFace, type Expression, Icon } from "@dougbot/ui";
+import type { ControlAgent } from "@talos/adapters/runner-control";
+import { DougFace, type Expression, Icon } from "@talos/ui";
 import {
   type ComponentProps,
   type FormEvent,
@@ -62,7 +62,7 @@ import { prefersReducedMotion } from "../notch/spring-motion";
 import { AgentFace, BrandFace } from "../ui/bits";
 import { clock, since } from "../ui/time";
 
-const DOUGBOT_COMPACT_HOVER_MOTION = {
+const TALOS_COMPACT_HOVER_MOTION = {
   leadingScale: 1.22,
   trailingScale: 1.08,
   outwardTranslateX: 10,
@@ -146,7 +146,7 @@ const STATUS_SHARED_TRAILING = {
   island: { x: 124, y: 51, scale: 1.08 },
 } as const;
 
-const DOUG_IDENTITY_NAMES = new Set(["doug", "doug boss", "dougboss", "doug-boss", "dougbot"]);
+const DOUG_IDENTITY_NAMES = new Set(["talos", "doug", "doug boss", "dougboss", "doug-boss", "dougbot"]);
 
 function normalizeAgentName(name: string): string {
   return name
@@ -197,6 +197,7 @@ export function Notch() {
   const [info, setInfo] = useState<NotchInfo | null>(null);
   const [viewState, setViewState] = useState<DynamicIslandViewState>("compact");
   const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [done, setDone] = useState<DoneWork | null>(null);
   const [message, setMessage] = useState<IslandMessage | null>(null);
   const [remoteWorking, setRemoteWorking] = useState<IslandWorkingAgent[]>([]);
@@ -210,6 +211,8 @@ export function Notch() {
   const queuedMessageRef = useRef<IslandMessage | null | undefined>(undefined);
   const viewStateRef = useRef<DynamicIslandViewState>(viewState);
   viewStateRef.current = viewState;
+  const pinnedRef = useRef(pinned);
+  pinnedRef.current = pinned;
   const heldRef = useRef(held);
   heldRef.current = held;
   const activeMessageRef = useRef<IslandMessage | null>(message);
@@ -294,6 +297,7 @@ export function Notch() {
       if (readId !== activeMessageRef.current?.id) return;
       setMessage(null);
       setHeld(false);
+      setPinned(false);
       focusInsideRef.current = false;
       keyboardInsideRef.current = false;
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -306,6 +310,7 @@ export function Notch() {
   const dropMessage = useCallback(() => {
     setMessage(null);
     setHeld(false);
+    setPinned(false);
     focusInsideRef.current = false;
     keyboardInsideRef.current = false;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -316,7 +321,7 @@ export function Notch() {
 
   // Auto-collapse unhovered expanded panels after 12 s unless holding/typing.
   useEffect(() => {
-    if (viewState !== "expanded" || held || hovered) return;
+    if (viewState !== "expanded" || pinned || held || hovered) return;
     const timer = setTimeout(() => {
       if (keyboardInsideRef.current && isTextField(document.activeElement)) return;
       focusInsideRef.current = false;
@@ -327,7 +332,7 @@ export function Notch() {
       applyQueuedMessage();
     }, MESSAGE_MS);
     return () => clearTimeout(timer);
-  }, [applyQueuedMessage, held, hovered, syncInteractive, viewState]);
+  }, [applyQueuedMessage, held, hovered, pinned, syncInteractive, viewState]);
 
   // Track finished local jobs to show the brief 5 s "done" peek when transitioning to idle.
   const workKeys = state.work.map((w) => w.key).join("|");
@@ -431,18 +436,27 @@ export function Notch() {
 
   const targetPresentation = buildPresentation(homes, state, mergedWork, message, done, t);
 
-  const resetNotchInteraction = useCallback(() => {
-    pointerInsideRef.current = false;
-    focusInsideRef.current = false;
-    keyboardInsideRef.current = false;
-    setHovered(false);
-    setHeld(false);
-    setViewState("compact");
-    setHoverResetKey((k) => k + 1);
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    void host.notchInteractive(false, false, false).catch(() => {});
-    applyQueuedMessage();
-  }, [applyQueuedMessage, host]);
+  const resetNotchInteraction = useCallback(
+    (keepPinned = false) => {
+      pointerInsideRef.current = false;
+      focusInsideRef.current = false;
+      keyboardInsideRef.current = false;
+      setHovered(false);
+      setHeld(false);
+      if (keepPinned && pinnedRef.current && viewStateRef.current === "expanded") {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        void host.notchInteractive(false, false, true).catch(() => {});
+        return;
+      }
+      setPinned(false);
+      setViewState("compact");
+      setHoverResetKey((k) => k + 1);
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      void host.notchInteractive(false, false, false).catch(() => {});
+      applyQueuedMessage();
+    },
+    [applyQueuedMessage, host],
+  );
 
   useEffect(
     () =>
@@ -455,19 +469,20 @@ export function Notch() {
 
   // Collapse automatically if everything returns to idle while unhovered and unlocked.
   useEffect(() => {
-    if (viewState === "expanded" && targetPresentation.mode === "idle" && !hovered && !held) {
+    if (viewState === "expanded" && targetPresentation.mode === "idle" && !hovered && !pinned && !held) {
       focusInsideRef.current = false;
       keyboardInsideRef.current = false;
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       setViewState("compact");
       void syncInteractive(false);
     }
-  }, [held, hovered, syncInteractive, targetPresentation.mode, viewState]);
+  }, [held, hovered, pinned, syncInteractive, targetPresentation.mode, viewState]);
 
   // Drop hover/focus immediately on window blur so outside clicks stay click-through.
   useEffect(() => {
-    window.addEventListener("blur", resetNotchInteraction);
-    return () => window.removeEventListener("blur", resetNotchInteraction);
+    const onBlur = () => resetNotchInteraction(true);
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
   }, [resetNotchInteraction]);
 
   // Synchronized mode-swap controller (`src/notch/mode-motion.ts`).
@@ -702,13 +717,14 @@ export function Notch() {
       if (
         next === "compact" &&
         reason === "hover-exit" &&
-        (heldRef.current || (keyboardInsideRef.current && isTextField(document.activeElement)))
+        (pinnedRef.current || heldRef.current || (keyboardInsideRef.current && isTextField(document.activeElement)))
       ) {
         return;
       }
       if (reason === "pointer" || reason === "keyboard" || reason === "escape") haptic();
       setViewState(next);
       if (next === "compact") {
+        setPinned(false);
         focusInsideRef.current = false;
         keyboardInsideRef.current = false;
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -746,6 +762,11 @@ export function Notch() {
     },
     [haptic, host],
   );
+
+  const togglePin = useCallback(() => {
+    haptic();
+    setPinned((cur) => !cur);
+  }, [haptic]);
 
   const displayMode = info?.mode ?? "notch";
   const nw = info?.width ?? 0;
@@ -786,7 +807,7 @@ export function Notch() {
       : `dynamic-island-${targetPresentation.mode}`;
 
   const islandClasses = [
-    "dougbot-dynamic-island",
+    "talos-dynamic-island",
     modeClassName,
     hasStatusBadge ? "dynamic-island-status" : undefined,
     isWidePanel ? "dynamic-island-panel-wide" : undefined,
@@ -843,7 +864,7 @@ export function Notch() {
         >
           <div
             ref={transitionRootRef}
-            className="dougbot-dynamic-island-transition-root"
+            className="talos-dynamic-island-transition-root"
             data-mode-transitioning={modeTransitioning ? "true" : undefined}
           >
             <DynamicIsland
@@ -862,12 +883,10 @@ export function Notch() {
               compactWidth={compactWidth}
               compactHeight={nh}
               compactContentFollowsResize={!modeTransitioning}
-              hoverBehavior={isIdle && !hasLauncher ? "grow" : "expand"}
-              pointerToggle={!isIdle || hasLauncher}
-              onCompactClick={isIdle && !hasLauncher ? openMainApp : undefined}
-              preventHoverCollapse={held}
-              hoverContentMotion={DOUGBOT_COMPACT_HOVER_MOTION}
+              hoverBehavior="expand"
+              preventHoverCollapse={pinned || held}
               hoverResetKey={hoverResetKey}
+              hoverContentMotion={TALOS_COMPACT_HOVER_MOTION}
               onHoverChange={setHovered}
               sharedMotion={sharedMotion}
               className={islandClasses}
@@ -899,31 +918,35 @@ export function Notch() {
                   outgoingMode={outgoingPresentation?.mode}
                   outgoingNode={
                     outgoingPresentation ? (
-                      <ExpandedContent
-                        presentation={outgoingPresentation}
-                        homes={homes}
-                        launcherAgents={launcherAgents}
-                        onHold={setHeld}
-                        onAct={haptic}
-                        onDoneMessage={dropMessage}
-                        onOpenMainApp={openMainApp}
-                        onOpenLauncherAgent={openLauncherAgent}
-                        onStopRemote={stopRemoteRun}
-                      />
+                      <PinFrame pinned={pinned} onTogglePin={togglePin}>
+                        <ExpandedContent
+                          presentation={outgoingPresentation}
+                          homes={homes}
+                          launcherAgents={launcherAgents}
+                          onHold={setHeld}
+                          onAct={haptic}
+                          onDoneMessage={dropMessage}
+                          onOpenMainApp={openMainApp}
+                          onOpenLauncherAgent={openLauncherAgent}
+                          onStopRemote={stopRemoteRun}
+                        />
+                      </PinFrame>
                     ) : null
                   }
                 >
-                  <ExpandedContent
-                    presentation={renderedPresentation}
-                    homes={homes}
-                    launcherAgents={launcherAgents}
-                    onHold={setHeld}
-                    onAct={haptic}
-                    onDoneMessage={dropMessage}
-                    onOpenMainApp={openMainApp}
-                    onOpenLauncherAgent={openLauncherAgent}
-                    onStopRemote={stopRemoteRun}
-                  />
+                  <PinFrame pinned={pinned} onTogglePin={togglePin}>
+                    <ExpandedContent
+                      presentation={renderedPresentation}
+                      homes={homes}
+                      launcherAgents={launcherAgents}
+                      onHold={setHeld}
+                      onAct={haptic}
+                      onDoneMessage={dropMessage}
+                      onOpenMainApp={openMainApp}
+                      onOpenLauncherAgent={openLauncherAgent}
+                      onStopRemote={stopRemoteRun}
+                    />
+                  </PinFrame>
                 </IslandModeSwap>
               }
             />
@@ -984,7 +1007,7 @@ function CompactLeading({ presentation }: { presentation: Presentation }) {
           <DougFace size={19} art="head" face="thinking" alive dark />
         </span>
         <span className="notch-doto-brand" data-island-motion-content>
-          DOUG
+          TALOS
         </span>
       </span>
     );
@@ -1132,6 +1155,36 @@ function badgeClassFor(badge: CompactStatus["badge"]): string {
   if (badge === "paused") return "dynamic-island-surface-paused-badge";
   if (badge === "done") return "dynamic-island-surface-done-badge";
   return "dynamic-island-surface-failed-badge";
+}
+
+function PinFrame({
+  pinned,
+  onTogglePin,
+  children,
+}: {
+  pinned: boolean;
+  onTogglePin: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="notch-pin-shell">
+      <div className="notch-pinbar" data-island-motion-content>
+        <button
+          type="button"
+          className="notch-icon-btn"
+          data-active={pinned ? "true" : undefined}
+          aria-pressed={pinned}
+          aria-label={pinned ? t("desktop.notch.unpin") : t("desktop.notch.pin")}
+          title={pinned ? t("desktop.notch.unpin") : t("desktop.notch.pin")}
+          onClick={onTogglePin}
+        >
+          <Icon name="pin" size={14} />
+        </button>
+      </div>
+      {children}
+    </div>
+  );
 }
 
 function ExpandedContent({
@@ -1834,7 +1887,7 @@ function buildPresentation(
       mode: "paused",
       status: {
         faces: [],
-        name: "DougBot",
+        name: "TALOS",
         badge: "paused",
         label: t("desktop.status.paused"),
       },

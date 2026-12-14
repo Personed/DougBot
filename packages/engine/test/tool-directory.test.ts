@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, schema } from "@dougbot/db";
+import { asc, schema } from "@talos/db";
 import {
   compactSchema,
   createToolGateway,

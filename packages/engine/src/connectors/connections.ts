@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@talos/db";
 import { reachableFromInternet } from "../apps/urls";
 import { type AuditEntry, recordAudit } from "../audit";
 import { actingFor, withAuditOperation } from "../audit-chain";
@@ -18,6 +18,7 @@ import { CONNECTOR_ALL } from "../tools/scopes";
 import { CONNECTOR_CATALOG, type ConnectorDefinition } from "./catalog";
 import { type ComposioConnectors, completeComposioOAuth, forgetComposioAccount } from "./composio";
 import { beginMcpOAuth, isCustom, storeCustomConnection } from "./custom";
+import { isInfraAdmin, isInfraConnection, isInfraServerUrl, requireInfraAdmin } from "./infra";
 import { offersCatalog } from "./listing";
 import type { McpConnect } from "./mcp";
 import { NATIVE_SERVICES } from "./native/services";
@@ -240,6 +241,8 @@ export interface ConnectorDeps {
   connect?: McpConnect;
   /** Services through Composio (ADR 0107): null without `COMPOSIO_API_KEY`. */
   composio?: ComposioConnectors | null;
+  /** Bootstrap owner address (`TALOS_ADMIN_EMAIL`); the installation owner is the other infrastructure admin. */
+  adminEmail?: string;
   /** Between reads of a Composio account still finishing its sign-in (tests: 0). */
   composioPollMs?: number;
 }
@@ -567,11 +570,11 @@ export async function listConnections(
   db: Database,
   actorId: string,
   orgId: string,
-  options: { others?: boolean } = {},
+  options: { others?: boolean; adminEmail?: string } = {},
 ) {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const others = options.others === true && can(membership, "manage_connectors");
-  return db
+  const rows = await db
     .select()
     .from(connectorConnections)
     .where(
@@ -584,6 +587,8 @@ export async function listConnections(
       ),
     )
     .orderBy(asc(connectorConnections.createdAt));
+  if (await isInfraAdmin(db, actorId, orgId, options.adminEmail)) return rows;
+  return rows.filter((row) => !isInfraConnection(row));
 }
 
 /**
@@ -591,8 +596,15 @@ export async function listConnections(
  * and agents tell two accounts of a service apart. Its tools keep their names (`tool_prefix`), so grants and denials
  * of single tools keep applying.
  */
-export async function renameConnection(db: Database, actorId: string, orgId: string, id: string, label: string) {
-  await connectionFor(db, actorId, orgId, id, "change");
+export async function renameConnection(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  id: string,
+  label: string,
+  options: { adminEmail?: string } = {},
+) {
+  await connectionFor(db, actorId, orgId, id, "change", options);
   const row = await db.transaction(async (tx) => {
     const [c] = await tx
       .select()
@@ -629,8 +641,14 @@ export async function renameConnection(db: Database, actorId: string, orgId: str
  * Moves a person's own connection to the team (its person, when they also manage connectors): its grants and rules
  * stay, and it becomes every member's to see. A catalog connector the team already has stays personal (409).
  */
-export async function moveConnectionToTeam(db: Database, actorId: string, orgId: string, id: string) {
-  const c = await connectionFor(db, actorId, orgId, id, "move");
+export async function moveConnectionToTeam(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  id: string,
+  options: { adminEmail?: string } = {},
+) {
+  const c = await connectionFor(db, actorId, orgId, id, "move", options);
   if (!c.ownerUserId) return c;
   // A one-click account was made under its person's own user at the hosted adapter, which refuses it under any other.
   if (c.composioAccountId) {
@@ -722,8 +740,9 @@ export async function revokeConnection(
   orgId: string,
   connectionId: string,
   composio?: Pick<ComposioConnectors, "client"> | null,
+  options: { adminEmail?: string } = {},
 ) {
-  await connectionFor(db, actorId, orgId, connectionId, "remove");
+  await connectionFor(db, actorId, orgId, connectionId, "remove", options);
   const actor = { type: "person" as const, id: actorId };
   const { gone, unbound } = await db.transaction(async (tx) => {
     const [current] = await tx
@@ -1656,6 +1675,7 @@ async function completeMcpOAuth(
   const secret = { accessToken: token.access_token, refreshToken: token.refresh_token };
   const tokenExpiresAt = token.expires_in ? new Date(at.getTime() + token.expires_in * 1000) : null;
   const serverUrl = row.serverUrl ?? "";
+  if (isInfraServerUrl(serverUrl)) await requireInfraAdmin(deps.db, user.id, row.orgId, deps.adminEmail);
   if (row.connector === "custom") {
     const stored = await storeCustomConnection(deps, {
       orgId: row.orgId,

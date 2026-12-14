@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { ApiError } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { ApiError } from "@talos/client";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 

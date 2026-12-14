@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { schema } from "@dougbot/db";
-import { HOOK_LIMIT_PER_IP } from "@dougbot/engine";
-import { systemText } from "@dougbot/providers";
+import { schema } from "@talos/db";
+import { HOOK_LIMIT_PER_IP } from "@talos/engine";
+import { systemText } from "@talos/providers";
 import { browser, createTestServer, joinByInvitation, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 /** ADR 0106: `POST /api/hooks/{token}`, a webhook routine's own address, and the routes that manage it. */

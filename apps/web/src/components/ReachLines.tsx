@@ -6,7 +6,7 @@ import {
   useAddChannelMember,
   useChannels,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   audienceWith,
   audienceWithMe,
@@ -14,12 +14,12 @@ import {
   modeOf,
   opensOthersPlan,
   widenQuestion,
-} from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ReachEntry, reachKey, reachOf, reachOpens } from "@dougbot/client/lib/reach";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { Button, Dialog, DialogFooter, Icon } from "@dougbot/ui";
+} from "@talos/client/lib/audience";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { type ReachEntry, reachKey, reachOf, reachOpens } from "@talos/client/lib/reach";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { Button, Dialog, DialogFooter, Icon } from "@talos/ui";
 import { type SyntheticEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ConsultPairRow, useConsultById } from "@/components/ConsultGroup";

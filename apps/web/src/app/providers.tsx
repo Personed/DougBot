@@ -1,4 +1,4 @@
-import type { ApiClient, SocketFactory } from "@dougbot/client";
+import type { ApiClient, SocketFactory } from "@talos/client";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { i18n as I18n } from "i18next";
 import { lazy, type ReactNode, Suspense } from "react";

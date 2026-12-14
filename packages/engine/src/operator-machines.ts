@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, eq, inArray, isNull, type SQL, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, eq, inArray, isNull, type SQL, schema, sql } from "@talos/db";
 import { provisioningStatus } from "./machine-provisioning";
 import { machineActivity } from "./machine-wake";
 import { inStandby, machineOnline } from "./machines";

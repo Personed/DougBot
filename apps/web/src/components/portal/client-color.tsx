@@ -1,11 +1,11 @@
-import type { PortalClientColor } from "@dougbot/client";
+import type { PortalClientColor } from "@talos/client";
 import {
   usePortalAfterApprove,
   usePortalOverview,
   useSetPortalAfterApprove,
   useSetPortalClientColor,
   useSetPortalClientLogo,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   PORTAL_CLIENT_COLORS,
   portalClientColors,
@@ -14,8 +14,8 @@ import {
   portalClientLogos,
   portalClientName,
   portalErrorText,
-} from "@dougbot/client/lib/portal";
-import { Button, Menu, MenuHeading, MenuItem, MenuSeparator, MenuSub } from "@dougbot/ui";
+} from "@talos/client/lib/portal";
+import { Button, Menu, MenuHeading, MenuItem, MenuSeparator, MenuSub } from "@talos/ui";
 import { type CSSProperties, type ReactElement, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

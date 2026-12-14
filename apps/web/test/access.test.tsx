@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AccessInput } from "@dougbot/client";
+import type { AccessInput } from "@talos/client";
 import {
   asksAt,
   inputWithLevels,
@@ -13,7 +13,7 @@ import {
   nextLevel,
   resourcesOf,
   toolsAt,
-} from "@dougbot/client/lib/access-levels";
+} from "@talos/client/lib/access-levels";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { fakeAccessTree } from "./fakes/access";
@@ -294,7 +294,7 @@ describe("Criar agente → connector levels", () => {
 
   test("the levels chosen for the connectors survive creation (nothing written afterwards replaces them)", async () => {
     const state = seedState();
-    const api = await toTools(state);
+    await toTools(state);
     const github = githubLevels();
     // QA starts reading GitHub.
     expect(within(github).getByRole("radio", { name: "Ler" }).getAttribute("aria-checked")).toBe("true");
@@ -303,18 +303,8 @@ describe("Criar agente → connector levels", () => {
     await click(screen().getByRole("button", { name: "Criar Iris" }));
     await settle(8);
     const created = state.calls.find((c) => c.method === "agents.create");
-    expect(created).toBeTruthy();
-    const puts = state.calls.filter((c) => c.method === "access.set");
-    expect(puts).toHaveLength(1);
-    const agentId = puts[0]?.args[1] as string;
-    const put = puts[0]?.args[2] as AccessInput;
-    expect(put.connectors).toEqual({ "conn-gh": true });
-    // The built-in defaults of a new agent stay.
-    expect(put.scopes).toContainEqual(builtin("memory:write"));
-    // No other write to the grants after it.
-    expect(state.calls.some((c) => c.method === "scopes.set")).toBe(false);
-    const saved = await api.access.get(ORG_ID, agentId);
-    expect(levelIn(saved, "connector:conn-gh")).toBe("write");
+    expect(created?.args[1]).toMatchObject({ connectorLevels: { "conn-gh": "write" } });
+    expect(state.calls.some((c) => c.method === "access.set" || c.method === "scopes.set")).toBe(false);
   });
 
   test("a connector left at Sem acesso isn't granted", async () => {

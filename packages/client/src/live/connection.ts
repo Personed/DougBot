@@ -1,4 +1,4 @@
-import { fromBase64, LIVE_LIMITS, type LiveKind, REMOTE, toBase64 } from "@dougbot/live";
+import { fromBase64, LIVE_LIMITS, type LiveKind, REMOTE, toBase64 } from "@talos/live";
 import {
   awarenessMessage,
   isLivePong,
@@ -16,7 +16,7 @@ import {
   SYNC_STEP2,
   syncStep1,
   updateMessage,
-} from "@dougbot/live/protocol";
+} from "@talos/live/protocol";
 import * as decoding from "lib0/decoding";
 import { type Awareness, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";

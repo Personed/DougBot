@@ -1,4 +1,4 @@
-import { useSetChatPrefs } from "@dougbot/client";
+import { useSetChatPrefs } from "@talos/client";
 import {
   CHAT_TEXT_SIZES,
   type ChatOpenAt,
@@ -10,7 +10,7 @@ import {
   fullMessagesOf,
   openAtOf,
   textSizeOf,
-} from "@dougbot/client/lib/chat-look";
+} from "@talos/client/lib/chat-look";
 import {
   type AgentColor,
   Avatar,
@@ -26,7 +26,7 @@ import {
   RadioGroup,
   Segmented,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

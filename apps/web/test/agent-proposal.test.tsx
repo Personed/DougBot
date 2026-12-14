@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentDraft, AgentInput, AgentProposalCard, MailAccount, Message } from "@dougbot/client";
+import type { AgentDraft, AgentInput, AgentProposalCard, MailAccount, Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { aiSelect } from "./ai-picker";
 import { ATLAS_ID, createFakeApi, ENG_ID, fakeMailOf, meWithRole, NOW, ORG_ID, seedState } from "./fake-api";
@@ -414,6 +414,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
       appearance: { color: "rose", eyes: "happy", accessory: "bow" },
       proposal: "p-1",
     });
+    await click(screen().getByRole("button", { name: "Conectar uma IA" }));
     const connect = screen().getByRole("dialog", { name: /Conectar uma IA/ });
     // Another one starts empty, without the proposal.
     await click(within(connect).getByRole("button", { name: "Fechar" }));

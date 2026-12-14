@@ -2,19 +2,19 @@ name: Desktop
 
 # The desktop app for macOS, Windows and Linux (Electron, docs/adr/doug-0104-desktop-electron.md). Started by hand on
 # main with `release` = fix/feature/major: one job bumps the version (patch/minor/major) in apps/desktop/package.json,
-# commits and tags `desktop-v<version>` on main; jobs build it with electron-vite and electron-builder (macOS
+# commits and tags `talos-desktop-v<version>` on main; jobs build it with electron-vite and electron-builder (macOS
 # arm64 and x64 from one run, signed with our Developer ID and notarized when the Apple secrets are set, ad-hoc
 # signed without them; Windows NSIS for x64 and ARM64 from one run, so one update manifest; Linux AppImage and
 # deb, each for x64 and ARM64 on a runner of that architecture); one job publishes every file in the GitHub Release
 # (the server reads those names, apps/server routes/desktop.ts: the downloads, and the update feed `electron-updater`
-# reads, which hands out the manifests electron-builder wrote beside the builds; DougBot: `auto` is started by
+# reads, which hands out the manifests electron-builder wrote beside the builds; TALOS: `auto` is started by
 # deploy/desktop/auto-release.sh):
-#   macOS    DougBot_<v>_{arm64,x64}.dmg (+ .sha256, .blockmap), DougBot_<v>_{arm64,x64}.zip (+ .blockmap), latest-mac.yml
-#   Windows  DougBot_<v>_x64-setup.exe, DougBot_<v>_arm64-setup.exe (+ .sha256, .blockmap), latest.yml
-#   Linux    DougBot_<v>_{amd64,arm64}.deb (+ .sha256), DougBot_<v>_{amd64,arm64}.AppImage (+ .sha256, .blockmap),
+#   macOS    TALOS_<v>_{arm64,x64}.dmg (+ .sha256, .blockmap), TALOS_<v>_{arm64,x64}.zip (+ .blockmap), latest-mac.yml
+#   Windows  TALOS_<v>_x64-setup.exe, TALOS_<v>_arm64-setup.exe (+ .sha256, .blockmap), latest.yml
+#   Linux    TALOS_<v>_{amd64,arm64}.deb (+ .sha256), TALOS_<v>_{amd64,arm64}.AppImage (+ .sha256, .blockmap),
 #            latest-linux.yml, latest-linux-arm64.yml
 # Every app carries the runner and agent-browser (ADR 0040), and the server's own files, built once from the
-# same commit (the `server` job: JavaScript and WebAssembly, the same on every system), for "Run DougBot
+# same commit (the `server` job: JavaScript and WebAssembly, the same on every system), for "Run TALOS
 # on this computer" (ADR 0066; electron-builder.yml puts them among the resources). `none` only builds the
 # current version as artifacts. `platforms` can leave systems out, also from a release: the server gives each
 # system the newest release that has its download. macOS runners cost about 10x
@@ -27,7 +27,7 @@ on:
       release:
         description: "fix = 0.0.x, feature = 0.x.0, major = x.0.0; none = build only, no release"
         type: choice
-        # DougBot: `current` releases the version main already has, without a version commit; `auto` the next patch
+        # TALOS: `current` releases the version main already has, without a version commit; `auto` the next patch
         # on top of main, started by deploy/desktop/auto-release.sh (see the version job).
         options: [fix, feature, major, none, current, auto]
         default: fix
@@ -141,11 +141,11 @@ jobs:
             prev=$(git describe --tags --abbrev=0 --match "$match" 2>/dev/null || true)
             git log -n 40 --no-merges --format='- %s' ${prev:+"$prev"..HEAD}
           }
-          # DougBot: `current` publishes the version main already carries (the upstream's bumps arrive with every
+          # TALOS: `current` publishes the version main already carries (the upstream's bumps arrive with every
           # sync), so this fork never edits the version lines the upstream changes: only a tag goes up, with this
-          # job's own token, and no deploy key is needed. The tag is `dougbot-desktop-v<version>`: the upstream's
+          # job's own token, and no deploy key is needed. The tag is `talos-desktop-v<version>`: the upstream's
           # `desktop-v*` tags come with the sync and name other commits (apps/server/src/routes/desktop.ts reads ours).
-          # DougBot: `auto` is what deploy/desktop/auto-release.sh starts once production runs new code, so the app's
+          # TALOS: `auto` is what deploy/desktop/auto-release.sh starts once production runs new code, so the app's
           # built-in server never lags behind the site. It needs no version commit on main: when main's version is
           # already released, the next patch goes in a commit of its own on top of main, reachable only from its tag
           # (the builds check the tag's commit out). A version a person wrote on main (with its notes in
@@ -156,15 +156,15 @@ jobs:
               exit 1
             fi
             ON_MAIN=$(jq -r .version apps/desktop/package.json)
-            LAST_TAG=$(git tag -l 'dougbot-desktop-v*' --sort=-v:refname | awk '/^dougbot-desktop-v[0-9]+\.[0-9]+\.[0-9]+$/ && !seen++')
-            LAST=${LAST_TAG#dougbot-desktop-v}
+            LAST_TAG=$(git tag -l 'talos-desktop-v*' --sort=-v:refname | awk '/^talos-desktop-v[0-9]+\.[0-9]+\.[0-9]+$/ && !seen++')
+            LAST=${LAST_TAG#talos-desktop-v}
             if [ -z "$LAST_TAG" ] || [ "$(printf '%s\n%s\n' "$LAST" "$ON_MAIN" | sort -V | tail -n 1)" != "$LAST" ]; then
               NEXT=$ON_MAIN
             else
               IFS=. read -r MAJOR MINOR PATCH <<< "$LAST"
               NEXT="$MAJOR.$MINOR.$((PATCH + 1))"
             fi
-            TAG="dougbot-desktop-v$NEXT"
+            TAG="talos-desktop-v$NEXT"
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               echo "::error::Version $NEXT is already released ($TAG)"
               exit 1
@@ -186,7 +186,7 @@ jobs:
               FEATURES=$(git log -n 200 --no-merges --format='%s' ${SINCE:+"$SINCE"..HEAD} \
                 | grep -E '^feat(\([^)]*\))?!?: ' | sed -E 's/^feat(\([^)]*\))?!?: //; s/ \(#[0-9]+\)$//' \
                 | awk '{ print "- " toupper(substr($0, 1, 1)) substr($0, 2) }' | head -n 8 || true)
-              NOTES=$(printf -- '- The app catches up with dougbot.app: its built-in server runs the same version as the site.\n%s\n' "$FEATURES")
+              NOTES=$(printf -- '- The app catches up with talos.app: its built-in server runs the same version as the site.\n%s\n' "$FEATURES")
             fi
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -206,8 +206,8 @@ jobs:
               exit 1
             fi
             CURRENT=$(jq -r .version apps/desktop/package.json)
-            TAG="dougbot-desktop-v$CURRENT"
-            NOTES=$(release_notes "$CURRENT" "dougbot-desktop-v*")
+            TAG="talos-desktop-v$CURRENT"
+            NOTES=$(release_notes "$CURRENT" "talos-desktop-v*")
             # A tag with no release is a run whose builds failed: this run takes the tag over.
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               echo "::error::Version $CURRENT is already released ($TAG): wait for the next version to arrive on main"
@@ -236,14 +236,14 @@ jobs:
             major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
           esac
           NEXT="$MAJOR.$MINOR.$PATCH"
-          TAG="desktop-v$NEXT"
+          TAG="talos-desktop-v$NEXT"
           if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             echo "::error::Tag $TAG already exists"
             exit 1
           fi
           # -n, not `| head` (in release_notes): with more than 40 commits head closes the pipe, git log dies of it
           # and pipefail ends the step (exit 141).
-          NOTES=$(release_notes "$NEXT" "desktop-v*")
+          NOTES=$(release_notes "$NEXT" "talos-desktop-v*")
           # Only the version line changes (jq would reformat the whole file).
           perl -0pi -e "s/\"version\": \"\Q$CURRENT\E\"/\"version\": \"$NEXT\"/" apps/desktop/package.json
           git diff --stat
@@ -266,8 +266,8 @@ jobs:
         run: |
           VERSION=$(jq -r .version apps/desktop/package.json)
           if [ "${{ inputs.release || 'none' }}" = "none" ]; then
-            LAST_TAG=$(git tag -l 'dougbot-desktop-v*' --sort=-v:refname | head -n 1)
-            LAST=${LAST_TAG#dougbot-desktop-v}
+            LAST_TAG=$(git tag -l 'talos-desktop-v*' --sort=-v:refname | head -n 1)
+            LAST=${LAST_TAG#talos-desktop-v}
             if [ -n "$LAST_TAG" ] && [ "$(printf '%s\n%s\n' "$LAST" "$VERSION" | sort -V | tail -n 1)" = "$LAST" ]; then
               IFS=. read -r MAJOR MINOR PATCH <<< "$LAST"
               VERSION="$MAJOR.$MINOR.$((PATCH + 1))"
@@ -305,7 +305,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       # The Doug team's texts, sealed, from the published image (docs/adr/doug-0063-protected-house-material.md, addendum
-      # 2026-12-06): the app's own server has no /usr/local/share/dougbot, so they go in its server/ folder. An image
+      # 2026-12-06): the app's own server has no /usr/local/share/talos, so they go in its server/ folder. An image
       # that carries none leaves the app without the team, as before, and says so.
       - name: Take the Doug team's sealed texts
         shell: bash
@@ -347,7 +347,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       # The builds run from their output folder, outside Applications: the app's offer to move there (a system dialog,
       # move-to-applications.ts) would stop every step that opens it.
-      DOUGBOT_MOVE_OFFER: "off"
+      TALOS_MOVE_OFFER: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -425,9 +425,9 @@ jobs:
           test -s "$KEY_PATH"
           {
             echo "CSC_LINK=$CERT_PATH"
-            echo "CSC_KEY_PASSWORD<<__DOUGBOT_CSC_EOF__"
+            echo "CSC_KEY_PASSWORD<<__TALOS_CSC_EOF__"
             printf '%s\n' "$APPLE_CERTIFICATE_PASSWORD"
-            echo "__DOUGBOT_CSC_EOF__"
+            echo "__TALOS_CSC_EOF__"
             echo "APPLE_API_KEY=$KEY_PATH"
             echo "APPLE_API_KEY_ID=$APPLE_API_KEY"
             echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
@@ -546,9 +546,9 @@ jobs:
             "$RUNNER_TEMP/selfsigned.pem"
           {
             echo "CSC_LINK=$CERT_PATH"
-            echo "CSC_KEY_PASSWORD<<__DOUGBOT_CSC_EOF__"
+            echo "CSC_KEY_PASSWORD<<__TALOS_CSC_EOF__"
             printf '%s\n' "$MACOS_SELF_SIGNED_PASSWORD"
-            echo "__DOUGBOT_CSC_EOF__"
+            echo "__TALOS_CSC_EOF__"
           } >> "$GITHUB_ENV"
 
       - name: Build the app (arm64 and x64, self-signed)
@@ -611,9 +611,7 @@ jobs:
             test -s "$RES/LICENSE"
             test -s "$RES/NOTICE"
             test -s "$RES/server/native.js"
-            test -s "$RES/server/node_modules/@electric-sql/pglite/package.json"
-            test -s "$RES/server/node_modules/@electric-sql/pglite-pgvector/package.json"
-            test -s "$RES/server/node_modules/@electric-sql/pglite-tools/package.json"
+            test -s "$RES/server/migrations-sqlite/0000_sqlite_baseline.sql"
             test -s "$RES/server/node_modules/libpg-query/package.json"
             test -s "$RES/server/node_modules/@resvg/resvg-wasm/package.json"
             test -s "$RES/web/index.html"
@@ -625,7 +623,7 @@ jobs:
             test -s "$RES/pt-BR.lproj/InfoPlist.strings"
             if [ "$APPLE" != "true" ]; then
               if [ "$SELF_SIGNED" = "true" ]; then
-                codesign -dv "$APP" 2>&1 | grep -q '^Authority=DougBot Signing$'
+                codesign -dv "$APP" 2>&1 | grep -q '^Authority=TALOS Signing$'
                 echo "::notice::Signed with our certificate ($arch): not notarized, the first open asks for Open Anyway"
               else
                 codesign -dv "$APP" 2>&1 | grep -q '^Signature=adhoc$'
@@ -655,11 +653,11 @@ jobs:
         shell: bash
         run: |
           for arch in arm64 x64; do
-            codesign --verify --strict --verbose=2 "apps/desktop/release/DougBot_${VERSION}_${arch}.dmg"
+            codesign --verify --strict --verbose=2 "apps/desktop/release/TALOS_${VERSION}_${arch}.dmg"
           done
           PIDS=()
           for arch in arm64 x64; do
-            DMG="apps/desktop/release/DougBot_${VERSION}_${arch}.dmg"
+            DMG="apps/desktop/release/TALOS_${VERSION}_${arch}.dmg"
             if ! xcrun stapler validate "$DMG" > /dev/null 2>&1; then
               xcrun notarytool submit "$DMG" --key "$APPLE_API_KEY" --key-id "$APPLE_API_KEY_ID" \
                 --issuer "$APPLE_API_ISSUER" --wait --timeout 30m &
@@ -670,7 +668,7 @@ jobs:
             wait "$pid"
           done
           for arch in arm64 x64; do
-            DMG="apps/desktop/release/DougBot_${VERSION}_${arch}.dmg"
+            DMG="apps/desktop/release/TALOS_${VERSION}_${arch}.dmg"
             for attempt in 1 2 3 4 5 6; do
               if xcrun stapler validate "$DMG" > /dev/null 2>&1; then break; fi
               xcrun stapler staple "$DMG" || sleep 30
@@ -685,10 +683,10 @@ jobs:
         shell: bash
         run: |
           APP=$(ls -d apps/desktop/release/mac-arm64/*.app | head -1)
-          if ! bun apps/desktop/scripts/smoke-boot.ts "$APP/Contents/MacOS/DougBot"; then
+          if ! bun apps/desktop/scripts/smoke-boot.ts "$APP/Contents/MacOS/TALOS"; then
             echo "::group::macOS DiagnosticReports (if any)"
-            ls -lt "$HOME/Library/Logs/DiagnosticReports"/DougBot* 2>/dev/null | head -5 || true
-            LATEST=$(ls -t "$HOME/Library/Logs/DiagnosticReports"/DougBot* 2>/dev/null | head -1 || true)
+            ls -lt "$HOME/Library/Logs/DiagnosticReports"/TALOS* 2>/dev/null | head -5 || true
+            LATEST=$(ls -t "$HOME/Library/Logs/DiagnosticReports"/TALOS* 2>/dev/null | head -1 || true)
             if [ -n "$LATEST" ]; then head -n 120 "$LATEST"; fi
             echo "::endgroup::"
             exit 1
@@ -702,7 +700,7 @@ jobs:
         run: |
           APP=$(ls -d apps/desktop/release/mac-arm64/*.app | head -1)
           RES="$APP/Contents/Resources"
-          bun apps/desktop/scripts/login-check.ts "$RES/bin/agentes-runner" "$RES" "$APP/Contents/MacOS/DougBot"
+          bun apps/desktop/scripts/login-check.ts "$RES/bin/agentes-runner" "$RES" "$APP/Contents/MacOS/TALOS"
 
       - name: Verify the unpacked Mac archive, signature, ticket and launch
         shell: bash
@@ -713,24 +711,24 @@ jobs:
             arch=${spec%%:*}
             dir=${spec#*:}
             APP=$(ls -d "apps/desktop/release/${dir}"/*.app | head -1)
-            NAME="DougBot_${VERSION}_${arch}.app.tar.gz"
+            NAME="TALOS_${VERSION}_${arch}.app.tar.gz"
             mkdir -p out
             (cd "$(dirname "$APP")" && COPYFILE_DISABLE=1 tar --no-xattrs -czf "$GITHUB_WORKSPACE/out/$NAME" "$(basename "$APP")")
             ROOTS=$(tar -tzf "out/$NAME" | awk -F/ '{print $1}' | sort -u)
             [ "$ROOTS" = "$(basename "$APP")" ] || { echo "::error::The archive needs one root, the .app: $ROOTS"; exit 1; }
             if tar -tzf "out/$NAME" | grep -q '/\._'; then echo "::error::AppleDouble files in the archive"; exit 1; fi
             X=$(mktemp -d)
-            mkdir "$X/DougBot.app"
-            tar -xzf "out/$NAME" -C "$X/DougBot.app" --strip-components=1
-            chmod 755 "$X/DougBot.app"
-            diff -rq "$APP" "$X/DougBot.app"
-            codesign --verify --deep --strict --verbose=2 "$X/DougBot.app"
+            mkdir "$X/TALOS.app"
+            tar -xzf "out/$NAME" -C "$X/TALOS.app" --strip-components=1
+            chmod 755 "$X/TALOS.app"
+            diff -rq "$APP" "$X/TALOS.app"
+            codesign --verify --deep --strict --verbose=2 "$X/TALOS.app"
             if [ "$APPLE" = "true" ]; then
-              xcrun stapler validate "$X/DougBot.app"
-              spctl --assess --type execute --verbose=4 "$X/DougBot.app"
+              xcrun stapler validate "$X/TALOS.app"
+              spctl --assess --type execute --verbose=4 "$X/TALOS.app"
             fi
             if [ "$arch" = arm64 ]; then
-              bun apps/desktop/scripts/smoke-boot.ts "$X/DougBot.app/Contents/MacOS/DougBot"
+              bun apps/desktop/scripts/smoke-boot.ts "$X/TALOS.app/Contents/MacOS/TALOS"
             fi
             rm -rf "$X"
           done
@@ -742,14 +740,14 @@ jobs:
           mkdir -p out
           cp "$DIR/latest-mac.yml" out/
           for arch in arm64 x64; do
-            NAME="DougBot_${VERSION}_${arch}.dmg"
+            NAME="TALOS_${VERSION}_${arch}.dmg"
             test -s "$DIR/$NAME" || { echo "::error::No $NAME in $DIR"; ls -l "$DIR"; exit 1; }
             # The feed (`latest-mac.yml`) names the .zip the app updates itself from, and both builds' block maps.
-            for f in "$NAME" "$NAME.blockmap" "DougBot_${VERSION}_${arch}.zip" "DougBot_${VERSION}_${arch}.zip.blockmap"; do
+            for f in "$NAME" "$NAME.blockmap" "TALOS_${VERSION}_${arch}.zip" "TALOS_${VERSION}_${arch}.zip.blockmap"; do
               test -s "$DIR/$f" || { echo "::error::No $f in $DIR"; ls -l "$DIR"; exit 1; }
               cp "$DIR/$f" out/
             done
-            grep -q "DougBot_${VERSION}_${arch}.zip" out/latest-mac.yml
+            grep -q "TALOS_${VERSION}_${arch}.zip" out/latest-mac.yml
             # Stapling changed the .dmg after electron-builder wrote its digest: the feed says the one a person downloads.
             bun apps/desktop/scripts/refresh-feed.ts out/latest-mac.yml out "$NAME"
             (cd out && shasum -a 256 "$NAME" > "$NAME.sha256")
@@ -769,21 +767,21 @@ jobs:
         with:
           name: desktop-macos-arm64
           path: |
-            out/DougBot_*_arm64.*
+            out/TALOS_*_arm64.*
             out/latest-mac.yml
           retention-days: 14
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-macos-x64
-          path: out/DougBot_*_x64.*
+          path: out/TALOS_*_x64.*
           retention-days: 14
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ inputs.release == 'none' }}
         with:
           name: desktop-macos-arm64-dmg
-          path: out/DougBot_*_arm64.dmg
+          path: out/TALOS_*_arm64.dmg
           compression-level: 0
           retention-days: 14
 
@@ -906,9 +904,9 @@ jobs:
           test -s "$PFX_PATH"
           {
             echo "WIN_CSC_LINK=$PFX_PATH"
-            echo "WIN_CSC_KEY_PASSWORD<<__DOUGBOT_WIN_CSC_EOF__"
+            echo "WIN_CSC_KEY_PASSWORD<<__TALOS_WIN_CSC_EOF__"
             printf '%s\n' "$WINDOWS_CERTIFICATE_PASSWORD"
-            echo "__DOUGBOT_WIN_CSC_EOF__"
+            echo "__TALOS_WIN_CSC_EOF__"
           } >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
@@ -927,7 +925,7 @@ jobs:
         shell: pwsh
         run: |
           foreach ($arch in "x64", "arm64") {
-            $sig = Get-AuthenticodeSignature "apps/desktop/release/DougBot_${env:VERSION}_${arch}-setup.exe"
+            $sig = Get-AuthenticodeSignature "apps/desktop/release/TALOS_${env:VERSION}_${arch}-setup.exe"
             if ($sig.Status -ne "Valid") {
               throw "Invalid Authenticode signature for $arch installer: $($sig.Status)"
             }
@@ -944,9 +942,7 @@ jobs:
             test -s "$R/bin/agentes-runner.exe"
             test -s "$R/bin/agent-browser.exe"
             test -s "$R/server/native.js"
-            test -s "$R/server/node_modules/@electric-sql/pglite/package.json"
-            test -s "$R/server/node_modules/@electric-sql/pglite-pgvector/package.json"
-            test -s "$R/server/node_modules/@electric-sql/pglite-tools/package.json"
+            test -s "$R/server/migrations-sqlite/0000_sqlite_baseline.sql"
             test -s "$R/server/node_modules/libpg-query/package.json"
             test -s "$R/server/node_modules/@resvg/resvg-wasm/package.json"
             test -s "$R/web/index.html"
@@ -965,7 +961,7 @@ jobs:
         run: |
           RES="apps/desktop/release/win-unpacked/resources"
           bun apps/desktop/scripts/login-check.ts "$RES/bin/agentes-runner.exe" "$RES" \
-            apps/desktop/release/win-unpacked/DougBot.exe --pointer
+            apps/desktop/release/win-unpacked/TALOS.exe --pointer
 
       - name: Name the build files and the checksums
         id: package
@@ -973,7 +969,7 @@ jobs:
           DIR=apps/desktop/release
           mkdir -p out
           for arch in x64 arm64; do
-            NAME="DougBot_${VERSION}_${arch}-setup.exe"
+            NAME="TALOS_${VERSION}_${arch}-setup.exe"
             for f in "$NAME" "$NAME.blockmap"; do
               test -s "$DIR/$f" || { echo "::error::No $f in $DIR"; ls -l "$DIR"; exit 1; }
               cp "$DIR/$f" out/
@@ -982,8 +978,8 @@ jobs:
           done
           test -s "$DIR/latest.yml" || { echo "::error::No latest.yml in $DIR"; exit 1; }
           cp "$DIR/latest.yml" out/
-          grep -q "DougBot_${VERSION}_x64-setup.exe" out/latest.yml
-          grep -q "DougBot_${VERSION}_arm64-setup.exe" out/latest.yml
+          grep -q "TALOS_${VERSION}_x64-setup.exe" out/latest.yml
+          grep -q "TALOS_${VERSION}_arm64-setup.exe" out/latest.yml
           bun apps/desktop/scripts/check-feed.ts out/latest.yml out "$VERSION"
           echo "manifest=$(sha256sum out/latest.yml | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           ls -l out
@@ -1020,13 +1016,13 @@ jobs:
         run: |
           printf '%s  out/latest.yml\n' "$MANIFEST" | sha256sum --check --strict -
           bun apps/desktop/scripts/check-feed.ts out/latest.yml out "$VERSION"
-          (cd out && sha256sum --check --strict "DougBot_${VERSION}_x64-setup.exe.sha256" "DougBot_${VERSION}_arm64-setup.exe.sha256")
+          (cd out && sha256sum --check --strict "TALOS_${VERSION}_x64-setup.exe.sha256" "TALOS_${VERSION}_arm64-setup.exe.sha256")
       - name: Sign and verify Windows installers
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           REQUIRE_SIGNING: "1"
-        run: bash apps/desktop/scripts/bridge-sign.sh --electron "out/DougBot_${VERSION}_x64-setup.exe" "out/DougBot_${VERSION}_arm64-setup.exe"
+        run: bash apps/desktop/scripts/bridge-sign.sh --electron "out/TALOS_${VERSION}_x64-setup.exe" "out/TALOS_${VERSION}_arm64-setup.exe"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -1068,7 +1064,7 @@ jobs:
         run: |
           bash deploy/desktop/check-handoff.sh x64-setup.exe
           if [[ "$RELEASE" != none ]]; then
-            bun apps/desktop/scripts/bridge-sig.ts verify-electron "bridge-in/DougBot_${VERSION}_x64-setup.exe"
+            bun apps/desktop/scripts/bridge-sig.ts verify-electron "bridge-in/TALOS_${VERSION}_x64-setup.exe"
           fi
       - name: Fetch the released Windows installer
         id: bridge
@@ -1081,8 +1077,8 @@ jobs:
         env:
           BRIDGE_INSTALLER: ${{ steps.bridge.outputs.installer }}
         run: |
-          $old = if ("${{ matrix.variant }}" -eq "unicode-folder") { Join-Path $env:LOCALAPPDATA "Programas Antigos ção\DougBot" } else { "" }
-          ./apps/desktop/scripts/bridge-windows-check.ps1 -NewSetup "$env:RUNNER_TEMP\dougbot-handoff\DougBot_0.8.40_x64-setup.exe" -OldDir $old -ElectronSetup "$PWD\bridge-in\DougBot_${env:VERSION}_x64-setup.exe"
+          $old = if ("${{ matrix.variant }}" -eq "unicode-folder") { Join-Path $env:LOCALAPPDATA "Programas Antigos ção\TALOS" } else { "" }
+          ./apps/desktop/scripts/bridge-windows-check.ps1 -NewSetup "$env:RUNNER_TEMP\talos-handoff\TALOS_0.8.40_x64-setup.exe" -OldDir $old -ElectronSetup "$PWD\bridge-in\TALOS_${env:VERSION}_x64-setup.exe"
 
   linux:
     needs: [version, server]
@@ -1192,7 +1188,7 @@ jobs:
           ${{ inputs.inspector && 'touch resources/inspector' || 'true' }}
 
       # The AppImage is named for Debian's architecture, as the deb is (the download page and the update feed know them
-      # so): `DougBot_<v>_amd64.AppImage`. The disk may keep an older build's files: only this build's may be there.
+      # so): `TALOS_<v>_amd64.AppImage`. The disk may keep an older build's files: only this build's may be there.
       - name: Build the app (AppImage, deb)
         working-directory: apps/desktop
         shell: bash
@@ -1215,14 +1211,14 @@ jobs:
           PKG=${{ matrix.pkg }}
           MANIFEST=latest-linux.yml
           if [ "${{ matrix.arch }}" = arm64 ]; then MANIFEST=latest-linux-arm64.yml; fi
-          for f in "DougBot_${VERSION}_$PKG.deb" "DougBot_${VERSION}_$PKG.AppImage" "$MANIFEST"; do
+          for f in "TALOS_${VERSION}_$PKG.deb" "TALOS_${VERSION}_$PKG.AppImage" "$MANIFEST"; do
             test -s "$DIR/$f" || { echo "::error::No $f in $DIR"; ls -l "$DIR"; exit 1; }
             cp "$DIR/$f" out/
           done
           # The AppImage updates itself by pieces: its block map goes with it.
-          if [ -s "$DIR/DougBot_${VERSION}_$PKG.AppImage.blockmap" ]; then cp "$DIR/DougBot_${VERSION}_$PKG.AppImage.blockmap" out/; fi
-          grep -q "DougBot_${VERSION}_$PKG.AppImage" "out/$MANIFEST"
-          (cd out && for f in "DougBot_${VERSION}_$PKG.deb" "DougBot_${VERSION}_$PKG.AppImage"; do sha256sum "$f" > "$f.sha256"; done)
+          if [ -s "$DIR/TALOS_${VERSION}_$PKG.AppImage.blockmap" ]; then cp "$DIR/TALOS_${VERSION}_$PKG.AppImage.blockmap" out/; fi
+          grep -q "TALOS_${VERSION}_$PKG.AppImage" "out/$MANIFEST"
+          (cd out && for f in "TALOS_${VERSION}_$PKG.deb" "TALOS_${VERSION}_$PKG.AppImage"; do sha256sum "$f" > "$f.sha256"; done)
           bun apps/desktop/scripts/check-feed.ts "out/$MANIFEST" out "$VERSION"
           ls -l out
 
@@ -1252,18 +1248,18 @@ jobs:
           REQUIRE_SIGNING: ${{ inputs.release != 'none' && '1' || '0' }}
         run: |
           bash deploy/desktop/check-handoff.sh amd64.AppImage
-          bash apps/desktop/scripts/bridge-linux-check.sh "$RUNNER_TEMP/dougbot-handoff/DougBot_0.8.40_amd64.AppImage" "out/DougBot_${VERSION}_amd64.AppImage"
+          bash apps/desktop/scripts/bridge-linux-check.sh "$RUNNER_TEMP/talos-handoff/TALOS_0.8.40_amd64.AppImage" "out/TALOS_${VERSION}_amd64.AppImage"
 
       # The deb as a person installs it: dpkg and the packages it needs, then the app opens from where it went.
       - name: Install the deb and open the app
         shell: bash
         run: |
-          sudo apt-get install -y -qq "./out/DougBot_${VERSION}_${{ matrix.pkg }}.deb"
-          command -v dougbot
+          sudo apt-get install -y -qq "./out/TALOS_${VERSION}_${{ matrix.pkg }}.deb"
+          command -v talos
           home=$(mktemp -d)
           HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache" \
             xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash -c '
-            dougbot --no-sandbox > "$0/deb.log" 2>&1 & app=$!
+            talos --no-sandbox > "$0/deb.log" 2>&1 & app=$!
             sleep 20
             alive=0; kill -0 "$app" 2>/dev/null && alive=1
             kill "$app" 2>/dev/null; wait "$app" 2>/dev/null
@@ -1273,8 +1269,8 @@ jobs:
       - name: Check the app's files
         shell: bash
         run: |
-          dpkg-deb -c "out/DougBot_${VERSION}_${{ matrix.pkg }}.deb" > deb.txt
-          for f in /resources/bin/agentes-runner /resources/bin/agent-browser /resources/bin/agent-desktop /resources/server/native.js /resources/server/node_modules/@electric-sql/pglite/package.json /resources/web/index.html /resources/licenses/bun/LICENSE.md /resources/licenses/agent-browser/LICENSE /resources/licenses/agent-desktop/LICENSE /resources/icons/tray/color.png /resources/app.asar; do
+          dpkg-deb -c "out/TALOS_${VERSION}_${{ matrix.pkg }}.deb" > deb.txt
+          for f in /resources/bin/agentes-runner /resources/bin/agent-browser /resources/bin/agent-desktop /resources/server/native.js /resources/server/migrations-sqlite/0000_sqlite_baseline.sql /resources/web/index.html /resources/licenses/bun/LICENSE.md /resources/licenses/agent-browser/LICENSE /resources/licenses/agent-desktop/LICENSE /resources/icons/tray/color.png /resources/app.asar; do
             grep -q -- "$f\$" deb.txt || { echo "::error::$f is not in the deb"; exit 1; }
           done
 
@@ -1282,7 +1278,7 @@ jobs:
       - name: Check the AppImage's programs
         shell: bash
         run: |
-          APPIMAGE="$PWD/out/DougBot_${VERSION}_${{ matrix.pkg }}.AppImage"
+          APPIMAGE="$PWD/out/TALOS_${VERSION}_${{ matrix.pkg }}.AppImage"
           dir=$(mktemp -d)
           trap 'rm -rf "$dir"' EXIT
           (cd "$dir" && "$APPIMAGE" --appimage-extract > /dev/null)
@@ -1290,7 +1286,7 @@ jobs:
             cmp "$BIN_DIR/$name" "$dir/squashfs-root/resources/bin/$name" \
               || { echo "::error::The AppImage's $name isn't the one built"; exit 1; }
           done
-          test -s "$dir/squashfs-root/resources/server/node_modules/@electric-sql/pglite/package.json"
+          test -s "$dir/squashfs-root/resources/server/migrations-sqlite/0000_sqlite_baseline.sql"
           "$dir/squashfs-root/resources/bin/agentes-runner" --version
           bun apps/desktop/scripts/server-smoke.ts "$dir/squashfs-root/resources/bin/agentes-runner" "$dir/squashfs-root/resources"
 
@@ -1303,21 +1299,21 @@ jobs:
       # The AppImage opens on a virtual screen, the way a person's first run does (Welcome and the menu bar's popover) and
       # on a server of the person's own (the main window under its cover): the checks of `scripts/smoke-boot.ts` hold
       # (the pages the app's own scheme serves, the six calls of the main window and no more, nothing uncaught), and
-      # it must still run after 25 s on DougBot's own site. The screenshots and the app's output go up as
+      # it must still run after 25 s on TALOS's own site. The screenshots and the app's output go up as
       # `desktop-linux-look`.
       - name: Open the app once
         shell: bash
         run: |
-          APPIMAGE="$PWD/out/DougBot_${VERSION}_${{ matrix.pkg }}.AppImage"
+          APPIMAGE="$PWD/out/TALOS_${VERSION}_${{ matrix.pkg }}.AppImage"
           xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bun apps/desktop/scripts/smoke-boot.ts "$APPIMAGE"
           mkdir -p look
           look() {
             local name=$1 home
             home=$(mktemp -d)
             if [ "$name" = cloud ]; then
-              mkdir -p "$home/.config/app.dougbot.desktop"
-              echo '{"current":"https://dougbot.app","servers":["https://dougbot.app"]}' \
-                > "$home/.config/app.dougbot.desktop/servers.json"
+              mkdir -p "$home/.config/app.talos.desktop"
+              echo '{"current":"https://talos.app","servers":["https://talos.app"]}' \
+                > "$home/.config/app.talos.desktop/servers.json"
             fi
             # Its own folders, whatever the runner sets for XDG.
             HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache" \
@@ -1341,7 +1337,7 @@ jobs:
         if: ${{ matrix.arch == 'x64' }}
         shell: bash
         run: |
-          APPIMAGE="$PWD/out/DougBot_${VERSION}_${{ matrix.pkg }}.AppImage"
+          APPIMAGE="$PWD/out/TALOS_${VERSION}_${{ matrix.pkg }}.AppImage"
           dir=$(mktemp -d)
           trap 'rm -rf "$dir"' EXIT
           (cd "$dir" && "$APPIMAGE" --appimage-extract > /dev/null)
@@ -1408,13 +1404,13 @@ jobs:
         run: |
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           git tag -l --format='%(contents)' "$TAG" | sed '/^-----BEGIN PGP SIGNATURE-----/,$d' > notes.txt
-          if [ ! -s notes.txt ] || ! grep -q '[^[:space:]]' notes.txt; then echo "DougBot $VERSION" > notes.txt; fi
+          if [ ! -s notes.txt ] || ! grep -q '[^[:space:]]' notes.txt; then echo "TALOS $VERSION" > notes.txt; fi
           # How to open it the first time while the builds aren't notarized/signed (ADR 0036 §10). It starts with
           # <!-- install -->, where the server cuts the notes the app shows on an update.
           { echo; sed -e "s|{{repo}}|$GITHUB_REPOSITORY|g" -e "s|{{version}}|$VERSION|g" .github/desktop-install.md; } >> notes.txt
           ls -l out
           test "$(git rev-list -n 1 "$TAG")" = "$(git rev-parse HEAD)"
-          gh release create "$TAG" out/* --verify-tag --draft --title "DougBot $VERSION" --notes-file notes.txt
+          gh release create "$TAG" out/* --verify-tag --draft --title "TALOS $VERSION" --notes-file notes.txt
           (cd out && sha256sum -- *) | sort > expected.txt
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.digest[7:])  \(.name)"' | sort > uploaded.txt
           diff -u expected.txt uploaded.txt

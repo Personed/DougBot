@@ -47,14 +47,14 @@ export interface OrbLook {
   react: number;
 }
 
-const LIME = "156, 250, 5";
+const LIME = "217, 119, 6";
 const SILVER = "214, 220, 226";
 const DEEP = "63, 133, 0";
 
 export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
   const dark = scheme === "dark";
-  const limeWave: readonly [string, string] = dark ? ["#F2FFC2", "#9CFA05"] : ["#9CFA05", "#3F8500"];
-  const silverWave: readonly [string, string] = dark ? ["#F4F6F8", "#9AA1A9"] : ["#6B7076", "#2A2D30"];
+  const limeWave: readonly [string, string] = dark ? ["#FBBF24", "#D97706"] : ["#D97706", "#92400e"];
+  const silverWave: readonly [string, string] = dark ? ["#FAFAFA", "#A1A1AA"] : ["#71717A", "#27272A"];
   switch (state) {
     case "speaking":
       return {
@@ -62,7 +62,7 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: dark ? [0.22, 0.42] : [0.16, 0.3],
         breathMs: 1100,
         swell: 0.09,
-        ring: dark ? "#C5FF52" : "#3F8500",
+        ring: dark ? "#F59E0B" : "#92400e",
         wave: limeWave,
         floor: 0.28,
         react: 0.72,
@@ -73,8 +73,8 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: dark ? [0.16, 0.28] : [0.12, 0.24],
         breathMs: 2600,
         swell: 0.05,
-        ring: dark ? "#9CFA05" : "#84E407",
-        wave: ["#E2FF8F", "#84E407"],
+        ring: dark ? "#D97706" : "#B45309",
+        wave: ["#FBBF24", "#B45309"],
         floor: 0.18,
         react: 0.82,
       };
@@ -84,7 +84,7 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: [0.04, 0.14],
         breathMs: 1600,
         swell: 0,
-        ring: dark ? "#9AA1A9" : "#8D949C",
+        ring: dark ? "#A1A1AA" : "#71717A",
         wave: silverWave,
         floor: 0.14,
         react: 0,
@@ -96,7 +96,7 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: [0.03, 0.06],
         breathMs: 3200,
         swell: 0,
-        ring: dark ? "#6B7076" : "#B9BEC4",
+        ring: dark ? "#71717A" : "#B9BEC4",
         wave: silverWave,
         floor: 0.1,
         react: 0,

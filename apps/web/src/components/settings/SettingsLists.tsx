@@ -5,27 +5,25 @@ import {
   useCredentials,
   useInstinctMode,
   useMachines,
-  useNoticePrefs,
   useSetChatPrefs,
   useSetInstinctMode,
   useSettings,
   useSkills,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { DEV_ROWS, devModeOn } from "@dougbot/client/lib/simple-mode";
-import { Dialog, DialogBody, Icon, type IconName, Menu, MenuRadioGroup, Switch } from "@dougbot/ui";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { DEV_ROWS, devModeOn } from "@talos/client/lib/simple-mode";
+import { Dialog, DialogBody, Icon, type IconName, Switch } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Fragment, type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { type ThemePreference, useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { useOrg } from "../org-context";
 
 /*
- * The settings' two lists (docs/adr/doug-0055-redesign-vidro.md): Geral, the mock's six rows (the company, its text,
- * the brand; Modo Instinto; my approvals, the theme, my notices) with Modo Dev at the end, and with Modo Dev on the technical rows
+ * Geral groups the workspace's identity and agent autonomy. Personal preferences live in Sua conta.
+ * Modo Dev adds technical rows
  * under its switch, each with its count. Modo Dev is doug-0045's choice ("Mostrar opções avançadas",
  * `chatPrefs.advanced`), renamed and moved here: each person's own, per workspace. What Geral held before moved where
  * it belongs (`SIMPLE_SETTINGS_PARTS`): GIFs with the team, the voice with the AI, the portal with the connected apps,
@@ -45,8 +43,6 @@ type Row = {
   control?: ReactNode;
   /** The row is a button: a dialog of its own. */
   onClick?: () => void;
-  /** The row opens a small menu of choices (the theme). */
-  menu?: (row: ReactNode) => ReactNode;
 };
 
 function rowInner(r: Row) {
@@ -88,13 +84,12 @@ function MenuCard({ rows }: { rows: Row[] }) {
             </div>
           );
         }
-        if (r.menu || r.onClick) {
-          const button = (
+        if (r.onClick) {
+          return (
             <button key={r.id} type="button" className="vd-menu__row" data-row={r.id} onClick={r.onClick}>
               {inner}
             </button>
           );
-          return r.menu ? <Fragment key={r.id}>{r.menu(button)}</Fragment> : button;
         }
         return r.to ? (
           <Link
@@ -146,32 +141,32 @@ export function DevModeSwitch() {
  * read by who configures the workspace, switched by owners and administrators. Its purchase limit stays on the
  * company's page (`InstinctModeCard`, under Empresa).
  */
-function InstinctRow() {
+function useInstinctRow(): Row | null {
   const { t } = useTranslation();
   const { org } = useOrg();
   const view = useInstinctMode(org.id, can(org, "configure")).data;
   const set = useSetInstinctMode(org.id);
   const toast = useToast();
   if (!view) return null;
-  return (
-    <MenuCard
-      rows={[
-        {
-          id: "instinct",
-          title: t("instinct.title"),
-          sub: view.canEdit ? t("instinct.switch") : t("instinct.adminsOnly"),
-          control: (
-            <Switch
-              checked={view.on}
-              onCheckedChange={(on) => set.mutate({ on }, { onError: () => toast.show(t("instinct.failed"), "error") })}
-              disabled={!view.canEdit || set.isPending}
-              aria-label={t("instinct.title")}
-            />
-          ),
-        },
-      ]}
-    />
-  );
+  return {
+    id: "instinct",
+    title: t("instinct.title"),
+    sub: view.canEdit ? (
+      <>
+        {t("ux.instinctAction")}. {t("ux.instinctScope")} {t("ux.instinctExamples")}
+      </>
+    ) : (
+      t("instinct.adminsOnly")
+    ),
+    control: (
+      <Switch
+        checked={view.on}
+        onCheckedChange={(on) => set.mutate({ on }, { onError: () => toast.show(t("instinct.failed"), "error") })}
+        disabled={!view.canEdit || set.isPending}
+        aria-label={t("instinct.title")}
+      />
+    ),
+  };
 }
 
 /** Modo Dev as its own card: what it shows while off, that it is mine while on. */
@@ -256,17 +251,14 @@ function BrandDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
   );
 }
 
-/** The mock's six rows: the company's three (who configures), then my approvals, the theme and my notifications. */
 function GeneralRows() {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const theme = useTheme();
+  const instinct = useInstinctRow();
   const configures = can(org, "configure");
   const settings = useSettings(org.id);
-  const notices = useNoticePrefs(org.id);
   const [brandOpen, setBrandOpen] = useState(false);
   const level = settings.data ? (settings.data.approvalsLevel ?? "risky") : null;
-  const noticesOn = notices.data ? notices.data.categories.some((c) => c.on) : null;
   return (
     <>
       {configures && (
@@ -296,47 +288,16 @@ function GeneralRows() {
           ]}
         />
       )}
-      <InstinctRow />
+      <h3 className="vd-settings__group">{t("ux.autonomy")}</h3>
       <MenuCard
         rows={[
+          ...(instinct ? [instinct] : []),
           {
             id: "approvals",
             section: "approvals",
             title: t("places.settings.approvals"),
             sub: t("places.settings.approvalsSub"),
             value: level ? t(`places.settings.approvalsLevel.${level}`) : undefined,
-          },
-          {
-            id: "theme",
-            title: t("shell.theme"),
-            sub: t(`places.settings.themeSub.${theme.preference}`),
-            value: t(`places.settings.theme.${theme.preference}`),
-            // A small choice, as the mock's "Automático ›" opens: not a segmented control on the row.
-            menu: (row) => (
-              <Menu trigger={row} align="end" label={t("shell.theme")}>
-                <MenuRadioGroup
-                  label={t("shell.theme")}
-                  value={theme.preference}
-                  onValueChange={(v) => theme.setPreference(v as ThemePreference)}
-                  options={(["system", "light", "dark"] as const).map((v) => ({
-                    value: v,
-                    label: t(`places.settings.theme.${v}`),
-                  }))}
-                />
-              </Menu>
-            ),
-          },
-          {
-            id: "notifications",
-            section: "notifications",
-            title: t("places.settings.notifications"),
-            sub: t("places.settings.notificationsSub"),
-            value:
-              noticesOn === null
-                ? undefined
-                : noticesOn
-                  ? t("places.settings.notificationsOn")
-                  : t("places.settings.notificationsOff"),
           },
         ]}
       />
@@ -416,12 +377,12 @@ function GeneralFold() {
         >
           <span className="vd-menu__text">
             <span className="vd-menu__title">{t("settings.section.start")}</span>
-            <small className="vd-menu__sub">{t("settings.sectionText.start")}</small>
+            <small className="vd-menu__sub">{t("ux.accountPreferences")}</small>
           </span>
           <Icon name="chevronDown" size={16} className="vd-menu__chev vd-fold__chev" />
         </button>
       </div>
-      <div id={id} hidden={!open}>
+      <div id={id} className={open ? "vd-settings" : undefined} hidden={!open}>
         {open && <GeneralRows />}
       </div>
     </>
@@ -429,7 +390,7 @@ function GeneralFold() {
 }
 
 /**
- * Geral: the mock's six rows and Modo Dev; with Modo Dev on, the mock's dev view: the switch, then Desenvolvedor's
+ * Geral shows workspace settings, autonomy and Modo Dev. With Modo Dev on it shows the switch, then Desenvolvedor's
  * groups, then Geral's own rows folded under one row (`GeneralFold`).
  */
 export function StartSection() {
@@ -440,7 +401,7 @@ export function StartSection() {
     <div className="vd-settings">
       <header className="vd-settings__head">
         <h2>{t("settings.section.start")}</h2>
-        <p>{dev ? t("places.settings.devOnLead") : t("settings.sectionText.start")}</p>
+        <p>{dev ? t("places.settings.devOnLead") : t("ux.accountPreferences")}</p>
       </header>
       {dev ? (
         <>
@@ -452,6 +413,7 @@ export function StartSection() {
       ) : (
         <>
           <GeneralRows />
+          {org.chatPrefs !== undefined && <h3 className="vd-settings__group">{t("ux.technicalOptions")}</h3>}
           <DevModeCard />
         </>
       )}

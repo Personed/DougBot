@@ -1,9 +1,9 @@
-import type { MailAccount, MailFolder, Routine, RoutineEmailFilter } from "@dougbot/client";
-import { useAgentMail, useMailAccounts, useMailFolders } from "@dougbot/client";
-import { upperFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { mailboxReader, triggerChoices } from "@dougbot/client/lib/routines";
-import { Field, Icon, Input, Select } from "@dougbot/ui";
+import type { MailAccount, MailFolder, Routine, RoutineEmailFilter } from "@talos/client";
+import { useAgentMail, useMailAccounts, useMailFolders } from "@talos/client";
+import { upperFirst } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { mailboxReader, triggerChoices } from "@talos/client/lib/routines";
+import { Field, Icon, Input, Select } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect } from "react";

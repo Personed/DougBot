@@ -9,7 +9,7 @@ import {
   RUNNER_STOPPED_CLOSE,
   type RunnerInfo,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { connectUrl } from "../../runner/config";
 import {
   backoffDelay,

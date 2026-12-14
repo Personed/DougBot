@@ -1,6 +1,6 @@
-import type { ApprovalPortal, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, gte, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import type { ApprovalPortal, PubSub } from "@talos/adapters";
+import { and, type Database, eq, gte, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
+import { parseBlockSpec } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact, getArtifact } from "../artifacts";
 import { markBlockActed } from "../block-state";
 import { replyToBlock } from "../blocks";

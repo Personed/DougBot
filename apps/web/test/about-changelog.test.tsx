@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { CHANGELOG } from "@dougbot/client/lib/changelog";
+import { CHANGELOG } from "@talos/client/lib/changelog";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ABOUT_CHANGELOG_INITIAL } from "@/components/AboutSettings";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
@@ -14,17 +14,17 @@ afterEach(() => cleanup());
 const openAbout = async () => {
   const state = seedState({
     authConfig: { cloud: false },
-    instance: { version: "2026.12.11-153b2b2", sourceUrl: "https://git.example.com/dougbot" },
+    instance: { version: "2026.12.11-153b2b2", sourceUrl: "https://git.example.com/talos" },
   });
   await renderApp(`/org/${ORG_ID}/settings/about`, { api: createFakeApi(state) });
   await settle(6);
 };
 
-describe("Sobre o DougBot — update history", () => {
+describe("Sobre o TALOS — update history", () => {
   test("renders recent changelog entries below the version footnote and toggles full history", async () => {
     await openAbout();
 
-    const foot = screen().getByRole("region", { name: "Sobre o DougBot" });
+    const foot = screen().getByRole("region", { name: "Sobre o TALOS" });
     expect(foot.textContent).toContain("Versão 2026.12.11-153b2b2");
 
     const historyHeading = screen().getByRole("heading", { name: "Histórico de atualizações" });

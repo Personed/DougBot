@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { AGENT_GRADIENTS } from "@dougbot/ui/agent/engine";
+import { AGENT_GRADIENTS } from "@talos/ui/agent/engine";
 import {
   LANE_BASE,
   laneCells,

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { orgTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   ConflictError,
   createChannel,

@@ -11,10 +11,10 @@ import {
   useMakeInviteLink,
   usePeople,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { useHeldWhile } from "@talos/client/lib/hold";
 import {
   INVITE_LINK_DEFAULTS,
   INVITE_LINK_TTL,
@@ -24,14 +24,14 @@ import {
   plainLink,
   type RefusedPick,
   sameChoices,
-} from "@dougbot/client/lib/invite-start";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { membersFull } from "@dougbot/client/lib/limits";
-import { overLimitText } from "@dougbot/client/lib/message-length";
-import { aiStateOf, onlyOwnerReplies } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/invite-start";
+import { sendsEmail } from "@talos/client/lib/join-requests";
+import { membersFull } from "@talos/client/lib/limits";
+import { overLimitText } from "@talos/client/lib/message-length";
+import { aiStateOf, onlyOwnerReplies } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { playSound } from "@talos/client/lib/sounds";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

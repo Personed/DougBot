@@ -112,7 +112,7 @@ test("a program that ends at once, or a port already taken: null, not a crash", 
 test("it serves on loopback, on a port of its own, and sees nothing of this server's environment", async () => {
   const secrets = {
     DATABASE_URL: "postgres://secret@db/x",
-    DOUGBOT_SECRET: "s3cret",
+    TALOS_SECRET: "s3cret",
     FIRECRAWL_API_KEY: "fc-secret",
     ANTHROPIC_API_KEY: "sk-secret",
   };
@@ -138,7 +138,7 @@ test("it serves on loopback, on a port of its own, and sees nothing of this serv
   expect(start?.env).toEqual({
     PATH: process.env.PATH as string,
     HOME: firecrawlHome(),
-    TMPDIR: os.tmpdir(),
+    TMPDIR: "/tmp",
     FIRECRAWL_CLOUD: "search",
     FIRECRAWL_CHROME_PATH: fake.bin,
   });
@@ -245,9 +245,9 @@ test("its home is in the system's temporary folder, and on Windows so are its pe
   const secrets = { DATABASE_URL: "postgres://secret", FIRECRAWL_API_KEY: "fc-secret", PATH: "/usr/bin" };
   expect(
     firecrawlLocalEnv({ chrome: null, cloud: "off" }, { platform: "darwin", env: secrets, tmp: "/var/t" }),
-  ).toEqual({ PATH: "/usr/bin", HOME: "/var/t/dougbot-firecrawl-local", TMPDIR: "/var/t", FIRECRAWL_CLOUD: "off" });
+  ).toEqual({ PATH: "/usr/bin", HOME: "/var/t/talos-firecrawl-local", TMPDIR: "/var/t", FIRECRAWL_CLOUD: "off" });
   const tmp = "C:\\Users\\ana\\AppData\\Local\\Temp";
-  const home = `${tmp}\\dougbot-firecrawl-local`;
+  const home = `${tmp}\\talos-firecrawl-local`;
   const win = firecrawlLocalEnv(
     { chrome: "C:\\Chrome\\chrome.exe", cloud: "auto" },
     {

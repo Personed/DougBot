@@ -1,10 +1,10 @@
-import type { LiveVoiceEngine } from "@dougbot/client";
+import type { LiveVoiceEngine } from "@talos/client";
 import {
   GEMINI_VOICE_CATALOG,
   HOUSE_VOICE_CATALOG,
   LIVE_VOICE_CATALOG,
   liveVoiceLabel,
-} from "@dougbot/client/lib/live-voices";
+} from "@talos/client/lib/live-voices";
 import type { TFunction } from "i18next";
 import type { PickOption } from "./PickerSheet";
 

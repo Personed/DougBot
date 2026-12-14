@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, count, desc, eq, isNull, or, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, count, desc, eq, isNull, or, schema, sql } from "@talos/db";
 import { type ArtifactDeps, shareArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
 import { answersAgentsOnly, askerSpeaksIn } from "./consultations";

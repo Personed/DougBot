@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { type RealtimeEvent, userTopic } from "@dougbot/adapters";
+import { type RealtimeEvent, userTopic } from "@talos/adapters";
 import { listNotifications, notifyRunFailed, RUN_FAILED_GROUP_MS, resolveRunFailed } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

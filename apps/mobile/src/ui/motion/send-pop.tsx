@@ -1,5 +1,5 @@
-import { SEND_POP_MS, sendPop } from "@dougbot/ui/motion/micro";
 import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
+import { SEND_POP_MS, sendPop } from "@talos/ui/motion/micro";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
@@ -156,7 +156,7 @@ export function SendPop({
     };
   });
 
-  const ringColor = dark ? "#CEFF63" : "#5DBE00";
+  const ringColor = dark ? "#F59E0B" : "#B45309";
 
   return (
     <View style={{ width: size, height: size }}>
@@ -193,7 +193,7 @@ export function SendPop({
               pointerEvents="none"
               style={[
                 styles.ring,
-                { width: size, height: size, borderRadius: radius, borderColor: "#9CFA05" },
+                { width: size, height: size, borderRadius: radius, borderColor: "#D97706" },
                 wave2Style,
               ]}
             />

@@ -15,7 +15,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { users } from "./auth";
 
 /**
@@ -28,7 +28,7 @@ export const ONBOARDING_STEPS = ["workspace", "agents", "plan", "ai", "team", "d
 /**
  * The steps the nine-step onboarding kept, and where each one resumes now (docs/adr/doug-0042-onboarding-curto.md):
  * what the company does and the old import screen are the company's step again, read from its data; the brand came
- * after the team; "computer" marked the plan step shown. Rows are rewritten at boot (`EXTRA_COLUMNS`), and anything
+ * after the team; "computer" marked the plan step shown. Rows are rewritten at boot (the SQLite baseline), and anything
  * read or sent with an old name goes through `onboardingStepOf`.
  */
 export const LEGACY_ONBOARDING_STEPS = {

@@ -355,7 +355,7 @@ describe("the living agent symbol", () => {
     expect(thinking?.className).toContain("ac-avatar--thinking");
     expect(thinking?.className).toContain("ac-avatar--running");
     expect(writing?.className).toContain("ac-avatar--writing");
-    // DougBot draws an agent as its bot by code (IDENTIDADE.md §7), not the pixel engine's canvas.
+    // TALOS draws an agent as its bot by code (IDENTIDADE.md §7), not the pixel engine's canvas.
     expect(writing?.querySelector(PIXEL_ART ? "canvas.ac-avatar__canvas" : ".ac-bot")).not.toBeNull();
     expect(person?.textContent).toBe("W");
     expect(person?.querySelector(".ac-avatar__badge .ac-presence")?.getAttribute("data-presence")).toBe("online");
@@ -389,13 +389,13 @@ describe("the presence badge (ADR 0084)", () => {
       ]);
     }
     expect(sm?.querySelector(".ac-avatar__badge")?.getAttribute("title")).toBe("Ocupado");
-    // An agent is its DougBot (IDENTIDADE.md §7): its state is drawn in the bot, and its small dot says it too.
+    // An agent is its TALOS (IDENTIDADE.md §7): its state is drawn in the bot, and its small dot says it too.
     expect(agent?.querySelector(".ac-avatar__badge [data-presence='online']")).toBeTruthy();
     expect(agent?.getAttribute("data-estado")).toBe("ok");
     expect(none?.querySelector(".ac-avatar__badge")).toBeNull();
   });
 
-  test.skipIf(PIXEL_ART)("DougBot: renders smooth span dots instead of 11×11 pixel SVGs", () => {
+  test.skipIf(PIXEL_ART)("TALOS: renders smooth span dots instead of 11×11 pixel SVGs", () => {
     const { container } = render(
       <>
         <PresenceBadge presence="busy" />
@@ -565,7 +565,7 @@ describe("composer", () => {
   test("'/' opens the command menu; filter; Enter picks; Esc closes", async () => {
     const commands: string[] = [];
     render(<Harness onSend={() => {}} onCommand={(k) => commands.push(k)} />);
-    const box = body().getByRole("combobox", { name: "Mensagem para Theo" });
+    const box = body().getByRole("textbox", { name: "Mensagem para Theo" });
     await act(async () => fireEvent.change(box, { target: { value: "/", selectionStart: 1 } }));
     const menu = body().getByRole("listbox", { name: "Comandos" });
     expect(within(menu).getAllByRole("option")).toHaveLength(3);
@@ -580,7 +580,7 @@ describe("composer", () => {
   test("an older name finds its command, shown by its own name only", async () => {
     const commands: string[] = [];
     render(<Harness onSend={() => {}} onCommand={(k) => commands.push(k)} />);
-    const box = body().getByRole("combobox", { name: "Mensagem para Theo" });
+    const box = body().getByRole("textbox", { name: "Mensagem para Theo" });
     expect(body().queryByText("/rotina")).toBeNull();
     await act(async () => fireEvent.change(box, { target: { value: "/rotina", selectionStart: 7 } }));
     const options = within(body().getByRole("listbox", { name: "Comandos" })).getAllByRole("option");
@@ -600,7 +600,7 @@ describe("composer", () => {
     expect(send.hasAttribute("disabled")).toBe(true);
     expect(send.getAttribute("title")).toBe("Enviar ↵");
     await act(async () =>
-      fireEvent.change(body().getByRole("combobox", { name: "Mensagem para Theo" }), { target: { value: "oi" } }),
+      fireEvent.change(body().getByRole("textbox", { name: "Mensagem para Theo" }), { target: { value: "oi" } }),
     );
     const ready = body().getByRole("button", { name: "Enviar" });
     expect(ready.hasAttribute("data-ready")).toBe(true);

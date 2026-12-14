@@ -9,7 +9,7 @@
  * - `gap`: the workspace hasn't set it up yet (a catalog with nothing in it).
  */
 
-import { type Database, type Executor, rowsOf, schema, sql } from "@dougbot/db";
+import { type Database, type Executor, rowsOf, schema, sql } from "@talos/db";
 import { type DataSourceView, dataSourcesOf } from "./data-catalog";
 import { ForbiddenError } from "./errors";
 import { canAccessGovernance, getGuardrailsConfig } from "./guardrails";

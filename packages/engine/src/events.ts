@@ -1,7 +1,7 @@
-import { channelTopic, chatActivityTopic, orgTopic, type PubSub, typingTopic, userTopic } from "@dougbot/adapters";
-import { modelProvider } from "@dougbot/providers";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { plainLines } from "@dougbot/ui/markdown";
+import { channelTopic, chatActivityTopic, orgTopic, type PubSub, typingTopic, userTopic } from "@talos/adapters";
+import { modelProvider } from "@talos/providers";
+import type { AnswerCard } from "@talos/ui/answer/cards";
+import { plainLines } from "@talos/ui/markdown";
 import type { AgentActionView } from "./agent-actions";
 import type { ConnectIntent } from "./ai-intent";
 import type { ApprovalView } from "./approvals";

@@ -1,4 +1,4 @@
-import type { AiRouting, Credential, JevKey } from "@dougbot/client";
+import type { AiRouting, Credential, JevKey } from "@talos/client";
 import {
   useAiStatus,
   useCheckJevKey,
@@ -9,13 +9,13 @@ import {
   useSaveJevKey,
   useStartJevTrial,
   useStopJevTrial,
-} from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatDecimal, formatFullDate, formatUsd } from "@dougbot/client/lib/format";
-import { courtesyDaysLeft } from "@dougbot/client/lib/jev-courtesy";
-import { can } from "@dougbot/client/lib/permissions";
-import { keyLooksValid } from "@dougbot/client/lib/providers";
-import { routingLineOf } from "@dougbot/client/lib/routing";
+} from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { formatDecimal, formatFullDate, formatUsd } from "@talos/client/lib/format";
+import { courtesyDaysLeft } from "@talos/client/lib/jev-courtesy";
+import { can } from "@talos/client/lib/permissions";
+import { keyLooksValid } from "@talos/client/lib/providers";
+import { routingLineOf } from "@talos/client/lib/routing";
 import {
   Button,
   Card,
@@ -34,7 +34,7 @@ import {
   OptionList,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useRouterState } from "@tanstack/react-router";
 import { Fragment, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -275,7 +275,7 @@ function JevCard({ routing }: { routing?: AiRouting["by"] }) {
   const remove = useRemoveJevKey();
   const startTrial = useStartJevTrial();
   const stopTrial = useStopJevTrial();
-  // Back from DougBot's consent page: `?jev_trial=started|failed|expired`.
+  // Back from TALOS's consent page: `?jev_trial=started|failed|expired`.
   const trialResult = useRouterState({
     select: (s) => String((s.location.search as Record<string, unknown>).jev_trial ?? ""),
   });

@@ -1,15 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import {
-  type ApiClient,
-  applyLiveEvent,
-  useCreateLiveFile,
-  useLivePresence,
-  useSaveLiveVersion,
-} from "@dougbot/client";
+import { type ApiClient, applyLiveEvent, useCreateLiveFile, useLivePresence, useSaveLiveVersion } from "@talos/client";
 import {
   closeAllLiveRooms,
   liveRoomsOpen,
@@ -17,8 +11,8 @@ import {
   useLivePeers,
   useLiveRoom,
   useLiveSelector,
-} from "@dougbot/client/live";
-import { readShapes } from "@dougbot/live";
+} from "@talos/client/live";
+import { readShapes } from "@talos/live";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type * as Y from "yjs";

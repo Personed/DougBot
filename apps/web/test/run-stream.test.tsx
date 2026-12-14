@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
-import { applyChannelEvent, emptyStreams, runsInChannel, type StreamsState } from "@dougbot/client";
+import type { Message } from "@talos/client";
+import { applyChannelEvent, emptyStreams, runsInChannel, type StreamsState } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -70,7 +70,7 @@ describe("a reply with tools in between: its words wait for its message", () => 
 
 describe("live row and Parar", () => {
   const open = async () => {
-    // Rows with a header line: a bubble (DougBot's default look) carries its name and time inside the text's box.
+    // Rows with a header line: a bubble (TALOS's default look) carries its name and time inside the text's box.
     const state = withChatPrefs(seedState(), { channelStyle: "comfortable" });
     const api = createFakeApi(state);
     const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });

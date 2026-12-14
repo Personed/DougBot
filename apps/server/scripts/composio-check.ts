@@ -10,9 +10,9 @@
  * opened with `state` appended; both pending accounts are deleted after.
  */
 import { parseArgs } from "node:util";
-import { createComposioClient } from "@dougbot/adapters";
-import { composioAuthConfigs, loadConfig } from "@dougbot/config";
-import { composioToolName, MCP_PRESETS } from "@dougbot/engine";
+import { createComposioClient } from "@talos/adapters";
+import { composioAuthConfigs, loadConfig } from "@talos/config";
+import { composioToolName, MCP_PRESETS } from "@talos/engine";
 
 const BASE = "https://backend.composio.dev/api/v3.1";
 const { values: args } = parseArgs({

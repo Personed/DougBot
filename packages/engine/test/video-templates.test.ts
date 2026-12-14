@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
-import { compileBlock, parseBlockSpec, VIDEO_TEMPLATE_PREVIEW, viewBlock } from "@dougbot/ui/blocks/spec";
+import { eq, schema } from "@talos/db";
+import { compileBlock, parseBlockSpec, VIDEO_TEMPLATE_PREVIEW, viewBlock } from "@talos/ui/blocks/spec";
 import { getArtifact } from "../src/artifacts";
 import type { ToolContext } from "../src/tools/types";
 import {

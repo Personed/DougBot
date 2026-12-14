@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@talos/db";
 import { runAuthorityById } from "./authority";
 import type { KanbanActor, KanbanCardView } from "./kanban";
 import { RONDA_DUE_SOON_MS, RONDA_KANBAN_STALE_HOURS } from "./ronda-changes";
@@ -168,11 +168,11 @@ export async function sweepKanbanRoutineEvents(
   }>(
     await deps.db.execute(sql`select c.id, c.org_id, c.board_id, b.name as board_name, c.list_id, l.name as list_name,
         c.title, c.due, c.done, c.updated_at,
-        coalesce((to_jsonb(c)->>'stage_entered_at')::timestamptz, c.updated_at) as stage_entered_at,
+        coalesce(c.stage_entered_at::timestamptz, c.updated_at) as stage_entered_at,
         coalesce(
-          (to_jsonb(c)->>'stale_after_hours')::numeric,
-          (to_jsonb(l)->>'stale_after_hours')::numeric,
-          (to_jsonb(b)->>'stale_after_hours')::numeric
+          null::numeric,
+          l.stale_after_hours::numeric,
+          null::numeric
         ) as stale_after_hours
       from kanban_cards c
       join kanban_lists l on l.id = c.list_id

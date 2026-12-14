@@ -1,4 +1,4 @@
-import type { Agent, LiveVoiceEngine } from "@dougbot/client";
+import type { Agent, LiveVoiceEngine } from "@talos/client";
 import {
   useAgents,
   useLiveVoice,
@@ -8,9 +8,9 @@ import {
   useSetLiveVoiceEngine,
   useSetLiveVoiceLimit,
   useUpdateAgent,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
 import {
   agentVoiceOf,
   GEMINI_VOICE_CATALOG,
@@ -23,7 +23,7 @@ import {
   liveVoiceLabel,
   VOICE_FIELD,
   voiceLabelOf as voiceLabel,
-} from "@dougbot/client/lib/live-voices";
+} from "@talos/client/lib/live-voices";
 import {
   Button,
   Card,
@@ -38,7 +38,7 @@ import {
   Locked,
   Segmented,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

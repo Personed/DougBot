@@ -1,7 +1,7 @@
-import type { Message } from "@dougbot/client";
-import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@dougbot/client/lib/proof";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { Icon, type IconName, Tip } from "@dougbot/ui";
+import type { Message } from "@talos/client";
+import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@talos/client/lib/proof";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { Icon, type IconName, Tip } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

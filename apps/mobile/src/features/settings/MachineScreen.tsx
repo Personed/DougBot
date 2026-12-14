@@ -1,4 +1,4 @@
-import type { Machine, ScopeGrant } from "@dougbot/client";
+import type { Machine, ScopeGrant } from "@talos/client";
 import {
   BROWSER_TOOL_SCOPE,
   isOpenHandoff,
@@ -16,12 +16,12 @@ import {
   useMachinePause,
   useMachines,
   useReduceMachineAccess,
-} from "@dougbot/client";
-import { computerName, setupView } from "@dougbot/client/lib/computer";
-import { offlineCauseText } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt, firstName, formatTime, joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { computerName, setupView } from "@talos/client/lib/computer";
+import { offlineCauseText } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { clockAt, firstName, formatTime, joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   allowedFolders,
   allowsInApp,
@@ -47,12 +47,12 @@ import {
   sharedFolderOf,
   toolOnCommand,
   toolOneClick,
-} from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { SHARED_SEAT, screenId } from "@dougbot/client/lib/seat";
-import { helpUrl } from "@dougbot/client/lib/server";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { countryFlagSvg } from "@dougbot/ui/brand/flags";
+} from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { SHARED_SEAT, screenId } from "@talos/client/lib/seat";
+import { helpUrl } from "@talos/client/lib/server";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { countryFlagSvg } from "@talos/ui/brand/flags";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { join } from "node:path";
-import { modelChoices } from "@dougbot/client/lib/providers";
+import { modelChoices } from "@talos/client/lib/providers";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { channelNameError, toChannelName } from "@/components/NewChannelDialog";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState, withChatPrefs } from "./fake-api";
@@ -952,7 +952,7 @@ describe("flat DM replies", () => {
   test("an agent reply without a thread lands in the timeline and clears its working line", async () => {
     const { socket, state } = await go(`dm/agent/${ADA_ID}`);
     await settle(4);
-    const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => fireEvent.change(composer, { target: { value: "oi" } }));
     await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
     // Her DM: the line under the messages, no name (docs/adr/doug-0055-redesign-vidro.md).
@@ -992,11 +992,11 @@ describe("DM composer", () => {
   test("says who it goes to, as the mock (docs/adr/doug-0055-redesign-vidro.md): the agent with its article, the group by name", async () => {
     await go(`dm/agent/${ADA_ID}`);
     await settle(4);
-    const box = screen().getByRole("combobox", { name: "Mensagem para Ada" });
+    const box = screen().getByRole("textbox", { name: "Mensagem para Ada" });
     expect(box.getAttribute("placeholder")).toBe("Fale com a Ada");
     cleanup();
     await go(`c/${ENG_ID}`);
-    const channel = screen().getByRole("combobox", { name: "Mensagem para #eng" });
+    const channel = screen().getByRole("textbox", { name: "Mensagem para #eng" });
     expect(channel.getAttribute("placeholder")).toBe("Fale com eng");
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { duplicateRoutines, memoryPlanOf, pauseDuplicateRoutines, reviewAgentMemory } from "../src";
 import { type Fixture, setup } from "./fixtures";
 import { channelRoutine } from "./routine-fixtures";

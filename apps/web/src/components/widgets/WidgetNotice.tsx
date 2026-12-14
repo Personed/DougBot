@@ -1,9 +1,9 @@
-import type { AppNotification } from "@dougbot/client";
-import { useDecideDashboardProposal, useRefreshWidget } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { namesText } from "@dougbot/client/lib/format";
-import { widgetNoticeOf } from "@dougbot/client/lib/notifications";
-import { Button } from "@dougbot/ui";
+import type { AppNotification } from "@talos/client";
+import { useDecideDashboardProposal, useRefreshWidget } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { namesText } from "@talos/client/lib/format";
+import { widgetNoticeOf } from "@talos/client/lib/notifications";
+import { Button } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Dir } from "@/components/NotificationParts";

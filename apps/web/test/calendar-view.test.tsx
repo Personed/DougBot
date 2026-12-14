@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { CalendarReminder } from "@dougbot/client";
-import { HOUR_PX, mondayOf } from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
+import type { CalendarReminder } from "@talos/client";
+import { HOUR_PX, mondayOf } from "@talos/client/lib/calendar";
+import { toYmd } from "@talos/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { pinFileClock } from "./clock";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
@@ -153,7 +153,7 @@ describe("Calendário: views, moves and series", () => {
     await settle(4);
     expect(document.querySelectorAll(".cal-month__cell")).toHaveLength(42);
     expect(range()).toBe(new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(today));
-    await click(screen().getByRole("radio", { name: "Agenda" }));
+    await click(screen().getByRole("radio", { name: "Lista" }));
     await settle(4);
     expect(document.querySelector(".cal-agenda, .cal-agenda__empty")).not.toBeNull();
   });
@@ -199,7 +199,7 @@ describe("Calendário: views, moves and series", () => {
 
   test("Agenda: a day's runs are rows among its events, no line of dots", async () => {
     await go((api) => dailyRoutines(api, 2));
-    await click(screen().getByRole("radio", { name: "Agenda" }));
+    await click(screen().getByRole("radio", { name: "Lista" }));
     await settle(4);
     const agenda = document.querySelector(".cal-agenda") as HTMLElement;
     expect(agenda.querySelector(".ac-run-mark, .cal-marks")).toBeNull();
@@ -472,7 +472,7 @@ describe("Calendário: views, moves and series", () => {
     expect(within(gutter as HTMLElement).getByRole("img", { name: "Dia todo" })).toBeTruthy();
   });
 
-  test("on a phone it opens on the day, not on a week of seven columns too narrow to read", async () => {
+  test("on a phone the calendar opens on the list", async () => {
     const matchMedia = window.matchMedia;
     window.matchMedia = ((query: string) =>
       query === "(max-width: 640px)"
@@ -480,8 +480,8 @@ describe("Calendário: views, moves and series", () => {
         : matchMedia.call(window, query)) as typeof window.matchMedia;
     try {
       await go();
-      expect(screen().getByRole("radio", { name: "Dia" }).getAttribute("aria-checked")).toBe("true");
-      expect(document.querySelectorAll(".cal-week__col")).toHaveLength(1);
+      expect(screen().getByRole("radio", { name: "Lista" }).getAttribute("aria-checked")).toBe("true");
+      expect(document.querySelectorAll(".cal-week__col")).toHaveLength(0);
     } finally {
       window.matchMedia = matchMedia;
     }

@@ -1,5 +1,5 @@
-import { and, asc, type Database, eq, inArray, isNull, schema } from "@dougbot/db";
-import { planState, planWindows } from "@dougbot/ui/plan-state";
+import { and, asc, type Database, eq, inArray, isNull, schema } from "@talos/db";
+import { planState, planWindows } from "@talos/ui/plan-state";
 import { planTitle } from "./ai-account-match";
 import { listsAgentTo } from "./audience";
 import { BRAIN_NAMES, isComputerBrain } from "./brains/types";

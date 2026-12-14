@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { EventEmitter } from "node:events";
 import { createServer, type Socket } from "node:net";
-import { dialUpstream, type EgressUpstream, isEgressTarget, STREAM_CLOSE, upstreamFailures } from "@dougbot/adapters";
+import { dialUpstream, type EgressUpstream, isEgressTarget, STREAM_CLOSE, upstreamFailures } from "@talos/adapters";
 import type { EgressRelay } from "./egress-share";
 import { serverLending } from "./machines";
 import { publicHostAddress, type ResolveHost, resolveHostDns } from "./net-guard";

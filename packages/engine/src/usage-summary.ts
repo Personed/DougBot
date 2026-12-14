@@ -1,5 +1,5 @@
-import { and, type Database, eq, gte, inArray, ne, schema, sql } from "@dougbot/db";
-import { catalogModelOf, MODEL_CATALOG, nanoUsdToUsd, planModelPricesOf } from "@dougbot/providers";
+import { and, type Database, eq, gte, inArray, ne, schema, sql } from "@talos/db";
+import { catalogModelOf, MODEL_CATALOG, nanoUsdToUsd, planModelPricesOf } from "@talos/providers";
 import { listChannels, requireChannelAccess } from "./channels";
 import { sessionWindowAt } from "./conversation-sessions";
 import { apiNano } from "./plan-usage";

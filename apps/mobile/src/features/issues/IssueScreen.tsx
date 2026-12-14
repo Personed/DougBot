@@ -13,12 +13,12 @@ import {
   useIssueAction,
   useIssueColumns,
   useTaskUnread,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { capitalize, dueLabel, relativeTime } from "@dougbot/client/lib/format";
-import { githubLinkLabel, isGithubLink } from "@dougbot/client/lib/github-link";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { webUrl } from "@dougbot/client/lib/guards";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { capitalize, dueLabel, relativeTime } from "@talos/client/lib/format";
+import { githubLinkLabel, isGithubLink } from "@talos/client/lib/github-link";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { webUrl } from "@talos/client/lib/guards";
 import {
   assigneeNames,
   canDeleteIssue,
@@ -27,9 +27,9 @@ import {
   isOpen,
   PRIORITIES,
   STATUSES,
-} from "@dougbot/client/lib/issues";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { shownSteps } from "@dougbot/client/lib/work";
+} from "@talos/client/lib/issues";
+import { aiStateOf } from "@talos/client/lib/no-ai";
+import { shownSteps } from "@talos/client/lib/work";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";

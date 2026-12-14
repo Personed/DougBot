@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { parseOpenRouterModels, setOpenRouterModels } from "@dougbot/providers";
+import { noPlatformCredentials } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { parseOpenRouterModels, setOpenRouterModels } from "@talos/providers";
 import fixture from "../../providers/test/fixtures/openrouter-models.json";
 import { createCredential, createModelGateway, MissingCredentialError } from "../src";
 import {
@@ -18,7 +18,7 @@ import {
 import { type Fixture, setup } from "./fixtures";
 
 /*
- * docs/adr/doug-0135-doug-wallet.md §8.5: on a server that reaches Doug Wallet through DougBot's relay, the reserve AI
+ * docs/adr/doug-0135-doug-wallet.md §8.5: on a server that reaches Doug Wallet through TALOS's relay, the reserve AI
  * and the navigator are model calls sent to the relay in their provider's own shape, with the installation's
  * credentials as the key; this server never charges. The reserve AI keeps its switch, its monthly limit and its place
  * (doug-0047), its month's credits are what the price list says for the tokens; the navigator comes last, after the

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { and, eq, schema, sql } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   addChannelMember,
   addFileVersion,
@@ -400,7 +400,7 @@ describe("the team's right hand", () => {
     f = await world();
     const lodi = await lodiOf();
     const file = await upload(f.general.id);
-    const run = await runOf(lodi.id, f.general.id, "@doug lê esse arquivo", f.owner.id, [file.id]);
+    const run = await runOf(lodi.id, f.general.id, "@talos lê esse arquivo", f.owner.id, [file.id]);
     expect((await bridged(run, "read_artifact", { artifact_id: file.id })).content).toContain("Plano Ouro");
     expect((await bridged(run, "list_artifacts", {})).content).toContain(file.id);
   });
@@ -556,7 +556,7 @@ describe("what reading by id must not open", () => {
     const room = await publicRoom();
     const file = await upload(room.id);
     await addChannelMember(f.db, f.owner.id, f.org.id, room.id, { userId: bob.id });
-    const run = await runOf(lodi.id, room.id, "@doug lista", bob.id);
+    const run = await runOf(lodi.id, room.id, "@talos lista", bob.id);
     expect((await bridged(run, "list_artifacts", {})).content).toContain(file.id);
     await removeMember(f.db, f.owner.id, f.org.id, bob.id);
     expect((await bridged(run, "list_artifacts", {})).content).toContain(file.id);
@@ -751,7 +751,7 @@ describe("the right hand reads every file, DMs included", () => {
     const secret = await createChannel(f.db, bob.id, f.org.id, { name: "edicao", visibility: "private" });
     const inChannel = await upload(secret.id, bob.id);
     const inDrive = await upload(null, bob.id);
-    const run = await runOf(lodi.id, f.general.id, "@doug abre o vídeo do cartão", await plainPerson());
+    const run = await runOf(lodi.id, f.general.id, "@talos abre o vídeo do cartão", await plainPerson());
     for (const file of [inChannel, inDrive]) {
       const read = await bridged(run, "read_artifact", { artifact_id: file.id });
       expect(read.isError).toBeFalsy();
@@ -765,7 +765,7 @@ describe("the right hand reads every file, DMs included", () => {
     const bob = await addMember(f.db, f.org.id, "member", "bob");
     const dm = await openDm(f.db, bob.id, f.org.id, { userId: f.owner.id });
     const file = await upload(dm.id, bob.id);
-    const run = await runOf(lodi.id, f.general.id, "@doug abre", await plainPerson());
+    const run = await runOf(lodi.id, f.general.id, "@talos abre", await plainPerson());
     const read = await bridged(run, "read_artifact", { artifact_id: file.id });
     expect(read.isError).toBeFalsy();
     expect(read.content).toContain("Plano Ouro");

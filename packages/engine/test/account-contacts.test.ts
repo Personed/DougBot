@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeEmailSender } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeEmailSender } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   ACCOUNT_CONTACT_JOB,
   deleteAccount,

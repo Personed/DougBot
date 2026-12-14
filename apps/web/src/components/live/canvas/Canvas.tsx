@@ -1,9 +1,9 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useLivePeers, useLiveSelector } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { useLivePeers, useLiveSelector } from "@talos/client/live";
+import { LOCAL } from "@talos/live";
+import type { Peer, PeerUser } from "@talos/live/awareness";
 import {
   type ArrowEnd,
   type ArrowRoute,
@@ -30,8 +30,8 @@ import {
   strokePath,
   union,
   updateShape,
-} from "@dougbot/live/canvas";
-import { DetailsDialog, EmptyState, isApple } from "@dougbot/ui";
+} from "@talos/live/canvas";
+import { DetailsDialog, EmptyState, isApple } from "@talos/ui";
 import {
   type ClipboardEvent,
   type CSSProperties,
@@ -142,7 +142,7 @@ const PEN_TOLERANCE = 0.6;
  *
  * Shapes are DOM in a world layer the camera moves (pan and zoom by trackpad, wheel, pinch, keys and the zoom island);
  * what must keep its size at any zoom (selection, handles, frames' names, guides, everyone's pointers) is drawn over it
- * in screen pixels (`Overlay`). Every change goes through `@dougbot/live`'s canvas edits with the `LOCAL` origin,
+ * in screen pixels (`Overlay`). Every change goes through `@talos/live`'s canvas edits with the `LOCAL` origin,
  * so ⌘Z takes back this person's own changes only; drags write as they go (everyone watches them move), one step of
  * undo each. Presence says where the pointer is, what is chosen and what this person sees (to be followed).
  */

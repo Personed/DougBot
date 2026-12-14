@@ -2,7 +2,7 @@ import type { EgressUpstream } from "./machine-protocol";
 
 /**
  * Optional adapter for external meeting calls (docs/adr/doug-0126-meeting-bot.md).
- * Strictly unidirectional pull (`dougbot -> meeting-egress -> meeting-bot`): no webhooks,
+ * Strictly unidirectional pull (`talos -> meeting-egress -> meeting-bot`): no webhooks,
  * no provider API keys inside the browser container, and 1 session per container worker.
  */
 

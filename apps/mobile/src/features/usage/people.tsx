@@ -1,8 +1,8 @@
-import type { AppNotification, PersonLimitCard, UsagePlace } from "@dougbot/client";
-import { keys, useApi, usePeopleUsage, usePersonUsage, useRaisePersonLimit, useRefuseMoreUsage } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatDecimal, formatShortDate, formatUsd, relativeTime } from "@dougbot/client/lib/format";
-import { type PersonRow, personAmount } from "@dougbot/client/lib/person-usage";
+import type { AppNotification, PersonLimitCard, UsagePlace } from "@talos/client";
+import { keys, useApi, usePeopleUsage, usePersonUsage, useRaisePersonLimit, useRefuseMoreUsage } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatDecimal, formatShortDate, formatUsd, relativeTime } from "@talos/client/lib/format";
+import { type PersonRow, personAmount } from "@talos/client/lib/person-usage";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";

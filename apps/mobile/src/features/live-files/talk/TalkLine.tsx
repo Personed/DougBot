@@ -1,6 +1,6 @@
-import { type Artifact, isLiveFileKind, useFileUnread } from "@dougbot/client";
-import { activityText } from "@dougbot/client/lib/activity";
-import { textOrMedia } from "@dougbot/client/lib/media";
+import { type Artifact, isLiveFileKind, useFileUnread } from "@talos/client";
+import { activityText } from "@talos/client/lib/activity";
+import { textOrMedia } from "@talos/client/lib/media";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";

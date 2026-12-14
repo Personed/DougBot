@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { channelTopic, orgTopic, PERMISSION_TOOL } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
+import { channelTopic, orgTopic, PERMISSION_TOOL } from "@talos/adapters";
+import { eq, schema, sql } from "@talos/db";
 import {
   askStillOpen,
   autonomySettings,

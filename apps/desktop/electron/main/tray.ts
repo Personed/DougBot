@@ -21,7 +21,7 @@ import { runners } from "./runners";
 export const STATES = ["idle", "working", "paused", "offline", "update", "browsing", "needs"] as const;
 export type TrayState = (typeof STATES)[number];
 
-const TOOLTIP = "DougBot";
+const TOOLTIP = "TALOS";
 
 /** What a click on an item does (`menu-actions.ts`), and what a click on the Mac's icon does (the popover toggles). */
 let choose: (id: string) => void = () => {};

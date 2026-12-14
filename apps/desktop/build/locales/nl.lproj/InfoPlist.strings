@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "DougBot gebruikt de microfoon voor spraakberichten en spraakoproepen.";
-"NSSpeechRecognitionUsageDescription" = "DougBot gebruikt spraakherkenning om wat je zegt om te zetten in tekst wanneer je een bericht dicteert.";
+"NSMicrophoneUsageDescription" = "TALOS gebruikt de microfoon voor spraakberichten en spraakoproepen.";
+"NSSpeechRecognitionUsageDescription" = "TALOS gebruikt spraakherkenning om wat je zegt om te zetten in tekst wanneer je een bericht dicteert.";
 "NSDesktopFolderUsageDescription" = "Hiermee kunnen de agents die op deze Mac werken bestanden op je bureaublad openen.";
 "NSDocumentsFolderUsageDescription" = "Hiermee kunnen de agents die op deze Mac werken bestanden in je map Documenten openen.";
 "NSDownloadsFolderUsageDescription" = "Hiermee kunnen de agents die op deze Mac werken bestanden in je map Downloads openen.";

@@ -1,5 +1,5 @@
-import type { PortalCardReview, PortalColumn, PortalLabel } from "@dougbot/client";
-import { Chip, Icon } from "@dougbot/ui";
+import type { PortalCardReview, PortalColumn, PortalLabel } from "@talos/client";
+import { Chip, Icon } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -48,7 +48,9 @@ export function InPortalApproval({ size = "sm" }: { size?: "sm" | "md" }) {
   const { t } = useTranslation();
   return (
     <span
-      className={size === "md" ? "portal-in-approval portal-in-approval--md" : "portal-in-approval"}
+      className={
+        size === "md" ? "portal-in-approval portal-in-approval--md ac-iconline" : "portal-in-approval ac-iconline"
+      }
       role="status"
       data-portal-state="approval"
     >

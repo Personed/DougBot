@@ -10,7 +10,7 @@ import {
   type ShapeKind,
   type SlideLayout,
   type SlideRole,
-} from "@dougbot/live";
+} from "@talos/live";
 import {
   type ColorContext,
   colorMap,

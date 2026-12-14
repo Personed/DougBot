@@ -397,6 +397,37 @@ export function approvalCode(approval: Pick<Approval, "params">): [string, strin
   return out;
 }
 
+/** Publication facts are rendered consistently in the queue, the request and its details. */
+export function publicationFacts(approval: Pick<Approval, "params">, locale: string, timeZone?: string) {
+  const params = approval.params;
+  const account = typeof params?.account === "string" ? params.account.trim() : "";
+  const original =
+    typeof params?.publish_at === "string" && /^\d{4}-\d{2}-\d{2}T/.test(params.publish_at) ? params.publish_at : "";
+  const date = original ? new Date(original) : null;
+  const when =
+    date && Number.isFinite(date.getTime())
+      ? new Intl.DateTimeFormat(locale, {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZoneName: "short",
+          timeZone,
+        }).format(date)
+      : "";
+  return { account, when, original, line: [account, when].filter(Boolean).join(" · ") };
+}
+
+export function approvalFieldLabel(t: TFunction, key: string) {
+  if (key === "account") return t("ux.approvalAccount");
+  if (key === "publish_at") return t("ux.approvalPublishAt");
+  const named = key.replace(/_id$/, "");
+  if (named === "type") return t("ux.approvalMedia");
+  if (named === "title" || named === "client" || named === "caption" || named === "date" || named === "channel")
+    return t(`approvals.fields.${named}`);
+  return undefined;
+}
+
 /**
  * Its values in words, label and value ("Issue id", "ACME-177"), one level into objects, without the inner
  * tool's name. Lists keep them short (`long: false`, at most `max`): without ids (a UUID says nothing to a person) and,
@@ -411,6 +442,7 @@ export function approvalValues(
     code = true,
     locale,
     label,
+    display,
     ids = true,
   }: {
     max?: number;
@@ -421,6 +453,7 @@ export function approvalValues(
     locale?: string;
     /** A field's name in the reader's words (`approvals.fields.*`); none: the field's own name, humanized. */
     label?: (key: string) => string | undefined;
+    display?: (key: string, value: string) => string;
     /** False leaves out the values that are only ids (a file's, a card's): they say nothing to a person. */
     ids?: boolean;
   } = {},
@@ -445,7 +478,7 @@ export function approvalValues(
       if (plain(v)) {
         const text = typeof v === "number" && formatNumber ? formatNumber(v) : String(v).trim();
         if (!ids && isUuid(text)) continue;
-        if (text && (long || (text.length <= 60 && !isUuid(text)))) out.push([name, text]);
+        if (text && (long || (text.length <= 60 && !isUuid(text)))) out.push([name, display?.(k, text) ?? text]);
       } else if (Array.isArray(v) && v.length > 0 && v.every(plain)) {
         if (!ids && v.every((x) => isUuid(String(x).trim()))) continue;
         // A list of names (the branches to delete) is one value; on a card it is cut, never left out.

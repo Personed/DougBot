@@ -27,7 +27,7 @@ function keys() {
 }
 
 function file(content: string) {
-  const path = join(mkdtempSync(join(tmpdir(), "bridge-sig-")), "DougBot_9.9.9_x64-setup.exe");
+  const path = join(mkdtempSync(join(tmpdir(), "bridge-sig-")), "TALOS_9.9.9_x64-setup.exe");
   writeFileSync(path, content);
   return path;
 }

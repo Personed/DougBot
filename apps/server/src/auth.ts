@@ -1,57 +1,46 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes, sign as signWithKey } from "node:crypto";
 import { expo } from "@better-auth/expo";
-import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@dougbot/adapters";
-import { jwtClaims, nameIsPassword } from "@dougbot/client/lib/text";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, ne, schema } from "@dougbot/db";
+import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@talos/adapters";
+import { jwtClaims, nameIsPassword } from "@talos/client/lib/text";
+import type { Config } from "@talos/config";
+import { and, type Database, eq, ne, schema } from "@talos/db";
+import { enqueueAccountContact } from "@talos/engine/account-contacts";
+import { revokeUserApps } from "@talos/engine/apps/revoke";
+import { cachesEnabled } from "@talos/engine/cache";
+import { deriveSecret, sha256 } from "@talos/engine/crypto";
+import { EARLY_ACCESS_HEADER, EARLY_ACCESS_TOKEN, earlyAccessLink, useEarlyAccess } from "@talos/engine/early-access";
+import { emailLocale, queueEmail } from "@talos/engine/email";
 import {
-  accountBlock,
   addressHeld,
-  announceProfile,
   askEmailChange,
-  CODE_LIMITS,
-  ConflictError,
-  cachesEnabled,
   changeAsked,
   clearPassword,
-  countUsers,
-  deriveSecret,
-  EARLY_ACCESS_HEADER,
-  EARLY_ACCESS_TOKEN,
-  earlyAccessLink,
-  emailLocale,
-  enqueueAccountContact,
-  ForbiddenError,
-  feedbackDestination,
   finishEmailChange,
+  undoneSince,
+} from "@talos/engine/email-change";
+import { CODE_LIMITS, sendProofCode, spendProofCode } from "@talos/engine/email-codes";
+import { ConflictError, ForbiddenError, TooManyError, UnauthorizedError, ValidationError } from "@talos/engine/errors";
+import { feedbackDestination, isFeedbackRelay } from "@talos/engine/feedback";
+import { recordSession, recordSignUp } from "@talos/engine/operator-events";
+import {
+  announceProfile,
+  countUsers,
   holdsInvitation,
   INVITATION_MAIL_HEADER,
   INVITATION_TOKEN_HEADER,
-  isAgentesCloud,
-  isFeedbackRelay,
   onUserCreated,
   pinnedOwner,
-  queueEmail,
-  recordSession,
-  recordSignUp,
   requestLocale,
-  revokeUserApps,
   type SignupPolicy,
-  sendProofCode,
-  sha256,
   signupAdmission,
   signupOpenToAll,
-  spendDeletionCode,
-  spendProofCode,
-  TooManyError,
-  UnauthorizedError,
-  undoneSince,
-  useEarlyAccess,
-  ValidationError,
   type WorkspacePolicy,
-} from "@dougbot/engine";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@talos/engine/organizations";
+import { accountBlock } from "@talos/engine/standing";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { spendDeletionCode } from "@talos/engine/workspace-deletion";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -72,14 +61,14 @@ import { googleRelayOrigin, googleRelaySignIn } from "./google-relay-sign-in";
 import { humanCheckRefusal } from "./http/human-check";
 import { humanPassesFor } from "./http/human-pass";
 import type { Logger } from "./logger";
-import { ownerSignIn } from "./owner-claim";
+import { ownerClaimTokenAccepted, ownerSignIn } from "./owner-claim";
 import { phoneBrowserSignIn, phoneFlowStarted } from "./phone-browser-sign-in";
 
 /**
  * Sign-in for people, built on Better Auth (ADR 0006):
- * Better Auth owns users, sessions, passwords and social sign-in; DougBot
+ * Better Auth owns users, sessions, passwords and social sign-in; TALOS
  * owns organizations, memberships, roles and invitations
- * (`@dougbot/engine` organizations). Agents are not users.
+ * (`@talos/engine` organizations). Agents are not users.
  * See docs/adr/0006-auth-and-tenancy.md.
  *
  * Mounted at `/api/auth/*`. The web app is served from the same origin, so
@@ -112,9 +101,20 @@ export function createAuth(deps: {
 
   // An invitation link never opens sign-up (ADR 0068): only an email invitation to that address, or an early-access
   // link sent to it (ADR 0078), does.
-  const assertSignupAllowed = async (email: string, access: string | null) => {
+  const assertSignupAllowed = async (email: string, access: string | null, ownerToken: string | null) => {
     // Read on each sign-up: the desk's settings decide one of its ways in.
     const policy = signupPolicy(config);
+    // The first account may also be the ordinary email sign-up when it proves the installation's owner setup
+    // token in the request header or query. This keeps Better Auth's normal side effects (verification email,
+    // onboarding hooks) identical to any other first account.
+    if (
+      !config.ALLOW_SIGNUP &&
+      ownerToken &&
+      ownerClaimTokenAccepted(config, ownerToken) &&
+      (await countUsers(db)) === 0
+    ) {
+      return "first" as const;
+    }
     const admission = await signupAdmission(db, email, policy, { access });
     if (admission) {
       // An address an account just left stays held for it, so "This wasn't me" can put it back (`email-change.ts`).
@@ -198,7 +198,7 @@ export function createAuth(deps: {
       phoneBrowserSignIn(),
       desktopSignIn(),
       ownerSignIn({ db, config, log, mint: (adapter, userId) => mintSignIn(adapter, `${FOR_USER}${userId}`) }),
-      // Google through DougBot's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
+      // Google through TALOS's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
       googleRelaySignIn({
         config,
         http: deps.http,
@@ -438,7 +438,7 @@ export function createAuth(deps: {
           throw new APIError("BAD_REQUEST", { code: NAME_IS_PASSWORD, message: NAME_IS_PASSWORD_MESSAGE });
         }
         if (typeof email !== "string") return;
-        await assertSignupAllowed(email, await accessOf(ctx));
+        await assertSignupAllowed(email, await accessOf(ctx), ownerSetupTokenOf(ctx));
       }),
     },
     databaseHooks: {
@@ -446,7 +446,11 @@ export function createAuth(deps: {
         create: {
           // Social sign-up too (the phone's Apple sign-in from an invitation).
           before: async (user, context) => {
-            const admission = await assertSignupAllowed(user.email, await accessOf(context));
+            const admission = await assertSignupAllowed(
+              user.email,
+              await accessOf(context),
+              ownerSetupTokenOf(context),
+            );
             // An early-access link opens sign-up for one address: a provider must vouch for it.
             if (admission === "early_access" && isSocial(context) && user.emailVerified !== true) {
               throw new APIError("FORBIDDEN", {
@@ -1170,6 +1174,14 @@ const SIGN_IN_UNDONE = { code: "UNAUTHORIZED", message: "Sign in again." };
 /** Every sign-up but the password form's is through a provider (the redirect's callback, or the phone's id token). */
 const isSocial = (context: { path?: string } | null | undefined) => context?.path !== "/sign-up/email";
 
+/** The first-owner proof of an email sign-up: the header browsers use, or the query form for a one-shot setup link. */
+function ownerSetupTokenOf(context: { headers?: Headers | null; query?: unknown } | null | undefined): string | null {
+  const query = (context?.query ?? undefined) as { owner_token?: unknown } | undefined;
+  const token =
+    context?.headers?.get("x-talos-owner-token") ?? (typeof query?.owner_token === "string" ? query.owner_token : null);
+  return typeof token === "string" && token.length > 0 ? token : null;
+}
+
 /**
  * The early-access link's token on a sign-up (ADR 0078): the password form's header, else what the web put in a
  * provider sign-in's state. Untrusted either way, so only the token's shape is kept, and the rule checks the rest.
@@ -1202,7 +1214,9 @@ function confirmationLanding(verifyUrl: string): string {
 export function signupPolicy(config: Config): SignupPolicy {
   return {
     allowSignup: config.ALLOW_SIGNUP,
-    ownerByLink: Boolean(config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256),
+    // With sign-up closed, the first account is never whoever reaches a public URL first: it waits for
+    // the installation owner setup (`TALOS_ADMIN_*`, an installer owner link/key, or the boot token).
+    ownerByLink: !config.ALLOW_SIGNUP || Boolean(config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256),
     hostComputer: Boolean(config.HOST_COMPUTER_TOKEN),
     bugDesk: Boolean(config.BUG_REPORTS_ORG_ID && config.BUG_REPORTS_AGENT_ID),
   };
@@ -1216,8 +1230,9 @@ export async function firstRun(db: Database, config: Config, users?: number) {
 }
 
 /**
- * Whether anyone may sign up now (`users`: how many accounts exist): the first account unless the owner's link or key
- * makes it, then `ALLOW_SIGNUP` or the operator's live mode (ADR 0078).
+ * Whether anyone may sign up now (`users`: how many accounts exist): the first account only when it is not
+ * protected owner setup, then `ALLOW_SIGNUP` or the operator's live mode (ADR 0078). A protected first account
+ * still proves its token in the sign-up request itself; this flag only drives the public form.
  */
 export async function signupOpen(db: Database, config: Config, users: number) {
   const policy = signupPolicy(config);
@@ -1238,7 +1253,7 @@ export function authUiConfig(config: Config) {
       github: Boolean(config.GITHUB_CLIENT_ID && config.GITHUB_CLIENT_SECRET),
       apple: appleConfigured(config),
     },
-    // "Continue with Google" through DougBot's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
+    // "Continue with Google" through TALOS's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
     // `/api/auth/google-relay/start`. Apart from `google`, which the phone and the Mac app read as Google's own flow.
     googleRelay: googleRelayOrigin(config) !== null,
     termsUrl: config.TERMS_URL ?? null,
@@ -1340,9 +1355,9 @@ const phoneSignIn = {
 } satisfies BetterAuthPlugin;
 
 /** The phone app's URL scheme (deep links back from social sign-in). */
-export const APP_SCHEME = "dougbot://";
+export const APP_SCHEME = "talos://";
 /**
- * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `dougbot://` is its first, and
+ * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `talos://` is its first, and
  * `agenteschat://` stays trusted for backwards compatibility with older mobile builds.
  */
 export const APP_SCHEMES = [APP_SCHEME, "agenteschat://"];

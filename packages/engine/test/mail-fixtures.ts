@@ -5,8 +5,8 @@ import {
   createFakeMailTester,
   type MailAdapters,
   type MailPreset,
-} from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   createImapAccount,
   createLocalKeyWrapper,

@@ -1,8 +1,9 @@
-import type { Agent, Message } from "@dougbot/client";
-import { APP_BRANDS } from "@dougbot/client/lib/apps";
-import { seesDetails } from "@dougbot/client/lib/audience";
-import { pairItemOf } from "@dougbot/client/lib/consult-group";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { Agent, Message } from "@talos/client";
+import { keys } from "@talos/client";
+import { APP_BRANDS } from "@talos/client/lib/apps";
+import { seesDetails } from "@talos/client/lib/audience";
+import { pairItemOf } from "@talos/client/lib/consult-group";
+import { formatTime } from "@talos/client/lib/format";
 import {
   consultationOfNotice,
   type NoticeView,
@@ -12,12 +13,13 @@ import {
   stopLine,
   stoppedNoticeOf,
   stopperOf,
-} from "@dougbot/client/lib/notices";
-import { type RoutineReply, routineReportOf } from "@dougbot/client/lib/routines";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import type { AppVia } from "@dougbot/client/lib/via";
-import { stopsMovedOn } from "@dougbot/client/lib/work";
-import { cx, EventPill, EventPillAction, EventPillMore, Icon, type IconName, PixelStop } from "@dougbot/ui";
+} from "@talos/client/lib/notices";
+import { type RoutineReply, routineReportOf } from "@talos/client/lib/routines";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import type { AppVia } from "@talos/client/lib/via";
+import { stopsMovedOn } from "@talos/client/lib/work";
+import { cx, EventPill, EventPillAction, EventPillMore, Icon, type IconName, PixelStop } from "@talos/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   lazy,
@@ -39,11 +41,12 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
 import "./chat-notices.css";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("@talos/ui").then((m) => ({ default: m.ProviderLogo })));
 const LazyConsultPairRow = lazy(() => import("@/components/ConsultGroup").then((m) => ({ default: m.ConsultPairRow })));
 const LazyRoutineReportCard = lazy(() =>
   import("@/components/RoutineReportCard").then((m) => ({ default: m.RoutineReportCard })),
 );
+const LazySayWhy = lazy(() => import("@/components/tasks/TaskBits").then((m) => ({ default: m.SayWhy })));
 
 const NOTICE_ICON: Record<string, IconName> = {
   routine_handoff: "routines",
@@ -247,32 +250,66 @@ export function StopPill({
   who,
   fallback,
   cont,
+  channelId,
   className,
 }: {
   agent: string;
   who: StopWho;
   fallback?: string | null;
   cont?: ReactNode;
+  channelId: string;
   className?: string;
 }) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
+  const qc = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  // Shown at once; the notice's own copy follows when the conversation hears of it.
+  const [sent, setSent] = useState<string | null>(null);
   const notice = who.notice ?? null;
   const byUserId = notice?.byUserId || who.byUserId || null;
   const stopper = stopperOf({ byUserId, byAgentId: notice?.byAgentId || who.byAgentId }, me.user.id);
-  const reason = notice?.reason;
+  const reason = notice?.reason ?? sent;
   const sentence =
     stopLine(t, agent, stopper, {
       agent: (id) => notice?.byAgentName || dir.anyAgent(id)?.name,
       person: (id) => notice?.byName || dir.memberById.get(id)?.name,
     }) ?? (byUserId || !fallback ? t("run.stopped") : fallback);
+  // The person it was stopped for says why, also when the right hand did it at their word.
+  const sayWhy = Boolean(notice) && byUserId === me.user.id && !reason && !asking;
   return (
     <EventPill
       className={cx("cn-pill", className)}
       mark={<PixelStop size={12} dim />}
       time={who.at ? formatTime(i18n.language, who.at) : undefined}
-      actions={cont}
+      actions={
+        cont || sayWhy ? (
+          <>
+            {cont}
+            {sayWhy && (
+              <EventPillAction onClick={() => setAsking(true)}>{t("taskManager.stopped.sayWhy")}</EventPillAction>
+            )}
+          </>
+        ) : undefined
+      }
+      below={
+        notice && asking && !reason ? (
+          <Suspense fallback={null}>
+            <LazySayWhy
+              runId={notice.runId}
+              className="cn-stopped__why"
+              autoFocus
+              onCancel={() => setAsking(false)}
+              onSent={(why) => {
+                setSent(why);
+                setAsking(false);
+                void qc.invalidateQueries({ queryKey: keys.messages(org.id, channelId) });
+              }}
+            />
+          </Suspense>
+        ) : undefined
+      }
     >
       {sentence}
       {reason && ` · ${t("taskManager.stopped.reason", { reason })}`}
@@ -396,7 +433,12 @@ function StoppedLine({ message, notice }: { message: Message; notice: StoppedNot
     message.author.type === "agent" ? dir.authorName(message.author, message.meta) : t("channel.unknownAgent");
   return (
     <div data-message-id={message.id}>
-      <StopPill agent={agent} who={{ notice, at: message.createdAt }} className="cn-stopped" />
+      <StopPill
+        agent={agent}
+        who={{ notice, at: message.createdAt }}
+        channelId={message.channelId}
+        className="cn-stopped"
+      />
     </div>
   );
 }
@@ -420,7 +462,7 @@ function AnswerGitHub({ messageId }: { messageId: string }) {
           .answerGitHub(org.id, messageId)
           .catch(
             (error: unknown) =>
-              void import("@dougbot/client/lib/errors").then((m) => toast.show(m.errorText(t, error), "error")),
+              void import("@talos/client/lib/errors").then((m) => toast.show(m.errorText(t, error), "error")),
           )
           .finally(() => setBusy(false));
       }}

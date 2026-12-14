@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -10,7 +10,7 @@ import {
   useMarkChannelRead,
   useMarkThreadRead,
   useThreadActivity,
-} from "@dougbot/client";
+} from "@talos/client";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/app/providers";

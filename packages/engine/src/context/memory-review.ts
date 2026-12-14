@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, lte, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, lte, schema, sql } from "@talos/db";
 import { getAgent, requireAgentEditor } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -648,7 +648,9 @@ async function loadAgentReviewSkills(
       name: skills.name,
       description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
       body: sql<string>`coalesce(${skillRevisions.body}, ${skills.body})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
       origin: skills.origin,
       ownerAgentId: skills.ownerAgentId,
       locked: skills.locked,

@@ -165,14 +165,14 @@ describe("what the box shows of the computer", () => {
   });
 
   test("a folder the owner shows may be neither the secrets nor the runner's own, nor the whole home", () => {
-    const runner = "/home/ana/.dougbot-runner";
+    const runner = "/home/ana/.talos-runner";
     expect(refusedForBox("/home/ana/work/tools", home, runner)).toBeNull();
     expect(refusedForBox("/srv/shared", home, runner)).toBeNull();
     expect(refusedForBox("work", home, runner)).toContain("whole path");
     expect(refusedForBox("/", home, runner)).not.toBeNull();
     expect(refusedForBox(home, home, runner)).not.toBeNull();
     expect(refusedForBox("/usr/local/share", home, runner)).toContain("system");
-    expect(refusedForBox("/home/ana/.dougbot-runner/orgs", home, runner)).toContain("runner");
+    expect(refusedForBox("/home/ana/.talos-runner/orgs", home, runner)).toContain("runner");
     expect(refusedForBox("/home/ana", home, runner)).not.toBeNull();
     for (const secret of [".ssh", ".vault", ".aws", ".config", ".gnupg"]) {
       expect(refusedForBox(`/home/ana/${secret}`, home, runner)).not.toBeNull();
@@ -224,20 +224,20 @@ const facts = (over: Partial<BoxFacts> = {}): BoxFacts => ({
   user: "ana",
   home: "/home/ana",
   lang: "C.UTF-8",
-  runnerHome: "/home/ana/.dougbot-runner",
-  boxDir: "/home/ana/.dougbot-runner/box",
-  script: "/home/ana/.dougbot-runner/dougbot-runner.mjs",
-  runtime: "/home/ana/.dougbot-runner/runtime/bun",
-  readOnlyInHome: ["/home/ana/.dougbot-runner/bin", "/home/ana/.dougbot-runner/runtime"],
+  runnerHome: "/home/ana/.talos-runner",
+  boxDir: "/home/ana/.talos-runner/box",
+  script: "/home/ana/.talos-runner/talos-runner.mjs",
+  runtime: "/home/ana/.talos-runner/runtime/bun",
+  readOnlyInHome: ["/home/ana/.talos-runner/bin", "/home/ana/.talos-runner/runtime"],
   top: [
     { path: "/bin", link: "usr/bin" },
     { path: "/lib", link: "usr/lib" },
   ],
   resolvAt: "/run/systemd/resolve/stub-resolv.conf",
-  files: { resolv: "/home/ana/.dougbot-runner/box/resolv.conf" },
+  files: { resolv: "/home/ana/.talos-runner/box/resolv.conf" },
   devices: [],
   system: ["/opt/google"],
-  workBases: ["/home/ana/dougbot"],
+  workBases: ["/home/ana/talos"],
   rw: [],
   ro: [],
   own: [],
@@ -245,7 +245,7 @@ const facts = (over: Partial<BoxFacts> = {}): BoxFacts => ({
   hide: [],
   hostBin: true,
   readOnlyFiles: [],
-  command: ["/home/ana/.dougbot-runner/runtime/bun", "/home/ana/.dougbot-runner/dougbot-runner.mjs", "start"],
+  command: ["/home/ana/.talos-runner/runtime/bun", "/home/ana/.talos-runner/talos-runner.mjs", "start"],
   service: "systemd",
   control: true,
   holder: 4242,
@@ -279,22 +279,22 @@ describe("bubblewrap's arguments", () => {
 
   test("the home is the box's own folder; the real home is never bound, only what the agents work with", () => {
     const binds = after(args, "--bind", 2);
-    expect(binds).toContainEqual(["/home/ana/.dougbot-runner/box/home", "/home/ana"]);
+    expect(binds).toContainEqual(["/home/ana/.talos-runner/box/home", "/home/ana"]);
     expect(binds).not.toContainEqual(["/home/ana", "/home/ana"]);
-    expect(after(args, "--bind-try", 2)).toContainEqual(["/home/ana/dougbot", "/home/ana/dougbot"]);
+    expect(after(args, "--bind-try", 2)).toContainEqual(["/home/ana/talos", "/home/ana/talos"]);
     expect(after(args, "--ro-bind-try", 2)).toContainEqual([
       "/home/ana/.local/share/claude",
       "/home/ana/.local/share/claude",
     ]);
     // The runner's own folder is the runner's; its launchers and runtime are read-only inside.
-    expect(binds).toContainEqual(["/home/ana/.dougbot-runner", "/home/ana/.dougbot-runner"]);
+    expect(binds).toContainEqual(["/home/ana/.talos-runner", "/home/ana/.talos-runner"]);
     expect(after(args, "--ro-bind-try", 2)).toContainEqual([
-      "/home/ana/.dougbot-runner/runtime",
-      "/home/ana/.dougbot-runner/runtime",
+      "/home/ana/.talos-runner/runtime",
+      "/home/ana/.talos-runner/runtime",
     ]);
     expect(after(args, "--ro-bind-try", 2)).toContainEqual([
-      "/home/ana/.dougbot-runner/dougbot-runner.mjs",
-      "/home/ana/.dougbot-runner/dougbot-runner.mjs",
+      "/home/ana/.talos-runner/talos-runner.mjs",
+      "/home/ana/.talos-runner/talos-runner.mjs",
     ]);
   });
 
@@ -302,8 +302,8 @@ describe("bubblewrap's arguments", () => {
     const last = args.lastIndexOf("--ro-bind");
     expect(args.slice(last, last + 3)).toEqual([
       "--ro-bind",
-      "/home/ana/.dougbot-runner/box",
-      "/home/ana/.dougbot-runner/box",
+      "/home/ana/.talos-runner/box",
+      "/home/ana/.talos-runner/box",
     ]);
     expect(last).toBeLessThan(args.indexOf("--clearenv"));
   });
@@ -314,9 +314,9 @@ describe("bubblewrap's arguments", () => {
       HOME: "/home/ana",
       USER: "ana",
       XDG_RUNTIME_DIR: "/run/user/1000",
-      AGENTES_RUNNER_HOME: "/home/ana/.dougbot-runner",
+      AGENTES_RUNNER_HOME: "/home/ana/.talos-runner",
       AGENTES_RUNNER_SERVICE: "systemd",
-      DOUGBOT_RUNNER_CONTAINED: "1",
+      TALOS_RUNNER_CONTAINED: "1",
       [BOX_HOLDER_ENV]: "4242",
       [BOX_CONTROL_ENV]: "stdin",
     });
@@ -325,7 +325,7 @@ describe("bubblewrap's arguments", () => {
     const probe = boxEnv(facts({ control: false, holder: 0, hostBin: false }));
     expect(probe[BOX_CONTROL_ENV]).toBeUndefined();
     expect(probe.PATH).not.toContain(HOST_BIN_AT);
-    expect(after(args, "--setenv", 2)).toContainEqual(["DOUGBOT_RUNNER_CONTAINED", "1"]);
+    expect(after(args, "--setenv", 2)).toContainEqual(["TALOS_RUNNER_CONTAINED", "1"]);
     expect(args.slice(-3)[2]).toBe("start");
     expect(after(args, "--chdir")).toEqual([["/home/ana"]]);
   });
@@ -492,20 +492,20 @@ describe("the probe a box has to pass", () => {
   };
 
   test("it refuses a process that isn't in a box, and answers 0 when there is nothing to ask", () => {
-    expect(run(probeScript({ server: null, reach: [], tools: [] }), { DOUGBOT_RUNNER_CONTAINED: "0" }).exit).toBe(
+    expect(run(probeScript({ server: null, reach: [], tools: [] }), { TALOS_RUNNER_CONTAINED: "0" }).exit).toBe(
       PROBE_EXITS.marker,
     );
-    expect(run(probeScript({ server: null, reach: [], tools: [] }), { DOUGBOT_RUNNER_CONTAINED: "1" }).exit).toBe(0);
+    expect(run(probeScript({ server: null, reach: [], tools: [] }), { TALOS_RUNNER_CONTAINED: "1" }).exit).toBe(0);
   });
 
   test("a program that runs here must run there: one that doesn't is named, and the verdict is its own", () => {
     const ok = run(probeScript({ ...plan, server: null, tools: [{ name: process.execPath, args: ["--version"] }] }), {
-      DOUGBOT_RUNNER_CONTAINED: "1",
+      TALOS_RUNNER_CONTAINED: "1",
     });
     expect(ok.exit).toBe(0);
     const bad = run(
       probeScript({ ...plan, server: null, tools: [{ name: "no-such-program-for-the-box-probe", args: [] }] }),
-      { DOUGBOT_RUNNER_CONTAINED: "1" },
+      { TALOS_RUNNER_CONTAINED: "1" },
     );
     expect(bad.exit).toBe(PROBE_EXITS.tools);
     expect(probeSaid(bad.stderr).tools).toEqual(["no-such-program-for-the-box-probe"]);
@@ -514,7 +514,7 @@ describe("the probe a box has to pass", () => {
   test("a host that is reached here must be reached there: one that isn't is named; the server is asked last", async () => {
     // Nothing listens on port 9 of the loopback: refused at once.
     const lost = run(probeScript({ ...plan, server: null, reach: [["127.0.0.1", 9]] }), {
-      DOUGBOT_RUNNER_CONTAINED: "1",
+      TALOS_RUNNER_CONTAINED: "1",
     });
     expect(lost.exit).toBe(PROBE_EXITS.reach);
     expect(probeSaid(lost.stderr).reach).toEqual(["127.0.0.1"]);
@@ -527,13 +527,13 @@ describe("the probe a box has to pass", () => {
           "-e",
           probeScript({ ...plan, server: `http://127.0.0.1:${server.port}`, reach: [["127.0.0.1", server.port ?? 0]] }),
         ],
-        { env: { ...process.env, DOUGBOT_RUNNER_CONTAINED: "1" }, stdout: "pipe", stderr: "pipe" },
+        { env: { ...process.env, TALOS_RUNNER_CONTAINED: "1" }, stdout: "pipe", stderr: "pipe" },
       ).exited;
       expect(up).toBe(0);
     } finally {
       server.stop(true);
     }
-    const down = run(probeScript({ ...plan, server: "http://127.0.0.1:9" }), { DOUGBOT_RUNNER_CONTAINED: "1" });
+    const down = run(probeScript({ ...plan, server: "http://127.0.0.1:9" }), { TALOS_RUNNER_CONTAINED: "1" });
     expect(down.exit).toBe(PROBE_EXITS.server);
   });
 });

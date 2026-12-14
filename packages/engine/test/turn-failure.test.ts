@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { droppedReply, ProviderError } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { droppedReply, ProviderError } from "@talos/providers";
 import {
   AUTH_REFUSAL_BASE_MS,
   AUTH_REFUSAL_MAX_MS,

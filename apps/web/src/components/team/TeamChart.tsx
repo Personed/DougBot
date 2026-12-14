@@ -1,9 +1,9 @@
-import type { AgentGroup, Team, TeamAgent } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { agentSections } from "@dougbot/client/lib/agent-groups";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
-import { shownName } from "@dougbot/client/lib/shown-name";
+import type { AgentGroup, Team, TeamAgent } from "@talos/client";
+import { useRoles } from "@talos/client";
+import { agentSections } from "@talos/client/lib/agent-groups";
+import { managesAgent } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
+import { shownName } from "@talos/client/lib/shown-name";
 import {
   agentBranchId,
   CHART_ZOOM_DEFAULT,
@@ -21,9 +21,9 @@ import {
   sectorLineChanges,
   sectorSupervisor,
   stepChartZoom,
-} from "@dougbot/client/lib/team-views";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, CountChip, Icon, RoleMark, Segmented } from "@dougbot/ui";
+} from "@talos/client/lib/team-views";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, CountChip, Icon, RoleMark, Segmented } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type DragEvent, Fragment, type HTMLAttributes, useState } from "react";
 import { useTranslation } from "react-i18next";

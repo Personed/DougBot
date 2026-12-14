@@ -1,9 +1,9 @@
-import type { CostlyDecision, Message } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { type CostlyProposalCard, mayDecideCostly, mayRememberCostly } from "@dougbot/client/lib/action-cards";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { EventPillAction, Locked } from "@dougbot/ui";
+import type { CostlyDecision, Message } from "@talos/client";
+import { useApi } from "@talos/client";
+import { type CostlyProposalCard, mayDecideCostly, mayRememberCostly } from "@talos/client/lib/action-cards";
+import { managesAgent } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { EventPillAction, Locked } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -7,8 +7,8 @@ import { AuthLink } from "@/ui/auth/AuthLink";
 import { useTheme } from "@/ui/theme";
 
 /**
- * The brand over the question: the name as the signature writes it (Doug in Manrope 800, Bot in 500, IDENTIDADE.md §3),
- * what DougBot is in one line, then the question.
+ * The brand over the question: the name as the signature writes it (TALOS in Space Grotesk 700, IDENTIDADE.md §3),
+ * what TALOS is in one line, then the question.
  */
 export function WhereBrand() {
   const { t } = useTranslation();
@@ -24,9 +24,8 @@ export function WhereBrand() {
     <View style={styles.brand}>
       <RNText allowFontScaling={false} style={[styles.word, { color: colors.ink }]} accessibilityRole="header">
         <RNText allowFontScaling={false} style={styles.doug}>
-          Doug
+          TALOS
         </RNText>
-        Bot
       </RNText>
       <Text variant="subhead" tone="muted" style={styles.center}>
         {t("mobile.auth.where.tagline")}
@@ -40,15 +39,15 @@ export function WhereBrand() {
 
 /**
  * The height under which the brand's name and line give their room to the answers: the logo above already says
- * DougBot, and the question and every answer fit with no scroll (an iPhone SE's 667, a large text size on 844).
+ * TALOS, and the question and every answer fit with no scroll (an iPhone SE's 667, a large text size on 844).
  */
 const SHORT = 760;
 
 /**
- * The first question whenever someone signs in, "Where is your DougBot?" (docs/adr/doug-0060-animations.md, addendum
+ * The first question whenever someone signs in, "Where is your TALOS?" (docs/adr/doug-0060-animations.md, addendum
  * 2026-12-07): the QR code a computer shows comes first, as the only way into one's own server from here, so a person
- * reaches a server before any e-mail or Google button. DougBot Cloud, for who was invited there and the companies the
- * DougBot team set up, is the quieter answer under it. Where the code is and the address wait behind "Where's the QR
+ * reaches a server before any e-mail or Google button. TALOS Cloud, for who was invited there and the companies the
+ * TALOS team set up, is the quieter answer under it. Where the code is and the address wait behind "Where's the QR
  * code?"; who has neither a code nor an invitation goes to the download page, to run their own.
  */
 export function WhereChoice({
@@ -69,7 +68,7 @@ export function WhereChoice({
   onOther: () => void;
   /** How to install a server of one's own. */
   onGet: () => void;
-  /** Sign in on DougBot Cloud, for who was invited there. */
+  /** Sign in on TALOS Cloud, for who was invited there. */
   onCloud: () => void;
 }) {
   const { t } = useTranslation();

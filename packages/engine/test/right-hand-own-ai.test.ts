@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, inArray, ne, schema } from "@dougbot/db";
+import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, eq, inArray, ne, schema } from "@talos/db";
 import {
   askWidgetChange,
   createDashboard,

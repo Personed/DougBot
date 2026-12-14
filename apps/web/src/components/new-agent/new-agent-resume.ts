@@ -1,4 +1,4 @@
-import type { AgentFullLook } from "@dougbot/ui";
+import type { AgentFullLook } from "@talos/ui";
 import type { CardLevel, PersonalStarter, RoleId } from "@/lib/new-agent";
 
 export type Look = AgentFullLook;

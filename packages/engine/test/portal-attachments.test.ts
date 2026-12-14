@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ApprovalPortal, createFakeApprovalPortal, type PortalCard } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { type ApprovalPortal, createFakeApprovalPortal, type PortalCard } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   addChannelMember,
   createAgent,
@@ -489,7 +489,7 @@ describe("portal card and task attachments readable by every team agent", () => 
     const embedded = createEmbeddedApprovalPortal({
       db: f.db,
       blobs: f.platformBlobs,
-      publicUrl: "https://dougbot.test",
+      publicUrl: "https://talos.test",
       secret: "test-secret",
     });
     const agentsPortal = withoutFinance(embedded);
@@ -550,7 +550,7 @@ describe("portal card and task attachments readable by every team agent", () => 
     const embedded = createEmbeddedApprovalPortal({
       db: f.db,
       blobs: f.platformBlobs,
-      publicUrl: "https://dougbot.test",
+      publicUrl: "https://talos.test",
       secret: "test-secret",
     });
     const artifactDeps = { ...f.artifactDeps, portal: withoutFinance(embedded) };

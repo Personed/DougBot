@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { ARTIFACT_LIMITS, setOrgLimits, zip } from "@dougbot/engine";
+import { and, eq, schema } from "@talos/db";
+import { ARTIFACT_LIMITS, setOrgLimits, zip } from "@talos/engine";
 import {
   type Browser,
   browser,
@@ -262,7 +262,7 @@ describe("reading a GitHub link for an import", () => {
 
 /** What another app's files became in the browser: an agent, a skill, a room, a routine, a note. */
 const BUNDLE = {
-  format: "dougbot.bundle",
+  format: "talos.bundle",
   version: 1,
   source: { app: "openmausbot", ref: "pkg-sales", name: "Vendas", files: ["sales.openmaus.json"] },
   agents: [
@@ -327,13 +327,13 @@ describe("imports and the export", () => {
       (
         (await (await b(`/api/app/organizations/${orgId}/agents`)).json()) as { agents: { handle: string }[] }
       ).agents.map((a) => a.handle);
-    expect(await agents()).toEqual(["doug", "dev"]);
+    expect(await agents()).toEqual(["talos", "dev"]);
     // Planned only: nothing came yet.
     expect(await sources()).toEqual([]);
 
     const applied = (await (await b(imports, { json: { bundle: BUNDLE, dryRun: false } })).json()) as Plan;
     expect(applied.items.every((i) => i.action === "create" && i.targetId)).toBe(true);
-    expect(await agents()).toEqual(["doug", "dev", "scout"]);
+    expect(await agents()).toEqual(["talos", "dev", "scout"]);
     const routines = (await (await b(`/api/app/organizations/${orgId}/routines`)).json()) as {
       routines: { name: string; active: boolean; nextRunAt: string | null }[];
     };
@@ -377,9 +377,9 @@ describe("imports and the export", () => {
     });
     const res = await b(`/api/app/organizations/${orgId}/export`);
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="dougbot-\d{4}-\d{2}-\d{2}\.json"/);
+    expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="talos-\d{4}-\d{2}-\d{2}\.json"/);
     const exported = (await res.json()) as typeof BUNDLE & { agents: { key: string; handle: string }[] };
-    expect(exported.format).toBe("dougbot.bundle");
+    expect(exported.format).toBe("talos.bundle");
     expect(exported.source).toMatchObject({ app: "agenteschat", ref: orgId, name: "Acme" });
     expect(exported.agents.map((a) => a.handle)).toEqual(["dev", "scout"]);
     expect(JSON.stringify(exported).includes("sk-ant-api-secret-9876")).toBe(false);

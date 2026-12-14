@@ -1,4 +1,4 @@
-import { checkServer, needsHttps, normalizeServer, type ServerCheck, serverHost } from "@dougbot/client/lib/server";
+import { checkServer, needsHttps, normalizeServer, type ServerCheck, serverHost } from "@talos/client/lib/server";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

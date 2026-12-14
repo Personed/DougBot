@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { customModelId, setCustomModels } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { customModelId, setCustomModels } from "@talos/providers";
 import {
   clearPlanLimits,
   clearProviderFailures,

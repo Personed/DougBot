@@ -4,10 +4,10 @@
  * card with every account, window, model quota, API spend and credits, plus a shortcut to Configurações › IA e uso;
  * clicking navigates directly there. Nothing shows while nothing is connected.
  */
-import { useAiAccounts, useCredentials, useMediaOverview, usePlanUsage, useWallet } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Icon, type PlanLevel, Popover, useHoverCard, useNow } from "@dougbot/ui";
-import { planWindows } from "@dougbot/ui/plan-state";
+import { useAiAccounts, useCredentials, useMediaOverview, usePlanUsage, useWallet } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { Icon, type PlanLevel, Popover, useHoverCard, useNow } from "@talos/ui";
+import { planWindows } from "@talos/ui/plan-state";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, type RefObject, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +40,7 @@ import {
   worstRowLevel,
 } from "./rail-usage-model";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("@talos/ui").then((m) => ({ default: m.ProviderLogo })));
 const LazyRailUsageCard = lazy(() => import("./RailUsageCard").then((m) => ({ default: m.RailUsageCard })));
 
 /** As long as the lab's hover cards wait before opening. */
@@ -245,10 +245,9 @@ function RailCardButton({
  * quota telemetry, collapsing by maker and into +N when vertical space tightens, or a summary button when only API
  * keys, API spend, or credits exist.
  */
-export function RailUsage({ rail, inline = false }: { rail?: RefObject<HTMLElement | null>; inline?: boolean }) {
+function useRailUsageData() {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
-  const navigate = useNavigate();
   const dir = useDirectory(org.id);
   const now = useNow(CLOCK_MS);
   const text = planMeterText(t, i18n.language, new Date(now));
@@ -279,7 +278,19 @@ export function RailUsage({ rail, inline = false }: { rail?: RefObject<HTMLEleme
       ? media.balance
       : null;
   const creditsName = walletOn ? t("wallet.title") : t("shell.media");
+  return { t, org, now, text, rows, ringRows, otherRows, apiSummary, credits, creditsName, walletOn };
+}
 
+/** Whether `RailUsage` has anything to show, for keeping Configurações › Uso under Mais when it hasn't. */
+export function useRailUsageShown() {
+  const { rows, apiSummary, credits } = useRailUsageData();
+  return rows.length > 0 || apiSummary !== null || credits !== null;
+}
+
+export function RailUsage({ rail, inline = false }: { rail?: RefObject<HTMLElement | null>; inline?: boolean }) {
+  const navigate = useNavigate();
+  const { t, org, now, text, rows, ringRows, otherRows, apiSummary, credits, creditsName, walletOn } =
+    useRailUsageData();
   const slots = useRingSlots(rail, inline, ringRows.length);
 
   if (rows.length === 0 && apiSummary === null && credits === null) return null;

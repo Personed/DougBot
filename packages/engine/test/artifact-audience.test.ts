@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
+import { eq, schema, sql } from "@talos/db";
 import {
   addChannelMember,
   createArtifact,

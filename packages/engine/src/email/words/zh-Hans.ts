@@ -2,36 +2,36 @@ import type { EmailWords } from "./index";
 
 /**
  * The emails in zh-Hans: whatever is here replaces English, word group by word group (`deepMerge`); write a count's
- * forms with `plural("zh-Hans", n, { one, few, many, other })` from `@dougbot/i18n/format`.
+ * forms with `plural("zh-Hans", n, { one, few, many, other })` from `@talos/i18n/format`.
  * Chinese has no plural forms: `n === 1` only picks the wording English uses for a single item.
  */
 export const words: EmailWords = {
-  sentBy: (host) => (host ? ["由 ", { nobr: host }, " 上的 DougBot 服务器发送。"] : "由 DougBot 发送。"),
+  sentBy: (host) => (host ? ["由 ", { nobr: host }, " 上的 TALOS 服务器发送。"] : "由 TALOS 发送。"),
   fallback: "按钮无法使用？把这个地址复制到浏览器中打开：",
   role: { owner: "所有者", member: "成员" },
   anAgent: "一个智能体",
   someone: "有人",
   verify: {
-    subject: "确认你在 DougBot 的邮箱",
+    subject: "确认你在 TALOS 的邮箱",
     preheader: "点一下即可确认这个地址。链接 1 小时内有效。",
     headline: "确认你的邮箱",
     body: "只差一步：确认这个地址是你的。",
     button: "确认邮箱",
     small: "链接 1 小时内有效。如果你没有注册，忽略这封邮件即可。",
-    why: "你收到这封邮件，是因为有人用这个地址注册了 DougBot。",
+    why: "你收到这封邮件，是因为有人用这个地址注册了 TALOS。",
   },
   reset: {
-    subject: "重置你的 DougBot 密码",
+    subject: "重置你的 TALOS 密码",
     preheader: "设置一个新密码。链接 1 小时内有效。",
     headline: "设置新密码",
     body: "我们收到了重置这个地址密码的请求。",
     button: "设置新密码",
     note: "不是你本人操作？忽略这封邮件即可，你的密码不会改变。",
     small: "链接 1 小时内有效。",
-    why: "你收到这封邮件，是因为有人在 DougBot 上请求重置这个地址的密码。",
+    why: "你收到这封邮件，是因为有人在 TALOS 上请求重置这个地址的密码。",
   },
   invitation: {
-    subject: "你受邀加入 DougBot 上的一个工作区",
+    subject: "你受邀加入 TALOS 上的一个工作区",
     preheader: "请在 7 天内用这个邮箱地址接受邀请。",
     headline: "你受邀加入一个工作区",
     body: (inviter, email, org, role) =>
@@ -43,7 +43,7 @@ export const words: EmailWords = {
       ...(agents ? ["你将和 ", ...agents, " 一起工作。"] : []),
     ],
     more: (n) => `另外${n}个`,
-    what: "DougBot 是成员和 AI 智能体一起工作的地方。",
+    what: "TALOS 是成员和 AI 智能体一起工作的地方。",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}：` : "附言：" }, `“${note}”`],
     button: "接受邀请",
     small: "邀请 7 天内有效。请用这个邮箱地址接受。",
@@ -52,8 +52,8 @@ export const words: EmailWords = {
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} 邀请你加入 DougBot 上的个人工作区。`]
-          : "你受邀加入 DougBot 上的一个个人工作区。",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} 邀请你加入 TALOS 上的个人工作区。`]
+          : "你受邀加入 TALOS 上的一个个人工作区。",
       why: () =>
         "你收到这封邮件，是因为有人邀请这个地址加入个人工作区。如果你不认识对方，忽略即可。在你接受之前，什么都不会发生。",
     },
@@ -90,36 +90,36 @@ export const words: EmailWords = {
     },
   },
   waitlist: {
-    subject: "确认你在 DougBot 候补名单上的位置",
+    subject: "确认你在 TALOS 候补名单上的位置",
     preheader: "点一下，你的位置就保留下来了。",
     headline: "确认你在名单上的位置",
     body: (email) =>
       email
-        ? ["我们收到请求，要把 ", { b: email }, " 加入 DougBot 的候补名单。"]
-        : "我们收到请求，要把这个地址加入 DougBot 的候补名单。",
+        ? ["我们收到请求，要把 ", { b: email }, " 加入 TALOS 的候补名单。"]
+        : "我们收到请求，要把这个地址加入 TALOS 的候补名单。",
     approve: "在这里，重要的事情都要经过人的批准才会发生。这个请求也一样。",
     button: "确认我的邮箱",
     small: "链接 48 小时内有效。不是你本人？忽略这封邮件即可。不点击链接，这个地址就不会加入名单。",
-    why: "你收到这封邮件，是因为有人在 DougBot 候补名单中填写了这个地址。",
+    why: "你收到这封邮件，是因为有人在 TALOS 候补名单中填写了这个地址。",
   },
   earlyAccess: {
-    subject: "你的 DougBot 邀请到了",
+    subject: "你的 TALOS 邀请到了",
     preheader: (days) => `请在 ${days} 天内用这个邮箱地址创建账号。`,
     headline: "你的访问权限已就绪",
-    body: (email) => [{ b: email }, " 现在可以在 DougBot 上创建账号和工作区了。"],
-    what: "DougBot 是成员和 AI 智能体一起工作的地方。",
+    body: (email) => [{ b: email }, " 现在可以在 TALOS 上创建账号和工作区了。"],
+    what: "TALOS 是成员和 AI 智能体一起工作的地方。",
     button: "创建我的账号",
     small: (days) =>
       `链接 ${days} 天内有效，仅限这个地址使用。你可以用密码注册，也可以用同一地址的 Google、GitHub 或 Apple 账号注册。`,
-    why: "你收到这封邮件，是因为这个地址在 DougBot 的候补名单上，或者受邀加入了 DougBot。在你注册之前，什么都不会发生。",
+    why: "你收到这封邮件，是因为这个地址在 TALOS 的候补名单上，或者受邀加入了 TALOS。在你注册之前，什么都不会发生。",
   },
   earlyAccessAllowed: {
     subject: "你现在可以创建自己的工作区了",
     preheader: "用你现有的账号登录，然后完成设置。",
     headline: "创建你自己的工作区",
-    body: (email) => ["你现在可以用现有账号 ", { b: email }, " 在 DougBot 上创建自己的工作区了。"],
+    body: (email) => ["你现在可以用现有账号 ", { b: email }, " 在 TALOS 上创建自己的工作区了。"],
     button: "创建我的工作区",
-    why: "你收到这封邮件，是因为这个账号获得了 DougBot 的抢先体验资格。",
+    why: "你收到这封邮件，是因为这个账号获得了 TALOS 的抢先体验资格。",
   },
   budget: {
     subject: {
@@ -186,14 +186,14 @@ export const words: EmailWords = {
       create: ["创建一个智能体。", "它从一开始就在这台电脑上工作。"],
     },
     button: { ai: "连接你的 AI", task: "布置第一个任务", create: "创建智能体" },
-    why: (org) => `你收到这封邮件，是因为你是 DougBot 上 ${org} 的所有者。关于这台电脑，只会发这一封邮件。`,
+    why: (org) => `你收到这封邮件，是因为你是 TALOS 上 ${org} 的所有者。关于这台电脑，只会发这一封邮件。`,
     personal: {
       body: () =>
         "感谢耐心等待。你的智能体的电脑已经开机并设置完毕，每个智能体都有自己的用户。它昼夜不停地运行，你的智能体随时都能工作。",
       steps: {
         task: ["布置第一个任务。", "打开和你的某个智能体的对话，说出你需要什么。"],
       },
-      why: () => "你收到这封邮件，是因为 DougBot 上的这个工作区是你的。关于这台电脑，只会发这一封邮件。",
+      why: () => "你收到这封邮件，是因为 TALOS 上的这个工作区是你的。关于这台电脑，只会发这一封邮件。",
     },
   },
   joinRequest: {
@@ -236,7 +236,7 @@ export const words: EmailWords = {
       reason: (reason) => [{ b: "附言：" }, `“${reason}”`],
       small: "如果你觉得这是个误会，请让那里的人通过邮件邀请你。",
     },
-    why: (org) => `你收到这封邮件，是因为这个地址请求加入 DougBot 上的 ${org}。`,
+    why: (org) => `你收到这封邮件，是因为这个地址请求加入 TALOS 上的 ${org}。`,
     personal: {
       joined: { body: (who) => `${who} 批准了你的请求。你现在已加入这个工作区。` },
       invited: { body: (who) => `${who} 批准了你加入工作区的请求。` },
@@ -245,19 +245,19 @@ export const words: EmailWords = {
         body: () => "你请求的那个人查看了你的请求，没有批准。",
         small: "如果你觉得这是个误会，请让对方通过邮件邀请你。",
       },
-      why: () => "你收到这封邮件，是因为这个地址请求加入 DougBot 上的一个个人工作区。",
+      why: () => "你收到这封邮件，是因为这个地址请求加入 TALOS 上的一个个人工作区。",
     },
   },
   joinCode: {
-    subject: (code) => `你的 DougBot 验证码：${code}`,
+    subject: (code) => `你的 TALOS 验证码：${code}`,
     preheader: "在页面上输入它即可请求加入。10 分钟内有效。",
     headline: "你的验证码",
     body: (org) => ["在页面上输入这个验证码，即可请求加入 ", { b: org }, "。"],
     small: "10 分钟内有效。如果不是你本人请求，忽略这封邮件即可。",
-    why: (org) => `你收到这封邮件，是因为有人输入了这个地址，请求加入 DougBot 上的 ${org}。`,
+    why: (org) => `你收到这封邮件，是因为有人输入了这个地址，请求加入 TALOS 上的 ${org}。`,
     personal: {
       body: () => "在页面上输入这个验证码，即可请求加入这个工作区。",
-      why: () => "你收到这封邮件，是因为有人输入了这个地址，请求加入 DougBot 上的一个个人工作区。",
+      why: () => "你收到这封邮件，是因为有人输入了这个地址，请求加入 TALOS 上的一个个人工作区。",
     },
   },
   deletionCode: {
@@ -269,8 +269,8 @@ export const words: EmailWords = {
       { b: org },
       "。它的智能体、对话、文件和记忆会立即被永久删除，并像新工作区一样重新开始。",
     ],
-    whyReset: (org) => `你收到这封邮件，是因为你的账号请求重置 DougBot 上的 ${org}。`,
-    preheader: "在 DougBot 中输入它来确认。10 分钟内有效。",
+    whyReset: (org) => `你收到这封邮件，是因为你的账号请求重置 TALOS 上的 ${org}。`,
+    preheader: "在 TALOS 中输入它来确认。10 分钟内有效。",
     headline: "你的验证码",
     workspace: (org) => ["输入这个验证码即可删除工作区 ", { b: org }, "。它会立即对所有人变为只读，7 天后被永久删除。"],
     account: (email) => [
@@ -285,8 +285,8 @@ export const words: EmailWords = {
     ],
     noSupport:
       "验证码 10 分钟内有效，没有它什么都不会被删除。如果不是你本人操作，请不要告诉任何人，并告知这台服务器的管理人员。",
-    whyWorkspace: (org) => `你收到这封邮件，是因为你的账号请求删除 DougBot 上的 ${org}。`,
-    whyAccount: "你收到这封邮件，是因为你的账号请求在 DougBot 上删除自己。",
+    whyWorkspace: (org) => `你收到这封邮件，是因为你的账号请求删除 TALOS 上的 ${org}。`,
+    whyAccount: "你收到这封邮件，是因为你的账号请求在 TALOS 上删除自己。",
     personal: {
       workspace: (org) => ["输入这个验证码即可删除你的工作区 ", { b: org }, "。它会立即变为只读，7 天后被永久删除。"],
     },
@@ -294,7 +294,7 @@ export const words: EmailWords = {
   emailChange: {
     code: {
       subject: (code) => `更改邮箱的验证码：${code}`,
-      preheader: "在 DougBot 中输入它来确认。10 分钟内有效。",
+      preheader: "在 TALOS 中输入它来确认。10 分钟内有效。",
       headline: "你的验证码",
       body: (email, newEmail) => ["输入这个验证码，即可把账号 ", { b: email }, " 的邮箱改为 ", { b: newEmail }, "。"],
       support: (address) => [
@@ -304,19 +304,19 @@ export const words: EmailWords = {
       ],
       noSupport:
         "验证码 10 分钟内有效，没有它邮箱不会改变。如果不是你本人操作，请不要告诉任何人，并告知这台服务器的管理人员。",
-      why: "你收到这封邮件，是因为你的账号请求在 DougBot 上更改邮箱。",
+      why: "你收到这封邮件，是因为你的账号请求在 TALOS 上更改邮箱。",
     },
     link: {
-      subject: "确认你在 DougBot 的新邮箱",
+      subject: "确认你在 TALOS 的新邮箱",
       preheader: "点一下，以后就用这个地址登录。链接一小时内有效。",
       headline: "确认你的新邮箱",
       body: "只差一步：确认这个地址属于你。之后你的账号就用它登录。",
       button: "确认新邮箱",
       small: "链接一小时内有效。如果不是你请求的，可以忽略这封邮件。",
-      why: "你收到这封邮件，是因为有人请求把这个地址用于一个 DougBot 账号。",
+      why: "你收到这封邮件，是因为有人请求把这个地址用于一个 TALOS 账号。",
     },
     changed: {
-      subject: "你的 DougBot 账号邮箱已更改",
+      subject: "你的 TALOS 账号邮箱已更改",
       preheader: "如果不是你本人操作，7 天内可以把这个地址改回来。",
       headline: "你的邮箱已更改",
       body: (email, newEmail) => ["账号 ", { b: email }, " 现在用 ", { b: newEmail }, " 登录。"],
@@ -324,7 +324,7 @@ export const words: EmailWords = {
         "不是你本人操作？请在 7 天内按下按钮。我们会改回这个地址，退出所有会话，断开 AI 应用的连接，并让此后添加的登录方式失效。密码也会被清除，下一个密码可通过“忘记密码”设置。",
       button: "不是我",
       small: "如果是你本人操作，无需任何处理。",
-      why: "你收到这封邮件，是因为这个地址曾是一个 DougBot 账号的邮箱。",
+      why: "你收到这封邮件，是因为这个地址曾是一个 TALOS 账号的邮箱。",
     },
   },
   deleting: {
@@ -340,10 +340,10 @@ export const words: EmailWords = {
     owner: "改变主意了？在那之前恢复它。",
     button: "恢复工作区",
     member: "如果这是误操作，请让所有者恢复它。",
-    why: (org) => `你收到这封邮件，是因为你在 DougBot 上的 ${org} 中。`,
+    why: (org) => `你收到这封邮件，是因为你在 TALOS 上的 ${org} 中。`,
     personal: {
       member: "如果这是误操作，请让删除它的人恢复它。",
-      why: () => "你收到这封邮件，是因为你在 DougBot 上的这个工作区中。",
+      why: () => "你收到这封邮件，是因为你在 TALOS 上的这个工作区中。",
     },
   },
   restored: {
@@ -352,26 +352,26 @@ export const words: EmailWords = {
     headline: "工作区已恢复",
     body: (by, org) => [{ b: by }, " 恢复了 ", { b: org }, "，现在可以正常使用了。"],
     button: "打开工作区",
-    why: (org) => `你收到这封邮件，是因为你在 DougBot 上的 ${org} 中。`,
+    why: (org) => `你收到这封邮件，是因为你在 TALOS 上的 ${org} 中。`,
     personal: {
-      why: () => "你收到这封邮件，是因为你在 DougBot 上的这个工作区中。",
+      why: () => "你收到这封邮件，是因为你在 TALOS 上的这个工作区中。",
     },
   },
   appConnected: {
-    subject: "有应用连接到了你的 DougBot 账号",
+    subject: "有应用连接到了你的 TALOS 账号",
     preheader: "它可以在一个工作区中以你的身份查看任务、给智能体发送任务。",
     headline: "有应用连接了",
     body: (app, org) => [{ b: app }, " 现在可以访问你在 ", { b: org }, " 的账号。"],
     note: "不是你连接的？请立即断开它，并修改密码。",
     button: "查看已连接的应用",
-    why: (org) => `你收到这封邮件，是因为有应用连接到了你在 DougBot 上 ${org} 的账号。`,
+    why: (org) => `你收到这封邮件，是因为有应用连接到了你在 TALOS 上 ${org} 的账号。`,
     personal: {
       body: (app) => [{ b: app }, " 现在可以访问你在个人工作区中的账号。"],
-      why: () => "你收到这封邮件，是因为有应用连接到了你在 DougBot 个人工作区中的账号。",
+      why: () => "你收到这封邮件，是因为有应用连接到了你在 TALOS 个人工作区中的账号。",
     },
   },
   accountDeleting: {
-    subject: (day) => `你的 DougBot 账号将于 ${day} 删除`,
+    subject: (day) => `你的 TALOS 账号将于 ${day} 删除`,
     preheader: "你有 7 天时间改变主意。",
     headline: "你的账号正在删除",
     body: (email, day, time) => [
@@ -382,17 +382,17 @@ export const words: EmailWords = {
     closes: (_count, names) => ["只有你一人的工作区现已关闭，并在同一天删除：", ...names, "。"],
     undo: "改变主意了？在那之前登录并点击“恢复”。",
     button: "登录并恢复",
-    why: "你收到这封邮件，是因为这个地址在 DougBot 上有一个账号。",
+    why: "你收到这封邮件，是因为这个地址在 TALOS 上有一个账号。",
   },
   accountDeleted: {
-    subject: "你的 DougBot 账号已删除",
+    subject: "你的 TALOS 账号已删除",
     preheader: "它已在所有设备上退出登录，无法再次登录。",
     headline: "你的账号已删除",
     body: (email) => ["我们删除了账号 ", { b: email }, "。"],
     closes: (_count, day, names) => [`只有你一人的工作区已关闭，将于 ${day} 被永久删除：`, ...names, "。"],
     support: (address) => ["如果不是你本人操作，请写信至 ", { mail: address }, "。"],
     noSupport: "如果不是你本人操作，请告知这台服务器的管理人员。",
-    why: "你收到这封邮件，是因为这个地址在 DougBot 上有一个账号。",
+    why: "你收到这封邮件，是因为这个地址在 TALOS 上有一个账号。",
   },
   autonomy: {
     subject: (day, stalls, noise) => `${day} 的智能体：${stalls} 次卡住，${noise} 次空转`,
@@ -470,27 +470,27 @@ export const words: EmailWords = {
   },
   planWaiting: {
     subject: "你的团队正在等待",
-    preheader: "你的工作区已就绪。还需要一个 DougBot 套餐才能开始。",
+    preheader: "你的工作区已就绪。还需要一个 TALOS 套餐才能开始。",
     headline: "你的团队正在等待",
     body: (agents, channels, routines) => {
       const a = `${agents} 个智能体`;
       const c = `${channels} 个频道`;
       const r = `${routines} 个例行任务`;
       return routines > 0
-        ? `${a}、${c}和${r}已就绪。还需要一个 DougBot 套餐才能开始。`
-        : `${a}和${c}已就绪。还需要一个 DougBot 套餐才能开始。`;
+        ? `${a}、${c}和${r}已就绪。还需要一个 TALOS 套餐才能开始。`
+        : `${a}和${c}已就绪。还需要一个 TALOS 套餐才能开始。`;
     },
-    button: "查看 DougBot 套餐",
-    why: (org) => `你收到这封邮件，是因为你在 DougBot 上管理 ${org}。此类提醒只发送两次。`,
+    button: "查看 TALOS 套餐",
+    why: (org) => `你收到这封邮件，是因为你在 TALOS 上管理 ${org}。此类提醒只发送两次。`,
     personal: {
       subject: "你的智能体正在等待",
       headline: "你的智能体正在等待",
       body: (agents, _channels, routines) => {
         const a = `${agents} 个智能体`;
         const r = `${routines} 个例行任务`;
-        return `${routines > 0 ? `${a}和${r}` : a}已就绪。只差一个 DougBot 套餐了。`;
+        return `${routines > 0 ? `${a}和${r}` : a}已就绪。只差一个 TALOS 套餐了。`;
       },
-      why: () => "你收到这封邮件，是因为 DougBot 上的这个工作区是你的。此类提醒只发送两次。",
+      why: () => "你收到这封邮件，是因为 TALOS 上的这个工作区是你的。此类提醒只发送两次。",
     },
   },
 };

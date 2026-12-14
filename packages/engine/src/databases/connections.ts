@@ -5,8 +5,8 @@ import {
   type DatabaseRun,
   type DatabaseTarget,
   type KeyWrapper,
-} from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { caches, TtlCache } from "../cache";

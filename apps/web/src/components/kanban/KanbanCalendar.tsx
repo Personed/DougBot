@@ -1,6 +1,6 @@
-import type { KanbanBoard, KanbanCard } from "@dougbot/client";
-import { capitalize } from "@dougbot/client/lib/format";
-import { Button, monthGrid, ymd } from "@dougbot/ui";
+import type { KanbanBoard, KanbanCard } from "@talos/client";
+import { capitalize } from "@talos/client/lib/format";
+import { Button, monthGrid, ymd } from "@talos/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -8,13 +8,13 @@ const R2 = "0198a4b2-2222-7aaa-8bbb-123456789abc";
 
 describe("video review words", () => {
   test("a message's review links, each once, in order", () => {
-    const body = `Pronto! https://dougbot.app/org/${ORG}/review/${R1} e a outra (https://dougbot.app/org/${ORG}/review/${R2}). De novo: https://dougbot.app/org/${ORG}/review/${R1}`;
+    const body = `Pronto! https://talos.app/org/${ORG}/review/${R1} e a outra (https://talos.app/org/${ORG}/review/${R2}). De novo: https://talos.app/org/${ORG}/review/${R1}`;
     expect(reviewLinksIn(body)).toEqual([
       { orgId: ORG, reviewId: R1 },
       { orgId: ORG, reviewId: R2 },
     ]);
-    expect(reviewLinksIn(`https://dougbot.app/org/${ORG}/review`)).toEqual([]);
-    expect(reviewLinksIn(`https://dougbot.app/org/${ORG}/review/${R1}x`)).toEqual([]);
+    expect(reviewLinksIn(`https://talos.app/org/${ORG}/review`)).toEqual([]);
+    expect(reviewLinksIn(`https://talos.app/org/${ORG}/review/${R1}x`)).toEqual([]);
   });
 
   test("Portuguese for any pt, English otherwise", () => {

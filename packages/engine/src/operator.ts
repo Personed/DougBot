@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, eq, gt, or, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, eq, gt, or, schema, sql } from "@talos/db";
 import { z } from "zod";
 import { decodeCursor, encodeCursor } from "./cursor";
 import { getOrgLimits, orgMeters } from "./limits";
@@ -137,7 +137,10 @@ export async function operatorOrg(db: Database, orgId: string) {
       .from(organizationMembers)
       .innerJoin(users, eq(users.id, organizationMembers.userId))
       .where(and(eq(organizationMembers.orgId, orgId), maySql(orgId, organizationMembers.userId, "administrator")))
-      .orderBy(asc(organizationMembers.role), asc(organizationMembers.createdAt)),
+      .orderBy(
+        sql`case when ${organizationMembers.role} = 'owner' then 0 else 1 end`,
+        asc(organizationMembers.createdAt),
+      ),
     getOrgLimits(db, orgId),
     orgMeters(db, orgId),
   ]);

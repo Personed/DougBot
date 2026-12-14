@@ -1,13 +1,73 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { type McpConnect, mcpPreset } from "@dougbot/engine";
-import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { type McpConnect, mcpPreset } from "@talos/engine";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
+import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
 afterEach(() => t.close());
+
+test("the hosting control plane appears in the catalog only to installation admins", async () => {
+  t = await createTestServer({ env: { ALLOW_SIGNUP: "true" } });
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, agentId } = await seedOrg(owner);
+  const member = await joinByInvitation(t, owner, orgId, "member@example.com");
+  const workspaceAdmin = await joinByInvitation(t, owner, orgId, "workspace-admin@example.com", { role: "admin" });
+
+  const ids = async (who: typeof owner, suffix = "") =>
+    ((await (await who(`/api/app/connectors/catalog${suffix}`)).json()) as { connectors: { id: string }[] }).connectors;
+  expect((await ids(owner, `?orgId=${orgId}`)).some((c) => c.id === "vertra")).toBe(true);
+  expect((await ids(member, `?orgId=${orgId}`)).some((c) => c.id === "vertra")).toBe(false);
+  expect((await ids(owner)).some((c) => c.id === "vertra")).toBe(false);
+
+  // Owning another tenant is not enough: only the installation owner or TALOS_ADMIN_EMAIL may see infrastructure.
+  const tenantOwner = browser(t);
+  await signUp(tenantOwner, "tenant-owner@example.com");
+  const { orgId: otherOrgId } = await seedOrg(tenantOwner);
+  expect((await ids(tenantOwner, `?orgId=${otherOrgId}`)).some((c) => c.id === "vertra")).toBe(false);
+
+  const connectionId = crypto.randomUUID();
+  await t.db.insert(schema.connectorConnections).values({
+    id: connectionId,
+    orgId,
+    connector: `custom:${connectionId}`,
+    label: "Vertra",
+    serverUrl: "https://mcp.vertracloud.app/mcp",
+    authType: "none",
+    toolPrefix: "vertra",
+  });
+  const accessIds = async (who: typeof owner) =>
+    (
+      (await (await who(`/api/app/organizations/${orgId}/agents/${agentId}/access`)).json()) as {
+        connectors: { connectionId: string }[];
+      }
+    ).connectors.map((c) => c.connectionId);
+  expect(await accessIds(owner)).toContain(connectionId);
+  expect(await accessIds(member)).not.toContain(connectionId);
+
+  await t.db.insert(schema.agentScopes).values({
+    orgId,
+    agentId,
+    connectionId,
+    scope: "connector:*",
+    grantedByUserId: (await t.db.select({ id: schema.users.id }).from(schema.users))[0]?.id ?? "",
+  });
+  const removePath = `/api/app/organizations/${orgId}/connectors/${connectionId}/agents/${agentId}`;
+  expect((await workspaceAdmin(removePath, { method: "DELETE" })).status).toBe(404);
+  expect(
+    (
+      await t.db
+        .select({ id: schema.agentScopes.connectionId })
+        .from(schema.agentScopes)
+        .where(and(eq(schema.agentScopes.orgId, orgId), eq(schema.agentScopes.connectionId, connectionId)))
+    ).length,
+  ).toBe(1);
+  expect((await owner(removePath, { method: "DELETE" })).status).toBe(204);
+});
 
 test("connectors API: catalog, API-key connection (masked), agent scopes, OAuth start and callback", async () => {
   let challenge = "";
@@ -190,7 +250,7 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
   });
   const desktopLink = new URL(toDesktop.headers.get("location") ?? "");
   expect(`${desktopLink.protocol}//${desktopLink.host}${desktopLink.pathname}`).toBe(
-    "dougbot://desktop/connectors/oauth",
+    "talos://desktop/connectors/oauth",
   );
   expect(desktopLink.searchParams.get("org")).toBe(orgId);
   expect(desktopLink.searchParams.get("state")).toBe(desktop);
@@ -210,7 +270,7 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
     `/api/app/connectors/oauth/callback?state=${refusedDesktop}&error=access_denied`,
     { origin: null },
   );
-  expect(noDesktop.headers.get("location")).toBe(`dougbot://desktop/connectors/oauth?org=${orgId}&error=access_denied`);
+  expect(noDesktop.headers.get("location")).toBe(`talos://desktop/connectors/oauth?org=${orgId}&error=access_denied`);
 
   // A web callback without our session: the sign-in page first, which comes back to it to finish.
   const webAgain = await start("/settings");
@@ -354,6 +414,7 @@ test("catalog on the Cloud: no API key for Intercom's servers (US and EU), whose
   const signedUp = await owner("/api/auth/sign-up/email", {
     json: { email: "owner@example.com", password: "correct horse battery", name: "owner" },
     origin: "https://app.agentes.chat",
+    headers: { "x-talos-owner-token": fallbackOwnerClaimToken(t.config) },
   });
   expect(signedUp.status).toBe(200);
   const { connectors } = (await (await owner("/api/app/connectors/catalog")).json()) as {

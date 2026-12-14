@@ -1,7 +1,7 @@
-import type { CustomServer, Routine, RoutineConnectorTrigger } from "@dougbot/client";
-import { useAgentScopes, useCustomServers } from "@dougbot/client";
-import { connectionReader, triggerChoices } from "@dougbot/client/lib/routines";
-import { Field, Input, Select } from "@dougbot/ui";
+import type { CustomServer, Routine, RoutineConnectorTrigger } from "@talos/client";
+import { useAgentScopes, useCustomServers } from "@talos/client";
+import { connectionReader, triggerChoices } from "@talos/client/lib/routines";
+import { Field, Input, Select } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";

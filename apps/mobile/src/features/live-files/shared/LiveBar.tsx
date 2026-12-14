@@ -1,4 +1,4 @@
-import type { ArtifactDetail } from "@dougbot/client";
+import type { ArtifactDetail } from "@talos/client";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";

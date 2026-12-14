@@ -79,7 +79,7 @@ describe("the Live Activity", () => {
     expect(startsLiveActivity({ ...sent, steered: true })).toBe(false);
     expect(startsLiveActivity({ ...sent, mediaAlone: true })).toBe(false);
     expect(liveColor("#EC4899")).toBe("#ec4899");
-    expect(liveColor("rgb(1,2,3)")).toBe("#9cfa05");
+    expect(liveColor("rgb(1,2,3)")).toBe("#d97706");
   });
 
   test("the widget's attributes are the module's, and its state is the server's, field for field", () => {
@@ -155,10 +155,10 @@ describe("the Live Activity", () => {
 
   test("the extensions are signed apart from the app, and share the app's group", () => {
     const live = require(join(APP, "targets/live-activity/expo-target.config.js"))({
-      ios: { bundleIdentifier: "app.dougbot" },
+      ios: { bundleIdentifier: "app.talos" },
     });
     expect(live).toMatchObject({ type: "widget", name: "DougLive", bundleIdentifier: ".live" });
-    expect(live.entitlements["com.apple.security.application-groups"]).toEqual(["group.app.dougbot"]);
+    expect(live.entitlements["com.apple.security.application-groups"]).toEqual(["group.app.talos"]);
     const notice = require(join(APP, "targets/notification-service/expo-target.config.js"))();
     expect(notice).toMatchObject({ type: "notification-service", name: "DougNotice" });
     // The extension registers only block categories, with the prefix the server names them by.

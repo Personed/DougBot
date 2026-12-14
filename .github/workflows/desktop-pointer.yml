@@ -27,7 +27,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       SUFFIX: ${{ matrix.os == 'windows-latest' && 'x64-setup.exe' || 'arm64.app.tar.gz' }}
-      DOUGBOT_MOVE_OFFER: "off"
+      TALOS_MOVE_OFFER: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -39,8 +39,8 @@ jobs:
         shell: bash
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          file="DougBot_${VERSION}_${SUFFIX}"
-          base="https://github.com/DougBotAPP/DougBot/releases/download/dougbot-desktop-v${VERSION}"
+          file="TALOS_${VERSION}_${SUFFIX}"
+          base="https://github.com/TALOSAPP/talos/releases/download/talos-desktop-v${VERSION}"
           curl -fsSL --retry 3 --max-time 240 "$base/$file" -o "$file"
           curl -fsSL --retry 3 --max-time 30 "$base/$file.electron.sig" -o "$file.electron.sig"
           bun apps/desktop/scripts/bridge-sig.ts verify-electron "$file"
@@ -48,19 +48,19 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          tar -xzf "DougBot_${VERSION}_${SUFFIX}"
-          codesign --verify --deep --strict DougBot.app
-          xcrun stapler validate DougBot.app
-          test "$(defaults read "$PWD/DougBot.app/Contents/Info.plist" CFBundleShortVersionString)" = "$VERSION"
-          resources=DougBot.app/Contents/Resources
-          bun apps/desktop/scripts/login-check.ts "$resources/bin/agentes-runner" "$resources" DougBot.app/Contents/MacOS/DougBot --pointer
+          tar -xzf "TALOS_${VERSION}_${SUFFIX}"
+          codesign --verify --deep --strict TALOS.app
+          xcrun stapler validate TALOS.app
+          test "$(defaults read "$PWD/TALOS.app/Contents/Info.plist" CFBundleShortVersionString)" = "$VERSION"
+          resources=TALOS.app/Contents/Resources
+          bun apps/desktop/scripts/login-check.ts "$resources/bin/agentes-runner" "$resources" TALOS.app/Contents/MacOS/TALOS --pointer
       - name: Install on Windows and exercise Pointer over Notepad
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $setup = Start-Process "$PWD\DougBot_${env:VERSION}_${env:SUFFIX}" -ArgumentList '/S' -PassThru
+          $setup = Start-Process "$PWD\TALOS_${env:VERSION}_${env:SUFFIX}" -ArgumentList '/S' -PassThru
           if (!$setup.WaitForExit(240000) -or $setup.ExitCode -ne 0) { throw 'Installation failed' }
-          $app = "$env:LOCALAPPDATA\Programs\DougBot\DougBot.exe"
+          $app = "$env:LOCALAPPDATA\Programs\TALOS\TALOS.exe"
           $installed = (Get-Item $app).VersionInfo.ProductVersion
           if ($installed -notin @($env:VERSION, "${env:VERSION}.0")) { throw "Unexpected app version: $installed" }
           $resources = Join-Path (Split-Path $app) 'resources'

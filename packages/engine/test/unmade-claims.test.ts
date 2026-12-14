@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { EmailError, type EmailSender } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+import { EmailError, type EmailSender } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { serverText } from "@talos/i18n";
+import { LOCALE_CODES } from "@talos/i18n/locale";
 import {
   createInvitation,
   createJobHandlers,

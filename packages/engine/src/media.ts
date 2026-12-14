@@ -1,4 +1,4 @@
-import { and, count, type Database, type Executor, eq, gte, schema, sql } from "@dougbot/db";
+import { and, count, type Database, type Executor, eq, gte, schema, sql } from "@talos/db";
 import { caches } from "./cache";
 
 /**

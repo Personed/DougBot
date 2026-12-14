@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentProposalCard, CardDelegate, Message } from "@dougbot/client";
+import type { AgentProposalCard, CardDelegate, Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ATLAS_ID,

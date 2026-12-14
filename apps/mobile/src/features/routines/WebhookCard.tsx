@@ -6,11 +6,11 @@ import {
   useRoutineAction,
   useRoutineHook,
   useRoutineHookAction,
-} from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { whenAt } from "@dougbot/client/lib/format";
-import { runMessageLink } from "@dougbot/client/lib/routine-view";
-import { hookCurl, isRefusedHookCall } from "@dougbot/client/lib/routines";
+} from "@talos/client";
+import { formatBytes } from "@talos/client/lib/files";
+import { whenAt } from "@talos/client/lib/format";
+import { runMessageLink } from "@talos/client/lib/routine-view";
+import { hookCurl, isRefusedHookCall } from "@talos/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

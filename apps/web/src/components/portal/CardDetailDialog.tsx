@@ -1,17 +1,16 @@
-import type { PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@dougbot/client";
+import type { Agent, PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@talos/client";
 import {
-  type Agent,
   usePortalCardThread,
   usePortalComments,
   usePortalPlan,
   usePortalTasks,
   useSavePortalCard,
-} from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
-import { daysBetween, formatFullDate, formatShortDate, relativeTime } from "@dougbot/client/lib/format";
-import { linkPill } from "@dougbot/client/lib/link-pills";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { setDraftFor } from "@talos/client/lib/drafts";
+import { daysBetween, formatFullDate, formatShortDate, relativeTime } from "@talos/client/lib/format";
+import { linkPill } from "@talos/client/lib/link-pills";
+import { can } from "@talos/client/lib/permissions";
 import {
   PORTAL_NO_LIST,
   PORTAL_TYPES,
@@ -31,9 +30,9 @@ import {
   portalTimeOf,
   portalWithResponsible,
   portalWriterName,
-} from "@dougbot/client/lib/portal";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { prefixLines, wrapSelection } from "@dougbot/client/lib/wiki";
+} from "@talos/client/lib/portal";
+import { rightHandOf } from "@talos/client/lib/right-hand";
+import { prefixLines, wrapSelection } from "@talos/client/lib/wiki";
 import {
   Button,
   Checkbox,
@@ -52,7 +51,7 @@ import {
   Textarea,
   TimeSelect,
   useAutoGrow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

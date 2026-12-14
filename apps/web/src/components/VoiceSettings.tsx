@@ -1,7 +1,7 @@
-import type { SpeechKey, SpeechProvider } from "@dougbot/client";
-import { useRemoveSpeechKey, useSaveSpeechKey, useSettings, useSpeechKey, useUpdateSettings } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import type { SpeechKey, SpeechProvider } from "@talos/client";
+import { useRemoveSpeechKey, useSaveSpeechKey, useSettings, useSpeechKey, useUpdateSettings } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
 import {
   Button,
   Card,
@@ -14,7 +14,7 @@ import {
   RadioGroup,
   SettingNote,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";
@@ -61,7 +61,7 @@ export function VoiceSettingsSection() {
 }
 
 /**
- * The card of Configurações › Voz (ADR 0100): the workspace's switch, and on a server that isn't DougBot's own, for
+ * The card of Configurações › Voz (ADR 0100): the workspace's switch, and on a server that isn't TALOS's own, for
  * its owner, who turns voice into text (the API answers null to everyone else). A key is tried with the provider
  * before it is kept, sealed on the server and never shown again.
  */

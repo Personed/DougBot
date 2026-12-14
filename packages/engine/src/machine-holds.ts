@@ -1,5 +1,5 @@
-import type { MachineReplies, MachineRequest, PubSub, RunnerFrame, RunnerHolds } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, inArray, isNotNull, isNull, lte, type SQL, schema } from "@dougbot/db";
+import type { MachineReplies, MachineRequest, PubSub, RunnerFrame, RunnerHolds } from "@talos/adapters";
+import { and, type Database, desc, eq, gt, inArray, isNotNull, isNull, lte, type SQL, schema } from "@talos/db";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { publishOrgEvent } from "./events";

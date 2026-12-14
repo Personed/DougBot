@@ -30,10 +30,12 @@ export const CONNECTOR_NAMES: Record<string, readonly string[]> = {
     "drive",
     "google workspace",
   ],
+  vertra: ["Vertra", "Vertra Cloud"],
 };
 
 export const CONNECTOR_SITES: Record<string, readonly string[]> = {
   github: ["github.com"],
+  devin: ["app.devin.ai"],
   sentry: [".sentry.io"],
   linear: ["linear.app"],
   notion: ["notion.so", "notion.com"],
@@ -54,6 +56,7 @@ export const CONNECTOR_SITES: Record<string, readonly string[]> = {
   square: ["app.squareup.com", "squareup.com/dashboard"],
   webflow: ["webflow.com/dashboard"],
   zapier: ["zapier.com/app"],
+  vertra: ["vertracloud.app", ".vertracloud.app"],
   canva: ["canva.com"],
   gitlab: ["gitlab.com"],
   neon: ["console.neon.tech"],

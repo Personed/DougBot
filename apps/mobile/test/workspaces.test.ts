@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Me, OrgSummary } from "@dougbot/client";
+import type { Me, OrgSummary } from "@talos/client";
 import { workspacesBeyond } from "../src/features/me/logic";
 import {
   orderedServers,
@@ -34,7 +34,7 @@ import {
 } from "../src/lib/server-choice";
 
 // Workspaces across servers (ADR 0154).
-const cloud = "https://dougbot.app";
+const cloud = "https://talos.app";
 const box = "https://agentes.exemplo.com.br";
 const lab = "https://lab.tail1234.ts.net";
 
@@ -150,7 +150,7 @@ describe("Workspaces", () => {
       ],
       failed: false,
     });
-    expect(here.host).toBe("DougBot");
+    expect(here.host).toBe("TALOS");
     expect(here.orgs.map((o) => [o.id, o.unread])).toEqual([
       ["a", 2],
       ["n", 3],
@@ -194,7 +194,7 @@ describe("Workspaces", () => {
     expect(offersNewWorkspaceHere(box, me())).toBe(true);
     expect(offersNewWorkspaceHere(box, me(false))).toBe(false);
     expect(offersNewWorkspaceHere(box, undefined)).toBe(false);
-    // On DougBot its own row makes one there.
+    // On TALOS its own row makes one there.
     expect(offersNewWorkspaceHere(cloud, me(true))).toBe(false);
     const sheet = readFileSync(join(import.meta.dir, "../src/features/me/WorkspacesPages.tsx"), "utf8");
     expect(sheet).toContain("{offersNewWorkspaceHere(server, me) ? (");
@@ -282,11 +282,11 @@ describe("the workspace switcher's rows (the redesign's Seus workspaces)", () =>
   const org = (id: string, unread = 0) =>
     ({ id, name: id.toUpperCase(), role: "owner", unread }) as ServerWorkspaces["orgs"][number];
   const group = (over: Partial<ServerWorkspaces>): ServerWorkspaces => ({
-    place: "https://dougbot.app",
-    server: "https://dougbot.app",
+    place: "https://talos.app",
+    server: "https://talos.app",
     email: "ana@farol.example",
     several: false,
-    host: "dougbot.app",
+    host: "talos.app",
     current: false,
     orgs: [],
     failed: false,
@@ -307,10 +307,10 @@ describe("the workspace switcher's rows (the redesign's Seus workspaces)", () =>
       ],
       "farol",
     );
-    // The mock's "dougbot.app · ana@", "dougbot.app", "farol.dougbot.app · outra conta".
+    // The mock's "talos.app · ana@", "talos.app", "farol.talos.app · outra conta".
     expect(rows.map((r) => [r.org.id, r.here, r.place, r.whose, r.otherAccount])).toEqual([
-      ["farol", true, "dougbot.app", "ana@", false],
-      ["norte", false, "dougbot.app", null, false],
+      ["farol", true, "talos.app", "ana@", false],
+      ["norte", false, "talos.app", null, false],
       ["ipe", false, "farol.example", null, true],
     ]);
   });

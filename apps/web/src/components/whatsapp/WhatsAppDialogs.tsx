@@ -7,6 +7,7 @@ import {
   useCreateAgent,
   useDraftWhatsAppInstructions,
   useKanbanBoards,
+  useLogoutWhatsApp,
   useModels,
   useReconnectWhatsApp,
   useRemoveWhatsApp,
@@ -23,10 +24,9 @@ import {
   type WhatsAppAgentMode,
   type WhatsAppPace,
   whatsappVoicePreviewUrl,
-} from "@dougbot/client";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import { freeHandle, handleForName } from "@dougbot/client/lib/new-agent";
-import { whatsappQr } from "@dougbot/client/lib/whatsapp-shown";
+} from "@talos/client";
+import { agentThinks } from "@talos/client/lib/brain";
+import { freeHandle, handleForName } from "@talos/client/lib/new-agent";
 import {
   AccessDialog,
   type AccessSubject,
@@ -48,7 +48,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type BrainTarget, ModelPickerButton } from "@/components/ai/ModelPicker";
@@ -60,6 +60,7 @@ import { useExtraWords } from "./extra-words";
 import { useWhatsAppError } from "./whatsapp-errors";
 import { useWords, type WhatsAppWords } from "./words";
 import "./whatsapp-dialogs.css";
+import { whatsappQr } from "@talos/client/lib/whatsapp-shown";
 
 export { useWhatsAppError };
 
@@ -395,6 +396,7 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
   const agents = useAllAgents(org.id);
   const update = useUpdateWhatsApp(org.id);
   const remove = useRemoveWhatsApp(org.id);
+  const logout = useLogoutWhatsApp(org.id);
   const toast = useToast();
   const say = useWhatsAppError();
   const [label, setLabel] = useState(account.label);
@@ -802,6 +804,27 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
               onDraft={(next) => setInstructions(next.slice(0, INSTRUCTIONS_MAX))}
               onBusy={setDrafting}
             />
+          )}
+          {account.manage && account.provider !== "meta" && (
+            <SettingRow
+              title={w.settings.disconnect}
+              hint={{ name: w.settings.disconnect, text: w.settings.disconnectHint }}
+            >
+              <Button
+                size="sm"
+                variant="default"
+                loading={logout.isPending}
+                disabled={account.status === "logged_out"}
+                onClick={() =>
+                  logout.mutate(account.id, {
+                    onSuccess: () => toast.show(w.settings.disconnected),
+                    onError: (e) => toast.show(say(e), "error"),
+                  })
+                }
+              >
+                {w.settings.disconnectButton}
+              </Button>
+            </SettingRow>
           )}
           {account.manage && account.autoReply !== undefined && (
             <SettingRow
@@ -1277,6 +1300,7 @@ function NumberAi({ account, agent }: { account: WhatsAppAccount; agent: Agent }
 
 /** Share an owned WhatsApp number with other workspaces the caller manages (`doug-0172`). */
 function SharedWorkspacesField({ orgId, accountId }: { orgId: string; accountId: string }) {
+  const w = useWords();
   const api = useApi();
   const toast = useToast();
   const say = useWhatsAppError();
@@ -1288,10 +1312,10 @@ function SharedWorkspacesField({ orgId, accountId }: { orgId: string; accountId:
   if (!api.whatsapp?.shares || (sharedWith.length === 0 && available.length === 0)) return null;
   return (
     <Field
-      label="Compartilhar número do Doug com outros workspaces"
+      label={w.shared.fieldLabel}
       hint={{
-        name: "Número compartilhado do Doug",
-        text: "Outros workspaces que você gerencia podem usar este mesmo número para falar 1:1 com o Doug (troca via /ws) e conectar grupos (via /ws no grupo). Conversas de clientes deste workspace nunca ficam visíveis lá.",
+        name: w.shared.hintName,
+        text: w.shared.hintText,
       }}
     >
       <div className="wa-shared-orgs" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1305,10 +1329,10 @@ function SharedWorkspacesField({ orgId, accountId }: { orgId: string; accountId:
                   size="sm"
                   iconOnly
                   icon="close"
-                  aria-label={`Remover ${item.name}`}
+                  aria-label={w.shared.remove(item.name)}
                   onClick={() =>
                     remove.mutate(item.orgId, {
-                      onSuccess: () => toast.show(`Compartilhamento removido de ${item.name}`),
+                      onSuccess: () => toast.show(w.shared.removed(item.name)),
                       onError: (e) => toast.show(say(e), "error"),
                     })
                   }
@@ -1320,12 +1344,12 @@ function SharedWorkspacesField({ orgId, accountId }: { orgId: string; accountId:
         {available.length > 0 && (
           <Select
             value=""
-            placeholder="Adicionar workspace…"
+            placeholder={w.shared.addPlaceholder}
             disabled={add.isPending}
             onValueChange={(targetOrgId) => {
               if (!targetOrgId) return;
               add.mutate(targetOrgId, {
-                onSuccess: () => toast.show("Número compartilhado com o workspace"),
+                onSuccess: () => toast.show(w.shared.added),
                 onError: (e) => toast.show(say(e), "error"),
               });
             }}

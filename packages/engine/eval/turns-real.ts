@@ -12,8 +12,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
-import { createAnthropicProvider, type ModelResult } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import { createAnthropicProvider, type ModelResult } from "@talos/providers";
 import { drainOutbox, postPersonMessage } from "../src";
 import { placeOf, TURNS, turnsWorld } from "./turns";
 

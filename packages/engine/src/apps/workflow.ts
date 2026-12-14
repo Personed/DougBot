@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { and, type Database, desc, eq, inArray, schema, sql } from "@dougbot/db";
 import type { McpServer } from "@modelcontextprotocol/server";
+import { and, type Database, desc, eq, inArray, schema, sql } from "@talos/db";
 import { z } from "zod";
 import { loadAgentStatuses } from "../agent-status";
 import { type Agent, listAgents } from "../agents";
@@ -356,7 +356,7 @@ export function registerWorkflowTools(deps: AppsToolDeps, p: AppPrincipal, tool:
     {
       scope: "write",
       title: "Create a workspace task",
-      description: `Creates a task on the workspace's task board as ${person}, optionally assigned to an agent. With start_now true and an agent, that agent starts working on it in the task's own conversation, as with Ask to implement in DougBot. The same idempotency_key on this connection creates the task once within 7 days.`,
+      description: `Creates a task on the workspace's task board as ${person}, optionally assigned to an agent. With start_now true and an agent, that agent starts working on it in the task's own conversation, as with Ask to implement in TALOS. The same idempotency_key on this connection creates the task once within 7 days.`,
       input: createTaskInput,
       readOnly: false,
       destructive: false,
@@ -448,7 +448,7 @@ export function registerWorkflowTools(deps: AppsToolDeps, p: AppPrincipal, tool:
     {
       scope: "write",
       title: "Steer a task in progress",
-      description: `Sends a follow-up instruction from ${person} into an agent's work in progress: the run named by run_id, the run answering task_id, or the agent's run in a conversation (agent, with channel_id or the direct conversation). mode steer: the agent reads it during the current work. mode queue: the agent reads it in a new turn after the current one ends. The message shows in DougBot as sent by ${person} through this app. task_id in the result works with wait_for_reply.`,
+      description: `Sends a follow-up instruction from ${person} into an agent's work in progress: the run named by run_id, the run answering task_id, or the agent's run in a conversation (agent, with channel_id or the direct conversation). mode steer: the agent reads it during the current work. mode queue: the agent reads it in a new turn after the current one ends. The message shows in TALOS as sent by ${person} through this app. task_id in the result works with wait_for_reply.`,
       input: steerInput,
       readOnly: false,
       destructive: true,
@@ -551,7 +551,7 @@ export function registerWorkflowTools(deps: AppsToolDeps, p: AppPrincipal, tool:
     {
       scope: "write",
       title: "Stop a task in progress",
-      description: `Stops an agent's run in progress, named by run_id or by the task_id from send_to_agent, as the stop button in DougBot does. Allowed when ${person} asked for the work, owns the agent or manages it. The agent reads that it was stopped. Returns the run's status after the stop.`,
+      description: `Stops an agent's run in progress, named by run_id or by the task_id from send_to_agent, as the stop button in TALOS does. Allowed when ${person} asked for the work, owns the agent or manages it. The agent reads that it was stopped. Returns the run's status after the stop.`,
       input: cancelInput,
       readOnly: false,
       destructive: true,
@@ -702,7 +702,7 @@ export function registerAppResources(server: McpServer, deps: AppsToolDeps, p: A
 
   server.registerResource(
     "agents",
-    "dougbot://agents",
+    "talos://agents",
     {
       title: "Agents",
       description: `The agents in this workspace that ${p.personName} can see, with handle, role, presence and whether ${p.personName} can message each one.`,
@@ -744,7 +744,7 @@ export function registerAppResources(server: McpServer, deps: AppsToolDeps, p: A
 
   server.registerResource(
     "channels",
-    "dougbot://channels",
+    "talos://channels",
     {
       title: "Channels",
       description: `The channels ${p.personName} can read in this workspace, with visibility and membership.`,
@@ -780,9 +780,9 @@ export function registerAppPrompts(server: McpServer, p: AppPrincipal) {
     server.registerPrompt(
       "ask_bot",
       {
-        title: "Ask a DougBot agent",
+        title: "Ask a TALOS agent",
         description:
-          "A request that sends an instruction to one DougBot agent with send_to_agent and waits for its reply.",
+          "A request that sends an instruction to one TALOS agent with send_to_agent and waits for its reply.",
         argsSchema: z.object({
           agent: z.string().min(1).max(64).describe("The agent's handle (for example @marketing) or id"),
           instruction: z.string().min(1).max(4000).describe("What the agent is asked to do"),
@@ -792,7 +792,7 @@ export function registerAppPrompts(server: McpServer, p: AppPrincipal) {
         const handle = agent.startsWith("@") || /^[0-9a-f-]{36}$/i.test(agent) ? agent : `@${agent}`;
         return user(
           [
-            `Use the DougBot tool send_to_agent to send this instruction to the agent ${handle} in the workspace "${p.orgName}", then wait for its reply with wait_for_reply while the status is still_running.`,
+            `Use the TALOS tool send_to_agent to send this instruction to the agent ${handle} in the workspace "${p.orgName}", then wait for its reply with wait_for_reply while the status is still_running.`,
             "When the reply asks a question, show it to me. When it waits for an approval, give me its approval_url.",
             "",
             "Instruction:",
@@ -805,14 +805,14 @@ export function registerAppPrompts(server: McpServer, p: AppPrincipal) {
   server.registerPrompt(
     "daily_briefing",
     {
-      title: "DougBot daily briefing",
+      title: "TALOS daily briefing",
       description:
         "A request for a summary of the agents' recent work: tasks sent from apps, work in progress, the task board and new Drive files.",
     },
     () =>
       user(
         [
-          `Give me a short briefing of my DougBot workspace "${p.orgName}":`,
+          `Give me a short briefing of my TALOS workspace "${p.orgName}":`,
           "1. list_recent_tasks (scope sent, then scope working): what I asked the agents and what they are doing now.",
           "2. list_tasks with status in_progress, then in_review: the task board.",
           "3. list_files: the newest files the agents made.",

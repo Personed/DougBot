@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { channelTopics } from "@dougbot/client";
-import { unreadReplies } from "@dougbot/client/lib/unread-threads";
-import { resources } from "@dougbot/i18n";
+import { channelTopics } from "@talos/client";
+import { unreadReplies } from "@talos/client/lib/unread-threads";
+import { resources } from "@talos/i18n";
 import i18next from "i18next";
 import { unreadTopicsHref, unreadTopicsLabel } from "../../src/features/chat/unread-topics";
 import { thread } from "./fixtures";

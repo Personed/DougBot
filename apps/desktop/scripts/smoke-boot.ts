@@ -2,7 +2,7 @@
  * Starts the app for real on a display (a virtual one in CI: `xvfb-run -a bun apps/desktop/scripts/smoke-boot.ts`) and
  * checks what a person would see, through Chromium's own debugging port (nothing of the app is told it is tested):
  *
- *  - a first run (no server chosen) opens Welcome and makes the popover, both on `dougbot-desktop://app/index.html`
+ *  - a first run (no server chosen) opens Welcome and makes the popover, both on `talos-desktop://app/index.html`
  *    with their own labels, and the app's pages are served by the scheme (security headers included);
  *  - with a server chosen, the main window loads it with the preload's six calls and nothing more, the cover (the app's
  *    page `cover.html`) sits over it until the site says it painted (`page_ready`), then goes, and the cover's calls are
@@ -109,15 +109,15 @@ interface Run {
 }
 
 function configDir(home: string): string {
-  if (process.platform === "darwin") return join(home, "Library", "Application Support", "app.dougbot.desktop");
-  if (process.platform === "win32") return join(home, "AppData", "Roaming", "app.dougbot.desktop");
-  return join(home, ".config", "app.dougbot.desktop");
+  if (process.platform === "darwin") return join(home, "Library", "Application Support", "app.talos.desktop");
+  if (process.platform === "win32") return join(home, "AppData", "Roaming", "app.talos.desktop");
+  return join(home, ".config", "app.talos.desktop");
 }
 
 function windowLogPath(home: string): string {
-  if (process.platform === "darwin") return join(home, "Library", "Logs", "app.dougbot.desktop", "window.log");
-  if (process.platform === "win32") return join(home, "AppData", "Local", "app.dougbot.desktop", "logs", "window.log");
-  return join(home, ".local", "share", "app.dougbot.desktop", "logs", "window.log");
+  if (process.platform === "darwin") return join(home, "Library", "Logs", "app.talos.desktop", "window.log");
+  if (process.platform === "win32") return join(home, "AppData", "Local", "app.talos.desktop", "logs", "window.log");
+  return join(home, ".local", "share", "app.talos.desktop", "logs", "window.log");
 }
 
 function readWindowLog(home: string): string {
@@ -130,7 +130,7 @@ function readWindowLog(home: string): string {
 
 /** Starts the app with its own empty home. `servers`: what the server list holds. */
 async function start(servers: string[] | null): Promise<Run> {
-  const home = mkdtempSync(join(tmpdir(), "dougbot-smoke-"));
+  const home = mkdtempSync(join(tmpdir(), "talos-smoke-"));
   const config = configDir(home);
   mkdirSync(config, { recursive: true });
   if (servers) writeFileSync(join(config, "servers.json"), JSON.stringify({ current: servers[0], servers }));
@@ -185,8 +185,8 @@ const crashed = (log: string) =>
     log,
   );
 
-const APP_PAGE = "dougbot-desktop://app/index.html";
-const COVER_PAGE = "dougbot-desktop://app/cover.html";
+const APP_PAGE = "talos-desktop://app/index.html";
+const COVER_PAGE = "talos-desktop://app/cover.html";
 
 // ───────────────────────────── a first run ─────────────────────────────
 
@@ -203,7 +203,7 @@ console.log("first run: Welcome and the popover");
       const appPages = found.filter((p) => p.url === APP_PAGE);
       const labeled: Array<{ page: Target; label: string }> = [];
       for (const page of appPages) {
-        const label = String(await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window"));
+        const label = String(await evaluate(page, "window.__talosElectron && window.__talosElectron.window"));
         labeled.push({ page, label });
       }
       const labels = labeled.map((item) => item.label);
@@ -224,7 +224,7 @@ console.log("first run: Welcome and the popover");
         check(body !== null, "the page rendered its React tree");
         const nativeChecks = (await evaluate(
           first,
-          "Promise.all([window.__dougbotElectron.invoke('app_info'), window.__dougbotElectron.invoke('screen_access'), window.__dougbotElectron.invoke('accessibility_access'), window.__dougbotElectron.invoke('disk_access'), window.__dougbotElectron.invoke('notch_set', { on: true }).then(() => 'ok'), window.__dougbotElectron.invoke('notch_set', { on: false }).then(() => 'ok')])",
+          "Promise.all([window.__talosElectron.invoke('app_info'), window.__talosElectron.invoke('screen_access'), window.__talosElectron.invoke('accessibility_access'), window.__talosElectron.invoke('disk_access'), window.__talosElectron.invoke('notch_set', { on: true }).then(() => 'ok'), window.__talosElectron.invoke('notch_set', { on: false }).then(() => 'ok')])",
         )) as [
           { version?: string; os?: string; details?: string } | undefined,
           unknown,
@@ -246,7 +246,7 @@ console.log("first run: Welcome and the popover");
         );
         const headers = await evaluate(
           first,
-          "fetch('dougbot-desktop://app/index.html').then(r => ({ csp: r.headers.get('content-security-policy'), cache: r.headers.get('cache-control'), sniff: r.headers.get('x-content-type-options') }))",
+          "fetch('talos-desktop://app/index.html').then(r => ({ csp: r.headers.get('content-security-policy'), cache: r.headers.get('cache-control'), sniff: r.headers.get('x-content-type-options') }))",
         );
         const h = headers as { csp?: string; cache?: string; sniff?: string };
         check(
@@ -256,12 +256,12 @@ console.log("first run: Welcome and the popover");
         );
         const other = await evaluate(
           first,
-          "fetch('dougbot-desktop://evil/index.html').then(r => r.status, () => 'refused')",
+          "fetch('talos-desktop://evil/index.html').then(r => r.status, () => 'refused')",
         );
         check(other === "refused" || other === 403, "another host of the scheme is refused", other);
         const forbidden = await evaluate(
           first,
-          "window.__dougbotElectron.invoke('shell_exec', {}).then(() => 'allowed', (e) => String(e && e.message || e))",
+          "window.__talosElectron.invoke('shell_exec', {}).then(() => 'allowed', (e) => String(e && e.message || e))",
         );
         check(forbidden === "forbidden_command", "a command no window lists is refused by the preload", forbidden);
       }
@@ -303,7 +303,7 @@ console.log("a server chosen: the main window, its cover and its six calls");
       const path = new URL(request.url).pathname;
       if (path === "/api/instance") return Response.json({ name: "smoke" });
       return new Response(
-        '<!doctype html><html><head><title>DougBot · Smoke</title></head><body style="background:#123"><h1 id="h" data-tauri-drag-region>site</h1></body></html>',
+        '<!doctype html><html><head><title>TALOS · Smoke</title></head><body style="background:#123"><h1 id="h" data-tauri-drag-region>site</h1></body></html>',
         { headers: { "content-type": "text/html" } },
       );
     },
@@ -357,7 +357,7 @@ console.log("a server chosen: the main window, its cover and its six calls");
       if (cover) {
         const coverCalls = await evaluate(
           cover,
-          "Promise.all([window.__dougbotCover.invoke('cover_server'), window.__dougbotCover.invoke('quit_app').then(() => 'allowed', (e) => String(e && e.message || e))])",
+          "Promise.all([window.__talosCover.invoke('cover_server'), window.__talosCover.invoke('quit_app').then(() => 'allowed', (e) => String(e && e.message || e))])",
         );
         check(
           JSON.stringify(coverCalls) === JSON.stringify([origin, "forbidden_command"]),

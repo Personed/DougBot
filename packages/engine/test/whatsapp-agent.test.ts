@@ -6,9 +6,9 @@ import {
   DEFAULT_VOICE_OUT,
   GEMINI_ROUTE_PROTOCOL,
   ROUTE_LIMITS,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { ProviderError } from "@talos/providers";
 import {
   answerWhatsAppChat,
   clearProviderFailures,
@@ -68,7 +68,7 @@ async function answering(
     ...(options.gifs ? { gifs: options.gifs } : {}),
   };
   const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Comercial" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   const post = (payload: unknown) => handleWhatsAppEvent(deps, secret, payload);
   await post({
     event: "Connected",

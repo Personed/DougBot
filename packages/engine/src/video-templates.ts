@@ -1,4 +1,4 @@
-import type { BlockPart, BlockSpec, VideoTemplateAspect } from "@dougbot/ui/blocks/spec";
+import type { BlockPart, BlockSpec, VideoTemplateAspect } from "@talos/ui/blocks/spec";
 import type { ArtifactContent, ArtifactDeps } from "./artifacts";
 import { createConversationArtifact } from "./artifacts";
 import type { ToolDefinition, ToolOutput, ToolSource } from "./tools/types";

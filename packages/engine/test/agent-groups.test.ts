@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryPubSub, createPostgresPubSub, orgTopic } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createMemoryPubSub, createPostgresPubSub, orgTopic } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   type AgentGroupView,
   archiveAgent,

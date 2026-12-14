@@ -10,9 +10,9 @@ import {
   type GitSyncRequest,
   gitCheckoutDir,
   isGitRepoName,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { getAgentCached } from "../agents";
 import { recordAudit } from "../audit";
 import { activeConnections } from "../connectors/connections";
@@ -118,7 +118,7 @@ export async function machineGitSetup(
   return {
     proxy: { base: gitProxyBase(deps.git.publicUrl, orgId, connection.id), token },
     author: bot
-      ? { name: `${agent.name} (DougBot)`, email: bot.email }
+      ? { name: `${agent.name} (TALOS)`, email: bot.email }
       : { name: `${agent.name} (${BRAND_NAME})`, email: agentCommitEmail(deps.git.publicUrl, agent.handle) },
     agent: scope ?? { id: agent.id, handle: agent.handle, name: agent.name },
   };

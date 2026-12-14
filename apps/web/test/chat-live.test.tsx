@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, GENERAL_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -19,7 +19,7 @@ const open = async (state = seedState(), path = `c/${ENG_ID}`) => {
   return { ...r, socket, state };
 };
 /**
- * DougBot opens an agent's DM with its side panel beside it on a wide screen, and the header then leaves the owner and
+ * TALOS opens an agent's DM with its side panel beside it on a wide screen, and the header then leaves the owner and
  * how it thinks to the panel: closed, the header says them.
  */
 const closeSide = async () => {
@@ -27,7 +27,7 @@ const closeSide = async () => {
   if (toggle?.getAttribute("aria-pressed") === "true") await act(async () => fireEvent.click(toggle));
   await settle(3);
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ });
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ });
 const sendText = async (text: string) => {
   await act(async () => fireEvent.change(composer(), { target: { value: text } }));
   await act(async () => fireEvent.keyDown(composer(), { key: "Enter" }));
@@ -284,7 +284,7 @@ describe("typing bar above the composer", () => {
     await push(socket, { type: "user.typing", userId: "u-joao", threadId: "m-1", ttlMs: 6000 });
     await settle();
     expect(bar().textContent).toBe("João está digitando…");
-    const reply = screen().getByRole("combobox", { name: /Responder na thread/ });
+    const reply = screen().getByRole("textbox", { name: /Responder na thread/ });
     await act(async () => fireEvent.change(reply, { target: { value: "vou olhar" } }));
     expect(socket.sent.filter((f) => (f as { type: string }).type === "typing")).toEqual([
       { type: "typing", channelId: ENG_ID, threadId: "m-1" },
@@ -900,7 +900,7 @@ describe("receipts: who picked the agents for a message nobody mentioned", () =>
     ]);
     expect(within(pop).getByRole("button", { name: "Chamar um agente" })).toBeTruthy();
     expect(within(pop).getByRole("link", { name: "Como os agentes são escolhidos" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/who-answers",
+      "https://talos.app/docs/who-answers",
     );
   });
 

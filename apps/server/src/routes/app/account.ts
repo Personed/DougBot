@@ -1,98 +1,92 @@
-import { isLoopback } from "@dougbot/client/lib/server";
-import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@dougbot/client/lib/work-area";
+import { createRoute, z } from "@hono/zod-openapi";
+import { isLoopback } from "@talos/client/lib/server";
+import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@talos/client/lib/work-area";
+import { portalHere } from "@talos/engine/approval-portal-tasks";
+import {
+  avatarFile,
+  invitationLogoFile,
+  orgLogoFile,
+  removeAvatar,
+  removeOrgLogo,
+  setAvatar,
+  setOrgLogo,
+} from "@talos/engine/avatars";
+import { bugReportDesk, hidesBugDesk } from "@talos/engine/bug-reports";
+import { deriveSecret } from "@talos/engine/crypto";
+import { brandPendingIn } from "@talos/engine/doug-team/brand";
+import { queueInvitationEmail } from "@talos/engine/email";
+import { clearPassword, undoEmailChange, undoneSince } from "@talos/engine/email-change";
+import { CODE_LENGTH } from "@talos/engine/email-codes";
+import { NotFoundError } from "@talos/engine/errors";
+import { addHostComputer } from "@talos/engine/host-computer";
+import { INVITE_CHOICES_MAX } from "@talos/engine/invite-choices";
+import { joinStatus, noticeInvitationAccepted, settleJoinRequests } from "@talos/engine/invite-requests";
+import { isValidTimeZone, updateOrgSettings } from "@talos/engine/management";
+import { notificationCountsByOrg } from "@talos/engine/notifications";
 import {
   acceptInvitation,
-  accountDeletionPlan,
-  addHostComputer,
   announceMembers,
   announceProfile,
-  avatarFile,
-  brandPendingIn,
-  bugReportDesk,
-  CODE_LENGTH,
   can,
   canCreateWorkspace,
   changeMemberRole,
-  clearPassword,
-  closedRefusal,
-  cloudNotice,
   countUsers,
   createInvitation,
   createOrganization,
-  type DeletionDeps,
-  deriveSecret,
   getOrganization,
   hasPassword,
-  hidesBugDesk,
-  INVITE_CHOICES_MAX,
-  invitationLogoFile,
   invitationState,
-  isAgentesCloud,
   isEmailVerified,
-  isValidTimeZone,
-  joinStatus,
   LEGACY_ONBOARDING_STEPS,
   listInvitations,
   listMembers,
   listMemberships,
-  memberPasswordLink,
   myAccount,
-  NotFoundError,
   needsWorkspaceAllowance,
-  noticeInvitationAccepted,
-  notificationCountsByOrg,
   ONBOARDING_STEPS,
   onboardingStepOf,
-  orgLogoFile,
   pinnedOwner,
-  portalHere,
   previewInvitation,
-  queueInvitationEmail,
   removalPreview,
-  removeAvatar,
   removeMember,
-  removeOrgLogo,
-  requestReset,
-  requireOwnerToDelete,
   requirePermission,
-  resolvePermissions,
-  restoreAccount,
-  restoreWorkspace,
   revokeInvitation,
-  rightHandId,
   saveOnboarding,
-  scheduleAccountDeletion,
-  scheduleDeletion,
-  sendDeletionCode,
-  serverUpdateNotice,
-  setAvatar,
   setMyLocale,
   setMyWorkArea,
-  setOrgLogo,
-  settleJoinRequests,
   signInOptions,
-  soleOwnerRefusal,
-  toldReason,
   USER_LOCALES,
-  undoEmailChange,
-  undoneSince,
   unfinishedWorkspaces,
   updateMyProfile,
   updateOrganization,
-  updateOrgSettings,
-  WORKSPACE_MODES,
+} from "@talos/engine/organizations";
+import { memberPasswordLink } from "@talos/engine/password-link";
+import { resolvePermissions } from "@talos/engine/permissions";
+import { rightHandId } from "@talos/engine/right-hand";
+import { serverUpdateNotice } from "@talos/engine/server-latest";
+import { closedRefusal, cloudNotice, toldReason } from "@talos/engine/standing";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import {
+  accountDeletionPlan,
+  type DeletionDeps,
+  requireOwnerToDelete,
+  restoreAccount,
+  restoreWorkspace,
+  scheduleAccountDeletion,
+  scheduleDeletion,
+  sendDeletionCode,
+  soleOwnerRefusal,
   workspaceContents,
   workspaceDeletions,
-  workspaceMode,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/workspace-deletion";
+import { WORKSPACE_MODES, workspaceMode } from "@talos/engine/workspace-mode";
+import { requestReset } from "@talos/engine/workspace-reset";
 import {
   authUiConfig,
   changeAccountEmail,
   confirmsOnThisMac,
   deletionProof,
   deviceAccountsOf,
-  firstRun,
   mintPhoneSignIn,
   replacePassword,
   sessionOf,
@@ -191,7 +185,7 @@ const Me = z
       }),
       canCreateWorkspace: z.boolean().openapi({
         description:
-          "`POST /organizations` would make a workspace for them. False on DougBot Cloud while sign-up is by invitation, unless early access allowed their account and its address is confirmed (ADR 0078). `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
+          "`POST /organizations` would make a workspace for them. False on TALOS Cloud while sign-up is by invitation, unless early access allowed their account and its address is confirmed (ADR 0078). `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
       }),
       deletion: z
         .object({
@@ -234,15 +228,14 @@ const Me = z
           guideUrl: z.string(),
           command: z.string().openapi({ example: "docker compose pull && docker compose up -d" }),
           pinned: z.literal(true).optional().openapi({
-            description:
-              "`DOUGBOT_IMAGE` holds this server on a version: the command takes that line out of .env first.",
+            description: "`TALOS_IMAGE` holds this server on a version: the command takes that line out of .env first.",
           }),
         }),
       })
       .optional()
       .openapi({
         description:
-          "A newer DougBot server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md): the apps show it to whoever owns or configures a workspace here until the server is updated. Absent for everyone else, on DougBot's own servers, with `SERVER_UPDATE_CHECK=off`, and while this server is the newest.",
+          "A newer TALOS server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md): the apps show it to whoever owns or configures a workspace here until the server is updated. Absent for everyone else, on TALOS's own servers, with `SERVER_UPDATE_CHECK=off`, and while this server is the newest.",
       }),
   })
   .openapi("Me");
@@ -262,7 +255,7 @@ export function accountRoutes(deps: AppDeps) {
   const { db, config } = deps;
   /**
    * The installation's owner on a self-hosted server: the person Settings › Company requests belongs to. A public
-   * route, so the session is read here and the owner checked; DougBot's own servers never answer true.
+   * route, so the session is read here and the owner checked; TALOS's own servers never answer true.
    */
   const signedInOwner = async (c: { req: { raw: Request } }): Promise<boolean> => {
     if (isAgentesCloud(config.PUBLIC_URL)) return false;
@@ -396,7 +389,7 @@ export function accountRoutes(deps: AppDeps) {
       version: config.APP_VERSION ?? buildName(config),
       sourceUrl: config.SOURCE_URL,
       builtAt: config.DOUG_BUILT_AT,
-      image: config.DOUGBOT_IMAGE,
+      image: config.TALOS_IMAGE,
     });
     return notice ? { updateAvailable: notice } : {};
   };
@@ -455,14 +448,14 @@ export function accountRoutes(deps: AppDeps) {
             socialProviders: z.object({ google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
             googleRelay: z.boolean().openapi({
               description:
-                "Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md): the web's button goes to `/api/auth/google-relay/start`.",
+                "Google sign-in through TALOS's site (docs/adr/doug-0061-google-relay.md): the web's button goes to `/api/auth/google-relay/start`.",
             }),
             signupOpen: z
               .boolean()
               .openapi({ description: "Offer the sign-up form (invited people can always sign up)." }),
             firstRun: z.boolean().openapi({ description: "No account exists yet: show first-run setup." }),
             ownerClaim: z.boolean().openapi({
-              description: "No account yet, and only the owner link (`OWNER_CLAIM_SHA256`) creates the first one.",
+              description: "No account yet, and only the protected owner setup creates the first one.",
             }),
             passwordReset: z.boolean().openapi({ description: 'Offer "forgot password" (e-mail is configured).' }),
             composeService: z.string().nullable().openapi({
@@ -500,7 +493,7 @@ export function accountRoutes(deps: AppDeps) {
             }),
             feedbackRelay: z.boolean().openapi({
               description:
-                "Feedback goes to the DougBot team rather than to whoever runs this server (no FEEDBACK_EMAIL): the form says so and takes pictures only.",
+                "Feedback goes to the TALOS team rather than to whoever runs this server (no FEEDBACK_EMAIL): the form says so and takes pictures only.",
             }),
             workspaceComputer: z.boolean().openapi({
               description:
@@ -516,15 +509,15 @@ export function accountRoutes(deps: AppDeps) {
             }),
             zimMedia: z.boolean().openapi({
               description:
-                "This server generates images and videos from a credit wallet (ZIM_MEDIA_URL, ADR doug-0011, or through DougBot's wallet relay while it answers, docs/adr/doug-0135-doug-wallet.md): the apps show the Mídia page.",
+                "This server generates images and videos from a credit wallet (ZIM_MEDIA_URL, ADR doug-0011, or through TALOS's wallet relay while it answers, docs/adr/doug-0135-doug-wallet.md): the apps show the Mídia page.",
             }),
             wallet: z.enum(["direct", "relay"]).nullable().openapi({
               description:
-                "How this server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through DougBot's wallet relay, once this server reached it) or null (no wallet, or a relay never reached).",
+                "How this server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through TALOS's wallet relay, once this server reached it) or null (no wallet, or a relay never reached).",
             }),
             walletUnreached: z.boolean().openapi({
               description:
-                "The wallet goes through DougBot's wallet relay and this server never reached it (`wallet` is null meanwhile): the wallet's page says so, and nothing offers credits.",
+                "The wallet goes through TALOS's wallet relay and this server never reached it (`wallet` is null meanwhile): the wallet's page says so, and nothing offers credits.",
             }),
             localApps: z.boolean().openapi({
               description:
@@ -536,19 +529,19 @@ export function accountRoutes(deps: AppDeps) {
             }),
             cloud: z.boolean().openapi({
               description:
-                "One of DougBot's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
+                "One of TALOS's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
             }),
             sourceDownload: z.string().nullable().openapi({
               description:
-                "This server's own source archive (AGPL-3.0 section 13, docs/adr/doug-0125-source-offer.md): the apps offer it on sign-in, About and the client's page, DougBot's own servers included. Null: it offers none.",
+                "This server's own source archive (AGPL-3.0 section 13, docs/adr/doug-0125-source-offer.md): the apps offer it on sign-in, About and the client's page, TALOS's own servers included. Null: it offers none.",
             }),
             landingPage: z.boolean().openapi({
               description:
-                "`/` shows DougBot's landing page to whoever isn't signed in (`LANDING_PAGE`); otherwise it opens sign-in.",
+                "`/` shows TALOS's landing page to whoever isn't signed in (`LANDING_PAGE`); otherwise it opens sign-in.",
             }),
             companyRequests: z.boolean().openapi({
               description:
-                "The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests (the companies that asked for DougBot on `/empresas`) is theirs.",
+                "The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests (the companies that asked for TALOS on `/empresas`) is theirs.",
             }),
             turnstileSiteKey: z.string().nullable().openapi({
               description:
@@ -587,8 +580,8 @@ export function accountRoutes(deps: AppDeps) {
           // The installation's code is for the people who use it, not for whoever opens the sign-in page.
           clientCode: null,
           signupOpen: await signupOpen(db, config, users),
-          firstRun: await firstRun(db, config, users),
-          ownerClaim: users === 0 && Boolean(config.OWNER_CLAIM_SHA256),
+          firstRun: users === 0,
+          ownerClaim: users === 0 && signupPolicy(config).ownerByLink,
           passwordReset: deps.adapters.email.delivers === true,
           composeService: config.DOUG_COMPOSE_SERVICE ?? null,
           workspaceComputer: config.MACHINE_PROVISIONING === "external",
@@ -596,7 +589,7 @@ export function accountRoutes(deps: AppDeps) {
           approvalPortal: Boolean(deps.adapters.approvalPortal),
           approvalPortalEmbedded: Boolean(deps.adapters.approvalPortalEmbedded),
           // A relay that isn't there shows nothing new (doug-0135 §7): Mídia while it doesn't answer, and the wallet
-          // itself on a server that never reached one (a new installation while DougBot's relay is off has no wallet,
+          // itself on a server that never reached one (a new installation while TALOS's relay is off has no wallet,
           // rather than a page saying it didn't answer). One that did keeps its page, which says when the relay is away.
           zimMedia: Boolean(deps.adapters.zimMedia) && (deps.adapters.zimMedia?.available?.() ?? true),
           wallet: (deps.adapters.zimMedia?.known?.() ?? true) ? (deps.adapters.zimMedia?.mode ?? null) : null,
@@ -1516,7 +1509,7 @@ export function accountRoutes(deps: AppDeps) {
       security,
       summary: "Create an organization (you become its owner)",
       description:
-        "Its owner sets it up in the onboarding, already past its first step (`onboarding` in `GET /me` until `PATCH …/onboarding` says it's finished, or `finished` here). While they have one they haven't finished, that one comes back (200) instead of a new one, so a stale tab or a second press makes no other, even one waiting for its first plan; `timezone`, `memberTimezone` and `finished` apply to it as they would to a new one. The answer says where it opens (`rightHandId`) and carries `GET /me` as it is now, so an app opens it without asking again. 403 `org.create_refused` while your account is blocked or you are in a workspace suspended or on a hold the billing service didn't set; 403 `org.create_unpaid` (`params.orgId`) while you own a workspace waiting for its first plan; 403 `org.create_invite_only` on DougBot Cloud while sign-up is by invitation, unless early access allowed the person's account and its address is confirmed (ADR 0078). With BILLING_HOLD_NEW_WORKSPACES it starts on the `payment` hold (ADR 0079). 429 after 10 tries in a day; 401 once your account is deleted.",
+        "Its owner sets it up in the onboarding, already past its first step (`onboarding` in `GET /me` until `PATCH …/onboarding` says it's finished, or `finished` here). While they have one they haven't finished, that one comes back (200) instead of a new one, so a stale tab or a second press makes no other, even one waiting for its first plan; `timezone`, `memberTimezone` and `finished` apply to it as they would to a new one. The answer says where it opens (`rightHandId`) and carries `GET /me` as it is now, so an app opens it without asking again. 403 `org.create_refused` while your account is blocked or you are in a workspace suspended or on a hold the billing service didn't set; 403 `org.create_unpaid` (`params.orgId`) while you own a workspace waiting for its first plan; 403 `org.create_invite_only` on TALOS Cloud while sign-up is by invitation, unless early access allowed the person's account and its address is confirmed (ADR 0078). With BILLING_HOLD_NEW_WORKSPACES it starts on the `payment` hold (ADR 0079). 429 after 10 tries in a day; 401 once your account is deleted.",
       request: {
         body: body(
           z.object({

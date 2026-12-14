@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { WorkItem } from "@dougbot/client/lib/working";
+import type { WorkItem } from "@talos/client/lib/working";
 import { actionWord, rowStatus, stoppedByLimit } from "../../src/features/chats/row-status";
 
 const work = (plan: WorkItem["plan"]): WorkItem =>

@@ -1,6 +1,6 @@
 name: Windows setup
 
-# "Run DougBot on this computer" in the published Windows app, on a real Windows (x64 on windows-latest, ARM64 on
+# "Run TALOS on this computer" in the published Windows app, on a real Windows (x64 on windows-latest, ARM64 on
 # windows-11-arm): the release's installer is unpacked as it installs, the app opens in a home of its own, and the
 # welcome window's setup runs to its end (apps/desktop/scripts/setup-check.ts), once in a plain home and once in a home
 # named like a person with accents and a space. On failure it prints what the app's "Copy details" copies. On demand (with a release tag) and on a push to a
@@ -48,12 +48,12 @@ jobs:
           installer=$(ls dl/*_"$ARCH"-setup.exe | head -1)
           # The files the installer would put in place (its silent run opens the app and never hands back).
           7z x -y -odl/nsis "$installer" > /dev/null
-          7z x -y -o'C:\DougBotApp' dl/nsis/\$PLUGINSDIR/app-*.7z > /dev/null
-          ls /c/DougBotApp /c/DougBotApp/resources
-      - name: Set up DougBot on this computer
+          7z x -y -o'C:\TALOSApp' dl/nsis/\$PLUGINSDIR/app-*.7z > /dev/null
+          ls /c/TALOSApp /c/TALOSApp/resources
+      - name: Set up TALOS on this computer
         run: |
           if [ "${{ matrix.home }}" = accents ]; then
-            bun apps/desktop/scripts/setup-check.ts 'C:\DougBotApp\DougBot.exe' --home-name "$(printf 'Jos\xc3\xa9 M\xc3\xbcller')"
+            bun apps/desktop/scripts/setup-check.ts 'C:\TALOSApp\TALOS.exe' --home-name "$(printf 'Jos\xc3\xa9 M\xc3\xbcller')"
           else
-            bun apps/desktop/scripts/setup-check.ts 'C:\DougBotApp\DougBot.exe'
+            bun apps/desktop/scripts/setup-check.ts 'C:\TALOSApp\TALOS.exe'
           fi

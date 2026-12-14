@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WalletRelayError } from "@dougbot/adapters";
+import { WalletRelayError } from "@talos/adapters";
 import {
   type DougTeamTexts,
   dougTeamTexts,
@@ -11,14 +11,14 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { dougTextsWithoutSource, RELAY_BUNDLE_FILE, unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import { createLogger } from "../src/logger";
 import { WALLET_RELAY_CRAFT_BUNDLE_LIMIT } from "../src/routes/wallet-relay/craft";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
 // A server built from the repository carries no Doug team texts (docs/adr/doug-0063-protected-house-material.md): it
-// fetches the sealed bundle from DougBot's wallet relay and opens it with the relay's key, like the published image
+// fetches the sealed bundle from TALOS's wallet relay and opens it with the relay's key, like the published image
 // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-06).
 
 const KEY = "c".repeat(64);

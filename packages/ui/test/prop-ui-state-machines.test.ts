@@ -6,8 +6,8 @@ setupDom();
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { agentMotion, botVivoPaused, nextOccurrences, type RecurrenceRule, WEEKDAYS, type Weekday } from "../src";
 import type { AgentMotion } from "../src/agent/live";
-import type { EstadoDoKit } from "../src/brand/dougbot-avatares";
 import { lensSize } from "../src/brand/liquid-glass";
+import type { EstadoDoKit } from "../src/brand/talos-avatares";
 import { useHeldStep } from "../src/components/held-step";
 import { lastInputAt, type Sight, sight, WINDOW_VISIBILITY_EVENT, watchSight } from "../src/sight";
 import {

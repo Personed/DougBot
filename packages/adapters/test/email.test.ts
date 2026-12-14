@@ -257,11 +257,16 @@ describe("SMTP sender", () => {
     }
   });
 
-  test("smtp:// requires STARTTLS unless the URL opts out", () => {
+  test("smtp:// requires STARTTLS unless the URL opts out", async () => {
     const created = spyOn(nodemailer, "createTransport");
     try {
-      createSmtpEmailSender({ url: "smtp://u:p@smtp.example.com:587", from: "f@x.y" });
-      createSmtpEmailSender({ url: "smtp://relay.internal:25?requireTLS=false", from: "f@x.y" });
+      // Transport creation is lazy in the low-memory build: a refused local connection starts it without network use.
+      for (const url of ["smtp://u:p@127.0.0.1:1", "smtp://127.0.0.1:1?requireTLS=false"]) {
+        const sender = createSmtpEmailSender({ url, from: "f@x.y" });
+        await sender
+          .send({ to: ["t@x.y"], subject: "x", html: "x", text: "x", idempotencyKey: `smtp-${url}` })
+          .catch(() => {});
+      }
       const requireTLS = created.mock.results.map(
         (r) =>
           (r.value as unknown as { transporter: { options: { requireTLS?: boolean } } }).transporter.options.requireTLS,

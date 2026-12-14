@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import { insertMessage, type ToolContext } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 

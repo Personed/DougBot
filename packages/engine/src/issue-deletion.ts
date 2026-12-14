@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or, schema } from "@dougbot/db";
+import { and, eq, inArray, isNull, or, schema } from "@talos/db";
 import type { AgentDeletionDeps } from "./agent-deletion";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Deployment
       options:
-        - dougbot.app
+        - talos.app
         - Self-hosted
         - Not applicable
     validations:

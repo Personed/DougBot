@@ -1,5 +1,5 @@
-import { mixHex } from "@dougbot/ui/agent/engine";
 import { Canvas, type CanvasRef, Fill, Shader } from "@shopify/react-native-skia";
+import { mixHex } from "@talos/ui/agent/engine";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,7 +65,7 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
   const holdEffect = getVidroEffect("hold-liquid", HOLD_LIQUID_SHADER);
   const useShaderFill = Boolean(holdEffect) && !theme.reducedMotion && box.w > 0 && box.h > 0;
   const darkFlag = theme.scheme === "dark" ? 1 : 0;
-  const restInk = theme.scheme === "dark" ? "#DEFF8C" : "#255900";
+  const restInk = theme.scheme === "dark" ? "#DEFF8C" : "#595200";
 
   useEffect(
     () => () => {
@@ -221,7 +221,7 @@ export function HoldButton({ label, onConfirm, durationMs = 700, disabled = fals
             <View style={[styles.splitInner, { width: box.w, height: box.h, paddingHorizontal: s.padding }]}>
               <RNText
                 {...BUTTON_LABEL}
-                style={[systemText(s.text, weights.semibold), { color: "#0B1C00", flexShrink: 1, textAlign: "center" }]}
+                style={[systemText(s.text, weights.semibold), { color: "#1c1a00", flexShrink: 1, textAlign: "center" }]}
               >
                 {label}
               </RNText>

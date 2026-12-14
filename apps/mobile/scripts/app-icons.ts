@@ -1,5 +1,5 @@
 /**
- * Every ready app icon's file, from the Doug (ADR 0179; DougBot's own, docs/adr/doug-0010-doug-app-icons.md):
+ * Every ready app icon's file, from the Doug (ADR 0179; TALOS's own, docs/adr/doug-0010-doug-app-icons.md):
  * `cd apps/mobile && bun scripts/app-icons.ts`, then commit what changed. The first id is the icon the apps ship with;
  * the others are what a person may pick on their device. Nothing is drawn by hand: change the drawing in
  * src/brand/doug-icons.js (`READY_ICONS`) and run this again.

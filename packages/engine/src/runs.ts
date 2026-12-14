@@ -1,5 +1,5 @@
-import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@dougbot/db";
-import { PROVIDERS, type ProviderCause, ProviderError, providerCause, withoutModelNames } from "@dougbot/providers";
+import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@talos/db";
+import { PROVIDERS, type ProviderCause, ProviderError, providerCause, withoutModelNames } from "@talos/providers";
 import { BRAIN_NAMES, type ComputerBrainKind, planName } from "./brains/types";
 import { cutText, pgSafeJson } from "./format";
 import { GUARDRAIL_PAUSED_ERROR, type GuardrailPauseMatch } from "./guardrails";
@@ -23,7 +23,9 @@ export const outageParkedSql = sql<boolean>`(${agentRuns.status} = 'waiting_inpu
 
 /** For a select over `agent_runs`: the parked outage is a spent quota, with when it renews if the provider said. */
 export const outageQuotaSql = sql<{ until?: string } | null>`case when ${outageParkedSql}
-  then ${agentRuns.transcript} -> 'outage' -> 'quota' end`;
+  then ${agentRuns.transcript} -> 'outage' -> 'quota' end`.mapWith((value: unknown) =>
+  typeof value === "string" ? JSON.parse(value) : value,
+);
 
 /** `outageParkedSql` for a loaded run. */
 export function outageParkedOf(run: Pick<AgentRun, "status" | "waitingMachineId" | "transcript">): boolean {

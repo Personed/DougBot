@@ -1,11 +1,11 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { MAX_ACTORS } from "@talos/engine/notifications";
 import {
-  MAX_ACTORS,
   OPERATOR_ACCESS_RULES,
   OPERATOR_ACCESS_TARGETS,
   operatorAccess,
   operatorNotifications,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/operator-people";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

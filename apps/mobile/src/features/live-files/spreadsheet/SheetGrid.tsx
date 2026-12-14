@@ -1,5 +1,5 @@
-import { colName } from "@dougbot/live/spreadsheet";
 import { Canvas, Path, Skia } from "@shopify/react-native-skia";
+import { colName } from "@talos/live/spreadsheet";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, PixelRatio, Text as RNText, StyleSheet, type TextStyle, View } from "react-native";

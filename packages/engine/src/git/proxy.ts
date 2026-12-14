@@ -1,6 +1,6 @@
 import { gunzipSync } from "node:zlib";
-import { DELETE_BRANCHES_POINTER, NO_TERMINAL_COMMANDS, otherBranchPointer } from "@dougbot/adapters/command-policy";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { DELETE_BRANCHES_POINTER, NO_TERMINAL_COMMANDS, otherBranchPointer } from "@talos/adapters/command-policy";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { connectorScope } from "../connectors/catalog";
 import { type ConnectorDeps, GITHUB_APP_AUTH } from "../connectors/connections";

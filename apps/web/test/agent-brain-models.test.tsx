@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { Agent, AgentBrain, AgentBrainInput, AiComputer, MachineAccount } from "@dougbot/client";
-import { CODING_PLANS, learnPlanModels } from "@dougbot/client/lib/plans";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { Agent, AgentBrain, AgentBrainInput, AiComputer, MachineAccount } from "@talos/client";
+import { CODING_PLANS, learnPlanModels } from "@talos/client/lib/plans";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -287,7 +287,7 @@ describe("Quem pensa: a coding plan's models", () => {
       ["DeepSeek V4 Pro", "Precisa da região Global no OpenCode."],
       ["DeepSeek V4.1 Flash", "Econômico", "Precisa da região Global no OpenCode."],
     ]);
-    // A model that trains on what it's sent: its provider does, never DougBot.
+    // A model that trains on what it's sent: its provider does, never TALOS.
     expect(
       brainRows(d)
         .find((r) => r.title === "Iceman Contributor Free")
@@ -546,7 +546,7 @@ describe("Quem pensa: Automático", () => {
     expect(brainCalls(state)).toEqual([{ brain: "claude_code", model: "auto", effort: "auto" }]);
     // The model picks the effort too: no ramp to set, and the place says so and how to set it.
     expect(lineOf(d, "Modelo")).toBe("Automático");
-    expect(lineOf(d, "Mais opções")).toBe("Janela de contexto e quem atende");
+    expect(lineOf(d, "Mais opções")).toBe("Velocidade, janela de contexto e quem atende");
     await toScreen(d, "Mais opções");
     expect(lineOf(d, "Esforço")).toBe("Automático");
     await toScreen(d, "Esforço");

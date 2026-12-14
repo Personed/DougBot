@@ -1,6 +1,6 @@
-import { createMemoryBlobStore, type PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, inArray, isNull, ne, schema, sql } from "@dougbot/db";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import { createMemoryBlobStore, type PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gte, inArray, isNull, ne, schema, sql } from "@talos/db";
+import { parseBlockSpec } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact, filesOfRun } from "./artifacts";
 import { fromApp, runAuthority } from "./authority";
 import { routineBriefOfRun } from "./background";
@@ -479,7 +479,11 @@ async function postOfToday(
 /** The sites whose pages hid instructions for agents in a run, read from its results' steps. */
 async function hiddenHostsOfRun(db: Executor, orgId: string, runId: string): Promise<string[]> {
   const rows = await db
-    .select({ hidden: sql<unknown>`${schema.agentRunSteps.data}->'data'->'hiddenInstructions'` })
+    .select({
+      hidden: sql<unknown>`${schema.agentRunSteps.data}->'data'->'hiddenInstructions'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(schema.agentRunSteps)
     .where(
       and(

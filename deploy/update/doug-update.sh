@@ -1,5 +1,5 @@
 #!/bin/sh
-# DougBot's updater for a docker-compose install (docs/adr/doug-0063-update-from-the-app.md).
+# TALOS's updater for a docker-compose install (docs/adr/doug-0063-update-from-the-app.md).
 #
 # It carries out the update the installation's owner asks for in the app: the server can't replace its own
 # container, so it leaves a request in its files volume and this script, run every minute by a systemd timer,
@@ -26,8 +26,8 @@ UNIT=doug-update
 
 say() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >>"$LOG"; }
 compose() { (cd "$DIR" && docker compose "$@"); }
-# `dougbot`; an install made before that name keeps `agentes`.
-app_service() { if compose config --services 2>/dev/null | grep -qx dougbot; then echo dougbot; else echo agentes; fi; }
+# `talos`; an install made before that name keeps `agentes`.
+app_service() { if compose config --services 2>/dev/null | grep -qx talos; then echo talos; else echo agentes; fi; }
 in_app() { compose exec -T "$SERVICE" sh -c "$1"; }
 now_iso() { date -u +%Y-%m-%dT%H:%M:%S.000Z; }
 
@@ -72,13 +72,13 @@ update() {
   status updating "$FROM" "$TO"
 
   mkdir -p "$DIR/backups"
-  DUMP="$DIR/backups/dougbot-$(date -u +%Y%m%d-%H%M)-before-${TO:-new}.dump"
+  DUMP="$DIR/backups/talos-$(date -u +%Y%m%d-%H%M)-before-${TO:-new}.dump"
   # The database's own names (POSTGRES_USER, POSTGRES_DB), which an older install chose differently.
   if ! compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$DUMP" 2>>"$LOG"; then
     rm -f "$DUMP"; say "backup failed: not updating"; status failed "$FROM" "$TO"; return 1
   fi
-  ls -1t "$DIR"/backups/dougbot-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
-  docker tag "$OLD_ID" dougbot-previous:latest
+  ls -1t "$DIR"/backups/talos-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+  docker tag "$OLD_ID" talos-previous:latest
 
   # A stopping point: a server that knows it (its /api/health has `restart`) finishes each run's current step.
   if in_app "bun -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(t=>console.log(t))\"" 2>/dev/null | grep -q '"restart"'; then
@@ -108,7 +108,7 @@ update() {
 
   # Back to the image that worked: the tag points at it again, so `up` takes it without pulling.
   say "the new image didn't come up healthy in ${HEALTH_WAIT}s: back to ${FROM:-the previous one}"
-  docker tag dougbot-previous:latest "$IMAGE"
+  docker tag talos-previous:latest "$IMAGE"
   compose up -d "$SERVICE" >>"$LOG" 2>&1
   sleep 20
   F=$(folder) && status failed "$FROM" "$TO"
@@ -125,11 +125,11 @@ run() {
 
 install_units() {
   [ "$(id -u)" = 0 ] || { echo "Run it with sudo: it installs a systemd timer." >&2; exit 1; }
-  [ -f "$DIR/docker-compose.yml" ] || { echo "No docker-compose.yml in $DIR: run it from DougBot's folder." >&2; exit 1; }
+  [ -f "$DIR/docker-compose.yml" ] || { echo "No docker-compose.yml in $DIR: run it from TALOS's folder." >&2; exit 1; }
   cp "$0" "$DIR/doug-update.sh" 2>/dev/null || true
   cat >/etc/systemd/system/$UNIT.service <<EOF
 [Unit]
-Description=DougBot updater (the app's update button)
+Description=TALOS updater (the app's update button)
 After=docker.service
 Requires=docker.service
 
@@ -140,7 +140,7 @@ ExecStart=/bin/sh $DIR/doug-update.sh run
 EOF
   cat >/etc/systemd/system/$UNIT.timer <<EOF
 [Unit]
-Description=DougBot updater, every minute
+Description=TALOS updater, every minute
 
 [Timer]
 OnBootSec=1min

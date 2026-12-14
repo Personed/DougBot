@@ -5,8 +5,8 @@
  *
  * Pure TypeScript (no React, no DOM): the request function and the timers are injected, so tests use it.
  */
-import type { AccountKind, RunnerAccountInfo } from "@dougbot/adapters/machine-protocol";
-import type { ControlReplies, ControlRequest } from "@dougbot/adapters/runner-control";
+import type { AccountKind, RunnerAccountInfo } from "@talos/adapters/machine-protocol";
+import type { ControlReplies, ControlRequest } from "@talos/adapters/runner-control";
 import { type ClientErrorCode, ControlError } from "./client";
 
 export type AccountsRequest = <R extends ControlRequest>(req: R) => Promise<ControlReplies[R["type"]]>;

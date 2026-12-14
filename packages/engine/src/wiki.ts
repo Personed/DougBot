@@ -1,4 +1,4 @@
-import { contentWords, type PubSub } from "@dougbot/adapters";
+import { contentWords, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -14,8 +14,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@talos/db";
+import { plainLine } from "@talos/ui/markdown";
 import { getAgent } from "./agents";
 import { ARTIFACT_TRASH_DAYS } from "./artifacts";
 import { recordAudit } from "./audit";
@@ -312,7 +312,7 @@ async function edits(
   const [row] = rowsOf<{ yes: boolean | string }>(
     await db.execute(sql`select ${maySql(sql`${page.orgId}::uuid`, sql`${userId}::text`, "administrator")} as yes`),
   );
-  return row?.yes === true || row?.yes === "t";
+  return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
 }
 
 /** Whether the agent is on the page's editors, if it has a list. */

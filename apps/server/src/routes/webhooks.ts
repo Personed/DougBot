@@ -1,55 +1,54 @@
 import { createPublicKey, timingSafeEqual, verify } from "node:crypto";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   AGENT_MAIL_MAX_BYTES,
   AgentMailSignatureError,
   ComposioSignatureError,
   type ComposioWebhookEvent,
   WhatsAppGatewayError,
-} from "@dougbot/adapters";
-import { agentMailRelayServing, connectorOAuthApps } from "@dougbot/config";
+  whatsmeowWebhookAuthorization,
+} from "@talos/adapters";
+import { agentMailRelayServing, connectorOAuthApps } from "@talos/config";
+import { portalTasksNow } from "@talos/engine/approval-portal-tasks";
+import { forwardRelayEvent } from "@talos/engine/composio-relay";
+import { handleMetaCallback, handleTelegramWebhook } from "@talos/engine/connectors/native/index";
+import { openConnectorMedia } from "@talos/engine/connectors/native/media";
+import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "@talos/engine/errors";
+import { receiveAgentMail } from "@talos/engine/mail/agent-mailbox";
+import { handleComposioWebhook, pollGoogleMailboxByAddress } from "@talos/engine/mail/inbound";
 import {
-  addGitHubRepoHook,
-  ConflictError,
-  createWebhookEndpoint,
-  enqueueRelayedAgentMail,
-  ensureWebhookEndpoint,
-  ForbiddenError,
-  ForbiddenSignatureError,
-  forwardRelayEvent,
-  HOOK_LIMIT_PER_IP,
-  handleComposioWebhook,
-  handleMetaCallback,
-  handleMetaWhatsAppWebhook,
   handlePhoneCallEvent,
   handlePhoneCallReport,
   handlePhoneVerifyReport,
-  handleTelegramWebhook,
-  handleWebhook,
-  handleWhatsAppEvent,
-  NotFoundError,
-  openConnectorMedia,
   type PhoneCallEventPayload,
   type PhoneCallReport,
-  PORTAL_NOTICE_KEY_MAX,
-  PORTAL_NOTICE_PHONE,
-  PORTAL_NOTICE_TEXT_MAX,
-  pollGoogleMailboxByAddress,
-  portalNoticeRecipients,
-  portalTasksNow,
-  receiveAgentMail,
-  receiveRoutineHook,
-  sendPortalWhatsApp,
+} from "@talos/engine/phone-calls";
+import { HOOK_LIMIT_PER_IP, receiveRoutineHook } from "@talos/engine/routine-hooks";
+import {
+  addGitHubRepoHook,
+  createWebhookEndpoint,
+  ensureWebhookEndpoint,
+  ForbiddenSignatureError,
+  handleWebhook,
   setWebhookSecret,
-  TooManyError,
-  ValidationError,
-  verifyMetaWhatsAppWebhook,
   WEBHOOK_PROVIDERS,
   type WebhookProvider,
   webhookSetup,
+} from "@talos/engine/webhooks";
+import { whatsappStickerFile } from "@talos/engine/whatsapp/conversations";
+import {
+  handleMetaWhatsAppWebhook,
+  handleTrustedWhatsAppEvent,
+  verifyMetaWhatsAppWebhook,
   whatsappHookKnown,
-  whatsappStickerFile,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/whatsapp/inbound";
+import {
+  PORTAL_NOTICE_KEY_MAX,
+  PORTAL_NOTICE_PHONE,
+  PORTAL_NOTICE_TEXT_MAX,
+  portalNoticeRecipients,
+  sendPortalWhatsApp,
+} from "@talos/engine/whatsapp/portal-notice";
 import { requestLimitIp } from "../http/client-ip";
 import { apiError } from "../http/errors";
 import {
@@ -72,6 +71,7 @@ const PHONE_REPORT_MAX = 1024 * 1024;
 const PHONE_EVENT_MAX = 256 * 1024;
 const PHONE_VERIFY_MAX = 16 * 1024;
 
+import { enqueueRelayedAgentMail } from "@talos/engine";
 import { githubAccess } from "./github-app";
 import { readWebhookBytes, readWebhookText } from "./webhook-body";
 
@@ -273,8 +273,8 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
     const raw = await readWebhookText(c.req.raw, 1_000_000);
     if (raw === null) return c.json({ error: "too large" }, 413);
     try {
-      // On DougBot's connector relay, another installation's event is handed on to it
-      // (docs/adr/doug-0072-connectors-via-dougbot.md).
+      // On TALOS's connector relay, another installation's event is handed on to it
+      // (docs/adr/doug-0072-connectors-via-talos.md).
       const forward =
         deps.config.COMPOSIO_RELAY_SERVE === "on" && deps.config.COMPOSIO_API_KEY
           ? (event: ComposioWebhookEvent, body: string) => forwardRelayEvent(deps.db, event, body)
@@ -295,8 +295,6 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       throw error;
     }
   });
-  // A WhatsApp number's events, from the gateway on this machine's network. The secret in the address is the
-  // credential (the gateway signs nothing) and says which number. Before the generic route.
   // A sticker's picture, fetched by the gateway when it is asked to send one: no session, only the signature
   // `sendWhatsAppSticker` put in the address, good for two minutes.
   api.get("/webhooks/whatsapp-sticker/:messageId", async (c) => {
@@ -320,15 +318,21 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       return c.json({ error: "not found" }, 404);
     }
   });
-  api.post("/webhooks/whatsapp/:secret", async (c) => {
-    // Nobody who doesn't hold a number's secret makes the server read a body this large.
-    if (!(await whatsappHookKnown(whatsappDeps(deps), c.req.param("secret")))) {
-      return c.json({ error: "not found" }, 404);
+  // The whatsmeow gateway's events. The fixed path carries no credential: edge request analytics can show paths.
+  // A webhook credential derived from the admin key in Authorization keeps large bodies out; the envelope's instance token then scopes
+  // the event to its number.
+  api.post("/webhooks/whatsapp", async (c) => {
+    const token = deps.config.WHATSAPP_GATEWAY_KEY;
+    if (!token) return c.json({ error: "not found" }, 404);
+    const given = Buffer.from(c.req.header("authorization") ?? "");
+    const wanted = Buffer.from(whatsmeowWebhookAuthorization(token));
+    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
+      return c.json({ error: "unauthorized" }, 401);
     }
     const raw = await readWebhookText(c.req.raw, WHATSAPP_EVENT_MAX);
     if (raw === null) return c.json({ error: "too large" }, 413);
     try {
-      const result = await handleWhatsAppEvent(whatsappDeps(deps), c.req.param("secret"), JSON.parse(raw));
+      const result = await handleTrustedWhatsAppEvent(whatsappDeps(deps), JSON.parse(raw));
       return c.json({ ok: true, kind: result.kind }, 200);
     } catch (error) {
       if (error instanceof NotFoundError) return c.json({ error: "not found" }, 404);

@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@talos/db";
 import type { JsonSchema } from "../../tools/json-schema";
 import type { ToolContext, ToolOutput } from "../../tools/types";
 import type { ConnectionSecret } from "../connections";

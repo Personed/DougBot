@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApprovalRule } from "@dougbot/client";
+import type { ApprovalRule } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, defaultGuardrails, meWithRole, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -44,7 +44,7 @@ const openTab = async (name: string) => {
 describe("the settings entry", () => {
   test("owners see Governança between the team and the connected apps, outside Modo Dev", async () => {
     await go("settings", withChatPrefs(seedState({ authConfig: { cloud: false } }), {}));
-    expect(rows()).toEqual(["Geral", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano", "Sua conta"]);
+    expect(rows()).toEqual(["Geral", "Sua conta", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano"]);
   });
 
   test("a plain member, who neither configures, manages agents, reads the history nor approves, doesn't", async () => {

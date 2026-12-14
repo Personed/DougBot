@@ -1,4 +1,4 @@
-import { and, asc, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, asc, type Executor, eq, inArray, schema } from "@talos/db";
 import type { AgentsDmReads } from "../agents-dm-reads";
 import { UUID } from "../authority";
 import { promptPoll, redactCredentials, scrubSignIns, toolCommand, toolDetail } from "../tool-detail";
@@ -41,7 +41,13 @@ function extractCommand(name: string, data: Record<string, unknown>, withCode = 
   const viaPrompt = toolCommand(name, input);
   if (viaPrompt) return viaPrompt;
   if (withCode && name === "run_code" && typeof input?.code === "string" && input.code.trim()) return input.code;
-  if (name === "Bash" || name === "commandExecution" || name === "shell" || name === "exec") {
+  if (
+    name === "Bash" ||
+    name === "execute_bash" ||
+    name === "commandExecution" ||
+    name === "shell" ||
+    name === "exec"
+  ) {
     const cmd = input?.command ?? input?.cmd;
     if (typeof cmd === "string" && cmd.trim()) return cmd;
   }

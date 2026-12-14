@@ -1,7 +1,7 @@
-import type { Mission, MissionCommand } from "@dougbot/client";
-import { useMissionCommands, useMissionDecisions, useMissionList, useMissionReviews } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { Chip, GroupHeading, type IconName } from "@dougbot/ui";
+import type { Mission, MissionCommand } from "@talos/client";
+import { useMissionCommands, useMissionDecisions, useMissionList, useMissionReviews } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { Chip, GroupHeading, type IconName } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

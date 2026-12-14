@@ -8,7 +8,7 @@ import type {
   ContextBrainSetting,
   MachineAccount,
   SimulationContext,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   keys,
   useAiCockpit,
@@ -17,13 +17,13 @@ import {
   useGovernanceOverview,
   useSimulateAiCockpit,
   useUpdateGuardrailPolicies,
-} from "@dougbot/client";
-import { partitionAccountSlots } from "@dougbot/client/lib/ai-cockpit";
-import { CONTEXT_LIMITS, contextSize } from "@dougbot/client/lib/context-limits";
-import { errorText } from "@dougbot/client/lib/errors";
-import { aiSourcesOf, canOpenGovernance } from "@dougbot/client/lib/governance";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Card, CardHeader, Checkbox, Field, PageHeader, Select, SettingRow, Switch } from "@dougbot/ui";
+} from "@talos/client";
+import { partitionAccountSlots } from "@talos/client/lib/ai-cockpit";
+import { CONTEXT_LIMITS, contextSize } from "@talos/client/lib/context-limits";
+import { errorText } from "@talos/client/lib/errors";
+import { aiSourcesOf, canOpenGovernance } from "@talos/client/lib/governance";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Card, CardHeader, Checkbox, Field, PageHeader, Select, SettingRow, Switch } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -36,6 +36,7 @@ import { NoQuota } from "@/components/ai/NoQuota";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
+import { PlanUsageCards } from "@/components/PlanUsage";
 import { useDirectory } from "@/hooks/useDirectory";
 import { accountName } from "@/lib/plan-usage";
 import { useToast } from "@/lib/toast";
@@ -219,7 +220,15 @@ function buildRulePatch(
  * slots (`Conta #1 · Titular`, `Reserva #1..#N`, `Isolada`, `Pausada`), per-account ceilings & workload guardrails,
  * live escalation ladder, and an Agent × Context matrix with multi-select batch editing.
  */
-export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined; onDone: () => void }) {
+export function AiPanelPage({
+  agentId,
+  accountId,
+  onDone,
+}: {
+  agentId?: string | undefined;
+  accountId?: string | undefined;
+  onDone: () => void;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
@@ -436,7 +445,8 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
         <ErrorState onRetry={() => void cockpit.refetch()} />
       ) : (
         <>
-          <AccountSlotsCard data={cockpit.data} modelOptionsByKind={modelOptionsByKind} />
+          <AccountSlotsCard data={cockpit.data} modelOptionsByKind={modelOptionsByKind} focusAccountId={accountId} />
+          <PlanUsageCards focusAccountId={accountId} />
 
           {showGovernance && governance.data && (
             <Card padded aria-labelledby={aiSourcesHeadingId}>

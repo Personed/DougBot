@@ -10,10 +10,10 @@ import type {
   PortalItem,
   PortalJob,
   PortalState,
-} from "@dougbot/adapters";
-import { ApprovalPortalError, PORTAL_FILE_BYTES, takesNewVersion } from "@dougbot/adapters";
-import type { Database, Executor } from "@dougbot/db";
-import { and, asc, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { ApprovalPortalError, PORTAL_FILE_BYTES, takesNewVersion } from "@talos/adapters";
+import type { Database, Executor } from "@talos/db";
+import { and, asc, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { portalWorkspaceOf } from "./approval-portal-clients";
 import { ConflictError } from "./errors";
 import { assertStorageRoom } from "./limits";

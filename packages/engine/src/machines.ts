@@ -14,7 +14,7 @@ import {
   type PubSub,
   REMOTE_PAUSE_PROTOCOL,
   RUNNER_STOPPED_CLOSE,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   and,
   type Database,
@@ -28,8 +28,8 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+} from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
 import { readAgentBrainChain } from "./account-policy";
 import { getAgent, workspaceHomeId } from "./agents";
 import { listsAgentSql, managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";

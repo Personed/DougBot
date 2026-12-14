@@ -117,17 +117,17 @@ describe("iOS 26 Liquid Glass tab bar selection capsule sizing", () => {
   });
 
   test("omits pre-iOS-26 backgroundColor on Liquid Glass and restricts indicatorColor to Android", () => {
-    expect(nativeTabBarChrome("ios", true, "#070807", "rgba(197, 255, 82, 0.16)")).toEqual({
+    expect(nativeTabBarChrome("ios", true, "#050505", "rgba(245, 158, 11, 0.16)")).toEqual({
       backgroundColor: undefined,
       indicatorColor: undefined,
     });
-    expect(nativeTabBarChrome("ios", false, "#070807", "rgba(197, 255, 82, 0.16)")).toEqual({
-      backgroundColor: "#070807",
+    expect(nativeTabBarChrome("ios", false, "#050505", "rgba(245, 158, 11, 0.16)")).toEqual({
+      backgroundColor: "#050505",
       indicatorColor: undefined,
     });
-    expect(nativeTabBarChrome("android", false, "#070807", "rgba(197, 255, 82, 0.16)")).toEqual({
-      backgroundColor: "#070807",
-      indicatorColor: "rgba(197, 255, 82, 0.16)",
+    expect(nativeTabBarChrome("android", false, "#050505", "rgba(245, 158, 11, 0.16)")).toEqual({
+      backgroundColor: "#050505",
+      indicatorColor: "rgba(245, 158, 11, 0.16)",
     });
   });
 

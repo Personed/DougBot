@@ -1,5 +1,5 @@
-import { fastMessagesQuery } from "@dougbot/client/core-queries";
-import { isPaidReturn } from "@dougbot/client/lib/billing";
+import { fastMessagesQuery } from "@talos/client/core-queries";
+import { isPaidReturn } from "@talos/client/lib/billing";
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { ChannelSkeleton } from "@/chat/ChannelSkeleton";

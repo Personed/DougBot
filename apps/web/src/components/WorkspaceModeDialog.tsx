@@ -1,8 +1,8 @@
-import type { OrgSettings, WorkspaceMode } from "@dougbot/client";
-import { useUpdateSettings } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { modeSwitchLines } from "@dougbot/client/lib/personal-view";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, OptionList } from "@dougbot/ui";
+import type { OrgSettings, WorkspaceMode } from "@talos/client";
+import { useUpdateSettings } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { modeSwitchLines } from "@talos/client/lib/personal-view";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, OptionList } from "@talos/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DeletionLine } from "@/components/DeleteWorkspace";

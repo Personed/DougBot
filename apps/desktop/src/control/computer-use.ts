@@ -5,8 +5,8 @@
  * turn go on. An older runner is never asked: its rows stay as they were (the person's apps with `apps.stop`,
  * the browser with its own Parar) and the general pause still stops everyone.
  */
-import { COMPUTER_USE_STOP_PROTOCOL, type ComputerUseAgent } from "@dougbot/adapters/machine-protocol";
-import type { ControlAppUse, ControlBrowser } from "@dougbot/adapters/runner-control";
+import { COMPUTER_USE_STOP_PROTOCOL, type ComputerUseAgent } from "@talos/adapters/machine-protocol";
+import type { ControlAppUse, ControlBrowser } from "@talos/adapters/runner-control";
 import type { Home } from "./store";
 
 /** How often the open popover looks again (the runner says nothing when an agent stops using the screen). */

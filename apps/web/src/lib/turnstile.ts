@@ -1,4 +1,4 @@
-import { createHumanCheck, type HumanAction } from "@dougbot/client/lib/human-check";
+import { createHumanCheck, type HumanAction } from "@talos/client/lib/human-check";
 
 /** Turnstile's browser API, once its script has loaded. */
 interface Turnstile {

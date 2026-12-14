@@ -23,11 +23,11 @@ beforeAll(() => {
 });
 afterAll(() => restoreCanvas());
 
-import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@dougbot/tokens/look";
+import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@talos/tokens/look";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
-import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/dougbot-avatares.js";
-import { botDoAgente, lookDoBot } from "../src/brand/dougbot-time";
+import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/talos-avatares.js";
+import { botDoAgente, lookDoBot } from "../src/brand/talos-time";
 import { Avatar } from "../src/components/Avatar";
 import { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "../src/components/BotPortrait";
 import { resetCanDrawPortraits } from "../src/person/PersonPortrait";
@@ -89,12 +89,34 @@ describe("a face at rest keeps its material (BotPortrait)", () => {
     // happy-dom draws nothing: the picture the kit would make is put in place, as a page that already drew it.
     const key = portraitKey(bot, { estado: "ok", px: 36, fundo: "escuro", material: "vidro", dpr: 1 });
     seedBotPortrait(key, { src: "data:image/png;base64,AAAA", left: -4, top: -4, width: 44, height: 44 });
-    const view = render(createElement(Avatar, { kind: "agent", name: "Rosa", who: { name: "Rosa", handle: "rosa" } }));
+    const view = render(createElement(BotPortrait, { bot, estado: "ok", guess: 36 }));
     const still = view.container.querySelector(".ac-bot--retrato");
     expect(still).toBeTruthy();
     expect(view.container.querySelectorAll("canvas").length).toBe(0);
     const img = view.container.querySelector(".ac-bot__retrato > img");
     expect(img?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+  });
+
+  test("agent Avatar renders BoopFace with configured options", () => {
+    const view = render(
+      createElement(Avatar, {
+        kind: "agent",
+        name: "Talos",
+        appearance: {
+          color: "teal",
+          eyes: "round",
+          accessory: "none",
+          boop: { view: "2d", skin: "301", headShape: "cat", eyeStyle: "sharp", voiceLook: "ocean" },
+        },
+      }),
+    );
+    const el = view.container.querySelector("boop-face");
+    expect(el).toBeTruthy();
+    expect(el?.getAttribute("view")).toBe("2d");
+    expect(el?.getAttribute("skin")).toBe("301");
+    expect(el?.getAttribute("head-shape")).toBe("cat");
+    expect(el?.getAttribute("eye-style")).toBe("sharp");
+    expect(el?.getAttribute("voice-look")).toBe("ocean");
   });
 
   test("until the picture is drawn (or where the kit can't draw) the face is the same figure in SVG", () => {

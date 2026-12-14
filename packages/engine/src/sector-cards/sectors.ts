@@ -1,6 +1,6 @@
-import type { ApprovalPortal } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, inArray, lte, schema, sql } from "@dougbot/db";
-import type { AgendaTone } from "@dougbot/ui/blocks/spec";
+import type { ApprovalPortal } from "@talos/adapters";
+import { and, type Database, desc, eq, gt, inArray, lte, schema, sql } from "@talos/db";
+import type { AgendaTone } from "@talos/ui/blocks/spec";
 import { approvalActionTitle } from "../approval-action-title";
 import { portalColumnOf, portalToSchedule } from "../approval-portal";
 import { listApprovals } from "../approvals";

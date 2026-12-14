@@ -1,12 +1,12 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { feedReadSoon } from "@talos/engine/marketplace/feed-client";
 import {
   approveFeedSubmission,
-  feedReadSoon,
   listFeedItems,
   listFeedSubmissions,
   rejectFeedSubmission,
   setFeedItemState,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/marketplace/feed-serve";
 import { apiError, errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

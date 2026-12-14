@@ -1,4 +1,4 @@
-import { RICH_MAX_LEVEL, type RichList } from "@dougbot/live/rich";
+import { RICH_MAX_LEVEL, type RichList } from "@talos/live/rich";
 import { lift, toggleMark, wrapIn } from "prosemirror-commands";
 import type { Attrs, MarkType, NodeType, Node as PMNode, ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";

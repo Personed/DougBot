@@ -1,17 +1,8 @@
-import type {
-  Agent,
-  AgentAudience,
-  AudienceMode,
-  Channel,
-  OrgRole,
-  OrgRoles,
-  Person,
-  RowHolders,
-} from "@dougbot/client";
-import { audienceAdmits, audienceOf, audiencePatch, modeOf } from "@dougbot/client/lib/audience";
-import { accessInput, accessOf } from "@dougbot/client/lib/channel-access";
-import { namesText } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+import type { Agent, AgentAudience, AudienceMode, Channel, OrgRole, OrgRoles, Person, RowHolders } from "@talos/client";
+import { audienceAdmits, audienceOf, audiencePatch, modeOf } from "@talos/client/lib/audience";
+import { accessInput, accessOf } from "@talos/client/lib/channel-access";
+import { namesText } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
 import {
   areaRows,
   COMPUTER_KEYS,
@@ -26,8 +17,8 @@ import {
   rowState,
   sortRoles,
   withRow,
-} from "@dougbot/client/lib/roles";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@talos/client/lib/roles";
+import { matchesWords } from "@talos/ui/search";
 import type { TFunction } from "i18next";
 
 /*

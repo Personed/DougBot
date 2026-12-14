@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, eq, gte, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, eq, gte, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
 import {
   type AgentStatusView,
   type DelegatorAgentStats,

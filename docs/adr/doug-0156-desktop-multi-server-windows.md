@@ -4,7 +4,7 @@ Status: accepted, 2026-12-08. This instance's own. Extends docs/adr/doug-0104-de
 
 ## Context
 
-The desktop app keeps a list of servers (ADR 0154: DougBot Cloud, a team's own, the server here) but shows one at a
+The desktop app keeps a list of servers (ADR 0154: TALOS Cloud, a team's own, the server here) but shows one at a
 time: the main window is one `BrowserWindow`, and choosing another server loads it in that window. Someone who works
 with agents on two servers has to switch back and forth, and each switch reloads the page. People asked to keep two
 servers open side by side and talk with both servers' agents without switching.
@@ -34,7 +34,7 @@ window's calls and every cover the cover's. The IPC handlers find their window f
 **Sessions.** Chromium keeps cookies, storage and cache apart by site, so two servers on two addresses never share a
 sign-in in the default session. Cookies are per host, not per port, though, so two servers on this computer's loopback
 would push each other's sign-in out once both are open. `electron/main/sessions.ts` names the session for an origin
-as a plain function (`partitionFor`): every server on an address of its own, DougBot Cloud included, and the server
+as a plain function (`partitionFor`): every server on an address of its own, TALOS Cloud included, and the server
 here keep the default session (nobody is signed out by this change); any other loopback server gets a persistent
 partition of its own, `persist:server-<first 16 hex of sha256(origin)>`, and signs in there once. Every session a window
 uses gets the app's policy before its first page (`prepare`: `hardenSession`'s request and permission handlers,

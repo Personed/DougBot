@@ -5,8 +5,8 @@ import {
   BROWSER_PROFILE_PROTOCOL,
   channelTopic,
   type MachineRequest,
-} from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   type ArtifactDeps,
   absorbBrowserCall,

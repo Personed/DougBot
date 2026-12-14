@@ -5,8 +5,8 @@ import {
   type PlanUsage,
   type PlanWindow,
   type PlanWindowKind,
-} from "@dougbot/adapters/machine-protocol";
-import { type PlanId, planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters/machine-protocol";
+import { type PlanId, planOf } from "@talos/providers/plans";
 import { killTree } from "./exec";
 import { cliSpawn } from "./executors";
 import { type ChildProcess, spawn } from "./spawn";

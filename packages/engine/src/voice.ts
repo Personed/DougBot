@@ -1,6 +1,6 @@
-import type { BlobStoreResolver, PubSub, SpeechEngine } from "@dougbot/adapters";
-import { firstWords, speechEnginesFor, typingTopic } from "@dougbot/adapters";
-import { and, asc, count, type Database, desc, eq, gt, gte, isNull, lt, ne, schema, sql } from "@dougbot/db";
+import type { BlobStoreResolver, PubSub, SpeechEngine } from "@talos/adapters";
+import { firstWords, speechEnginesFor, typingTopic } from "@talos/adapters";
+import { and, asc, count, type Database, desc, eq, gt, gte, isNull, lt, ne, schema, sql } from "@talos/db";
 import { requireChannelAccess } from "./channels";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishTyping, publishUserEvent } from "./events";
@@ -45,7 +45,7 @@ const VOICE_TYPES = [
   "audio/wav",
 ];
 
-/** Limits on DougBot's own servers (ADR 0100); null everywhere else. Zero turns a limit off. */
+/** Limits on TALOS's own servers (ADR 0100); null everywhere else. Zero turns a limit off. */
 export interface VoiceLimits {
   personMinutesPerDay: number;
   orgMinutesPerMember: number;

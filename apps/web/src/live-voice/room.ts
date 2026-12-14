@@ -1,4 +1,4 @@
-import type { ApiClient, LiveRoomLine, LiveVoiceRoom, RealtimeConnection } from "@dougbot/client";
+import type { ApiClient, LiveRoomLine, LiveVoiceRoom, RealtimeConnection } from "@talos/client";
 import {
   addressed,
   afterAgent,
@@ -11,7 +11,7 @@ import {
   initialFloor,
   mayBringIn,
   namedAgent,
-} from "@dougbot/client/lib/live-floor";
+} from "@talos/client/lib/live-floor";
 import { openVoiceLeg, type VoiceLeg } from "./leg";
 import { foldBands } from "./voice-wave";
 

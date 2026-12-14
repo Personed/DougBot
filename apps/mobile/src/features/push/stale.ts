@@ -1,4 +1,4 @@
-import type { ApiClient } from "@dougbot/client";
+import type { ApiClient } from "@talos/client";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { readPushData } from "@/lib/push-payload";

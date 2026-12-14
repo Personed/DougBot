@@ -8,8 +8,8 @@ import {
   useWhatsAppVoices,
   type WhatsAppAccount,
   type WhatsAppChat,
-} from "@dougbot/client";
-import { Button, Chip, Icon } from "@dougbot/ui";
+} from "@talos/client";
+import { Button, Chip, Icon } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AgentAvatar } from "@/components/AgentAvatar";

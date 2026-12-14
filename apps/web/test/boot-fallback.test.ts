@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -100,7 +100,7 @@ describe("a boot whose files didn't load (index.html)", () => {
     expect(page.reloads()).toBe(0);
     expect(page.alert()?.className).toBe("boot__box");
     expect(page.words()).toEqual([
-      "O DougBot não abriu",
+      "O TALOS não abriu",
       "Uma parte do app não carregou. Confira a conexão e recarregue.",
       "Recarregar",
     ]);
@@ -117,7 +117,7 @@ describe("a boot whose files didn't load (index.html)", () => {
       const page = boot({ retried: NOW - 1000, ...env });
       page.fail("script", "src", "/assets/index-4f2a.js");
       expect(page.words()).toEqual([
-        "DougBot didn't open",
+        "TALOS didn't open",
         "Part of the app didn't load. Check your connection, then reload.",
         "Reload",
       ]);

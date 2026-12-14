@@ -1,8 +1,8 @@
-import { useAgentProposal, useCreateProposedAgent } from "@dougbot/client";
-import { proposalLines, proposalStatus } from "@dougbot/client/lib/action-cards";
-import { AGENT_HANDLE, cleanHandle } from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { useAgentProposal, useCreateProposedAgent } from "@talos/client";
+import { proposalLines, proposalStatus } from "@talos/client/lib/action-cards";
+import { AGENT_HANDLE, cleanHandle } from "@talos/client/lib/new-agent";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";

@@ -1,4 +1,4 @@
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

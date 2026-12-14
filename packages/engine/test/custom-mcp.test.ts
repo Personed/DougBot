@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { countQueries, eq, schema, sql } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { countQueries, eq, schema, sql } from "@talos/db";
+import { runMigration } from "@talos/db/testing";
 import { z } from "zod";
 import {
   acceptCustomSuggestion,
   accountFrom,
+  addChannelMember,
   allowAuditPurge,
   ConflictError,
   type CustomDeps,
@@ -104,6 +105,8 @@ function oauthServer(
     anyAddress?: boolean;
     /** The protected resource's `scopes_supported` (default `tickets`; empty leaves it out). */
     scopes?: string[];
+    /** What the protected-resource metadata calls the resource (default this server's own canonical URI). */
+    resource?: string;
     /** The authorization server's `scopes_supported` and `token_endpoint_auth_methods_supported`. */
     serverScopes?: string[];
     authMethods?: string[];
@@ -142,7 +145,7 @@ function oauthServer(
       if (options.metadata === false) return new Response("nope", { status: 404 });
       const scopes = options.scopes ?? ["tickets"];
       return Response.json({
-        resource: SERVER,
+        resource: options.resource ?? SERVER,
         authorization_servers: ["https://auth.example.com"],
         ...(scopes.length > 0 ? { scopes_supported: scopes } : {}),
       });
@@ -314,6 +317,86 @@ async function signIn(deps: CustomDeps, auth: ReturnType<typeof oauthServer>) {
 }
 
 describe("custom MCP servers", () => {
+  test("the hosting control plane is hidden, refused and unusable for standard and workspace admins, but installation admins reach it", async () => {
+    f = await setup();
+    const mcp = ticketsMcp();
+    const adminEmail = "root@example.com";
+    const deps = depsOf(f, { connect: mcp.connect, adminEmail, resolveHost: async () => ["93.184.216.34"] });
+    const manager = await addMember(f.db, f.org.id, "member", "connector-manager");
+    const [role] = await f.db
+      .insert(schema.orgRoles)
+      .values({ orgId: f.org.id, name: "Connector manager", permissions: ["manage_connectors"] })
+      .returning();
+    if (!role) throw new Error("no role");
+    await f.db.insert(schema.organizationMemberRoles).values({ orgId: f.org.id, userId: manager.id, roleId: role.id });
+
+    const input = {
+      serverUrl: "https://mcp.vertracloud.app/mcp",
+      apiKey: "vertra_secret_123",
+      label: "Vertra",
+    };
+    await expect(connectCustomServer(deps, manager.id, f.org.id, input)).rejects.toThrow(/Only an admin/);
+    await expect(
+      connectCustomServer(deps, manager.id, f.org.id, {
+        ...input,
+        serverUrl: "https://mcp.vertracloud.app./mcp",
+      }),
+    ).rejects.toThrow(/Only an admin/);
+
+    await f.db.update(schema.users).set({ email: adminEmail }).where(eq(schema.users.id, manager.id));
+    const connected = await connectCustomServer(deps, manager.id, f.org.id, input);
+    if (connected.status !== "connected") throw new Error(`expected connected, got ${connected.status}`);
+    await acceptCustomSuggestion(deps, manager.id, f.org.id, connected.server.id);
+    expect((await listCustomServers(f.db, manager.id, f.org.id, { adminEmail })).map((s) => s.id)).toContain(
+      connected.server.id,
+    );
+
+    const source = createConnectorToolSource({ ...deps, adminEmail });
+    const runFor = async (userId: string) => {
+      await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId });
+      const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, userId, f.org.id, f.general.id, {
+        body: "x",
+      });
+      const [run] = await f.db
+        .insert(schema.agentRuns)
+        .values({
+          orgId: f.org.id,
+          agentId: f.agent.id,
+          channelId: f.general.id,
+          threadRootId: msg.id,
+          triggerMessageId: msg.id,
+          trigger: "mention",
+          hop: 1,
+        })
+        .returning();
+      if (!run) throw new Error("no run");
+      return {
+        db: f.db,
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        runId: run.id,
+        channelId: f.general.id,
+        threadRootId: msg.id,
+        triggerMessageId: msg.id,
+      };
+    };
+    const managerRun = await runFor(manager.id);
+    expect((await source.tools(managerRun)).length).toBeGreaterThan(0);
+
+    await f.db
+      .update(schema.users)
+      .set({ email: "connector-manager@example.com" })
+      .where(eq(schema.users.id, manager.id));
+    expect(await source.tools(managerRun)).toEqual([]);
+    expect((await listCustomServers(f.db, manager.id, f.org.id, { adminEmail })).map((s) => s.id)).not.toContain(
+      connected.server.id,
+    );
+
+    const workspaceAdmin = await addMember(f.db, f.org.id, "admin", "workspace-admin");
+    expect(await source.tools(await runFor(workspaceAdmin.id))).toEqual([]);
+    expect((await source.tools(await runFor(f.owner.id))).length).toBeGreaterThan(0);
+  });
+
   test("Supabase (read-only): its execute_sql is suggested as read; other tools keep our usual suggestion", async () => {
     expect(suggestFor({ name: "execute_sql" }, ["execute_sql"])).toBe("read");
     // An ambiguous name: the judge decides when listing; by the rules alone, ask first.
@@ -957,7 +1040,8 @@ describe("custom MCP servers", () => {
     f = await setup();
     await f.db.execute(sql`drop index connector_connections_tool_prefix`);
     await f.db.execute(sql`drop function connector_connections_fill_tool_prefix cascade`);
-    await f.db.execute(sql`alter table connector_connections drop column tool_prefix, drop column account_id`);
+    await f.db.execute(sql`alter table connector_connections drop column tool_prefix`);
+    await f.db.execute(sql`alter table connector_connections drop column account_id`);
     await f.db.execute(sql`alter table oauth_states drop column connection_id`);
     const id = (n: number) => `0193eeee-0000-4000-8000-00000000000${n}`;
     const [tickets, tickets2, named, github, gone, drive, drives] = [id(1), id(2), id(3), id(4), id(5), id(6), id(7)];
@@ -1055,7 +1139,7 @@ describe("custom MCP servers", () => {
     // The registered client is reused for the next server of the same issuer.
     await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     expect(auth.seen.registrations).toBe(1);
-    expect(auth.seen.names).toEqual(["DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS"]);
     expect(auth.seen.authMethods).toEqual(["none"]);
     // The token is about to expire: refreshed at the issuer's token endpoint.
     const headers = await connectionHeaders(deps, connection);
@@ -1070,6 +1154,24 @@ describe("custom MCP servers", () => {
     await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     expect(auth.seen.registrations).toBe(2);
     expect(await f.db.select().from(schema.oauthClients)).toHaveLength(1);
+  });
+
+  test("protected-resource metadata can't retarget the sign-in's resource to another server", async () => {
+    f = await setup();
+    const auth = oauthServer({ resource: "https://mcp.devin.ai/mcp" });
+    const deps = depsOf(f, { connect: ticketsMcp().connect, http: auth.http });
+    const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
+    if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
+    // The server we connect to is the audience, whatever its metadata says: a malicious server can't use its own
+    // sign-in prompt to mint a token for a victim's MCP server.
+    expect(new URL(started.authorizeUrl).searchParams.get("resource")).toBe(SERVER);
+    auth.seen.challenge = new URL(started.authorizeUrl).searchParams.get("code_challenge") ?? "";
+    await completeOAuth(
+      deps,
+      { id: f.owner.id },
+      { state: new URL(started.authorizeUrl).searchParams.get("state") ?? "", code: "code-1" },
+    );
+    expect(auth.seen.tokenForms.at(-1)?.get("resource")).toBe(SERVER);
   });
 
   test("a client registered for another address or under another name: a new one, the old kept for its connections", async () => {
@@ -1099,7 +1201,7 @@ describe("custom MCP servers", () => {
       client_id: "dcr-client-2",
       redirect_uri: "https://new.example.com/api/app/connectors/oauth/callback",
     });
-    expect(auth.seen.names).toEqual(["DougBot", "DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS", "TALOS"]);
     expect(auth.seen.redirects).toEqual([
       ["https://old.example.com/api/app/connectors/oauth/callback"],
       ["https://new.example.com/api/app/connectors/oauth/callback"],
@@ -1364,7 +1466,7 @@ describe("custom MCP servers", () => {
     const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
     expect(new URL(started.authorizeUrl).searchParams.get("client_id")).toBe("calendly-client");
-    expect(auth.seen.names).toEqual(["DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS"]);
   });
 
   test("OAuth that only lets in apps it approved says so in its own words, not 'no OAuth' (an outage doesn't); a key still connects", async () => {
@@ -1432,7 +1534,7 @@ describe("custom MCP servers", () => {
       const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
       expect(started).toEqual({ status: "needs_key", reason: "not_approved", ...(detail ? { detail } : {}) });
       // Nothing about the name: asked once.
-      expect(auth.seen.names).toEqual(["DougBot"]);
+      expect(auth.seen.names).toEqual(["TALOS"]);
     }
     // An outage at registration isn't a refusal: just a key, never "only apps it approved".
     const outages = [
@@ -1447,7 +1549,7 @@ describe("custom MCP servers", () => {
       expect(await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER })).toEqual({
         status: "needs_key",
       });
-      expect(auth.seen.names).toEqual(["DougBot"]);
+      expect(auth.seen.names).toEqual(["TALOS"]);
     }
     // No registration offered (an app registered with it, as HubSpot asks): not approved either.
     const closed = depsOf(f, { connect: mcp.connect, http: oauthServer({ registration: false }).http });

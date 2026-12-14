@@ -250,8 +250,8 @@ export function GlassDisc({
   // The end button: chrome on the dark stage, the light theme's white glass on the light one (the mock's `.end`).
   const fill = chrome
     ? dark
-      ? ["#F7F9FA", "#D2D7DC", "#9AA1A9"]
-      : ["#FFFFFF", "#E3E7EB", "#D3D8DD"]
+      ? ["#FAFAFA", "#D4D4D8", "#A1A1AA"]
+      : ["#FFFFFF", "#E3E7EB", "#D4D4D8"]
     : on
       ? dark
         ? ["rgba(255, 255, 255, 0.3)", "rgba(255, 255, 255, 0.14)", "rgba(255, 255, 255, 0.2)"]

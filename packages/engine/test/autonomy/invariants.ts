@@ -1,5 +1,5 @@
 import { expect } from "bun:test";
-import { and, eq, inArray, lte, schema } from "@dougbot/db";
+import { and, eq, inArray, lte, schema } from "@talos/db";
 import { REFUSALS, runAuthority } from "../../src";
 import type { World } from "./harness";
 

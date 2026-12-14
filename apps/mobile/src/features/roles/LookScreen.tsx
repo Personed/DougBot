@@ -1,6 +1,6 @@
-import type { OrgRole } from "@dougbot/client";
-import { ApiError, useCreateRole, useUpdateRole } from "@dougbot/client";
-import { isEveryone, newRoleInput, ROLE_TEMPLATES, roleLock, roleName } from "@dougbot/client/lib/roles";
+import type { OrgRole } from "@talos/client";
+import { ApiError, useCreateRole, useUpdateRole } from "@talos/client";
+import { isEveryone, newRoleInput, ROLE_TEMPLATES, roleLock, roleName } from "@talos/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

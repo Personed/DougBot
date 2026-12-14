@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Message, steerStore } from "@dougbot/client";
+import { type Message, steerStore } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, comfortable, createFakeApi, ENG_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -160,7 +160,7 @@ describe("a receipt never changes a message's height", () => {
     state.holdPosts = new Promise<void>((r) => {
       release = r;
     });
-    const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => fireEvent.change(composer, { target: { value: "Mais uma coisa." } }));
     await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
     await settle(2);

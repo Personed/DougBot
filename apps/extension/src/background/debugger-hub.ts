@@ -81,7 +81,7 @@ export function describeAttachError(error: unknown, url?: string): string {
     return "Chrome does not allow extensions to control the Chrome Web Store.";
   }
   if (url && /^file:/i.test(url)) {
-    return "To control local files, enable 'Allow access to file URLs' in chrome://extensions for DougBot.";
+    return "To control local files, enable 'Allow access to file URLs' in chrome://extensions for TALOS.";
   }
   return msg;
 }

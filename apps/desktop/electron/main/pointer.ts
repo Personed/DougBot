@@ -1,5 +1,5 @@
 /**
- * Floating screen pointer & quick-ask overlay: point DougBot at anything on your screen or press Option+Space /
+ * Floating screen pointer & quick-ask overlay: point TALOS at anything on your screen or press Option+Space /
  * Alt+Space to ask without switching apps.
  *
  * - Full-screen transparent, frameless, always-on-top, non-activating panel window (`pointer`) placed over the display
@@ -155,7 +155,7 @@ export function parseMessages(body: unknown, sinceIso?: string): PointerMessage[
     const authorType: PointerMessage["authorType"] =
       rawType === "agent" ? "agent" : rawType === "person" ? "person" : "system";
     const authorId = str(author.id) || str(author.agentId) || str(author.userId);
-    const authorName = str(author.name) || (authorType === "agent" ? "DougBot" : "");
+    const authorName = str(author.name) || (authorType === "agent" ? "TALOS" : "");
     const messageBody = typeof item.body === "string" ? item.body : "";
     const meta = isRecord(item.meta) ? item.meta : null;
     if (meta?.ack === true || meta?.sayNow === true) {
@@ -250,7 +250,7 @@ async function ensureWindow(bounds: ScreenHitRect): Promise<BrowserWindow> {
   const { BrowserWindow } = api();
   const made = new BrowserWindow({
     ...bounds,
-    title: "DougBot Pointer",
+    title: "TALOS Pointer",
     ...(isMac() ? { type: "panel" as const } : {}),
     show: false,
     frame: false,
@@ -349,7 +349,7 @@ export async function toggle(mode: PointerOpenMode): Promise<void> {
   await open(mode);
 }
 
-/** Hides the overlay cleanly without activating DougBot's main window. */
+/** Hides the overlay cleanly without activating TALOS's main window. */
 export function hide(): void {
   openedByHold = false;
   selectionLocked = false;
@@ -630,7 +630,7 @@ export async function ask(input: PointerAskInput): Promise<PointerAskResult> {
   return { server, orgId, agentId, channelId, messageId, createdAt };
 }
 
-/** Transcribes a voice clip recorded in the floating pill via DougBot's dictation route. */
+/** Transcribes a voice clip recorded in the floating pill via TALOS's dictation route. */
 export async function transcribe(input: PointerTranscribeInput): Promise<{ text: string; channelId: string }> {
   const { server, orgId, agentId } = input;
   if (!goodId(orgId) || !goodId(agentId)) throw "bad_target";
@@ -662,7 +662,7 @@ export function handoffToNotch(input: PointerHandoffInput): { handedOff: boolean
     const msg: IslandMessage = {
       server: input.server,
       orgId: input.orgId,
-      orgName: (input.orgName || "DougBot").slice(0, 80),
+      orgName: (input.orgName || "TALOS").slice(0, 80),
       id: `pointer-${Date.now()}`,
       mode: "message",
       agent: {
@@ -724,7 +724,7 @@ export async function pasteReply(text: string): Promise<{ copied: boolean; paste
   return { copied: true, pasted: false };
 }
 
-/** Creates a DougBot task/issue directly from the pointed context and reply. */
+/** Creates a TALOS task/issue directly from the pointed context and reply. */
 export async function createTask(input: PointerCreateTaskInput): Promise<PointerCreateTaskResult> {
   if (!goodId(input.orgId)) throw "bad_target";
   const title = input.title.trim().slice(0, 280);

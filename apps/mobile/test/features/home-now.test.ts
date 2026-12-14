@@ -268,29 +268,29 @@ describe("Atividade: cards and what comes next", () => {
 });
 
 describe("the native look", () => {
-  test("light: the redesign's ice stage, white cards, AA secondary text, the lime for waiting, green only as its own tokens", () => {
+  test("light: the redesign's paper-zinc stage, white cards, AA secondary text, the bronze for waiting and main actions", () => {
     const c = appColors("light");
-    expect(c.bg).toBe("#EEF0EC");
+    expect(c.bg).toBe("#FAFAFA");
     expect(c.raised).toBe("#FFFFFF");
     expect(c.grouped).toBe(c.bg);
-    // Only the brand's colors: what waits on you reads in the lime's deep tone, never amber, at AA on the stage.
-    expect(c.amber).toBe("#336B00");
+    // Only the brand's colors: what waits on you reads in the bronze's deep tone, never amber, at AA on the stage.
+    expect(c.amber).toBe("#92400e");
     expect(contrastRatio(c.amber, c.bg)).toBeGreaterThanOrEqual(4.5);
-    // The green is never a theme color: only its own tokens, and words in it take the dark variant (AA).
-    expect(c.agent).not.toBe("#9CFA05");
-    expect(c.green).toBe("#9CFA05");
-    expect(c.greenText).toBe("#3E6B00");
+    // Bronze is never a theme color: only its own tokens, and words in it take the dark variant (AA).
+    expect(c.agent).not.toBe("#D97706");
+    expect(c.green).toBe("#D97706");
+    expect(c.greenText).toBe("#B45309");
   });
 
-  test("dark: the redesign's near-black stage (grouped is the background, my bubble the glass itself)", () => {
+  test("dark: the redesign's near-black stage (grouped is the background, my bubble the bronze glass)", () => {
     const c = appColors("dark");
-    expect(c.bg).toBe("#070807");
+    expect(c.bg).toBe("#050505");
     expect(c.grouped).toBe(c.bg);
     // The mockups' `.mine.g`: my bubble is the glass card's own step (docs/adr/doug-0057-redesign-vidro-celular.md).
-    expect(c.bubble).toBe("#1B1C1B");
+    expect(c.bubble).toBe("#352410");
     // Theirs a step lighter than the glass, so it stands off the backdrop.
-    expect(c.bubbleTheirs).toBe("#1C1D1C");
-    expect(c.greenText).toBe("#9CFA05");
+    expect(c.bubbleTheirs).toBe("#27272A");
+    expect(c.greenText).toBe("#D97706");
     expect(appShadows("dark").e1.length).toBeGreaterThan(0);
   });
 

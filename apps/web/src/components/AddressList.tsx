@@ -1,5 +1,5 @@
-import { splitAddresses } from "@dougbot/client/lib/mail";
-import { AffixInput, Button, Field, Token, TokenList } from "@dougbot/ui";
+import { splitAddresses } from "@talos/client/lib/mail";
+import { AffixInput, Button, Field, Token, TokenList } from "@talos/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

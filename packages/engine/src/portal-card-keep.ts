@@ -1,5 +1,5 @@
-import type { ApprovalPortal, PortalCard, PortalItem, PortalList, PortalWeek, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, gt, ne, schema, sql } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard, PortalItem, PortalList, PortalWeek, PubSub } from "@talos/adapters";
+import { and, type Database, eq, gt, ne, schema, sql } from "@talos/db";
 import { type IssueActor, updateIssue } from "./issues";
 
 /*

@@ -1,5 +1,5 @@
-import { type Memory, useOrgMemories, useWikiTree } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+import { type Memory, useOrgMemories, useWikiTree } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

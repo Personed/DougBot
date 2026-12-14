@@ -1,14 +1,14 @@
-import type { SharedMarketplaceItem } from "@dougbot/client";
+import type { SharedMarketplaceItem } from "@talos/client";
 import {
   useAuthConfig,
   useImportSharedMarketplace,
   useMe,
   useReportSharedMarketplace,
   useSharedMarketplaceItem,
-} from "@dougbot/client";
-import { signInPath } from "@dougbot/client/lib/guards";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Icon, Input, PixelSpinner, Select } from "@dougbot/ui";
+} from "@talos/client";
+import { signInPath } from "@talos/client/lib/guards";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Icon, Input, PixelSpinner, Select } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { type FormEvent, useState } from "react";

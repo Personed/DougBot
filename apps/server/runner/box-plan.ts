@@ -13,11 +13,11 @@ import path from "node:path";
  */
 
 /** `off` turns the box off for one run (a unit's drop-in, a shell); `box off` writes `BOX_OFF_FILE` for good. */
-export const BOX_ENV = "DOUGBOT_RUNNER_BOX";
+export const BOX_ENV = "TALOS_RUNNER_BOX";
 /** Set by the box's launcher on the runner inside it: the launcher's pid on the computer, which holds the home's lock. */
-export const BOX_HOLDER_ENV = "DOUGBOT_BOX_HOLDER";
+export const BOX_HOLDER_ENV = "TALOS_BOX_HOLDER";
 /** `stdin`: the launcher talks to the runner inside through its stdin (`stop`, `restart-when-idle`). */
-export const BOX_CONTROL_ENV = "DOUGBOT_BOX_CONTROL";
+export const BOX_CONTROL_ENV = "TALOS_BOX_CONTROL";
 /** The box's own files, in the runner's home: read-only inside the box, so nothing in it can change what a start trusts. */
 export const BOX_DIR = "box";
 export const BOX_OFF_FILE = "off";
@@ -36,7 +36,7 @@ export const BLOCKED_V4 = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100
 export const BLOCKED_V6 = ["fc00::/7", "fe80::/10", "64:ff9b::/96"] as const;
 /** Where the box's resolver is: pasta answers it with the computer's own, whatever that is (a stub, a router, a VPN's). */
 export const DNS_FORWARD = "198.18.0.53";
-export const NFT_TABLE = "dougbot_box";
+export const NFT_TABLE = "talos_box";
 
 const blocked = (() => {
   const list = new BlockList();
@@ -340,7 +340,7 @@ export function boxPath(home: string, withHostBin: boolean): string {
   ].join(":");
 }
 /** Where the links to the computer's tools are in the box. */
-export const HOST_BIN_AT = "/run/dougbot/hostbin";
+export const HOST_BIN_AT = "/run/talos/hostbin";
 
 // ── The box itself ──────────────────────────────────────────────────────────
 
@@ -412,7 +412,7 @@ export function boxEnv(f: BoxFacts): Record<string, string> {
     XDG_RUNTIME_DIR: `/run/user/${f.uid}`,
     AGENTES_RUNNER_HOME: f.runnerHome,
     ...(f.service ? { AGENTES_RUNNER_SERVICE: f.service } : {}),
-    DOUGBOT_RUNNER_CONTAINED: "1",
+    TALOS_RUNNER_CONTAINED: "1",
     [BOX_HOLDER_ENV]: String(f.holder),
     ...(f.control ? { [BOX_CONTROL_ENV]: "stdin" } : {}),
   };
@@ -622,7 +622,7 @@ const net = require("node:net");
 const { execFile } = require("node:child_process");
 const plan = ${JSON.stringify(plan)};
 const said = (key, list) => process.stderr.write(${JSON.stringify(PROBE_TAG)} + JSON.stringify({ [key]: list }) + "\\n");
-if (process.env.DOUGBOT_RUNNER_CONTAINED !== "1") process.exit(${PROBE_EXITS.marker});
+if (process.env.TALOS_RUNNER_CONTAINED !== "1") process.exit(${PROBE_EXITS.marker});
 for (const [dir, code] of [[os.homedir(), ${PROBE_EXITS.home}], ["/tmp", ${PROBE_EXITS.tmp}]]) {
   try {
     const f = path.join(dir, ".box-probe-" + process.pid);

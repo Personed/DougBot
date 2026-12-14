@@ -1,4 +1,4 @@
-import type { Agent, RosterMember } from "@dougbot/client";
+import type { Agent, RosterMember } from "@talos/client";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

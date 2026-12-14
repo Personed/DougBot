@@ -1,5 +1,5 @@
-import { MAC_AUTOMATION_LIMITS, MAC_AUTOMATION_PROTOCOL, type MachineReplies, type PubSub } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import { MAC_AUTOMATION_LIMITS, MAC_AUTOMATION_PROTOCOL, type MachineReplies, type PubSub } from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { recordAudit } from "./audit";
 import {
   checkDeviceUse,
@@ -156,7 +156,7 @@ export function createMacToolSource(deps: MacToolDeps): ToolSource {
     if (!status.online) throw new MachineOfflineError(computer.name, computer.kind);
     if (status.protocol < MAC_AUTOMATION_PROTOCOL) {
       throw new Error(
-        `The DougBot app on "${computer.name}" needs an update before native macOS automation can run there.`,
+        `The TALOS app on "${computer.name}" needs an update before native macOS automation can run there.`,
       );
     }
     if (!macAutomationEnabled(status.access?.tools)) {

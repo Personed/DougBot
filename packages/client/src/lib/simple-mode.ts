@@ -1,4 +1,4 @@
-import { geminiLevelOf, slugLabel } from "@dougbot/providers/plans";
+import { geminiLevelOf, slugLabel } from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type { Agent, AgentBrain, AiStatus, Model, OrgSummary } from "../api/types";
 import { accountCardTitle } from "./ai-panel";
@@ -43,12 +43,12 @@ export const devModeOn = showsAdvanced;
 
 /**
  * A team's settings, in this order (the redesign's five sections and Governança): Geral (`start`, a list of the
- * workspace's own pages), Pessoas e agentes, Governança (docs/adr/doug-0136-guardrails-and-governance.md: shown only to
- * who may open it, with tabs of its own), Apps conectados, IA e plano, Sua conta. Modo Dev adds Desenvolvedor
+ * workspace's own pages), Sua conta, Pessoas e agentes, Governança (docs/adr/doug-0136-guardrails-and-governance.md: shown only to
+ * who may open it, with tabs of its own), Apps conectados, IA e plano. Modo Dev adds Desenvolvedor
  * (`DEV_SETTINGS`). Ids are the settings sections'.
  */
-export const SIMPLE_SETTINGS = ["start", "members", "governance", "connectors", "usage", "account"] as const;
-/** The sixth entry, with Modo Dev on: a list of the technical sections. */
+export const SIMPLE_SETTINGS = ["start", "account", "members", "governance", "connectors", "usage"] as const;
+/** The additional entry, with Modo Dev on: a list of the technical sections. */
 export const DEV_SETTINGS = "developer";
 
 /**

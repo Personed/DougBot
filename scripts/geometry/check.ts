@@ -68,6 +68,13 @@ const VOID = /^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 /** Every parent and child pair of tags with their classes: what CSS selectors and flex and grid rows act on. */
 export function edgesOf(html: string) {
   const edges = new Set<string>();
+  try {
+    const meta = html.match(/^<!--([\s\S]*?)-->/)?.[1];
+    const attrs = meta ? (JSON.parse(meta) as { htmlAttrs?: Record<string, string> }).htmlAttrs : undefined;
+    if (attrs) edges.add(`html@${JSON.stringify(attrs)}`);
+  } catch {
+    // An older capture has no document metadata.
+  }
   const stack = ["root"];
   for (const [, close, tag, attrs] of html.matchAll(/<(\/?)([a-z][\w-]*)([^>]*)>/g)) {
     if (close) {
@@ -88,12 +95,46 @@ export function edgesOf(html: string) {
  * screen if a wrap that needs a particular word count ever slips through.
  */
 export function coverage(names: string[], read: (name: string) => string) {
-  const known = new Set<string>();
-  return [...names].sort().filter((name) => {
-    const before = known.size;
-    for (const edge of edgesOf(read(name))) known.add(edge);
-    return known.size > before;
-  });
+  const edgeSets = new Map<string, Set<string>>();
+  const screensByEdge = new Map<string, string[]>();
+  for (const name of [...names].sort()) {
+    const edges = edgesOf(read(name));
+    edgeSets.set(name, edges);
+    for (const edge of edges) {
+      const screens = screensByEdge.get(edge);
+      if (screens) screens.push(name);
+      else screensByEdge.set(edge, [name]);
+    }
+  }
+
+  // Set cover, greedily: the sorted pass above measured whichever near copy came first, so thousands of states meant
+  // thousands of layouts. Taking the screen that covers the most still-unseen pairs keeps every pair covered with far
+  // fewer passes through Chromium. Ties take the smallest hash, so the choice stays stable.
+  const uncovered = new Set(screensByEdge.keys());
+  const remaining = new Map([...edgeSets].map(([name, edges]) => [name, edges.size]));
+  const chosen = new Set<string>();
+  const queue: string[] = [];
+  while (uncovered.size) {
+    let best: string | undefined;
+    let bestCount = 0;
+    for (const [name, count] of remaining) {
+      if (count <= 0 || chosen.has(name)) continue;
+      if (!best || count > bestCount || (count === bestCount && name < best)) {
+        best = name;
+        bestCount = count;
+      }
+    }
+    if (!best) break;
+    chosen.add(best);
+    queue.push(best);
+    for (const edge of edgeSets.get(best) ?? []) {
+      if (!uncovered.delete(edge)) continue;
+      for (const other of screensByEdge.get(edge) ?? []) {
+        if (!chosen.has(other)) remaining.set(other, (remaining.get(other) ?? 0) - 1);
+      }
+    }
+  }
+  return queue;
 }
 
 /** A Chromium Playwright installed, newest first: a Mac without Chrome may still have one. */
@@ -478,21 +519,30 @@ async function main() {
     const read = (name: string) => readFileSync(join(dir, name), "utf8");
     const queue = coverage(captured, read);
     const measured = queue.length;
+    console.log(`${captured.length} screens captured, ${measured} selected for layout`);
+    let done = 0;
     const hits: Hit[] = [];
     await Promise.all(
       pairs.map(async ([tab, reverse]) => {
         for (let name = queue.pop(); name; name = queue.pop()) {
           const raw = read(name);
           const cut = raw.indexOf("-->");
-          const { screen } = JSON.parse(raw.slice(4, cut)) as { screen: string };
-          const load = `geometry.load(${JSON.stringify(raw.slice(cut + 4))})`;
+          const { screen, htmlAttrs } = JSON.parse(raw.slice(4, cut)) as {
+            screen: string;
+            htmlAttrs?: Record<string, string>;
+          };
+          const load = `geometry.load(${JSON.stringify(raw.slice(cut + 4))}, ${JSON.stringify(htmlAttrs ?? {})})`;
           await Promise.all([tab.run(load), reverse.run(load)]);
           for (const width of WIDTHS) {
             for (const size of ["", ...(raw.includes("ac-msg") ? textSizes : [])]) {
-              await tab.run(
-                size
-                  ? `document.documentElement.dataset.textSize = ${JSON.stringify(size)}`
-                  : "delete document.documentElement.dataset.textSize",
+              await Promise.all(
+                [tab, reverse].map((one) =>
+                  one.run(
+                    size
+                      ? `document.documentElement.dataset.textSize = ${JSON.stringify(size)}`
+                      : "delete document.documentElement.dataset.textSize",
+                  ),
+                ),
               );
               // The two CSS orders at the default text size, both tabs at this width, before `findingsAt` may leave
               // the tab taller than its twin.
@@ -503,6 +553,8 @@ async function main() {
               for (const finding of await findingsAt(tab, width)) hits.push({ width, screen, finding });
             }
           }
+          done += 1;
+          if (done % 100 === 0) console.log(`${done}/${measured} screens laid out`);
         }
       }),
     );

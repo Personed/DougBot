@@ -6,8 +6,8 @@ import {
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
   STEER_PROTOCOL,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type Brain,
   type BrainEvent,
@@ -708,7 +708,7 @@ test("Claude Code brain: a runner on protocol 15 takes brain.steer for the turn;
   expect(handedOff).toEqual([]);
 });
 
-test("steer framing: <dougbot_steer> per brain, teammate framing for claude_code, and never in messages.body or transcript.request", async () => {
+test("steer framing: <talos_steer> per brain, teammate framing for claude_code, and never in messages.body or transcript.request", async () => {
   f = await setup();
   const fx = f;
 
@@ -752,7 +752,7 @@ test("steer framing: <dougbot_steer> per brain, teammate framing for claude_code
 
   const ids = [personMsg.id, slashMsg.id, teammateMsg?.id ?? "", noticeMsg?.id ?? ""];
 
-  // Live on Codex: person + teammate get <dougbot_steer>, slash + notice do not.
+  // Live on Codex: person + teammate get <talos_steer>, slash + notice do not.
   const codexLive = await renderSteered(fx.db, fx.org.id, ids, { live: true, brain: "codex" });
   expect(codexLive[0]?.text).toContain(STEER_NOTE_START);
   expect(codexLive[0]?.rawText).not.toContain(STEER_NOTE_START);
@@ -764,7 +764,7 @@ test("steer framing: <dougbot_steer> per brain, teammate framing for claude_code
   expect(codexLive[3]?.text).not.toContain(STEER_NOTE_START);
   expect(codexLive[3]?.waitsForRunningTools).toBe(true);
 
-  // Live on Claude Code: no <dougbot_steer>, teammate gets natural framing (`steerFramedAsUser`), waitsForRunningTools true.
+  // Live on Claude Code: no <talos_steer>, teammate gets natural framing (`steerFramedAsUser`), waitsForRunningTools true.
   const claudeLive = await renderSteered(fx.db, fx.org.id, ids, { live: true, brain: "claude_code" });
   expect(claudeLive[0]?.text).not.toContain(STEER_NOTE_START);
   expect(claudeLive[0]?.waitsForRunningTools).toBe(false);
@@ -775,11 +775,11 @@ test("steer framing: <dougbot_steer> per brain, teammate framing for claude_code
   expect(claudeLive[2]?.waitsForRunningTools).toBe(true);
   expect(claudeLive[3]?.waitsForRunningTools).toBe(true);
 
-  // Burst beforeStart: never includes <dougbot_steer>.
+  // Burst beforeStart: never includes <talos_steer>.
   const before = await renderSteered(fx.db, fx.org.id, [personMsg.id], { beforeStart: true, brain: "codex" });
   expect(before[0]?.text).not.toContain(STEER_NOTE_START);
 
-  // Stored chat body never contains <dougbot_steer>.
+  // Stored chat body never contains <talos_steer>.
   const [stored] = await fx.db.select().from(schema.messages).where(eq(schema.messages.id, personMsg.id));
   expect(stored?.body).toBe("muda o titulo");
 });

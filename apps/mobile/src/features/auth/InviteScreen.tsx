@@ -7,10 +7,10 @@ import {
   useApi,
   useAuthConfig,
   useMe,
-} from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { errorCode, invitedErrorText } from "@dougbot/client/lib/errors";
-import { type HumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+} from "@talos/client";
+import { formatTimeLeft } from "@talos/client/lib/actions";
+import { errorCode, invitedErrorText } from "@talos/client/lib/errors";
+import { type HumanCheck, withHumanCheck } from "@talos/client/lib/human-check";
 import {
   ANSWER_POLL_MS,
   askView,
@@ -19,9 +19,9 @@ import {
   JOIN_NOTE_MAX,
   sendsEmail,
   typedCode,
-} from "@dougbot/client/lib/join-requests";
-import { emailTypoFix, isEmail } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/join-requests";
+import { emailTypoFix, isEmail } from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

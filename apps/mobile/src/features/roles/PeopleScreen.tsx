@@ -1,9 +1,9 @@
-import type { OrgRole, Person } from "@dougbot/client";
-import { useChangeRole, useSetMemberRoles } from "@dougbot/client";
-import { firstName } from "@dougbot/client/lib/format";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { giveRole, isBelow, PEOPLE_SEARCH_FROM, peopleWith, roleName } from "@dougbot/client/lib/roles";
-import { matchesWords } from "@dougbot/ui/search";
+import type { OrgRole, Person } from "@talos/client";
+import { useChangeRole, useSetMemberRoles } from "@talos/client";
+import { firstName } from "@talos/client/lib/format";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { giveRole, isBelow, PEOPLE_SEARCH_FROM, peopleWith, roleName } from "@talos/client/lib/roles";
+import { matchesWords } from "@talos/ui/search";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

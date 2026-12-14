@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, like, schema } from "@dougbot/db";
-import { undoEmailChange } from "@dougbot/engine";
+import { eq, like, schema } from "@talos/db";
+import { undoEmailChange } from "@talos/engine";
 import {
   type Browser,
   browser,
@@ -135,7 +135,7 @@ describe("on a server that sends email", () => {
     expect(right.status).toBe(200);
     expect(await right.json()).toEqual({ status: "sent", email: "ana.nova@example.com" });
     await t.drain();
-    expect(mailTo("ana.nova@example.com").at(-1)?.subject).toBe("Confirme seu novo e-mail no DougBot");
+    expect(mailTo("ana.nova@example.com").at(-1)?.subject).toBe("Confirme seu novo e-mail no TALOS");
     expect((await userOf("ana@example.com"))?.id).toBeTruthy();
     // Spent: it proves one change.
     const reused = await change(ana, { newEmail: "ana.nova@example.com", code });
@@ -149,7 +149,7 @@ describe("on a server that sends email", () => {
     expect(after?.emailVerified).toBe(true);
     await t.drain();
     const notice = mailTo("ana@example.com").at(-1);
-    expect(notice?.subject).toBe("O e-mail da sua conta do DougBot mudou");
+    expect(notice?.subject).toBe("O e-mail da sua conta do TALOS mudou");
     expect(notice?.text).toContain("Não fui eu");
     expect(notice?.text).toMatch(/\/email-undo\?token=[\w-]{40,}/);
   });

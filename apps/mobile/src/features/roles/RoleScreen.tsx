@@ -1,8 +1,8 @@
-import type { OrgRole, Person } from "@dougbot/client";
-import { useChangeRole, useCreateRole, useDeleteRole } from "@dougbot/client";
-import { formatInt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { holdsAll, isEveryone, peopleWith, roleLock, roleName } from "@dougbot/client/lib/roles";
+import type { OrgRole, Person } from "@talos/client";
+import { useChangeRole, useCreateRole, useDeleteRole } from "@talos/client";
+import { formatInt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { holdsAll, isEveryone, peopleWith, roleLock, roleName } from "@talos/client/lib/roles";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, type IconName, useToast } from "@/ui";

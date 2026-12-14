@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   callJev,
   checkJevKey,
@@ -360,8 +360,8 @@ describe("Jev through OpenRouter (ADR 0073 §9)", () => {
       assets: { "a3f1-shot": { format: "png" } },
     });
     expect(sent?.headers.get("authorization")).toBe("Bearer sk-or-v1-secret");
-    expect(sent?.headers.get("http-referer")).toBe("https://dougbot.app");
-    expect(sent?.headers.get("x-openrouter-title")).toBe("DougBot");
+    expect(sent?.headers.get("http-referer")).toBe("https://talos.app");
+    expect(sent?.headers.get("x-openrouter-title")).toBe("TALOS");
     // TypeSafe's own switch stays with TypeSafe: OpenRouter sets what Jev needs itself.
     expect(sent?.headers.get("typesafe-danger-zone-images")).toBeNull();
 

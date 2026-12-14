@@ -1,5 +1,5 @@
-import type { MergeDone } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, schema } from "@dougbot/db";
+import type { MergeDone } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, schema } from "@talos/db";
 import { recordAgentActions } from "../agent-actions";
 import { getAgent } from "../agents";
 import { managesAgent } from "../audience";

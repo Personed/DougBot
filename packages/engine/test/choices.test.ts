@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import {
   answerChoices,
   buildRunContext,

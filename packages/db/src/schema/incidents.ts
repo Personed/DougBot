@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { channels } from "./chat";
 import { organizations } from "./tenancy";
@@ -8,7 +8,7 @@ export type TeamIncidentStatus = "reported" | "retried" | "escalated" | "muted" 
 
 /**
  * Automatic team incident reports and recovery tracking (docs/adr/doug-0133-team-incidents.md).
- * Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), outside the numbered migrations.
+ * Created by the SQLite baseline (`packages/db/src/client.ts`), outside the numbered migrations.
  */
 export const teamIncidents = pgTable(
   "team_incidents",

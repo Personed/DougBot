@@ -1,9 +1,9 @@
-import type { AiAccounts, BrainEffort } from "@dougbot/client";
-import { keys, useAiAccounts, useApi } from "@dougbot/client";
-import { accountLogin, standInLevels, standInLevelText } from "@dougbot/client/lib/ai-accounts";
-import { errorText } from "@dougbot/client/lib/errors";
-import { brandOf } from "@dougbot/client/lib/plan-usage";
-import { planState } from "@dougbot/ui/plan-state";
+import type { AiAccounts, BrainEffort } from "@talos/client";
+import { keys, useAiAccounts, useApi } from "@talos/client";
+import { accountLogin, standInLevels, standInLevelText } from "@talos/client/lib/ai-accounts";
+import { errorText } from "@talos/client/lib/errors";
+import { brandOf } from "@talos/client/lib/plan-usage";
+import { planState } from "@talos/ui/plan-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

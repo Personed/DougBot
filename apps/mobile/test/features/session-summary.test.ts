@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { keys, type SessionSummary, sessionKeys } from "@dougbot/client";
+import { keys, type SessionSummary, sessionKeys } from "@talos/client";
 import { QueryClient } from "@tanstack/react-query";
 import { onSessionEvent, openItemsOf, startedByOf, summaryLine } from "@/features/sessions/session-summary";
 

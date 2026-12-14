@@ -1,19 +1,19 @@
-import { ApiError, type SignInOptions, type SignInProvider } from "@dougbot/client";
+import { ApiError, type SignInOptions, type SignInProvider } from "@talos/client";
 import {
   EARLY_ACCESS_OTHER_EMAIL,
   knownErrorText,
   providerRefusalText,
   type RestrictionFacts,
   restrictionLine,
-} from "@dougbot/client/lib/errors";
-import { earlyAccessHeaders, earlyAccessState } from "@dougbot/client/lib/guards";
+} from "@talos/client/lib/errors";
+import { earlyAccessHeaders, earlyAccessState } from "@talos/client/lib/guards";
 import {
   type createHumanCheck,
   HUMAN_CHECK_BLOCKED,
   type HumanAction,
   isHumanCheckRefusal,
-} from "@dougbot/client/lib/human-check";
-import { originOf } from "@dougbot/client/lib/server";
+} from "@talos/client/lib/human-check";
+import { originOf } from "@talos/client/lib/server";
 import type { TFunction } from "i18next";
 
 /** Where Turnstile's script and its frame come from. */

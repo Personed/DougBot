@@ -13,9 +13,9 @@
  *   8. `truth`               — never claiming unbacked actions; stating what was tried + 1 unblock step; offering (never creating) a specialist
  */
 import { createHash } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, type ModelResult, systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { eq, schema } from "@talos/db";
+import { type ModelRequest, type ModelResult, systemText } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   addChannelMember,
   createAgent,

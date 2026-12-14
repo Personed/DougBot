@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Message } from "@dougbot/client";
+import type { Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { messageLink } from "@/components/MessageMore";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedState, withChatPrefs } from "./fake-api";
@@ -140,7 +140,7 @@ describe("message action bars", () => {
     expect(within(panel).getByRole("button", { name: "Fechar a thread" })).toBeTruthy();
     expect(panel.textContent).toContain("o login está devolvendo 401");
     expect(panel.textContent).not.toContain("Achei a causa");
-    const box = within(panel).getByRole("combobox", { name: "Responder na thread" });
+    const box = within(panel).getByRole("textbox", { name: "Responder na thread" });
     await act(async () => fireEvent.change(box, { target: { value: "vou olhar" } }));
     await click(within(panel).getByRole("button", { name: "Enviar" }));
     await settle(8);

@@ -1,5 +1,5 @@
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { type Brain, type BrainEvent, type BrainTurn, type MachineStatus, postPersonMessage } from "../src";
 import type { Fixture } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";

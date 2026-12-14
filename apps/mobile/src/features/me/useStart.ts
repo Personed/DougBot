@@ -1,4 +1,4 @@
-import { useChannels, useDms } from "@dougbot/client";
+import { useChannels, useDms } from "@talos/client";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect } from "react";
 import { readValue, STORED, writeValue } from "@/lib/storage";
