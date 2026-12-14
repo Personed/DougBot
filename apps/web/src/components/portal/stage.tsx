@@ -48,7 +48,9 @@ export function InPortalApproval({ size = "sm" }: { size?: "sm" | "md" }) {
   const { t } = useTranslation();
   return (
     <span
-      className={size === "md" ? "portal-in-approval portal-in-approval--md" : "portal-in-approval"}
+      className={
+        size === "md" ? "portal-in-approval portal-in-approval--md ac-iconline" : "portal-in-approval ac-iconline"
+      }
       role="status"
       data-portal-state="approval"
     >

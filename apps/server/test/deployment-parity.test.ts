@@ -495,7 +495,7 @@ describe("SWAS, the clients the team runs (deploy/swas)", () => {
       __OWNER_CLAIM_SHA256__: "a".repeat(64),
       __CHAVE_DA_CASA__: "",
       __TETO_DA_CASA__: "",
-      __POSTGRES_PASSWORD__: randomBytes(24).toString("hex"),
+      __SERVICES_SECRET__: randomBytes(24).toString("hex"),
       __PORTA__: "4164",
     };
     const filled = text("deploy/swas/cliente.env.example").replace(/__[A-Z0-9_]+__/g, (p) => fill[p] ?? p);

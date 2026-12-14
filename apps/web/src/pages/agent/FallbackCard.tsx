@@ -404,60 +404,62 @@ export function FallbackCard() {
 
           {editable && (
             <div className="fb-footer">
-              {draftMode === "custom" && (
-                <Menu
-                  label={t("agentFallback.addProvider")}
-                  trigger={
-                    <Button
-                      size="sm"
-                      icon="plus"
-                      disabled={
-                        busy ||
-                        draftSlots.length >= AGENT_FALLBACKS_MAX ||
-                        (candidates.apis.length === 0 && candidates.plans.length === 0)
-                      }
-                    >
-                      {t("agentFallback.addProvider")}
-                    </Button>
-                  }
-                >
-                  {candidates.apis.length > 0 && <MenuHeading>{t("agentFallback.groupApis")}</MenuHeading>}
-                  {candidates.apis.map((c) => (
-                    <MenuItem
-                      key={c.key}
-                      leading={<ProviderLogo id={c.mark} size="sm" />}
-                      description={c.description}
-                      onSelect={() => {
-                        if (draftSlots.length >= AGENT_FALLBACKS_MAX) return;
-                        setDraftSlots((prev) => [...prev, draftSlotFromCandidate(c, prev.length)]);
-                      }}
-                    >
-                      {c.label}
-                    </MenuItem>
-                  ))}
-                  {candidates.apis.length > 0 && candidates.plans.length > 0 && <MenuSeparator />}
-                  {candidates.plans.length > 0 && <MenuHeading>{t("agentFallback.groupPlans")}</MenuHeading>}
-                  {candidates.plans.map((c) => (
-                    <MenuItem
-                      key={c.key}
-                      leading={<ProviderLogo id={c.mark} size="sm" />}
-                      description={c.description}
-                      onSelect={() => {
-                        if (draftSlots.length >= AGENT_FALLBACKS_MAX) return;
-                        if (c.slot.machineAccountId && c.accountProvider !== undefined) {
-                          setAccountProviders((prev) => ({
-                            ...prev,
-                            [c.slot.machineAccountId as string]: c.accountProvider ?? null,
-                          }));
+              <div className="fb-footer__start">
+                {draftMode === "custom" && (
+                  <Menu
+                    label={t("agentFallback.addProvider")}
+                    trigger={
+                      <Button
+                        size="sm"
+                        icon="plus"
+                        disabled={
+                          busy ||
+                          draftSlots.length >= AGENT_FALLBACKS_MAX ||
+                          (candidates.apis.length === 0 && candidates.plans.length === 0)
                         }
-                        setDraftSlots((prev) => [...prev, draftSlotFromCandidate(c, prev.length)]);
-                      }}
-                    >
-                      {c.label}
-                    </MenuItem>
-                  ))}
-                </Menu>
-              )}
+                      >
+                        {t("agentFallback.addProvider")}
+                      </Button>
+                    }
+                  >
+                    {candidates.apis.length > 0 && <MenuHeading>{t("agentFallback.groupApis")}</MenuHeading>}
+                    {candidates.apis.map((c) => (
+                      <MenuItem
+                        key={c.key}
+                        leading={<ProviderLogo id={c.mark} size="sm" />}
+                        description={c.description}
+                        onSelect={() => {
+                          if (draftSlots.length >= AGENT_FALLBACKS_MAX) return;
+                          setDraftSlots((prev) => [...prev, draftSlotFromCandidate(c, prev.length)]);
+                        }}
+                      >
+                        {c.label}
+                      </MenuItem>
+                    ))}
+                    {candidates.apis.length > 0 && candidates.plans.length > 0 && <MenuSeparator />}
+                    {candidates.plans.length > 0 && <MenuHeading>{t("agentFallback.groupPlans")}</MenuHeading>}
+                    {candidates.plans.map((c) => (
+                      <MenuItem
+                        key={c.key}
+                        leading={<ProviderLogo id={c.mark} size="sm" />}
+                        description={c.description}
+                        onSelect={() => {
+                          if (draftSlots.length >= AGENT_FALLBACKS_MAX) return;
+                          if (c.slot.machineAccountId && c.accountProvider !== undefined) {
+                            setAccountProviders((prev) => ({
+                              ...prev,
+                              [c.slot.machineAccountId as string]: c.accountProvider ?? null,
+                            }));
+                          }
+                          setDraftSlots((prev) => [...prev, draftSlotFromCandidate(c, prev.length)]);
+                        }}
+                      >
+                        {c.label}
+                      </MenuItem>
+                    ))}
+                  </Menu>
+                )}
+              </div>
               <Button
                 size="sm"
                 variant="primary"

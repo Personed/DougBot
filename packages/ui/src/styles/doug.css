@@ -65,7 +65,6 @@ pre,
 [data-theme] {
   --bg: var(--db-palco);
   --pane: var(--db-palco-2);
-  --surface: var(--db-palco-2);
   --surface-raised: var(--db-palco-3);
   --surface-sunken: var(--db-palco);
   --raised: var(--db-palco-3);

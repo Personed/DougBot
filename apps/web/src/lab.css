@@ -2226,7 +2226,7 @@ html[data-shape="lab"] .lab-head__pill {
   background: var(--lab-lens-bg);
   box-shadow: var(--lab-lens-shadow);
 }
-html[data-shape="lab"] .lab-head__name {
+html[data-shape="lab"] .lab-head .lab-head__name {
   margin: 0;
   font-size: 17px;
   line-height: 1;
@@ -2277,7 +2277,7 @@ html[data-shape="lab"] .channel__header.lab-head {
   gap: 4px;
   /* Room for the well's shadow and a tab's focus ring inside the strip, which scrolls and would cut them. */
   margin: -4px 0;
-  padding: 4px 2px;
+  padding: 4px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -2466,10 +2466,11 @@ html:not([data-pointer]) .lab-sessions__close:focus-visible {
     padding-block: 2px;
     padding-inline-end: 12px;
   }
-  html[data-shape="lab"] .lab-head__name {
+  html[data-shape="lab"] .lab-head .lab-head__name {
     font-size: 16px;
     line-height: 18px;
     white-space: normal;
+    overflow-wrap: normal;
   }
   html[data-shape="lab"] .ac-composer__row {
     padding: 6px 8px;

@@ -1265,12 +1265,12 @@ section.plan-legend {
 /* Yellow status plate replacing the green upload button once a post is verified live in the portal for client approval. */
 .portal-in-approval {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: var(--icon-gap-sm);
   width: 100%;
   min-height: var(--control-h-sm);
-  padding: var(--space-1) var(--control-px-sm);
+  padding: calc((var(--control-h-sm) - 1.25em) / 2) var(--control-px-sm);
   border-radius: var(--control-r-sm);
   font-size: var(--control-fs-sm);
   font-weight: 650;
@@ -1299,7 +1299,7 @@ section.plan-legend {
   width: auto;
   gap: var(--icon-gap);
   min-height: var(--control-h-md);
-  padding: var(--space-2) var(--control-px-md);
+  padding: calc((var(--control-h-md) - 1.25em) / 2) var(--control-px-md);
   border-radius: var(--control-r-md);
   font-size: var(--control-fs-md);
 }
