@@ -10,6 +10,7 @@ import { queueConnectionCheck } from "./connection-check";
 import { CONNECTOR_CATALOG } from "./connectors/catalog";
 import { connectorGrantValidator, toolPrefixOfConnection } from "./connectors/connections";
 import { classifiedTools, customScope, isCustom, type ToolAccess } from "./connectors/custom";
+import { isInfraAdmin, isInfraConnection } from "./connectors/infra";
 import { exposedToolName } from "./connectors/mcp";
 import { othersLabel, othersPersonal, seesOthersOnAgent } from "./connectors/personal";
 import { sha256 } from "./crypto";
@@ -445,7 +446,11 @@ export interface AccessTree {
  * Without `viewer`, the team's connections alone. With it, also the viewer's own personal ones, and everyone else's
  * with no scopes or tools (only their name and person: an agent's page shows that it holds one).
  */
-export async function orgToolCatalog(db: Database, orgId: string, options: { viewer?: string } = {}) {
+export async function orgToolCatalog(
+  db: Database,
+  orgId: string,
+  options: { viewer?: string; includeInfra?: boolean } = {},
+) {
   const connections = await db
     .select()
     .from(connectorConnections)
@@ -457,6 +462,7 @@ export async function orgToolCatalog(db: Database, orgId: string, options: { vie
       ),
     )
     .orderBy(asc(connectorConnections.createdAt));
+  const visibleConnections = options.includeInfra ? connections : connections.filter((c) => !isInfraConnection(c));
   const out: {
     connectionId: string;
     connector: string;
@@ -465,7 +471,7 @@ export async function orgToolCatalog(db: Database, orgId: string, options: { vie
     scopes: { scope: string; label: string; tools: CatalogTool[] }[];
     ownerUserId: string | null;
   }[] = [];
-  for (const c of connections) {
+  for (const c of visibleConnections) {
     if (options.viewer !== undefined && othersPersonal(c, options.viewer)) {
       out.push({
         connectionId: c.id,
@@ -687,9 +693,10 @@ async function treeAs(
   orgId: string,
   agent: { id: string; builtin?: string | null },
   others: boolean,
+  includeInfra: boolean,
 ) {
   const granted = await freshGrantedKeys(db, orgId, agent.id);
-  const catalog = (await orgToolCatalog(db, orgId, { viewer: actorId })).filter(
+  const catalog = (await orgToolCatalog(db, orgId, { viewer: actorId, includeInfra })).filter(
     (c) => !othersPersonal(c, actorId) || (others && holdsConnection(granted, c.connectionId)),
   );
   return treeFor(granted, catalog, isRightHand(agent));
@@ -702,12 +709,20 @@ export async function getAgentAccess(
   actorId: string,
   orgId: string,
   agentId: string,
-  options: { others?: boolean } = {},
+  options: { others?: boolean; adminEmail?: string } = {},
 ) {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const agent = await getAgent(db, orgId, agentId);
   if (!agent) throw new NotFoundError("Agent not found");
-  return treeAs(db, actorId, orgId, agent, options.others === true && seesOthersOnAgent(membership, agent, actorId));
+  const includeInfra = await isInfraAdmin(db, actorId, orgId, options.adminEmail);
+  return treeAs(
+    db,
+    actorId,
+    orgId,
+    agent,
+    options.others === true && seesOthersOnAgent(membership, agent, actorId),
+    includeInfra,
+  );
 }
 
 /**
@@ -722,20 +737,27 @@ export async function setAgentAccess(
   orgId: string,
   agentId: string,
   input: AccessInput,
-  options: { others?: boolean } = {},
+  options: { others?: boolean; adminEmail?: string } = {},
 ): Promise<AccessTree> {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const agent = await getAgent(db, orgId, agentId);
   if (!agent) throw new NotFoundError("Agent not found");
+  const includeInfra = await isInfraAdmin(db, actorId, orgId, options.adminEmail);
   const admin = managesAgent(agent, actorId, membership);
   if (!admin && agent.ownerUserId !== actorId) {
     throw new ForbiddenError("Only an admin or the agent's owner can change its access");
   }
   const live = await db
-    .select({ id: connectorConnections.id, ownerUserId: connectorConnections.ownerUserId })
+    .select({
+      id: connectorConnections.id,
+      ownerUserId: connectorConnections.ownerUserId,
+      connector: connectorConnections.connector,
+      serverUrl: connectorConnections.serverUrl,
+    })
     .from(connectorConnections)
     .where(and(eq(connectorConnections.orgId, orgId), isNull(connectorConnections.revokedAt)));
-  const active = new Set(live.map((r) => r.id));
+  const infraIds = new Set(live.filter((c) => isInfraConnection(c)).map((c) => c.id));
+  const active = new Set(live.filter((r) => includeInfra || !infraIds.has(r.id)).map((r) => r.id));
   const rows: ScopeGrant[] = [];
   if (input.all) rows.push({ connectionId: null, scope: ALL_TOOLS });
   for (const [connectionId, on] of Object.entries(input.connectors ?? {})) {
@@ -773,6 +795,14 @@ export async function setAgentAccess(
   }
   const current = await freshGrantedKeys(db, orgId, agentId);
   const unique = new Map(rows.map((r) => [grantKey(r.connectionId, r.scope), r]));
+  if (!includeInfra) {
+    // Infra connections are invisible to this actor: a save that cannot name them keeps their existing grants unchanged.
+    for (const key of current) {
+      const connectionId = key.slice(0, key.indexOf("|"));
+      if (!infraIds.has(connectionId)) continue;
+      unique.set(key, { connectionId, scope: key.slice(key.indexOf("|") + 1) });
+    }
+  }
   // Someone else's personal connection: only its person gives it to an agent. What a save says of one (its page shows
   // no tools of it) keeps what the agent holds, unless it turns the connection off (`connectors[id]: false`).
   const theirs = new Set(live.filter((c) => othersPersonal(c, actorId)).map((c) => c.id));
@@ -844,7 +874,14 @@ export async function setAgentAccess(
     await queueConnectionCheck(tx, orgId);
   });
   caches.scopes.deletePrefix(`${orgId}:${agentId}`);
-  return treeAs(db, actorId, orgId, agent, options.others === true && seesOthersOnAgent(membership, agent, actorId));
+  return treeAs(
+    db,
+    actorId,
+    orgId,
+    agent,
+    options.others === true && seesOthersOnAgent(membership, agent, actorId),
+    includeInfra,
+  );
 }
 
 /**
@@ -1016,9 +1053,16 @@ export async function resolveApps(db: Executor, orgId: string, names: string[]) 
  * (`managesAgent`): a private agent's access stays out of reach of who merely edits any agent (ADR 0085 addendum of
  * 2026-11-17).
  */
-export async function accessMatrix(db: Database, actorId: string, orgId: string) {
+export async function accessMatrix(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  options: { adminEmail?: string } = {},
+) {
   const membership = await requirePermission(db, actorId, orgId, "manage_agents");
-  const catalog = await orgToolCatalog(db, orgId);
+  const catalog = await orgToolCatalog(db, orgId, {
+    includeInfra: await isInfraAdmin(db, actorId, orgId, options.adminEmail),
+  });
   const tools: (Omit<AccessTool, "state"> & { group: string; key: string })[] = [
     ...Object.entries(BUILTIN_TOOLS).flatMap(([scope, names]) =>
       names.map((name) => ({ ...builtinInfo(name, scope), group: "agentes", key: `builtin|${name}` })),

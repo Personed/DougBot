@@ -1206,7 +1206,9 @@ export function createConnectorToolSource(
     name: "connectors",
     async tools(ctx) {
       // Only the connections this run may use: the team's, and its person's own (ADR 0099 addendum).
-      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
+      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId), {
+        ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+      });
       // The tool rows of every custom connection in one read, not one or three per connection.
       const rows = await connectionToolRows(
         deps.db,
@@ -1224,7 +1226,9 @@ export function createConnectorToolSource(
    * is believed, so the call goes on in this turn.
    */
   async function reload(ctx: ToolContext, names: readonly string[]): Promise<ToolReload> {
-    const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
+    const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId), {
+      ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+    });
     const out: ToolReload = { reloaded: false, problems: [] };
     await Promise.all(
       run.connections.map(async (connection) => {

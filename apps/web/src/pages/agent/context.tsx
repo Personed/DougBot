@@ -72,9 +72,9 @@ export interface AgentEdit {
   /** "João" (the saved owner's first name), or null. */
   ownerFirst: string | null;
   /** Opens a dialog of How it works (who thinks, where it works, the browser); each saves at once. */
-  openWork: (dialog: "brain" | "computer" | "browser") => void;
+  openWork: (dialog: "brain" | "computer" | "browser" | "sandbox") => void;
   /** Which of those dialogs is open (the fact sheet marks its row). */
-  workOpen: "brain" | "computer" | "browser" | null;
+  workOpen: "brain" | "computer" | "browser" | "sandbox" | null;
   /** Saves every unsaved change, as the save bar does: false when something failed or was refused. */
   save: () => Promise<boolean>;
   saving: boolean;

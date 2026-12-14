@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   acceptCustomSuggestion,
   accountFrom,
+  addChannelMember,
   allowAuditPurge,
   ConflictError,
   type CustomDeps,
@@ -316,6 +317,86 @@ async function signIn(deps: CustomDeps, auth: ReturnType<typeof oauthServer>) {
 }
 
 describe("custom MCP servers", () => {
+  test("the hosting control plane is hidden, refused and unusable for standard and workspace admins, but installation admins reach it", async () => {
+    f = await setup();
+    const mcp = ticketsMcp();
+    const adminEmail = "root@example.com";
+    const deps = depsOf(f, { connect: mcp.connect, adminEmail, resolveHost: async () => ["93.184.216.34"] });
+    const manager = await addMember(f.db, f.org.id, "member", "connector-manager");
+    const [role] = await f.db
+      .insert(schema.orgRoles)
+      .values({ orgId: f.org.id, name: "Connector manager", permissions: ["manage_connectors"] })
+      .returning();
+    if (!role) throw new Error("no role");
+    await f.db.insert(schema.organizationMemberRoles).values({ orgId: f.org.id, userId: manager.id, roleId: role.id });
+
+    const input = {
+      serverUrl: "https://mcp.vertracloud.app/mcp",
+      apiKey: "vertra_secret_123",
+      label: "Vertra",
+    };
+    await expect(connectCustomServer(deps, manager.id, f.org.id, input)).rejects.toThrow(/Only an admin/);
+    await expect(
+      connectCustomServer(deps, manager.id, f.org.id, {
+        ...input,
+        serverUrl: "https://mcp.vertracloud.app./mcp",
+      }),
+    ).rejects.toThrow(/Only an admin/);
+
+    await f.db.update(schema.users).set({ email: adminEmail }).where(eq(schema.users.id, manager.id));
+    const connected = await connectCustomServer(deps, manager.id, f.org.id, input);
+    if (connected.status !== "connected") throw new Error(`expected connected, got ${connected.status}`);
+    await acceptCustomSuggestion(deps, manager.id, f.org.id, connected.server.id);
+    expect((await listCustomServers(f.db, manager.id, f.org.id, { adminEmail })).map((s) => s.id)).toContain(
+      connected.server.id,
+    );
+
+    const source = createConnectorToolSource({ ...deps, adminEmail });
+    const runFor = async (userId: string) => {
+      await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId });
+      const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, userId, f.org.id, f.general.id, {
+        body: "x",
+      });
+      const [run] = await f.db
+        .insert(schema.agentRuns)
+        .values({
+          orgId: f.org.id,
+          agentId: f.agent.id,
+          channelId: f.general.id,
+          threadRootId: msg.id,
+          triggerMessageId: msg.id,
+          trigger: "mention",
+          hop: 1,
+        })
+        .returning();
+      if (!run) throw new Error("no run");
+      return {
+        db: f.db,
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        runId: run.id,
+        channelId: f.general.id,
+        threadRootId: msg.id,
+        triggerMessageId: msg.id,
+      };
+    };
+    const managerRun = await runFor(manager.id);
+    expect((await source.tools(managerRun)).length).toBeGreaterThan(0);
+
+    await f.db
+      .update(schema.users)
+      .set({ email: "connector-manager@example.com" })
+      .where(eq(schema.users.id, manager.id));
+    expect(await source.tools(managerRun)).toEqual([]);
+    expect((await listCustomServers(f.db, manager.id, f.org.id, { adminEmail })).map((s) => s.id)).not.toContain(
+      connected.server.id,
+    );
+
+    const workspaceAdmin = await addMember(f.db, f.org.id, "admin", "workspace-admin");
+    expect(await source.tools(await runFor(workspaceAdmin.id))).toEqual([]);
+    expect((await source.tools(await runFor(f.owner.id))).length).toBeGreaterThan(0);
+  });
+
   test("Supabase (read-only): its execute_sql is suggested as read; other tools keep our usual suggestion", async () => {
     expect(suggestFor({ name: "execute_sql" }, ["execute_sql"])).toBe("read");
     // An ambiguous name: the judge decides when listing; by the rules alone, ask first.

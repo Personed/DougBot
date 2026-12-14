@@ -12,6 +12,9 @@ const Computer = z
       description:
         "Which computer the agent uses (ADR 0025): a connected computer, or none. Set with `PUT …/computer/target`.",
     }),
+    remoteSandbox: z.boolean().openapi({
+      description: "Whether this server can provide a short-lived remote sandbox when the agent has no computer.",
+    }),
   })
   .openapi("AgentComputer");
 const Settings = z
@@ -75,7 +78,13 @@ export function sandboxRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
-      return c.json(await getAgentComputer(db, c.get("user").id, orgId, agentId), 200);
+      return c.json(
+        {
+          ...(await getAgentComputer(db, c.get("user").id, orgId, agentId)),
+          remoteSandbox: Boolean(deps.extras?.sandbox?.ephemeral),
+        },
+        200,
+      );
     },
   );
 

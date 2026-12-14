@@ -5,10 +5,69 @@ import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnec
 import { and, eq, schema } from "@talos/db";
 import { type McpConnect, mcpPreset } from "@talos/engine";
 import { fallbackOwnerClaimToken } from "../src/owner-claim";
-import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
 afterEach(() => t.close());
+
+test("the hosting control plane appears in the catalog only to installation admins", async () => {
+  t = await createTestServer({ env: { ALLOW_SIGNUP: "true" } });
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, agentId } = await seedOrg(owner);
+  const member = await joinByInvitation(t, owner, orgId, "member@example.com");
+  const workspaceAdmin = await joinByInvitation(t, owner, orgId, "workspace-admin@example.com", { role: "admin" });
+
+  const ids = async (who: typeof owner, suffix = "") =>
+    ((await (await who(`/api/app/connectors/catalog${suffix}`)).json()) as { connectors: { id: string }[] }).connectors;
+  expect((await ids(owner, `?orgId=${orgId}`)).some((c) => c.id === "vertra")).toBe(true);
+  expect((await ids(member, `?orgId=${orgId}`)).some((c) => c.id === "vertra")).toBe(false);
+  expect((await ids(owner)).some((c) => c.id === "vertra")).toBe(false);
+
+  // Owning another tenant is not enough: only the installation owner or TALOS_ADMIN_EMAIL may see infrastructure.
+  const tenantOwner = browser(t);
+  await signUp(tenantOwner, "tenant-owner@example.com");
+  const { orgId: otherOrgId } = await seedOrg(tenantOwner);
+  expect((await ids(tenantOwner, `?orgId=${otherOrgId}`)).some((c) => c.id === "vertra")).toBe(false);
+
+  const connectionId = crypto.randomUUID();
+  await t.db.insert(schema.connectorConnections).values({
+    id: connectionId,
+    orgId,
+    connector: `custom:${connectionId}`,
+    label: "Vertra",
+    serverUrl: "https://mcp.vertracloud.app/mcp",
+    authType: "none",
+    toolPrefix: "vertra",
+  });
+  const accessIds = async (who: typeof owner) =>
+    (
+      (await (await who(`/api/app/organizations/${orgId}/agents/${agentId}/access`)).json()) as {
+        connectors: { connectionId: string }[];
+      }
+    ).connectors.map((c) => c.connectionId);
+  expect(await accessIds(owner)).toContain(connectionId);
+  expect(await accessIds(member)).not.toContain(connectionId);
+
+  await t.db.insert(schema.agentScopes).values({
+    orgId,
+    agentId,
+    connectionId,
+    scope: "connector:*",
+    grantedByUserId: (await t.db.select({ id: schema.users.id }).from(schema.users))[0]?.id ?? "",
+  });
+  const removePath = `/api/app/organizations/${orgId}/connectors/${connectionId}/agents/${agentId}`;
+  expect((await workspaceAdmin(removePath, { method: "DELETE" })).status).toBe(404);
+  expect(
+    (
+      await t.db
+        .select({ id: schema.agentScopes.connectionId })
+        .from(schema.agentScopes)
+        .where(and(eq(schema.agentScopes.orgId, orgId), eq(schema.agentScopes.connectionId, connectionId)))
+    ).length,
+  ).toBe(1);
+  expect((await owner(removePath, { method: "DELETE" })).status).toBe(204);
+});
 
 test("connectors API: catalog, API-key connection (masked), agent scopes, OAuth start and callback", async () => {
   let challenge = "";

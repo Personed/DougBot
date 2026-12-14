@@ -2,7 +2,15 @@ import { afterEach, expect, test } from "bun:test";
 import { createFakeWhatsAppGateway } from "@talos/adapters";
 import { eq, schema } from "@talos/db";
 import { createOrganization } from "@talos/engine";
-import { browser, createTestServer, seedOrg, signUp, TEST_WHATSAPP_WEBHOOK_AUTH, type TestServer } from "./harness";
+import {
+  browser,
+  createTestServer,
+  joinByInvitation,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
+  type TestServer,
+} from "./harness";
 
 let t: TestServer | undefined;
 afterEach(async () => {
@@ -28,6 +36,41 @@ test("agent workspace endpoint answers a clean no-computer state for Tela", asyn
     filesError: null,
   });
   expect((await owner(`/api/app/organizations/${orgId}/agents/${agentId}/workspace/file?path=x.png`)).status).toBe(404);
+});
+
+test("a member of tenant B cannot query tenant A agents, workspaces or workspace files", async () => {
+  t = await createTestServer();
+  const ownerA = browser(t);
+  await signUp(ownerA, "owner-a@example.com");
+  const tenantA = await seedOrg(ownerA);
+
+  const [ownerRow] = await t.db.select().from(schema.users).where(eq(schema.users.email, "owner-a@example.com"));
+  const tenantBOrg = await createOrganization(t.db, ownerRow?.id ?? "", {
+    name: "Tenant B",
+    context: "Separate tenant.",
+  });
+  const tenantB = tenantBOrg.organization.id;
+  const userB = await joinByInvitation(t, ownerA, tenantB, "user-b@example.com");
+  const [userRow] = await t.db.select().from(schema.users).where(eq(schema.users.email, "user-b@example.com"));
+  const memberships = await t.db
+    .select({ orgId: schema.organizationMembers.orgId })
+    .from(schema.organizationMembers)
+    .where(eq(schema.organizationMembers.userId, userRow?.id ?? ""));
+  expect(memberships.map((row) => row.orgId)).toEqual([tenantB]);
+
+  for (const path of [
+    `/api/app/organizations/${tenantA.orgId}/agents`,
+    `/api/app/organizations/${tenantA.orgId}/whatsapp`,
+    `/api/app/organizations/${tenantA.orgId}/connectors`,
+    `/api/app/organizations/${tenantA.orgId}/agents/${tenantA.agentId}/workspace`,
+    `/api/app/organizations/${tenantA.orgId}/agents/${tenantA.agentId}/workspace/file?path=notes.txt`,
+  ]) {
+    const res = await userB(path);
+    expect([403, 404]).toContain(res.status);
+    const body = await res.text();
+    expect(body).not.toContain("correct horse battery");
+    expect(body).not.toContain("Dev");
+  }
 });
 
 test("tenant self-service WhatsApp routes infer the tenant, return QR and report status", async () => {

@@ -22,6 +22,7 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { SQLiteSelectQueryBuilderBase } from "drizzle-orm/sqlite-core/query-builders/select";
 import { drizzle as drizzleSqliteProxy } from "drizzle-orm/sqlite-proxy";
 import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" with { type: "file" };
+import sqliteTenantOwnershipFile from "../migrations-sqlite/0001_whatsapp_tenant_ownership.sql" with { type: "file" };
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
 import { clearSqliteLocalSettings, pinSqliteNow, registerSqliteFunctions } from "./sqlite-functions";
@@ -1072,12 +1073,19 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
         migrations = readMigrationFiles({ migrationsFolder: sqliteMigrationsFolder });
       } catch {
         const sqliteBaselineSql = readFileSync(sqliteBaselineFile, "utf8");
+        const sqliteTenantOwnershipSql = readFileSync(sqliteTenantOwnershipFile, "utf8");
         migrations = [
           {
             sql: sqliteBaselineSql.split("--> statement-breakpoint"),
             bps: true,
             folderMillis: 1796845126344,
             hash: createHash("sha256").update(sqliteBaselineSql).digest("hex"),
+          },
+          {
+            sql: sqliteTenantOwnershipSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1797203455559,
+            hash: createHash("sha256").update(sqliteTenantOwnershipSql).digest("hex"),
           },
         ];
       }

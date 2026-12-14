@@ -521,7 +521,7 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
     const [row] = await deps.db
       .update(schema.whatsappAccounts)
       .set({ status: "connected", lastError: null })
-      .where(eq(schema.whatsappAccounts.id, accountId))
+      .where(and(eq(schema.whatsappAccounts.id, accountId), eq(schema.whatsappAccounts.orgId, orgId)))
       .returning();
     if (!row) throw new NotFoundError("WhatsApp number not found");
     await publishWhatsAppChanged(deps, row, { also: [userId] });
@@ -546,7 +546,7 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
       qrAt: null,
       lastError: null,
     })
-    .where(eq(schema.whatsappAccounts.id, accountId))
+    .where(and(eq(schema.whatsappAccounts.id, accountId), eq(schema.whatsappAccounts.orgId, orgId)))
     .returning();
   if (!row) throw new NotFoundError("WhatsApp number not found");
   await startSession(deps, row);
@@ -566,7 +566,7 @@ export async function logoutWhatsAppAccount(deps: WhatsAppDeps, userId: string, 
   const [row] = await deps.db
     .update(schema.whatsappAccounts)
     .set({ status: "logged_out", qrImage: null, qrAt: null, lastError: null })
-    .where(eq(schema.whatsappAccounts.id, accountId))
+    .where(and(eq(schema.whatsappAccounts.id, accountId), eq(schema.whatsappAccounts.orgId, orgId)))
     .returning();
   if (!row) throw new NotFoundError("WhatsApp number not found");
   await publishWhatsAppChanged(deps, row, { also: [userId] });
@@ -700,7 +700,7 @@ export async function updateWhatsAppAccount(
   const [row] = await deps.db
     .update(schema.whatsappAccounts)
     .set(set)
-    .where(eq(schema.whatsappAccounts.id, accountId))
+    .where(and(eq(schema.whatsappAccounts.id, accountId), eq(schema.whatsappAccounts.orgId, orgId)))
     .returning();
   if (!row) throw new NotFoundError("WhatsApp number not found");
   // Whoever left the list hears it too: their app drops the number.
@@ -729,7 +729,9 @@ export async function removeWhatsAppAccount(deps: WhatsAppDeps, userId: string, 
   } else {
     leftover = "the gateway is off";
   }
-  await deps.db.delete(schema.whatsappAccounts).where(eq(schema.whatsappAccounts.id, accountId));
+  await deps.db
+    .delete(schema.whatsappAccounts)
+    .where(and(eq(schema.whatsappAccounts.id, accountId), eq(schema.whatsappAccounts.orgId, orgId)));
   await publishWhatsAppChanged(deps, row, { also: [userId] });
   return { removed: true, leftover };
 }

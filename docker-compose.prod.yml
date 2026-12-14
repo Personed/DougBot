@@ -60,6 +60,11 @@ services:
       DATA_DIR: /app/data
       WHATSAPP_DB: /app/data/whatsapp.db
       WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:?set WHATSAPP_GATEWAY_KEY in .env}"
+      # The session store derives its own AES-GCM key from the installation master secret. The gateway is part of
+      # this trusted compose stack; the embedded Vertra launcher instead passes only the derived key to its child.
+      TALOS_SECRET: "${TALOS_SECRET:-}"
+      AGENTES_SECRET: "${AGENTES_SECRET:-}"
+      DOUGBOT_SECRET: "${DOUGBOT_SECRET:-}"
       LISTEN_ADDR: ":8080"
       GOGC: "${WHATSAPP_GOGC:-20}"
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"

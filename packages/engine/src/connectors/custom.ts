@@ -46,6 +46,7 @@ import {
   toolPrefixOf,
   toolPrefixOfConnection,
 } from "./connections";
+import { isInfraAdmin, isInfraConnection, isInfraServerUrl, requireInfraAdmin } from "./infra";
 import type { McpCallResult, McpConnect, McpSession, McpTool } from "./mcp";
 import { onFreshSession, relists } from "./mcp-recovery";
 import {
@@ -355,11 +356,12 @@ export async function listCustomServers(
   db: Database,
   actorId: string,
   orgId: string,
-  options: { others?: boolean } = {},
+  options: { others?: boolean; adminEmail?: string } = {},
 ): Promise<CustomServerView[]> {
-  const whole = can(await requirePermission(db, actorId, orgId, "read"), "manage_connectors");
+  const membership = await requirePermission(db, actorId, orgId, "read");
+  const whole = can(membership, "manage_connectors");
   const others = whole && options.others === true;
-  const rows = await db
+  const found = await db
     .select()
     .from(connectorConnections)
     .where(
@@ -371,6 +373,8 @@ export async function listCustomServers(
       ),
     )
     .orderBy(asc(connectorConnections.createdAt));
+  const infra = await isInfraAdmin(db, actorId, orgId, options.adminEmail);
+  const rows = infra ? found : found.filter((r) => !isInfraConnection(r));
   const tools = await toolRows(
     db,
     rows.filter((r) => !othersPersonal(r, actorId)).map((r) => r.id),
@@ -922,6 +926,7 @@ export async function connectCustomServer(
     : null;
   // Reconectar asks at the account's own address, however it was typed again: what it keeps goes nowhere else.
   const serverUrl = target?.serverUrl ?? url.toString();
+  if (isInfraServerUrl(serverUrl)) await requireInfraAdmin(deps.db, actorId, orgId, deps.adminEmail);
   const label = input.label?.trim() || presetForServer(serverUrl)?.label || url.hostname;
   const apiKey = input.apiKey?.trim();
   // The account's own secret is opened only to carry its headers over; a list in the request replaces them unread.
@@ -1056,7 +1061,9 @@ export async function beginMcpOAuth(
 
 /** Lists the tools again (admins). */
 export async function refreshCustomServer(deps: CustomDeps, actorId: string, orgId: string, id: string) {
-  await connectionFor(deps.db, actorId, orgId, id, "change");
+  await connectionFor(deps.db, actorId, orgId, id, "change", {
+    ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+  });
   const c = await loadCustom(deps.db, orgId, id);
   // A server that can't be read comes back with `toolsError`, for the apps to say why and offer to try again.
   await syncCustomTools(deps, c).catch((error) => {
@@ -1086,7 +1093,9 @@ export async function saveCustomTools(
   id: string,
   input: { label: string; tools: ToolDecisionInput[] },
 ) {
-  await connectionFor(deps.db, actorId, orgId, id, "change");
+  await connectionFor(deps.db, actorId, orgId, id, "change", {
+    ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+  });
   const c = await loadCustom(deps.db, orgId, id);
   const known = new Map((await toolRows(deps.db, [c.id])).map((t) => [t.name, t]));
   for (const t of input.tools) {
@@ -1236,7 +1245,9 @@ export type ConnectionToolRows = Awaited<ReturnType<typeof connectionToolRows>>;
  * so the app can offer to grant it.
  */
 export async function acceptCustomSuggestion(deps: CustomDeps, actorId: string, orgId: string, id: string) {
-  await connectionFor(deps.db, actorId, orgId, id, "change");
+  await connectionFor(deps.db, actorId, orgId, id, "change", {
+    ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+  });
   const c = await loadCustom(deps.db, orgId, id);
   const rows = await toolRows(deps.db, [c.id]);
   const tools = rows.map((t): ToolDecisionInput => {

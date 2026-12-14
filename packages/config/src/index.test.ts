@@ -28,6 +28,13 @@ describe("loadConfig", () => {
     expect(config.AGENT_DEFAULT_MODEL).toBe("claude-sonnet-5-5");
     expect(config.ROUTER_MODEL).toBe("claude-haiku-5-5");
     expect(config.AGENT_MAX_HOPS).toBe(100);
+    expect([config.REMOTE_SANDBOX, config.E2B_TEMPLATE, config.E2B_SANDBOX_TIMEOUT_SECONDS]).toEqual([
+      "off",
+      "base",
+      120,
+    ]);
+    expect(config.AGENT_WORKSPACE_MAX_MB).toBe(50);
+    expect(config.AGENT_WORKSPACES_DIR).toBeUndefined();
     // Firecrawl Local (docs/adr/doug-0113-firecrawl-local.md): off by default, free port, nothing leaves this server.
     expect([config.FIRECRAWL_LOCAL, config.FIRECRAWL_LOCAL_PORT, config.FIRECRAWL_LOCAL_CLOUD]).toEqual([
       "off",
@@ -49,6 +56,22 @@ describe("loadConfig", () => {
     expect(config.EMAIL_FROM).toBeUndefined();
   });
 
+  test("E2B remote sandboxes require an API key only when enabled", () => {
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "e2b" })).toThrow(/REMOTE_SANDBOX=e2b needs E2B_API_KEY/);
+    const configured = loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key" });
+    expect(configured.REMOTE_SANDBOX).toBe("e2b");
+    expect(configured.E2B_API_KEY).toBe("e2b-test-key");
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: " " })).toThrow(/E2B_API_KEY/);
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "local" })).toThrow(/REMOTE_SANDBOX/);
+    expect(() => loadConfig({ ...valid, E2B_SANDBOX_TIMEOUT_SECONDS: "29" })).toThrow(/E2B_SANDBOX_TIMEOUT_SECONDS/);
+    expect(() =>
+      loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key", MACHINE_PROVISIONING: "server" }),
+    ).toThrow(/user code must not run on this server's host/);
+    expect(() =>
+      loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key", HOST_COMPUTER_TOKEN: "x".repeat(40) }),
+    ).toThrow(/user code must not run on this server's host/);
+  });
+
   test("FILES_DIR must be absolute; SMTP_URL must be smtp:// or smtps://", () => {
     expect(loadConfig({ ...valid, FILES_DIR: "/data/files" }).FILES_DIR).toBe("/data/files");
     expect(() => loadConfig({ ...valid, FILES_DIR: "data/files" })).toThrow(/FILES_DIR/);
@@ -62,6 +85,15 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...valid, SMTP_URL: "smtp://u:abc%2Fdef@smtp.example.com:587" }).SMTP_URL).toBe(
       "smtp://u:abc%2Fdef@smtp.example.com:587",
     );
+  });
+
+  test("agent workspace directory must be absolute and its quota defaults to 50 MiB", () => {
+    expect(loadConfig({ ...valid, AGENT_WORKSPACES_DIR: "/data/workspaces" }).AGENT_WORKSPACES_DIR).toBe(
+      "/data/workspaces",
+    );
+    expect(() => loadConfig({ ...valid, AGENT_WORKSPACES_DIR: "data/workspaces" })).toThrow(/AGENT_WORKSPACES_DIR/);
+    expect(loadConfig({ ...valid, AGENT_WORKSPACE_MAX_MB: "100" }).AGENT_WORKSPACE_MAX_MB).toBe(100);
+    expect(() => loadConfig({ ...valid, AGENT_WORKSPACE_MAX_MB: "0" })).toThrow(/AGENT_WORKSPACE_MAX_MB/);
   });
 
   test("agentes.chat's own servers have their legal links without extra settings", () => {

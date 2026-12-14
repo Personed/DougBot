@@ -162,6 +162,65 @@ describe("agent access", () => {
     await expect(accessMatrix(f.db, bia.id, f.org.id)).rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  test("infrastructure connections stay hidden and their grants survive an ordinary owner's save", async () => {
+    f = await setup();
+    const bia = await addMember(f.db, f.org.id, "member", "bia");
+    const [infra] = await f.db
+      .insert(schema.connectorConnections)
+      .values({
+        orgId: f.org.id,
+        connector: `custom:${crypto.randomUUID()}`,
+        toolPrefix: "vertra",
+        label: "Vertra",
+        serverUrl: "https://mcp.vertracloud.app/mcp",
+        authType: "none",
+      })
+      .returning();
+    if (!infra) throw new Error("infra connection insert returned nothing");
+    await setAgentAccess(f.db, f.owner.id, f.org.id, f.agent.id, {
+      ...none,
+      connectors: { [infra.id]: true },
+      scopes: [{ connectionId: null, scope: "drive:read" }],
+    });
+    expect(
+      (await getAgentAccess(f.db, f.owner.id, f.org.id, f.agent.id)).connectors.map((c) => c.connectionId),
+    ).toContain(infra.id);
+    await f.db.update(schema.agents).set({ ownerUserId: bia.id }).where(eq(schema.agents.id, f.agent.id));
+    expect(
+      (await getAgentAccess(f.db, bia.id, f.org.id, f.agent.id)).connectors.map((c) => c.connectionId),
+    ).not.toContain(infra.id);
+
+    await setAgentAccess(f.db, bia.id, f.org.id, f.agent.id, none);
+    const rows = await f.db
+      .select({ connectionId: schema.agentScopes.connectionId, scope: schema.agentScopes.scope })
+      .from(schema.agentScopes)
+      .where(eq(schema.agentScopes.agentId, f.agent.id));
+    expect(rows.some((r) => r.connectionId === infra.id && r.scope === "connector:*")).toBe(true);
+    expect(
+      (await getAgentAccess(f.db, bia.id, f.org.id, f.agent.id)).connectors.map((c) => c.connectionId),
+    ).not.toContain(infra.id);
+
+    // The legacy plain-scope replacement (which requires a workspace admin) follows the same rule: it cannot remove
+    // the hidden grant, and an infrastructure grant it tries to inject is stripped before connector validation would
+    // reject it. A workspace administrator is still not an infrastructure admin.
+    const carol = await addMember(f.db, f.org.id, "admin", "carol");
+    await setAgentScopes(
+      f.db,
+      carol.id,
+      f.org.id,
+      f.agent.id,
+      [{ connectionId: infra.id, scope: "vertra:delete_everything" }],
+      connectorGrantValidator,
+    );
+    const afterLegacySave = await f.db
+      .select({ connectionId: schema.agentScopes.connectionId, scope: schema.agentScopes.scope })
+      .from(schema.agentScopes)
+      .where(eq(schema.agentScopes.agentId, f.agent.id));
+    expect(afterLegacySave.filter((r) => r.connectionId === infra.id)).toEqual([
+      { connectionId: infra.id, scope: "connector:*" },
+    ]);
+  });
+
   test("the agent's owner (not an admin) only narrows its access: giving more is an admin's call", async () => {
     f = await setup();
     const bia = await addMember(f.db, f.org.id, "member", "bia");

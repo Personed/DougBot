@@ -135,7 +135,7 @@ export function ConnectorsSection({
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const admin = can(org, "manage_connectors");
-  const catalog = useCatalog();
+  const catalog = useCatalog(org.id);
   // Who manages connectors also gets other people's personal ones, as bare rows.
   const others = { others: admin };
   const connections = useConnections(org.id, true, others);

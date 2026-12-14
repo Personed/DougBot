@@ -11485,7 +11485,8 @@
         "tools": "Herramientas",
         "commands": "Comandos"
       },
-      "offlineCloud": "{{computer}} no responde. Ya estamos en eso. {{name}} vuelve a responder cuando regrese."
+      "offlineCloud": "{{computer}} no responde. Ya estamos en eso. {{name}} vuelve a responder cuando regrese.",
+      "remoteSandbox": "Ejecuta comandos y código en un entorno temporal (sin ordenador)."
     },
     "tabsLabel": "Secciones de {{name}}",
     "tabs": {
@@ -17891,6 +17892,9 @@
       },
       "composio_for_you": {
         "1": "Usar las apps y acciones conectadas en tu cuenta de Composio"
+      },
+      "vertra": {
+        "1": "Despliega apps, consulta registros y gestiona bases de datos y snapshots en Vertra Cloud"
       }
     },
     "connectedList": "Conectados",
@@ -18074,7 +18078,8 @@
       "x": "Publicaciones en tu cuenta de X: escribir, leer menciones y buscar.",
       "threads": "Publicaciones y respuestas en tu cuenta de Threads.",
       "tiktok": "Tu perfil y videos de TikTok, y videos enviados a tus borradores.",
-      "composio_for_you": "Tus apps y acciones conectadas mediante Composio MCP."
+      "composio_for_you": "Tus apps y acciones conectadas mediante Composio MCP.",
+      "vertra": "Despliega apps, consulta registros y gestiona bases de datos y snapshots en Vertra Cloud."
     },
     "needsApp": "Este servidor aún no tiene una app de {{name}}: quien lo administra registra una en {{name}} y define sus variables (docs/social-apps-checklist.md)."
   },

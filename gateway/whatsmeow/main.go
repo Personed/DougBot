@@ -85,12 +85,20 @@ func main() {
 		log.Fatalf("migrate sqlite: %v", err)
 	}
 	logger := waLog.Stdout("whatsmeow-gateway", getenv("LOG_LEVEL", "INFO"), true)
-	container, err := sqlstore.New(context.Background(), "sqlite", "file:"+dbPath+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)", waLog.Stdout("whatsmeow-db", "ERROR", true))
+	storeKey, err := whatsappStoreKey()
 	if err != nil {
-		log.Fatalf("open whatsmeow store: %v", err)
+		log.Fatalf("whatsapp store encryption key: %v", err)
 	}
+	storeDB, err := openWhatsappStoreDB(dbPath, storeKey)
+	if err != nil {
+		log.Fatalf("open encrypted whatsmeow store: %v", err)
+	}
+	container := sqlstore.NewWithDB(storeDB, "sqlite", waLog.Stdout("whatsmeow-db", "ERROR", true))
 	if err := container.Upgrade(context.Background()); err != nil {
 		log.Fatalf("upgrade whatsmeow store: %v", err)
+	}
+	if err := migrateWhatsappStoreEncryption(context.Background(), storeDB); err != nil {
+		log.Fatalf("encrypt whatsmeow store: %v", err)
 	}
 	s := &server{
 		db:         db,

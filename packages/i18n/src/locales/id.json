@@ -10730,7 +10730,8 @@
         "tools": "Alat",
         "commands": "Perintah"
       },
-      "offlineCloud": "{{computer}} tidak merespons. Kami sedang menanganinya. {{name}} menjawab lagi saat komputernya kembali."
+      "offlineCloud": "{{computer}} tidak merespons. Kami sedang menanganinya. {{name}} menjawab lagi saat komputernya kembali.",
+      "remoteSandbox": "Jalankan perintah dan kode di lingkungan sementara (tanpa komputer)."
     },
     "tabsLabel": "Bagian {{name}}",
     "tabs": {
@@ -16855,6 +16856,9 @@
       },
       "composio_for_you": {
         "1": "Gunakan aplikasi dan aksi yang terhubung di akun Composio kamu"
+      },
+      "vertra": {
+        "1": "Deploy aplikasi, baca log, kelola database dan snapshot di Vertra Cloud"
       }
     },
     "connectedList": "Terhubung",
@@ -17028,7 +17032,8 @@
       "x": "Postingan di akun X Anda: menulis, membaca sebutan, dan mencari.",
       "threads": "Postingan dan balasan di akun Threads Anda.",
       "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda.",
-      "composio_for_you": "Aplikasi dan aksi kamu yang terhubung lewat Composio MCP."
+      "composio_for_you": "Aplikasi dan aksi kamu yang terhubung lewat Composio MCP.",
+      "vertra": "Deploy aplikasi, baca log, kelola database dan snapshot di Vertra Cloud."
     },
     "needsApp": "Server ini belum punya aplikasi {{name}}: pengelolanya mendaftarkan satu di {{name}} dan mengatur variabelnya (docs/social-apps-checklist.md)."
   },

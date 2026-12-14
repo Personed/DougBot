@@ -20,6 +20,7 @@ function tempDir() {
 
 function config(dir: string, port: number) {
   return {
+    AGENTES_SECRET: "test-master-secret-that-is-long-enough-000",
     WHATSAPP_GATEWAY_EXECUTABLE: join(dir, "fake-gateway"),
     WHATSAPP_GATEWAY_DATA_DIR: join(dir, "data"),
     WHATSAPP_GATEWAY_KEY: "gateway-test-key",
@@ -51,12 +52,15 @@ describe("embedded whatsmeow gateway", () => {
       WHATSAPP_DB: join(dir, "data", "whatsapp.db"),
       WHATSAPP_MEDIA_ROOT: join(dir, "data", "files"),
       WHATSAPP_GATEWAY_KEY: "gateway-test-key",
+      WHATSAPP_STORE_KEY: expect.stringMatching(/^[0-9a-f]{64}$/),
       LISTEN_ADDR: "127.0.0.1:18081",
       GOGC: "20",
       GOMEMLIMIT: "180MiB",
     });
     expect(env.TALOS_SECRET).toBeUndefined();
+    expect(env.AGENTES_SECRET).toBeUndefined();
     expect(env.DATABASE_URL).toBeUndefined();
+    expect(env.WHATSAPP_STORE_KEY).not.toBe("test-master-secret-that-is-long-enough-000");
   });
 
   test("starts a configured binary, answers health and stops it with the server", async () => {

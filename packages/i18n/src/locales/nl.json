@@ -11174,7 +11174,8 @@
         "commands": "Opdrachten"
       },
       "offlineCloud": "{{computer}} reageert niet. We zijn ermee bezig. {{name}} antwoordt weer zodra hij terug is.",
-      "offlineCloud_female": "{{computer}} reageert niet. We zijn ermee bezig. {{name}} antwoordt weer zodra hij terug is."
+      "offlineCloud_female": "{{computer}} reageert niet. We zijn ermee bezig. {{name}} antwoordt weer zodra hij terug is.",
+      "remoteSandbox": "Voer commando’s en code uit in een tijdelijke omgeving (zonder computer)."
     },
     "tabsLabel": "Onderdelen van {{name}}",
     "tabsLabel_female": "Onderdelen van {{name}}",
@@ -17477,6 +17478,9 @@
       },
       "composio_for_you": {
         "1": "De apps en acties gebruiken die aan je Composio-account zijn gekoppeld"
+      },
+      "vertra": {
+        "1": "Deploy apps, lees logs en beheer databases en snapshots op Vertra Cloud"
       }
     },
     "connectedList": "Gekoppeld",
@@ -17655,7 +17659,8 @@
       "x": "Posts op je X-account: schrijven, vermeldingen lezen en zoeken.",
       "threads": "Posts en reacties op je Threads-account.",
       "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten.",
-      "composio_for_you": "Je apps en acties gekoppeld via Composio MCP."
+      "composio_for_you": "Je apps en acties gekoppeld via Composio MCP.",
+      "vertra": "Deploy apps, lees logs en beheer databases en snapshots op Vertra Cloud."
     },
     "needsApp": "Deze server heeft nog geen {{name}}-app: wie hem beheert registreert er een bij {{name}} en zet de variabelen (docs/social-apps-checklist.md)."
   },

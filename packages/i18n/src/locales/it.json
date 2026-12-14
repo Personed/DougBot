@@ -11534,7 +11534,8 @@
         "commands": "Comandi"
       },
       "offlineCloud": "{{computer}} non risponde. Ci stiamo lavorando. {{name}} risponderà di nuovo quando tornerà disponibile.",
-      "offlineCloud_female": "{{computer}} non risponde. Ci stiamo lavorando. {{name}} risponderà di nuovo quando tornerà disponibile."
+      "offlineCloud_female": "{{computer}} non risponde. Ci stiamo lavorando. {{name}} risponderà di nuovo quando tornerà disponibile.",
+      "remoteSandbox": "Esegui comandi e codice in un ambiente temporaneo (senza computer)."
     },
     "tabsLabel": "Sezioni di {{name}}",
     "tabsLabel_female": "Sezioni di {{name}}",
@@ -17979,6 +17980,9 @@
       },
       "composio_for_you": {
         "1": "Usare le app e le azioni collegate nel tuo account Composio"
+      },
+      "vertra": {
+        "1": "Distribuisci app, leggi i log e gestisci database e snapshot su Vertra Cloud"
       }
     },
     "connectedList": "Collegati",
@@ -18162,7 +18166,8 @@
       "x": "I post del tuo account X: scrivere, leggere le menzioni e cercare.",
       "threads": "Post e risposte sul tuo account Threads.",
       "tiktok": "Il tuo profilo e i tuoi video TikTok, e video inviati alle bozze.",
-      "composio_for_you": "Le tue app e azioni collegate tramite Composio MCP."
+      "composio_for_you": "Le tue app e azioni collegate tramite Composio MCP.",
+      "vertra": "Distribuisci app, leggi i log e gestisci database e snapshot su Vertra Cloud."
     },
     "needsApp": "Questo server non ha ancora un'app {{name}}: chi lo gestisce ne registra una su {{name}} e imposta le sue variabili (docs/social-apps-checklist.md)."
   },

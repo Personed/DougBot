@@ -11063,7 +11063,8 @@
         "tools": "Araçlar",
         "commands": "Komutlar"
       },
-      "offlineCloud": "{{computer}} yanıt vermiyor. İlgileniyoruz. Geri geldiğinde {{name}} yeniden yanıt verir."
+      "offlineCloud": "{{computer}} yanıt vermiyor. İlgileniyoruz. Geri geldiğinde {{name}} yeniden yanıt verir.",
+      "remoteSandbox": "Komutları ve kodu geçici bir ortamda çalıştırın (bilgisayar gerekmez)."
     },
     "tabsLabel": "{{name}} bölümleri",
     "tabs": {
@@ -17301,6 +17302,9 @@
       },
       "composio_for_you": {
         "1": "Composio hesabında bağlı uygulamaları ve eylemleri kullan"
+      },
+      "vertra": {
+        "1": "Vertra Cloud'da uygulamaları dağıtın, günlükleri okuyun, veritabanlarını ve anlık görüntüleri yönetin"
       }
     },
     "connectedList": "Bağlı",
@@ -17479,7 +17483,8 @@
       "x": "X hesabınızdaki gönderiler: yazma, bahsetmeleri okuma ve arama.",
       "threads": "Threads hesabınızdaki gönderiler ve yanıtlar.",
       "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar.",
-      "composio_for_you": "Composio MCP ile bağlı uygulamaların ve eylemlerin."
+      "composio_for_you": "Composio MCP ile bağlı uygulamaların ve eylemlerin.",
+      "vertra": "Vertra Cloud'da uygulamaları dağıtın, günlükleri okuyun, veritabanlarını ve anlık görüntüleri yönetin."
     },
     "needsApp": "Bu sunucunun henüz bir {{name}} uygulaması yok: sunucuyu yöneten kişi {{name}}'de bir uygulama kaydeder ve değişkenlerini ayarlar (docs/social-apps-checklist.md)."
   },

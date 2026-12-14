@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "@talos/config";
+import { deriveSecret } from "@talos/engine";
 
 /**
  * The whatsmeow gateway when it shares this container with the server (docs/adr/9010-vertra-unified-service.md):
@@ -25,7 +26,11 @@ export interface EmbeddedWhatsmeowGateway {
 
 type EmbeddedConfig = Pick<
   Config,
-  "WHATSAPP_GATEWAY_EXECUTABLE" | "WHATSAPP_GATEWAY_DATA_DIR" | "WHATSAPP_GATEWAY_KEY" | "WHATSAPP_GATEWAY_URL"
+  | "AGENTES_SECRET"
+  | "WHATSAPP_GATEWAY_EXECUTABLE"
+  | "WHATSAPP_GATEWAY_DATA_DIR"
+  | "WHATSAPP_GATEWAY_KEY"
+  | "WHATSAPP_GATEWAY_URL"
 >;
 
 function loopbackPort(url: string | undefined): number {
@@ -63,6 +68,8 @@ export function embeddedWhatsmeowEnv(config: EmbeddedConfig): Record<string, str
     WHATSAPP_DB: join(dataDir, "whatsapp.db"),
     WHATSAPP_MEDIA_ROOT: join(dataDir, "files"),
     WHATSAPP_GATEWAY_KEY: config.WHATSAPP_GATEWAY_KEY,
+    // A purpose-specific key derived from TALOS_SECRET/AGENTES_SECRET, never the installation's master secret itself.
+    WHATSAPP_STORE_KEY: deriveSecret(config.AGENTES_SECRET, "whatsapp-store"),
     LISTEN_ADDR: `127.0.0.1:${port}`,
     GOGC: "20",
     GOMEMLIMIT: "180MiB",

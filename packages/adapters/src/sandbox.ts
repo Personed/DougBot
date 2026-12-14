@@ -6,6 +6,16 @@
  */
 import type { MachineReplies, MachineRequest, SecretRequest } from "./machine-protocol";
 
+export const SANDBOX_LIMITS = {
+  maxTimeoutSeconds: 600,
+  machineMaxTimeoutSeconds: 3600,
+  stdoutChars: 20_000,
+  stderrChars: 8_000,
+  fileReadChars: 40_000,
+  maxFileBytes: 5 * 1024 * 1024,
+  codeChars: 100_000,
+};
+
 export interface ExecRequest {
   command: string;
   /** Relative to the workspace (default: the workspace). */

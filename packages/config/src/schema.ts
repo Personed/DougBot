@@ -527,6 +527,28 @@ export const envVars = {
       "Unused: new agents start on Automático (`auto`, each run picks the model and effort), whatever this says. Still checked when set; to be removed.",
     section: "Agents",
   },
+  REMOTE_SANDBOX: {
+    schema: z.enum(["off", "e2b"]).default("off"),
+    description:
+      "Run an agent's commands in a short-lived E2B sandbox when it has no connected computer. Each tool call starts a fresh environment; files do not persist between calls.",
+    section: "Agents",
+  },
+  E2B_API_KEY: {
+    schema: z.string().trim().min(1).optional(),
+    description: "E2B API key. Required when `REMOTE_SANDBOX=e2b`; never sent to agents or clients.",
+    section: "Agents",
+    secret: true,
+  },
+  E2B_TEMPLATE: {
+    schema: z.string().trim().min(1).default("base"),
+    description: "E2B template used for short-lived remote sandboxes.",
+    section: "Agents",
+  },
+  E2B_SANDBOX_TIMEOUT_SECONDS: {
+    schema: z.coerce.number().int().min(30).max(900).default(120),
+    description: "Maximum lifetime of an E2B sandbox in seconds, including the fallback self-destruct.",
+    section: "Agents",
+  },
   ROUTER_ENABLED: {
     schema: z.stringbool().default(true),
     description:
@@ -705,6 +727,21 @@ export const envVars = {
     schema: z.coerce.number().int().min(1).max(200).default(200),
     description:
       "Maximum model calls in one agent run (each tool round trip is one, browser and desktop steps included). A backstop for runaway runs: a run that goes in circles stops long before it. Near it the agent wraps up, and a conversation run ends with Continuar.",
+    section: "Agents",
+  },
+  AGENT_WORKSPACES_DIR: {
+    schema: z
+      .string()
+      .regex(/^(\/|[A-Za-z]:[\\/]|\\\\)/, "must be an absolute path")
+      .optional(),
+    description:
+      "Absolute path for agents' private, persistent workspaces. Unset: `/app/data/workspaces`, or alongside `FILES_DIR` when that is configured (the desktop server sets its own files folder).",
+    section: "Agents",
+    example: "/app/data/workspaces",
+  },
+  AGENT_WORKSPACE_MAX_MB: {
+    schema: z.coerce.number().int().min(1).max(1_000_000).default(50),
+    description: "Maximum persistent workspace files per agent, in MiB. Defaults to 50 MiB.",
     section: "Agents",
   },
   AGENT_WORK_MAX_PER_ORG: {

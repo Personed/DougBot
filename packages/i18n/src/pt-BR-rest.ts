@@ -7031,6 +7031,7 @@ export const ptBRRest = {
         browser: "Navegador",
         effort: "esforço {{level}}",
       },
+      remoteSandbox: "Rodar comandos e código num ambiente temporário (sem computador).",
       browser: {
         off: "não navega em sites",
         waiting: "vai navegar em sites",
@@ -7039,7 +7040,11 @@ export const ptBRRest = {
       },
       offline: "O {{computer}} está offline. O {{name}} volta a responder quando ele voltar.",
       offline_female: "O {{computer}} está offline. A {{name}} volta a responder quando ele voltar.",
-      open: { brain: "Mudar quem pensa", computer: "Mudar onde trabalha", browser: "Mudar o navegador" },
+      open: {
+        brain: "Mudar quem pensa",
+        computer: "Mudar onde trabalha",
+        browser: "Mudar o navegador",
+      },
       saved: {
         brain: "O {{name}} agora pensa com {{brain}}.",
         brain_female: "A {{name}} agora pensa com {{brain}}.",
@@ -15005,6 +15010,7 @@ export const ptBRRest = {
       webflow: { "1": "Ler e editar o CMS", ask: "Publicar sempre pede sua autorização" },
       zapier: { "1": "Rodar as ações que você ligou no Zapier" },
       composio_for_you: { "1": "Usar os apps e ações conectados na sua conta do Composio" },
+      vertra: { "1": "Faça deploy de apps, veja logs e gerencie bancos e snapshots na Vertra Cloud." },
       canva: { "1": "Ver e criar designs" },
       mail_gmail: {
         "1": "Ler e buscar emails",
@@ -15299,6 +15305,7 @@ export const ptBRRest = {
       webflow: "Sites, páginas e CMS.",
       zapier: "As ações que você liberou no Zapier.",
       composio_for_you: "Seus apps e ações conectados via Composio MCP.",
+      vertra: "Faça deploy de apps, veja logs e gerencie bancos e snapshots na Vertra Cloud.",
       canva: "Designs e modelos.",
       gitlab: "Projetos, merge requests, issues e pipelines do GitLab.com.",
       neon: "Projetos, branches e consultas do Postgres.",

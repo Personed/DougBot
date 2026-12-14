@@ -17,6 +17,7 @@ export * from "./agent-twins";
 export { joinInstructions, mergeInstructions } from "./agent-twins-merge";
 export * from "./agent-undo";
 export * from "./agent-work";
+export * from "./agent-workspaces";
 export * from "./agents";
 export * from "./ai-accounts-analytics";
 export * from "./ai-governance";

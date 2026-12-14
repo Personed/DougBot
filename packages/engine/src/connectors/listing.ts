@@ -42,6 +42,7 @@ export const CONNECTOR_BRANDS: Record<string, { file: string; color: string | nu
   intercom: { file: "intercom", color: null },
   zapier: { file: "zapier", color: "#FF4F00" },
   composio: { file: "composio", color: "#31AAFF" },
+  vertra: { file: "vertra", color: "#FF6100" },
   webflow: { file: "webflow", color: "#146EF5" },
   square: { file: "square", color: null },
   paypal: { file: "paypal", color: null, own: true },
@@ -165,6 +166,8 @@ export interface ServerCatalog {
   composio?: ComposioConnectors | null;
   /** The agentes.chat Cloud: a one-click server marked `cloudOAuthOnly` takes no key there. */
   cloud?: boolean;
+  /** Include hosting/infrastructure control planes. True only after the server checked the person is an admin. */
+  includeInfra?: boolean;
 }
 
 /**
@@ -228,24 +231,28 @@ export function connectorListing(server: ServerCatalog): ConnectorListingEntry[]
       })),
     });
   }
-  const presets = MCP_PRESETS.filter((p) => !builtinWins.has(p.id)).map((p): ConnectorListingEntry => {
-    const way = presetWay(p, server.composio);
-    return {
-      id: p.id,
-      label: p.label,
-      description: p.description,
-      kind: "remote_mcp",
-      category: p.category,
-      // A service through Composio signs in there; a vendor's own server takes a key too.
-      auth:
-        way.via === "composio" || p.pasteBack || (p.cloudOAuthOnly && server.cloud) ? ["oauth"] : ["oauth", "api_key"],
-      oauthConfigured: true,
-      ...way,
-      ...brand(p.icon),
-      scopes: [],
-      tools: [],
-    };
-  });
+  const presets = MCP_PRESETS.filter((p) => !builtinWins.has(p.id) && (server.includeInfra || !p.adminOnly)).map(
+    (p): ConnectorListingEntry => {
+      const way = presetWay(p, server.composio);
+      return {
+        id: p.id,
+        label: p.label,
+        description: p.description,
+        kind: "remote_mcp",
+        category: p.category,
+        // A service through Composio signs in there; a vendor's own server takes a key too.
+        auth:
+          way.via === "composio" || p.pasteBack || (p.cloudOAuthOnly && server.cloud)
+            ? ["oauth"]
+            : ["oauth", "api_key"],
+        oauthConfigured: true,
+        ...way,
+        ...brand(p.icon),
+        scopes: [],
+        tools: [],
+      };
+    },
+  );
   const entries = [...builtins, ...presets];
   if (oauthApps["google-workspace"]) {
     const idx = entries.findIndex((e) => e.id === "google-workspace" && e.available);

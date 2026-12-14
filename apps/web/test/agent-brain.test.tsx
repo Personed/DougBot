@@ -14,6 +14,7 @@ import {
   fakeAgentBrain,
   fakeBrowserOf,
   fakeMachinesOf,
+  fakeSandboxOf,
   ORG_ID,
   seedState,
 } from "./fake-api";
@@ -214,6 +215,24 @@ describe("Onde trabalha and the browser (their dialogs)", () => {
     expect(state.calls.find((c) => c.method === "sandbox.setTarget")?.args.slice(1)).toEqual([ADA_ID, "machine_1"]);
     expect(state.calls.some((c) => c.method === "access.set")).toBe(true);
     expect(document.body.textContent).toContain("Falta 1 passo no MacBook.");
+  });
+
+  test("without a computer, the remote sandbox permission is grantable when the server provides it", async () => {
+    const state = seedState();
+    const api = createFakeApi(state);
+    fakeSandboxOf.get(api)?.setRemoteSandbox(true);
+    await open(state, api);
+
+    expect(sentence().textContent).toContain("Rodar código");
+    const d = await dialog("Ligar Comandos", "Rodar código");
+    expect(d.textContent).toContain("Rodar comandos e código num ambiente temporário (sem computador).");
+    const toggle = within(d).getByRole("switch");
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    await click(toggle);
+    await click(within(d).getByRole("button", { name: "Usar" }));
+
+    const saved = state.calls.find((c) => c.method === "scopes.set");
+    expect(saved?.args[2]).toEqual(expect.arrayContaining([{ connectionId: null, scope: "sandbox:run" }]));
   });
 
   test("on a Linux computer, maybe a server without the app, the command is the other way there", async () => {

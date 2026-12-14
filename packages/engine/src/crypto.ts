@@ -30,7 +30,8 @@ export type KeyPurpose =
   | "google-relay"
   | "jev-trial"
   | "connector-media"
-  | "owner-setup";
+  | "owner-setup"
+  | "whatsapp-store";
 
 function deriveKey(masterSecret: string, purpose: KeyPurpose): Buffer {
   return Buffer.from(hkdfSync("sha256", masterSecret, "agentes.chat", `agentes.chat/${purpose}/v1`, 32));

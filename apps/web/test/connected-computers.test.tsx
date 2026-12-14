@@ -1099,6 +1099,7 @@ describe("realtime: machines and agent computers", () => {
   });
   const pc: AgentComputer = {
     target: { kind: "machine", machineId: "m1", name: "Escritório", online: true },
+    remoteSandbox: false,
   };
 
   test("status, rename and delete update the list and the agents' views", () => {

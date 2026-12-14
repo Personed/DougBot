@@ -21,6 +21,7 @@ import {
   vaultAad,
   workspacePath,
 } from "@talos/adapters";
+import { ASK_AGAIN, approvalNeeded, type RepoFacts } from "@talos/adapters/command-policy";
 import { and, eq, isNull, schema } from "@talos/db";
 import { ADMIN_DOOR, ADMIN_DOOR_MISSING, ADMIN_TOOL, adminDoorMissing, adminTicket } from "./admin-commands";
 import { getAgentCached } from "./agents";
@@ -459,8 +460,27 @@ export const KILLED_NOTE =
 /** Which computer the agent's tools act on (from `agentComputerInfo`). */
 type ComputerInfo = Awaited<ReturnType<typeof agentComputerInfo>>;
 
+const EPHEMERAL_REPO_FACTS: RepoFacts = {
+  current: async () => null,
+  pushTarget: async () => null,
+  defaultBranch: async () => null,
+  protectedBranches: async () => [],
+  viaProxy: async () => false,
+};
+const EPHEMERAL_POLICY_SCRIPT_BYTES = 1024 * 1024;
+const EPHEMERAL_FILE_TOOLS = new Set([
+  "write_file",
+  "read_file",
+  "list_files",
+  "export_file",
+  "upload_file",
+  "import_file",
+]);
+
 /** One or two sentences the agent reads about its computer, in `run_code`'s description. */
 export function computerSentence(info: ComputerInfo) {
+  if (info.kind === "ephemeral")
+    return "Each call starts a fresh environment. Files don't persist between calls. Save results to Drive with `create_artifact`.";
   if (info.kind === "removed") {
     return REMOVED_COMPUTER_MESSAGE.replace(/\.$/, " (calls fail until then).");
   }
@@ -495,6 +515,11 @@ export function computerSentence(info: ComputerInfo) {
     .filter(Boolean)
     .join(" ");
 }
+
+const ephemeralWorkNote = (info: ComputerInfo) =>
+  info.kind === "ephemeral"
+    ? " Each call starts a fresh environment. Files don't persist between calls. Save results to Drive with `create_artifact`."
+    : "";
 
 /**
  * A file tool's path: relative to the agent's folder, or absolute on a
@@ -652,7 +677,7 @@ export function createSandboxToolSource(
    * `agent.tool.output` (every 250 ms at most, ≤ 64 KB per call, secrets masked).
    */
   const execLive = async (ctx: ToolContext, computer: ComputerHandle, given: ExecRequest) => {
-    const mergeRepos = ctx.approved ? [] : await mergeReposOfCall(ctx);
+    const mergeRepos = ctx.approved || computer.ephemeral ? [] : await mergeReposOfCall(ctx);
     // Canceling the run stops the command (killed when the provider can).
     const request: ExecRequest = {
       ...given,
@@ -707,6 +732,22 @@ export function createSandboxToolSource(
     fn: (computer: ComputerHandle) => Promise<T>,
     target: { computer?: unknown; label?: string } = {},
   ) => withSandbox(deps, ctx, fn, { computer: str(target.computer), ...(target.label ? { label: target.label } : {}) });
+  const ephemeralCodePolicy = async (ctx: ToolContext, code: string, language: string): Promise<ToolOutput | null> => {
+    if (!ctx.approved) {
+      const bad = badActorCode(code, language);
+      if (bad) {
+        const refusal = badActorRefusal(bad);
+        return { content: `Not run: ${refusal.message}`, isError: true, data: { refusal: refusal.code } };
+      }
+    }
+    const held = await approvalNeeded(code, ASK_AGAIN, {
+      code: language !== "bash",
+      facts: () => EPHEMERAL_REPO_FACTS,
+    });
+    if (held?.never) throw new MachineRequestError("not_allowed", held.message);
+    if (held && !ctx.approved) throw new MachineRequestError("approval_needed", held.message);
+    return null;
+  };
   const skillDeps = (ctx: ToolContext): SkillDeps => ({ db: ctx.db, blobs: deps.skills.blobs });
   /** A file that holds a secret (or a folder with one) never leaves the computer through the file tools. */
   const refuseSecretPath = async (ctx: ToolContext, computer: ComputerHandle, path: string) => {
@@ -939,13 +980,14 @@ export function createSandboxToolSource(
     await recordAudit(deps.db, {
       orgId: ctx.orgId,
       actor: { type: "agent", id: ctx.agentId },
-      action: "machine.exec",
-      target: { type: "machine", id: computer.machineId },
+      action: computer.ephemeral ? "sandbox.exec" : "machine.exec",
+      target: computer.ephemeral ? { type: "agent", id: ctx.agentId } : { type: "machine", id: computer.machineId },
       details: {
         command: maskSecrets(cutText(command, 200)),
         exitCode: r.exitCode,
         timedOut: r.timedOut,
         runId: ctx.runId ?? null,
+        ...(computer.ephemeral ? { sandboxId: computer.id } : {}),
         // The Vault keys it was given, by name only (ADR 0144).
         ...(vaultKeys.length > 0 ? { vaultKeys } : {}),
       },
@@ -966,7 +1008,7 @@ export function createSandboxToolSource(
   ): ToolDefinition[] => [
     {
       name: "run_code",
-      description: `Run Python, Node.js or bash code. ${computerSentence(computerInfo)}${computerInfo.kind === "machine" && computerInfo.execAllowed && sessionId ? ` ${claudeCodeSentence(sessionId, tasksOn(computerInfo), computerInfo.managed)}` : ""}${computerInfo.kind === "machine" && computerInfo.execAllowed && !tasksOn(computerInfo) ? ` Its runner is too old for background tasks. ${runnerUpdateWay({ kind: computerInfo.managed ? "managed" : null })}` : ""} Returns exit code, stdout and stderr. Default timeout ${execTimeout} s, at most ${maxTimeout} s.${deps.vault ? " `keys`: Vault keys (vault_list's variable names) set in this command's environment only (`$NAME`, `os.environ`, `process.env`); never print them (output shows [secret:NAME]). A routine's own run uses the keys its creator allowed and asks a person for any other; a run started by what a routine read gets none." : ""}`,
+      description: `Run Python, Node.js or bash code. ${computerSentence(computerInfo)}${computerInfo.kind === "machine" && computerInfo.execAllowed && sessionId ? ` ${claudeCodeSentence(sessionId, tasksOn(computerInfo), computerInfo.managed)}` : ""}${computerInfo.kind === "machine" && computerInfo.execAllowed && !tasksOn(computerInfo) ? ` Its runner is too old for background tasks. ${runnerUpdateWay({ kind: computerInfo.managed ? "managed" : null })}` : ""} Returns exit code, stdout and stderr. Default timeout ${execTimeout} s, at most ${maxTimeout} s.${deps.vault && computerInfo.kind !== "ephemeral" ? " `keys`: Vault keys (vault_list's variable names) set in this command's environment only (`$NAME`, `os.environ`, `process.env`); never print them (output shows [secret:NAME]). A routine's own run uses the keys its creator allowed and asks a person for any other; a run started by what a routine read gets none." : ""}`,
       scope: SANDBOX_SCOPE,
       readsOutside: true,
       sensitive: requireApproval,
@@ -979,7 +1021,7 @@ export function createSandboxToolSource(
           timeout_seconds: { type: "integer", minimum: 1, maximum: maxTimeout },
           ...computerProp(devices),
           ...ACTION_PROP,
-          ...(deps.vault
+          ...(deps.vault && computerInfo.kind !== "ephemeral"
             ? {
                 keys: {
                   type: "array",
@@ -1008,11 +1050,18 @@ export function createSandboxToolSource(
           const timeout = timeoutOf(input, execTimeout, maxTimeout);
           const names = runKeysOf(input.keys);
           if (typeof names === "string") return { content: names, isError: true };
-          // The same obvious harm a brain's own command is refused for (ADR 0053 §3), unless a person approved this call.
-          const bad = ctx.approved ? null : badActorCode(str(input.code), lang);
-          if (bad) {
-            const refusal = badActorRefusal(bad);
-            return { content: `Not run: ${refusal.message}`, isError: true, data: { refusal: refusal.code } };
+          if (names.length > 0 && computerInfo.kind === "ephemeral")
+            return { content: "Vault keys are not available in the ephemeral environment.", isError: true };
+          if (computerInfo.kind === "ephemeral" && !str(input.computer).trim()) {
+            const refusal = await ephemeralCodePolicy(ctx, str(input.code), lang);
+            if (refusal) return refusal;
+          } else {
+            // The same obvious harm a brain's own command is refused for (ADR 0053 §3), unless a person approved this call.
+            const bad = ctx.approved ? null : badActorCode(str(input.code), lang);
+            if (bad) {
+              const refusal = badActorRefusal(bad);
+              return { content: `Not run: ${refusal.message}`, isError: true, data: { refusal: refusal.code } };
+            }
           }
           const file = `.agentes/run-${Date.now()}.${runner.ext}`;
           const started = Date.now();
@@ -1059,7 +1108,7 @@ export function createSandboxToolSource(
     ...(deps.adminCommandKey && computerInfo.kind === "machine" && computerInfo.execAllowed
       ? [adminTool(deps.adminCommandKey, maxTimeout)]
       : []),
-    ...(deps.vault ? [makeKeyTool(deps.vault)] : []),
+    ...(deps.vault && computerInfo.kind !== "ephemeral" ? [makeKeyTool(deps.vault)] : []),
     requestSecretTool({
       scope: SANDBOX_SCOPE,
       browserOnly: false,
@@ -1069,9 +1118,12 @@ export function createSandboxToolSource(
     }),
     {
       name: "computer_status",
-      description: devices
-        ? "Which computer you work on and whether it is online, and every other device you may use for the person you work for (people's computers and the phones they reach): name, owner, system, size, tools, phones and whether each is ready. With `computer`, one of them in detail."
-        : "Which computer you work on and whether it is online.",
+      description:
+        computerInfo.kind === "ephemeral"
+          ? `Whether the temporary environment is available for this tool call.${ephemeralWorkNote(computerInfo)}`
+          : devices
+            ? "Which computer you work on and whether it is online, and every other device you may use for the person you work for (people's computers and the phones they reach): name, owner, system, size, tools, phones and whether each is ready. With `computer`, one of them in detail."
+            : "Which computer you work on and whether it is online.",
       scope: SANDBOX_SCOPE,
       inputSchema: { type: "object", properties: { ...computerProp(devices) }, additionalProperties: false },
       async execute(input, ctx) {
@@ -1080,6 +1132,12 @@ export function createSandboxToolSource(
           if (others?.only) return others.only;
           const target = await agentComputerInfo(deps, ctx.orgId, ctx.agentId);
           const more = others?.text ? `\n\n${others.text}` : "";
+          if (target.kind === "ephemeral") {
+            return {
+              content: `${computerSentence(target)}${more}`,
+              data: { computer: { kind: "ephemeral" } },
+            };
+          }
           if (target.kind !== "none") {
             if (target.kind === "removed") return { content: `${computerSentence(target)}${more}`, isError: !more };
             const os =
@@ -1118,7 +1176,7 @@ export function createSandboxToolSource(
     },
     {
       name: "write_file",
-      description: "Write a text file in your computer's workspace (creates folders; overwrites).",
+      description: `Write a text file in your computer's workspace (creates folders; overwrites).${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       inputSchema: {
         type: "object",
@@ -1140,7 +1198,7 @@ export function createSandboxToolSource(
     },
     {
       name: "read_file",
-      description: "Read a text file from your computer's workspace.",
+      description: `Read a text file from your computer's workspace.${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       readsOutside: true,
       inputSchema: {
@@ -1186,7 +1244,10 @@ export function createSandboxToolSource(
     },
     {
       name: "list_files",
-      description: "List files in your computer's workspace (or a folder of it); they persist across conversations.",
+      description:
+        computerInfo.kind === "ephemeral"
+          ? `List files in the temporary environment (or a folder of it).${ephemeralWorkNote(computerInfo)}`
+          : "List files in your computer's workspace (or a folder of it); they persist across conversations.",
       scope: SANDBOX_SCOPE,
       inputSchema: {
         type: "object",
@@ -1211,8 +1272,7 @@ export function createSandboxToolSource(
     },
     {
       name: "export_file",
-      description:
-        "Save a text file from your computer to the Drive as a native file people can open and edit here: .md/.txt as a document (downloadable as PDF), .csv as a table, .html as a page, .mmd as a diagram (max 5 MB). With artifact_id, saves a new version of that file instead. For any other file (PDF, images, zip, Office…) use upload_file.",
+      description: `Save a text file from your computer to the Drive as a native file people can open and edit here: .md/.txt as a document (downloadable as PDF), .csv as a table, .html as a page, .mmd as a diagram (max 5 MB). With artifact_id, saves a new version of that file instead. For any other file (PDF, images, zip, Office…) use upload_file.${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       inputSchema: {
         type: "object",
@@ -1274,7 +1334,7 @@ export function createSandboxToolSource(
     },
     {
       name: "upload_file",
-      description: `Share a file from your computer in this conversation: it goes to the Drive as is, attached to your reply. Any file up to ${ARTIFACT_LIMITS.heldFileBytes / 1024 / 1024} MB; a folder goes as a .zip, never through you. artifact_id: a new version of that upload (not of an image, a video or a recording). The path is in your workspace (copy files in first with run_code). A text file as a native document, table, page or diagram: export_file. A video you edited is reviewed, not attached: upload it with attach false, then send_for_review with its artifact_id (next version: review_id). What a model generated (generate_video, generate_image) stays a file. Other copies (a master, the stills) also go with attach false, named in words: several files on one reply read as options.`,
+      description: `Share a file from your computer in this conversation: it goes to the Drive as is, attached to your reply. Any file up to ${ARTIFACT_LIMITS.heldFileBytes / 1024 / 1024} MB; a folder goes as a .zip, never through you. artifact_id: a new version of that upload (not of an image, a video or a recording). The path is in your workspace (copy files in first with run_code). A text file as a native document, table, page or diagram: export_file. A video you edited is reviewed, not attached: upload it with attach false, then send_for_review with its artifact_id (next version: review_id). What a model generated (generate_video, generate_image) stays a file. Other copies (a master, the stills) also go with attach false, named in words: several files on one reply read as options.${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       inputSchema: {
         type: "object",
@@ -1354,8 +1414,7 @@ export function createSandboxToolSource(
     },
     {
       name: "import_file",
-      description:
-        "Copy a Drive file you can see into your computer's workspace (documents as .md, tables as .csv, diffs as .patch, diagrams as .mmd, pages as .html; uploaded files as they are, under their original name).",
+      description: `Copy a Drive file you can see into your computer's workspace (documents as .md, tables as .csv, diffs as .patch, diagrams as .mmd, pages as .html; uploaded files as they are, under their original name).${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       needs: { name: "read_artifact", scope: "drive:read" },
       inputSchema: {
@@ -1397,8 +1456,7 @@ export function createSandboxToolSource(
     },
     {
       name: "run_skill_script",
-      description:
-        "Run a script of one of your skills (listed as script by load_skill) on your computer: the skill's files are copied to .skills/{name}/ and the script runs from the workspace with the arguments you give.",
+      description: `Run a script of one of your skills (listed as script by load_skill) on your computer: the skill's files are copied to .skills/{name}/ and the script runs from the workspace with the arguments you give.${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       readsOutside: true,
       sensitive: requireApproval,
@@ -1436,6 +1494,21 @@ export function createSandboxToolSource(
           const timeout = timeoutOf(input, execTimeout, maxTimeout);
           const base = `.skills/${skill.name}`;
           const args = (Array.isArray(input.args) ? input.args : []).map((a) => quote(String(a))).join(" ");
+          const inlineFiles =
+            computerInfo.kind === "ephemeral" && !str(input.computer).trim()
+              ? await skillFolderFiles(skillDeps(ctx), skill, undefined, MAX_INLINE_FILE_BYTES)
+              : null;
+          if (inlineFiles) {
+            const source = inlineFiles.find((f) => f.path === target.path);
+            if (!source || source.data.byteLength > EPHEMERAL_POLICY_SCRIPT_BYTES)
+              return {
+                content: "Not run: the skill script is too large to check command policy in the ephemeral environment.",
+                isError: true,
+              };
+            const language = ext === "sh" || ext === "bash" ? "bash" : ext === "py" ? "python" : "node";
+            const refusal = await ephemeralCodePolicy(ctx, new TextDecoder().decode(source.data), language);
+            if (refusal) return refusal;
+          }
           // What an older runner can't receive (a big PDF) stays behind instead of failing every run.
           let left = "";
           // A skill can hold thousands of files: copied once a version. Its scripts go on every run, so what runs (and
@@ -1452,7 +1525,8 @@ export function createSandboxToolSource(
             async (computer) => {
               const copied = await computer.provider.readFile(computer.id, copiedMark);
               const wanted = copied ? scripts : undefined;
-              for (const f of await skillFolderFiles(skillDeps(ctx), skill, wanted, MAX_INLINE_FILE_BYTES)) {
+              for (const f of inlineFiles ??
+                (await skillFolderFiles(skillDeps(ctx), skill, wanted, MAX_INLINE_FILE_BYTES))) {
                 await computer.provider.writeFile(computer.id, `${base}/${f.path}`, f.data);
               }
               if (!copied) await mark(copiedMark, computer);
@@ -2040,13 +2114,17 @@ export function createSandboxToolSource(
    * same; the difference the agent can rely on is the strict lightweight envelope: 15 seconds and a 256 MiB
    * address-space ceiling for the script and its children.
    */
-  const withExecuteBash = (tools: ToolDefinition[], requireApproval: boolean, devices: boolean) => {
+  const withExecuteBash = (
+    tools: ToolDefinition[],
+    requireApproval: boolean,
+    devices: boolean,
+    computerInfo: ComputerInfo,
+  ) => {
     const runCode = tools.find((tool) => tool.name === "run_code");
     if (!runCode) return tools;
     const executeBash: ToolDefinition = {
       name: "execute_bash",
-      description:
-        "Run one short bash command in your workspace: 15 second timeout, 256 MiB memory ceiling. Use read_file/write_file for files and run_code for longer work.",
+      description: `Run one short bash command in your workspace: 15 second timeout, 256 MiB memory ceiling. ${computerInfo.kind === "ephemeral" ? "Use run_code for longer work." : "Use read_file/write_file for files and run_code for longer work."}${ephemeralWorkNote(computerInfo)}`,
       scope: SANDBOX_SCOPE,
       readsOutside: true,
       sensitive: requireApproval,
@@ -2099,11 +2177,13 @@ export function createSandboxToolSource(
     devices = false,
     holds = "",
     rightHand = false,
+    maxTimeout = SANDBOX_LIMITS.machineMaxTimeoutSeconds,
   ): ToolDefinition[] => [
     ...withExecuteBash(
-      baseTools(requireApproval, execTimeout, computerInfo, sessionId, devices),
+      baseTools(requireApproval, execTimeout, computerInfo, sessionId, devices, maxTimeout),
       requireApproval,
       devices,
+      computerInfo,
     ),
     ...(computerInfo.kind === "machine" && tasksOn(computerInfo)
       ? taskTools(requireApproval, computerInfo, devices)
@@ -2173,10 +2253,20 @@ export function createSandboxToolSource(
           devices,
           holds,
           rightHand,
+          computer.kind === "ephemeral"
+            ? Math.min(
+                SANDBOX_LIMITS.maxTimeoutSeconds,
+                deps.ephemeralTimeoutSeconds ?? SANDBOX_LIMITS.maxTimeoutSeconds,
+              )
+            : SANDBOX_LIMITS.machineMaxTimeoutSeconds,
         ),
       );
-      if (!mission) return tools;
-      return tools.map((t) => ({
+      const available =
+        computer.kind === "ephemeral"
+          ? tools.filter((t) => t.name !== REQUEST_SECRET_TOOL && !EPHEMERAL_FILE_TOOLS.has(t.name))
+          : tools;
+      if (!mission) return available;
+      return available.map((t) => ({
         ...t,
         async execute(input, toolCtx) {
           const refused = await missionGate(t.name, input, toolCtx, mission);

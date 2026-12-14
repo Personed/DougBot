@@ -1,6 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { and, type Database, eq, inArray, schema, sql } from "@talos/db";
 import { twinReachOf } from "@talos/engine/agent-twins";
+import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
 import { getAgent } from "@talos/engine/agents";
 import { isPlaybook } from "@talos/engine/audience";
 import {
@@ -819,7 +820,12 @@ export function memoryRoutes(deps: AppDeps) {
           finalText: decision === "accept" ? c.req.valid("json").text : undefined,
           pubsub: deps.adapters.pubsub,
           blobs: deps.extras?.artifacts?.blobs,
-          deletion: { hub: deps.extras?.sandbox?.machines?.hub ?? null, mail: deps.adapters.mail },
+          deletion: {
+            hub: deps.extras?.sandbox?.machines?.hub ?? null,
+            mail: deps.adapters.mail,
+            agentWorkspacesDir: resolveAgentWorkspacesDir(deps.config),
+            agentWorkspaceLog: deps.log,
+          },
         });
         const [row] = await listProposals(db, actorId, orgId, { ids: [proposalId] });
         if (!row) throw new NotFoundError("Proposal not found");

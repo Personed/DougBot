@@ -98,6 +98,105 @@ describe("messages storage", () => {
   });
 });
 
+describe("whatsapp tenant ownership", () => {
+  test("cross-tenant account, chat, message, quick-reply and group references are rejected", async () => {
+    const { org: orgA } = await seed();
+    const [orgB] = await db.insert(schema.organizations).values({ name: "Other" }).returning();
+    if (!orgB) throw new Error("no second org");
+    const agentOf = async (orgId: string, handle: string) => {
+      const [agent] = await db
+        .insert(schema.agents)
+        .values({ orgId, name: handle, handle, model: "claude-sonnet-5-5" })
+        .returning();
+      if (!agent) throw new Error("no agent");
+      return agent;
+    };
+    const accountOf = async (orgId: string, agentId: string | null, instanceId: string) => {
+      const [account] = await db
+        .insert(schema.whatsappAccounts)
+        .values({
+          orgId,
+          agentId,
+          label: instanceId,
+          instanceId,
+          tokenCiphertext: `cipher-${instanceId}`,
+          wrappedDataKey: `wrapped-${instanceId}`,
+          kekId: `kek-${instanceId}`,
+          hookHash: `hook-${instanceId}`,
+        })
+        .returning();
+      if (!account) throw new Error("no account");
+      return account;
+    };
+    const agentA = await agentOf(orgA.id, "agent-a");
+    const agentB = await agentOf(orgB.id, "agent-b");
+    await expect(
+      Promise.resolve(
+        db.insert(schema.whatsappAccounts).values({
+          orgId: orgA.id,
+          agentId: agentB.id,
+          label: "cross",
+          instanceId: "cross",
+          tokenCiphertext: "cipher-cross",
+          wrappedDataKey: "wrapped-cross",
+          kekId: "kek-cross",
+          hookHash: "hook-cross",
+        }),
+      ),
+    ).rejects.toThrow();
+
+    const accountA = await accountOf(orgA.id, agentA.id, "account-a");
+    const accountB = await accountOf(orgB.id, agentB.id, "account-b");
+    await expect(
+      Promise.resolve(
+        db.insert(schema.whatsappChats).values({ orgId: orgA.id, accountId: accountB.id, jid: "x@s.whatsapp.net" }),
+      ),
+    ).rejects.toThrow();
+    const [chatA] = await db
+      .insert(schema.whatsappChats)
+      .values({ orgId: orgA.id, accountId: accountA.id, jid: "a@s.whatsapp.net" })
+      .returning();
+    if (!chatA) throw new Error("no chat");
+    const message = {
+      orgId: orgA.id,
+      accountId: accountA.id,
+      chatId: chatA.id,
+      waId: "wa-1",
+      fromMe: false,
+      senderJid: "a@s.whatsapp.net",
+      status: "received" as const,
+      at: new Date(),
+    };
+    await expect(
+      Promise.resolve(db.insert(schema.whatsappMessages).values({ ...message, accountId: accountB.id })),
+    ).rejects.toThrow();
+    await expect(
+      Promise.resolve(
+        db.insert(schema.whatsappMessages).values({ ...message, waId: "wa-2", sentByAgentId: agentB.id }),
+      ),
+    ).rejects.toThrow();
+    await db.insert(schema.whatsappMessages).values({ ...message, waId: "wa-3", sentByAgentId: agentA.id });
+
+    await expect(
+      Promise.resolve(
+        db
+          .insert(schema.whatsappQuickReplies)
+          .values({ orgId: orgA.id, accountId: accountB.id, shortcut: "x", body: "x" }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      Promise.resolve(
+        db
+          .insert(schema.whatsappGroupConfigs)
+          .values({ orgId: orgA.id, accountId: accountA.id, chatId: chatA.id, agentId: agentB.id }),
+      ),
+    ).rejects.toThrow();
+    await db
+      .insert(schema.whatsappGroupConfigs)
+      .values({ orgId: orgA.id, accountId: accountA.id, chatId: chatA.id, agentId: agentA.id });
+  });
+});
+
 describe("constraints", () => {
   test("a message author is either a person, an agent, or an integration app", async () => {
     const { org, channel } = await seed();

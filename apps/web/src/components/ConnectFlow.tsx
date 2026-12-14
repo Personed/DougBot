@@ -277,7 +277,7 @@ function ConnectStep({
   const admin = can(org, "manage_connectors");
   const members = useDirectory(org.id).members.length;
   const [scope, setScope] = useState<OwnerTab>((startPersonal ?? !admin) ? "personal" : "team");
-  const catalog = useCatalog();
+  const catalog = useCatalog(org.id);
   // The lists Conectores reads (others' rows for who manages connectors): already in hand, and `sameOwner` skips them.
   const connections = useConnections(org.id, true, { others: admin });
   const servers = useCustomServers(org.id, true, { others: admin });
@@ -1179,7 +1179,7 @@ function ToolsStep({
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const toast = useToast();
-  const catalog = useCatalog();
+  const catalog = useCatalog(org.id);
   const { save, refresh } = useCustomServerAction(org.id);
   const rename = useRenameConnection(org.id);
   const [server, setServer] = useState(item.server);

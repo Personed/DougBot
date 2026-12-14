@@ -18,6 +18,7 @@ import {
   revokeAtProvider,
   startOAuth,
 } from "../src";
+import { connectorsForUrl } from "../src/connectors/sites";
 import { type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -40,6 +41,16 @@ describe("one-click MCP connectors", () => {
     });
     expect(presetForServer("https://connect.composio.dev/mcp/")?.id).toBe("composio-for-you");
     expect(catalogConnector("composio")?.id).toBe("composio-for-you");
+    expect(mcpPreset("vertra")).toMatchObject({
+      label: "Vertra Cloud",
+      category: "dev",
+      serverUrl: "https://mcp.vertracloud.app/mcp",
+      aliases: ["vertra cloud", "vertracloud"],
+    });
+    expect(presetForServer("https://mcp.vertracloud.app/mcp/")?.id).toBe("vertra");
+    expect(catalogConnector("vertracloud")?.id).toBe("vertra");
+    expect(connectorsForUrl("https://vertracloud.app")).toEqual(["vertra"]);
+    expect(connectorsForUrl("https://console.vertracloud.app")).toEqual(["vertra"]);
     expect(presetForServer("https://mcp.linear.app/mcp/")?.id).toBe("linear");
     expect(presetForServer("https://example.com/mcp")).toBeNull();
   });

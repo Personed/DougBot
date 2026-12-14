@@ -10649,7 +10649,8 @@
         "tools": "도구",
         "commands": "명령"
       },
-      "offlineCloud": "{{computer}}이(가) 응답하지 않아요. 해결 중이에요. 돌아오면 {{name}}이(가) 다시 답해요."
+      "offlineCloud": "{{computer}}이(가) 응답하지 않아요. 해결 중이에요. 돌아오면 {{name}}이(가) 다시 답해요.",
+      "remoteSandbox": "컴퓨터 없이 임시 환경에서 명령과 코드를 실행합니다."
     },
     "tabsLabel": "{{name}}의 섹션",
     "tabs": {
@@ -16749,6 +16750,9 @@
       },
       "composio_for_you": {
         "1": "Composio 계정에 연결된 앱과 작업 사용"
+      },
+      "vertra": {
+        "1": "Vertra Cloud에서 앱을 배포하고 로그를 읽으며 데이터베이스와 스냅샷을 관리합니다"
       }
     },
     "connectedList": "연결됨",
@@ -16922,7 +16926,8 @@
       "x": "내 X 계정의 게시물: 작성, 멘션 읽기, 검색.",
       "threads": "내 Threads 계정의 게시물과 답글.",
       "tiktok": "내 TikTok 프로필과 동영상, 임시 보관함에 보낸 동영상.",
-      "composio_for_you": "Composio MCP로 연결된 앱과 작업."
+      "composio_for_you": "Composio MCP로 연결된 앱과 작업.",
+      "vertra": "Vertra Cloud에서 앱을 배포하고 로그를 읽으며 데이터베이스와 스냅샷을 관리합니다."
     },
     "needsApp": "이 서버에는 아직 {{name}} 앱이 없습니다. 서버 운영자가 {{name}}에 앱을 등록하고 변수를 설정해야 합니다(docs/social-apps-checklist.md)."
   },

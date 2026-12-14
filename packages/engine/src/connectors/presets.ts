@@ -54,6 +54,8 @@ export interface McpPreset {
   costlyTools?: readonly string[];
   /** The vendor hasn't approved TALOS yet: listed greyed out ("Em breve"), not connectable in one click. */
   soon?: true;
+  /** Hosting/infrastructure control plane: only workspace admins may see, connect or invoke it. */
+  adminOnly?: true;
   /**
    * The Cloud offers OAuth only, no API key: the vendor's terms forbid an app asking its users for their token
    * (Intercom: "Never ask users for their Access Tokens", developers.intercom.com, Authentication). Self-hosted, a
@@ -682,6 +684,16 @@ export const MCP_PRESETS: readonly McpPreset[] = [
     icon: "composio",
     serverUrl: "https://connect.composio.dev/mcp",
     aliases: ["composio"],
+  },
+  {
+    id: "vertra",
+    category: "dev",
+    label: "Vertra Cloud",
+    description: "Deploy apps, read logs, manage databases and snapshots on Vertra Cloud.",
+    icon: "vertra",
+    serverUrl: "https://mcp.vertracloud.app/mcp",
+    adminOnly: true,
+    aliases: ["vertra cloud", "vertracloud"],
   },
   {
     id: "canva",

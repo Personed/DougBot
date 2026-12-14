@@ -15,6 +15,7 @@ export function createFakeSandbox(
 ): FakeSandbox {
   /** `PUT …/computer/target`: agent → machine id (absent = none). */
   const targets = new Map<string, string>();
+  let remoteSandbox = false;
   const targetOf = (agentId: string): ComputerTarget => {
     const id = targets.get(agentId);
     const m = id ? machines?.peek(id) : undefined;
@@ -44,7 +45,7 @@ export function createFakeSandbox(
         settings = { ...settings, ...input };
         return clone(settings);
       },
-      computer: async (_orgId, agentId) => clone({ target: targetOf(agentId) }),
+      computer: async (_orgId, agentId) => clone({ target: targetOf(agentId), remoteSandbox }),
       workspace: async () => clone(workspace),
       workspaceFile: async (_orgId, _agentId, path) => {
         const file = workspaceFiles.get(path);
@@ -74,6 +75,9 @@ export function createFakeSandbox(
     setWorkspaceFile(path, file) {
       workspaceFiles.set(path, file);
     },
+    setRemoteSandbox(available) {
+      remoteSandbox = available;
+    },
   };
 }
 
@@ -83,4 +87,6 @@ export interface FakeSandbox {
   setWorkspace(view: AgentWorkspace): void;
   /** One file `workspaceFile` returns. */
   setWorkspaceFile(path: string, file: AgentWorkspaceFile): void;
+  /** Whether the server can provide an ephemeral sandbox. */
+  setRemoteSandbox(available: boolean): void;
 }

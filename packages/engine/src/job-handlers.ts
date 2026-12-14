@@ -211,6 +211,7 @@ async function maybeEnqueueReflection(deps: JobDeps, orgId: string, threadId: st
 
 export interface JobDeps extends RunExecutorDeps {
   maxHops: number;
+  agentWorkspacesDir?: string;
   /** Where this server's Marketplace feed is (docs/adr/doug-0151-marketplace-feed.md); absent: it reads none. */
   marketplaceFeed?: MarketplaceFeedSource | null;
   /** Search index (jobs `search.index`, `search.reindex`). */
@@ -1231,6 +1232,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
           githubApp: deps.githubApp,
           mail: deps.mail,
           log: deps.log,
+          agentWorkspacesDir: deps.agentWorkspacesDir,
         },
         String(job.payload.orgId),
         { finalAttempt: ctx.finalAttempt },
@@ -1246,6 +1248,8 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
           hub: deps.sandbox?.machines?.hub ?? null,
           mail: deps.mail,
           artifacts: deps.artifacts,
+          agentWorkspacesDir: deps.agentWorkspacesDir,
+          agentWorkspaceLog: deps.log,
           ...(blobs ? { blobs } : {}),
         },
         String(job.payload.orgId),

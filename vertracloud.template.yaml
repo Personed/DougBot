@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
 id: talos-whatsapp
-version: 1.7.0
+version: 1.8.0
 name:
   pt-br: TALOS + WhatsApp
   en: TALOS + WhatsApp
@@ -16,7 +16,7 @@ links:
   license: https://github.com/Personed/TALOS/blob/main/LICENSE
 byok: true
 
-secrets: [talos_secret, whatsapp_gateway_key]
+secrets: [talos_secret, whatsapp_gateway_key, e2b_api_key]
 
 services:
   talos:
@@ -44,9 +44,14 @@ services:
       WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
       WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway
       WHATSAPP_GATEWAY_DATA_DIR: /app/data
-      MACHINE_PROVISIONING: server
-      SERVER_SANDBOX_DIR: /app/data/sandboxes
-      SERVER_SANDBOX_RUNNER: bun /app/apps/web/dist/runner/agentes-runner.mjs
+      # Strict multi-tenant mode: no user code runs on this host. Scripts and terminal commands go only to
+      # short-lived E2B sandboxes; persistent agent files stay under the tenant workspace jail.
+      MACHINE_PROVISIONING: off
+      REMOTE_SANDBOX: e2b
+      E2B_API_KEY: "{{secrets.e2b_api_key}}"
+      E2B_TEMPLATE: base
+      E2B_SANDBOX_TIMEOUT_SECONDS: "120"
+      AGENT_WORKSPACES_DIR: /app/data/workspaces
       BUN_JSC_useJIT: "0"
       # vertra-deploy.yml replaces this placeholder with the commit-pinned asset URL in deploy/vertra.
       TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz

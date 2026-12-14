@@ -167,7 +167,7 @@ export function namesAgent(text: string, name: string) {
  */
 async function callsAgent(
   db: Database,
-  account: Pick<WhatsAppAccountRow, "id" | "jid" | "lid" | "agentId">,
+  account: Pick<WhatsAppAccountRow, "id" | "orgId" | "jid" | "lid" | "agentId">,
   message: WhatsAppMessage,
 ) {
   const ours = [account.jid, account.lid].filter((jid): jid is string => !!jid).map(bareJid);
@@ -176,7 +176,7 @@ async function callsAgent(
     const [agent] = await db
       .select({ name: schema.agents.name, handle: schema.agents.handle })
       .from(schema.agents)
-      .where(eq(schema.agents.id, account.agentId));
+      .where(and(eq(schema.agents.id, account.agentId), eq(schema.agents.orgId, account.orgId)));
     if (agent && (namesAgent(message.text, agent.name) || namesAgent(message.text, agent.handle))) return true;
   }
   if (message.replyTo) {

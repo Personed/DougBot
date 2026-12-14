@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull, like, ne, or, schema, sql } from "@talos/db";
+import { type AgentWorkspaceLog, removeAgentWorkspace } from "./agent-workspaces";
 import { deletedHandle, requireAgentManager } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -39,7 +40,11 @@ const {
   searchDocuments,
 } = schema;
 
-export type AgentDeletionDeps = MissionDeps & Pick<RoutineDeps, "pubsub" | "mail">;
+export type AgentDeletionDeps = MissionDeps &
+  Pick<RoutineDeps, "pubsub" | "mail"> & {
+    agentWorkspacesDir?: string;
+    agentWorkspaceLog?: AgentWorkspaceLog;
+  };
 
 /**
  * Deletes an agent for good (ADR 0082): who manages it (`requireAgentManager`, ADR 0085 addendum of 2026-11-17),
@@ -191,6 +196,7 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
     return { released, dms };
   });
   invalidateOrg(orgId);
+  await removeAgentWorkspace(deps.agentWorkspacesDir, orgId, agentId, deps.agentWorkspaceLog);
   // What it waited on people for (approvals, questions, handoffs, secrets) leaves their inboxes, as a closed source
   // does.
   const waiting = await db

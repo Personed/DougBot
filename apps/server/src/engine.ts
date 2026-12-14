@@ -2,6 +2,7 @@ import {
   type Adapters,
   type BrainTurnRequest,
   type CliMcpEngine,
+  createE2bSandboxes,
   createFfmpegImagePreview,
   createFfmpegLightCopy,
   createFfmpegVideoCopies,
@@ -17,6 +18,7 @@ import {
 } from "@talos/adapters";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@talos/config";
 import type { Database } from "@talos/db";
+import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
 import { getAgentCached } from "@talos/engine/agents";
 import { withoutFinance } from "@talos/engine/approval-portal-private";
 import { type ArtifactDeps, blockSpecAt, setLiveExporter } from "@talos/engine/artifacts";
@@ -259,6 +261,7 @@ function lazyLiveDocs(deps: LiveDeps): LiveDocs {
 
 export function buildEngine(o: EngineOptions) {
   const { db, config, adapters } = o;
+  const agentWorkspacesDir = resolveAgentWorkspacesDir(config);
   const keyWrappers = [adapters.keyWrapper, ...adapters.legacyKeyWrappers];
   const metaGateway = whatsappMeta(o.http);
   // The wallet a house key's service may charge (docs/adr/doug-0135-doug-wallet.md §2): only the one this server reaches
@@ -488,6 +491,7 @@ export function buildEngine(o: EngineOptions) {
     http: o.http,
     connect: withComposio(o.mcpConnect ?? connectOverHttp, composio),
     composio,
+    ...(config.TALOS_ADMIN_EMAIL ? { adminEmail: config.TALOS_ADMIN_EMAIL } : {}),
   };
   const storage: StorageDeps = {
     db,
@@ -653,6 +657,18 @@ export function buildEngine(o: EngineOptions) {
     db,
     machines: { hub: machineHub },
     workspaceComputer,
+    ...(config.REMOTE_SANDBOX === "e2b" && config.E2B_API_KEY
+      ? {
+          ephemeral: createE2bSandboxes({
+            apiKey: config.E2B_API_KEY,
+            template: config.E2B_TEMPLATE,
+            timeoutSeconds: config.E2B_SANDBOX_TIMEOUT_SECONDS,
+            ...(o.http ? { fetch: o.http } : {}),
+          }),
+          ephemeralTimeoutSeconds: config.E2B_SANDBOX_TIMEOUT_SECONDS,
+          ephemeralExclusive: true,
+        }
+      : {}),
     // Git through our proxy (ADR 0024): the computer never gets a GitHub token.
     git: { publicUrl: config.PUBLIC_URL, secret: config.AGENTES_SECRET },
     publicUrl: config.PUBLIC_URL,
@@ -1124,6 +1140,11 @@ export function buildEngine(o: EngineOptions) {
       // Computer-brain runs only (calls through the runner bridge): before the sandbox tools, so these
       // win a name clash (`start_task`) there.
       lazyEngineToolSource(() => import("@talos/engine/mission-mcp"), "createMissionRunToolSource", missionDeps),
+      lazyEngineToolSource(() => import("@talos/engine/agent-workspace-tools"), "createAgentWorkspaceToolSource", {
+        rootDir: agentWorkspacesDir,
+        maxMb: config.AGENT_WORKSPACE_MAX_MB,
+        strictHosted: config.REMOTE_SANDBOX === "e2b",
+      }),
       lazyEngineToolSource(() => import("@talos/engine/sandbox-tools"), "createSandboxToolSource", {
         ...sandbox,
         artifacts,
@@ -1604,6 +1625,7 @@ export function buildEngine(o: EngineOptions) {
       postPersonMessage({ db, pubsub: adapters.pubsub }, userId, orgId, channelId, input),
   };
   const jobDeps: JobDeps = {
+    agentWorkspacesDir,
     marketplaceFeed: marketplaceFeedSourceOf(config, o.http),
     feedbackBlobs: adapters.platformBlobs,
     feedbackFetch: o.http,

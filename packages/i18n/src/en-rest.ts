@@ -7144,6 +7144,7 @@ export const enRest = {
         browser: "Browser",
         effort: "{{level}} effort",
       },
+      remoteSandbox: "Run commands and code in a temporary environment (no computer needed).",
       browser: {
         off: "doesn't browse websites",
         waiting: "will browse websites",
@@ -14987,6 +14988,7 @@ export const enRest = {
       webflow: { "1": "Read and edit the CMS", ask: "Publishing always asks for your approval" },
       zapier: { "1": "Run the actions you enabled in Zapier" },
       composio_for_you: { "1": "Use the apps and actions connected in your Composio account" },
+      vertra: { "1": "Deploy apps, read logs, manage databases and snapshots on Vertra Cloud" },
       canva: { "1": "See and create designs" },
       mail_gmail: {
         "1": "Read and search emails",
@@ -15282,6 +15284,7 @@ export const enRest = {
       webflow: "Sites, pages and CMS.",
       zapier: "The actions you enabled in Zapier.",
       composio_for_you: "Your apps and actions connected through Composio MCP.",
+      vertra: "Deploy apps, read logs, manage databases and snapshots on Vertra Cloud.",
       canva: "Designs and templates.",
       gitlab: "GitLab.com projects, merge requests, issues and pipelines.",
       neon: "Postgres projects, branches and queries.",

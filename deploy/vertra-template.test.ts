@@ -34,9 +34,10 @@ describe("Vertra unified-service template", () => {
       "WHATSAPP_HOOK_URL: http://127.0.0.1:80",
       "WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway",
       "WHATSAPP_GATEWAY_DATA_DIR: /app/data",
-      "MACHINE_PROVISIONING: server",
-      "SERVER_SANDBOX_DIR: /app/data/sandboxes",
-      "SERVER_SANDBOX_RUNNER: bun /app/apps/web/dist/runner/agentes-runner.mjs",
+      "MACHINE_PROVISIONING: off",
+      "REMOTE_SANDBOX: e2b",
+      "E2B_TEMPLATE: base",
+      "AGENT_WORKSPACES_DIR: /app/data/workspaces",
       'WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"',
       "TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz",
       'TALOS_ADMIN_EMAIL: ""',
@@ -44,7 +45,8 @@ describe("Vertra unified-service template", () => {
     ]) {
       expect(template).toContain(line);
     }
-    expect(template).toContain("secrets: [talos_secret, whatsapp_gateway_key]");
+    expect(template).toContain("secrets: [talos_secret, whatsapp_gateway_key, e2b_api_key]");
+    expect(template).toContain('E2B_API_KEY: "{{secrets.e2b_api_key}}"');
   });
 
   test("leaves Vertra-owned runtime variables to the platform and binds only the published service", () => {
@@ -52,7 +54,7 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
-    expect(template).toContain("version: 1.7.0");
+    expect(template).toContain("version: 1.8.0");
     expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 

@@ -113,6 +113,19 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     );
   }
   const config: Config = { ...result.data, AGENTES_SECRET: result.data.TALOS_SECRET };
+  if (config.REMOTE_SANDBOX === "e2b" && !config.E2B_API_KEY) {
+    throw new ConfigError(["REMOTE_SANDBOX=e2b needs E2B_API_KEY"]);
+  }
+  if (config.REMOTE_SANDBOX === "e2b" && config.MACHINE_PROVISIONING === "server") {
+    throw new ConfigError([
+      "REMOTE_SANDBOX=e2b can't be set with MACHINE_PROVISIONING=server: user code must not run on this server's host",
+    ]);
+  }
+  if (config.REMOTE_SANDBOX === "e2b" && config.HOST_COMPUTER_TOKEN) {
+    throw new ConfigError([
+      "REMOTE_SANDBOX=e2b can't be set with HOST_COMPUTER_TOKEN: user code must not run on this server's host",
+    ]);
+  }
   // Only a real installation goes to TALOS's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
   // production. Not told apart by address: an install for this machine only runs at localhost too.

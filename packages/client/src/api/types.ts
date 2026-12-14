@@ -6361,6 +6361,7 @@ export type SandboxSettingsInput = Partial<Pick<SandboxSettings, "enabled" | "ex
 /** `GET …/agents/{id}/computer`: which computer the agent uses (ADR 0025). */
 export interface AgentComputer {
   target: ComputerTarget;
+  remoteSandbox: boolean;
 }
 
 /** `GET …/agents/{id}/workspace`: files and recent terminal work on the agent's computer. */

@@ -11518,7 +11518,8 @@
         "commands": "Commandes"
       },
       "offlineCloud": "{{computer}} ne répond pas. On s'en occupe. {{name}} répondra de nouveau à son retour.",
-      "offlineCloud_female": "{{computer}} ne répond pas. On s'en occupe. {{name}} répondra de nouveau à son retour."
+      "offlineCloud_female": "{{computer}} ne répond pas. On s'en occupe. {{name}} répondra de nouveau à son retour.",
+      "remoteSandbox": "Exécutez des commandes et du code dans un environnement temporaire (sans ordinateur)."
     },
     "tabsLabel": "Sections de {{name}}",
     "tabsLabel_female": "Sections de {{name}}",
@@ -17963,6 +17964,9 @@
       },
       "composio_for_you": {
         "1": "Utiliser les apps et actions connectées sur votre compte Composio"
+      },
+      "vertra": {
+        "1": "Déployez des applications, consultez les journaux et gérez les bases de données et les snapshots sur Vertra Cloud"
       }
     },
     "connectedList": "Connectés",
@@ -18146,7 +18150,8 @@
       "x": "Les posts de votre compte X : écrire, lire les mentions et chercher.",
       "threads": "Les posts et réponses de votre compte Threads.",
       "tiktok": "Votre profil et vos vidéos TikTok, et des vidéos envoyées à vos brouillons.",
-      "composio_for_you": "Vos apps et actions connectées via Composio MCP."
+      "composio_for_you": "Vos apps et actions connectées via Composio MCP.",
+      "vertra": "Déployez des applications, consultez les journaux et gérez les bases de données et les snapshots sur Vertra Cloud."
     },
     "needsApp": "Ce serveur n'a pas encore d'app {{name}} : la personne qui l'administre en enregistre une chez {{name}} et définit ses variables (docs/social-apps-checklist.md)."
   },

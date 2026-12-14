@@ -69281,5 +69281,8 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
+  },
+  "agentPage.work.remoteSandbox": {
+    "value": "Run commands and code in a temporary environment (no computer needed)."
   }
 }

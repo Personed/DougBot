@@ -17,6 +17,7 @@ import {
 } from "@talos/engine/agent-proposals";
 import { applyAgentSetup, getNewAgentSetup, SETUP_AGENTS_MAX } from "@talos/engine/agent-setup";
 import { agentStatuses } from "@talos/engine/agent-status";
+import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
 import {
   type Agent as AgentRow,
   agentView,
@@ -2631,7 +2632,19 @@ export function agentRoutes(deps: AppDeps) {
       const actor = c.get("user").id;
       if (c.req.valid("query").purge) {
         const hub = deps.extras?.sandbox?.machines?.hub ?? null;
-        await deleteAgent({ db, pubsub: adapters.pubsub, hub, mail: adapters.mail }, actor, orgId, agentId);
+        await deleteAgent(
+          {
+            db,
+            pubsub: adapters.pubsub,
+            hub,
+            mail: adapters.mail,
+            agentWorkspacesDir: resolveAgentWorkspacesDir(deps.config),
+            agentWorkspaceLog: deps.log,
+          },
+          actor,
+          orgId,
+          agentId,
+        );
         return c.body(null, 204);
       }
       await archiveAgent(db, actor, orgId, agentId, adapters.pubsub);

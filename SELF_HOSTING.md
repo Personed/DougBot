@@ -974,6 +974,10 @@ The model may give at most 1024 numbers per vector; fewer are padded with zeros.
 bucket instead. Choose before the first upload: a file stays in the store it was written to. An
 organization can also keep its files in a bucket of its own (**Settings → Storage**).
 
+Agents without a connected computer also have a private workspace that persists between conversations, under
+`/app/data/workspaces` in that volume. The default quota is 50 MiB per agent; set `AGENT_WORKSPACES_DIR` or
+`AGENT_WORKSPACE_MAX_MB` to change the directory or quota. These files are separate from Drive.
+
 **Social and ads connectors of our own (optional).** Telegram needs nothing from you: each workspace makes a bot with
 @BotFather and pastes its token in **Add connector → Telegram**. X, Threads, Meta Ads and TikTok each need a developer
 app you register with the vendor, their variables set as `docs/social-apps-checklist.md` says, step by step; without

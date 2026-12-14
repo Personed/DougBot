@@ -10654,7 +10654,8 @@
         "tools": "ツール",
         "commands": "コマンド"
       },
-      "offlineCloud": "{{computer}}が応答していません。対応中です。戻ると{{name}}はまた返信します。"
+      "offlineCloud": "{{computer}}が応答していません。対応中です。戻ると{{name}}はまた返信します。",
+      "remoteSandbox": "コンピューターがなくても、一時的な環境でコマンドとコードを実行できます。"
     },
     "tabsLabel": "{{name}}のセクション",
     "tabs": {
@@ -16755,6 +16756,9 @@
       },
       "composio_for_you": {
         "1": "Composioアカウントに接続したアプリやアクションを使う"
+      },
+      "vertra": {
+        "1": "Vertra Cloudでアプリをデプロイし、ログを読み、データベースとスナップショットを管理する"
       }
     },
     "connectedList": "接続済み",
@@ -16928,7 +16932,8 @@
       "x": "Xアカウントのポスト：投稿、メンションの確認、検索。",
       "threads": "Threadsアカウントの投稿と返信。",
       "tiktok": "TikTokのプロフィールと動画、下書きに送られた動画。",
-      "composio_for_you": "Composio MCPで接続したアプリとアクション。"
+      "composio_for_you": "Composio MCPで接続したアプリとアクション。",
+      "vertra": "Vertra Cloudでアプリをデプロイし、ログを読み、データベースとスナップショットを管理します。"
     },
     "needsApp": "このサーバーにはまだ{{name}}のアプリがありません。運用者が{{name}}でアプリを登録し、変数を設定します（docs/social-apps-checklist.md）。"
   },

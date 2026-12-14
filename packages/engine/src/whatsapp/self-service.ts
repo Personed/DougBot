@@ -1,4 +1,4 @@
-import { asc, eq, schema } from "@talos/db";
+import { and, asc, eq, schema } from "@talos/db";
 import { requirePermission } from "../organizations";
 import { rightHandId } from "../right-hand";
 import {
@@ -69,8 +69,11 @@ async function primaryRow(deps: Pick<WhatsAppDeps, "db">, orgId: string) {
 }
 
 async function rowById(deps: Pick<WhatsAppDeps, "db">, orgId: string, id: string) {
-  const [row] = await deps.db.select().from(schema.whatsappAccounts).where(eq(schema.whatsappAccounts.id, id));
-  return row?.orgId === orgId ? row : null;
+  const [row] = await deps.db
+    .select()
+    .from(schema.whatsappAccounts)
+    .where(and(eq(schema.whatsappAccounts.id, id), eq(schema.whatsappAccounts.orgId, orgId)));
+  return row ?? null;
 }
 
 /** Current tenant state. Reading the QR is connecting, so it needs `manage_connectors` just like the full WhatsApp API. */

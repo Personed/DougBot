@@ -1914,7 +1914,7 @@ export interface ApiClient {
   };
   connectors: {
     /** Connectors TALOS knows, with their scopes, plus the built-in scopes. */
-    catalog(): Promise<ConnectorCatalog>;
+    catalog(orgId?: string): Promise<ConnectorCatalog>;
     /** The team's connections and the person's own (no secrets). `others`: also everyone else's personal ones (who manages connectors gets them, as read-only rows). */
     list(orgId: string, options?: { others?: boolean }): Promise<Connection[]>;
     /** `personal`: the person's own connection, which any member adds (GitHub connects for the team only). */

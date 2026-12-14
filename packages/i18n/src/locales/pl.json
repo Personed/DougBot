@@ -11942,7 +11942,8 @@
         "commands": "Polecenia"
       },
       "offlineCloud": "{{computer}} nie odpowiada. Zajmujemy się tym. {{name}} odpowie znowu, gdy komputer wróci.",
-      "offlineCloud_female": "{{computer}} nie odpowiada. Zajmujemy się tym. {{name}} odpowie znowu, gdy komputer wróci."
+      "offlineCloud_female": "{{computer}} nie odpowiada. Zajmujemy się tym. {{name}} odpowie znowu, gdy komputer wróci.",
+      "remoteSandbox": "Uruchamiaj polecenia i kod w tymczasowym środowisku (bez komputera)."
     },
     "tabsLabel": "Sekcje agenta {{name}}",
     "tabsLabel_female": "Sekcje agentki {{name}}",
@@ -18527,6 +18528,9 @@
       },
       "composio_for_you": {
         "1": "Korzystaj z aplikacji i akcji połączonych z twoim kontem Composio"
+      },
+      "vertra": {
+        "1": "Wdrażaj aplikacje, czytaj logi oraz zarządzaj bazami danych i snapshotami w Vertra Cloud"
       }
     },
     "connectedList": "Połączone",
@@ -18715,7 +18719,8 @@
       "x": "Posty na Twoim koncie X: pisanie, czytanie wzmianek i wyszukiwanie.",
       "threads": "Posty i odpowiedzi na Twoim koncie Threads.",
       "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych.",
-      "composio_for_you": "Twoje aplikacje i akcje połączone przez Composio MCP."
+      "composio_for_you": "Twoje aplikacje i akcje połączone przez Composio MCP.",
+      "vertra": "Wdrażaj aplikacje, czytaj logi oraz zarządzaj bazami danych i snapshotami w Vertra Cloud."
     },
     "needsApp": "Ten serwer nie ma jeszcze aplikacji {{name}}: osoba, która nim zarządza, rejestruje ją w {{name}} i ustawia zmienne (docs/social-apps-checklist.md)."
   },

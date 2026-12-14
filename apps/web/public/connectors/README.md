@@ -8,4 +8,6 @@ Most come from [Simple Icons](https://simpleicons.org) 16.32.0 (CC0 1.0, public 
 
 A mark in its maker's colors, which a mask would flatten (PayPal's, Canva's, Outlook's), is in `../brands/`. The mailboxes' marks (Gmail, Outlook, iCloud) and colors live in `MAIL_BRANDS` in `packages/client/src/lib/mail.ts`.
 
+Vertra Cloud's mark is its official favicon at https://vertracloud.app/favicon.svg, scaled into the 24×24 view box.
+
 Each icon is a trademark of its owner, used only to name the service.

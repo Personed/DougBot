@@ -87,6 +87,7 @@ export function createNativeConnectorToolSource(
       const run = await usableConnections(
         ctx,
         all.filter((c) => CONNECTOR_CATALOG[c.connector]?.native && c.status !== "needs_reconnect"),
+        { ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}) },
       );
       return run.connections.flatMap((connection) => {
         const def = CONNECTOR_CATALOG[connection.connector];

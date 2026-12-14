@@ -366,9 +366,13 @@ export function cacheCardDelegate(
 
 // ── Connectors and agent scopes ─────────────────────────────────────────────
 
-export const useCatalog = () => {
+export const useCatalog = (orgId?: string) => {
   const api = useApi();
-  return useQuery({ queryKey: keys.catalog, queryFn: () => api.connectors.catalog(), staleTime: 10 * 60_000 });
+  return useQuery({
+    queryKey: keys.catalog(orgId),
+    queryFn: () => api.connectors.catalog(orgId),
+    staleTime: 10 * 60_000,
+  });
 };
 
 /** `others`: also everyone else's personal ones (who manages connectors gets them, as read-only rows). */

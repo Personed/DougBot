@@ -1843,7 +1843,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<void>(`${org(orgId)}/right-hand-decisions/${enc(decisionId)}/undo`, { method: "POST", json: {} }),
     },
     connectors: {
-      catalog: () => request<ConnectorCatalog>("/api/app/connectors/catalog"),
+      catalog: (orgId) =>
+        request<ConnectorCatalog>(`/api/app/connectors/catalog${orgId ? `?orgId=${encodeURIComponent(orgId)}` : ""}`),
       list: async (orgId, options) =>
         (await request<{ connections: Connection[] }>(`${org(orgId)}/connectors${othersQuery(options)}`)).connections,
       connectWithKey: (orgId, input) => request<Connection>(`${org(orgId)}/connectors`, { json: input }),
