@@ -125,7 +125,7 @@ describe("deploy/updater/update.sh", () => {
   test("the same image: nothing more than a pull", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const { calls } = run();
-    expect(calls).toContain("docker pull --quiet ghcr.io/talosapp/talos:latest");
+    expect(calls).toContain("docker pull --quiet ghcr.io/personed/talos:edge");
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);

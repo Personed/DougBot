@@ -1,6 +1,6 @@
 #!/bin/sh
 # TALOS's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
-# self-hosted server on the version talos.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
+# self-hosted server on the fork's edge image. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
 # that brings a new one it downloads the compose file again, migrates while the running version still serves,
 # announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
 # runs and goes back to the version before when the new one isn't healthy, never trying that one again.
@@ -12,8 +12,8 @@
 set -u
 
 EVERY=${AUTO_UPDATE_EVERY:-5}
-COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}
-REF=${UPDATER_IMAGE:-ghcr.io/talosapp/talos:latest}
+COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
+REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
 WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}

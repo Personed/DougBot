@@ -17,8 +17,8 @@ import { en } from "./text/en";
  * talos.app, which runs the official TALOS repository's main (docs/adr/doug-0044-talos-official-repo.md).
  */
 export const INSTALL_URL = "https://talos.app/install";
-/** Every instance serves its own build's compose file there; TALOS's follows main, so it can be ahead of `:latest`. */
-export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
+/** The fork's compose file on main; the edge image it names is published after that main's green CI. */
+export const COMPOSE_URL = "https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml";
 /**
  * The pre-rebrand install host still serves the same compose while talos.app's public registration and migration
  * finish (ADR 9009). It is only a bootstrap mirror: the downloaded file itself is the TALOS compose.
@@ -32,8 +32,8 @@ export const DOWNLOAD_URL = "https://talos.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** TALOS's image, published by talos.app's update once it runs healthy there (ADR doug-0044). */
-export const IMAGE = "ghcr.io/talosapp/talos:latest";
+/** The fork's moving main image, published by its CI after a green run. */
+export const IMAGE = "ghcr.io/personed/talos:edge";
 /**
  * TALOS: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
  * as `brandText` in @talos/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
@@ -707,11 +707,10 @@ export const appServiceOf = (compose: string | null): string =>
     : APP_SERVICE;
 
 /**
- * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest), never TALOS's: a folder an
- * install of that project left (`~/agentes`, which install.sh takes for one of TALOS's from before the rename) names
- * it in its compose file and its .env, and running it shows that project's screens instead of TALOS's.
+ * An app image outside this fork (`ghcr.io/agentes-chat/agentes` or the upstream `ghcr.io/talosapp/talos`, any tag or
+ * digest): running it does not run the fork's server or agent computers, so the setup replaces it with the fork's image.
  */
-const UPSTREAM_APP_IMAGE = /agentes-chat\/agentes(?![\w/-])/;
+const UPSTREAM_APP_IMAGE = /(?:agentes-chat\/agentes|talosapp\/talos)(?![\w/-])/;
 export const namesUpstreamImage = (text: string | null): boolean => text !== null && UPSTREAM_APP_IMAGE.test(text);
 
 /**
@@ -731,14 +730,14 @@ export const appImageOf = (content: string | null): string =>
   ) ?? IMAGE;
 
 /**
- * The original project's images of the compose file's backup and speech services, which TALOS publishes as its own
- * since its update does (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-12-07).
+ * The original project's backup and speech service images. This fork publishes backup itself; speech remains an
+ * upstream image and exists here only so an older install's key can be carried forward.
  */
 const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
 const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
 /** TALOS's image of each of those services, under the .env name that holds it. */
 export const SERVICE_IMAGES = {
-  DOUGBOT_BACKUP_IMAGE: "ghcr.io/talosapp/backup:latest",
+  DOUGBOT_BACKUP_IMAGE: "ghcr.io/personed/backup:edge",
   DOUGBOT_SPEECH_IMAGE: "ghcr.io/talosapp/speech:latest",
 } as const;
 
