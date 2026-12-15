@@ -315,13 +315,17 @@ test("a snapshot of a private conversation cannot be pinned or published to a wi
     });
   expect(await codeOf(await pin(wide.id))).toBe("widget.block_audience");
   expect((await pin(wide.id, s.ana)).status).toBe(403);
-  expect((await pin(narrow.id)).status).toBe(201);
-  const share = await s.api(s.owner, `/dashboards/${narrow.id}/share`, {
-    method: "PUT",
-    json: { audience: "workspace", editPolicy: "owner", roleIds: [] },
-  });
-  expect(await codeOf(share)).toBe("widget.block_audience");
+  const widget = await read<Widget>(await pin(narrow.id), 201);
+  const share = () =>
+    s.api(s.owner, `/dashboards/${narrow.id}/share`, {
+      method: "PUT",
+      json: { audience: "workspace", editPolicy: "owner", roleIds: [] },
+    });
+  expect(await codeOf(await share())).toBe("widget.block_audience");
   expect((await read<Board>(await s.board(s.owner, narrow.id))).audience).toBe("private");
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await share())).audience).toBe("workspace");
+  expect((await s.api(s.owner, `/widgets/${widget.id}`, { method: "DELETE" })).status).toBe(204);
 });
 
 test("the routes need a session and our origin; people outside the workspace see none of it", async () => {

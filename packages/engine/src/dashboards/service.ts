@@ -82,6 +82,7 @@ import {
 } from "./types";
 
 const {
+  artifacts,
   dashboards,
   dashboardWidgets,
   dashboardWidgetUpdates,
@@ -828,7 +829,12 @@ export async function updateDashboard(
 async function requireDashboardBlockAudience(db: Database, board: DashboardRow) {
   const widgets = (await widgetsOf(db, [board.id])).get(board.id) ?? [];
   const sources = new Set(widgets.flatMap((row) => (row.blockSource ? [row.blockSource.artifactId] : [])));
-  for (const source of sources) await requireBlockAudience(db, board, source);
+  if (!sources.size) return;
+  const active = await db
+    .select({ id: artifacts.id })
+    .from(artifacts)
+    .where(and(eq(artifacts.orgId, board.orgId), inArray(artifacts.id, [...sources]), isNull(artifacts.deletedAt)));
+  for (const source of active) await requireBlockAudience(db, board, source.id);
 }
 
 export async function shareDashboard(
@@ -1306,7 +1312,7 @@ export async function removeWidget(
   orgId: string,
   widgetId: string,
 ): Promise<void> {
-  const { widget, board } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  const { widget, board } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit", { removing: true });
   await discardWidget(deps, orgId, widget, board);
 }
 
