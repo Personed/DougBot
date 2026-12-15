@@ -54,21 +54,24 @@ export function Segmented<V extends string>({
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const chosen = options.findIndex((o) => o.value === value);
   const index = Math.max(0, chosen);
-  // Measured after every render (labels and counts change the width; same values keep the state),
-  // and again when the chosen item resizes (fonts loading, a count arriving).
+  const optionKeys = JSON.stringify(options.map((o) => o.value));
+  // A change in any item can move the pill, including an earlier item's count or label.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new option keys replace the observed elements
   useLayoutEffect(() => {
     const el = refs.current[index];
     if (!el) return;
-    const measure = () =>
-      setPill((p) =>
-        p && p.x === el.offsetLeft && p.w === el.offsetWidth ? p : { x: el.offsetLeft, w: el.offsetWidth },
-      );
+    const measure = () => {
+      const x = el.offsetLeft;
+      const w = el.offsetWidth;
+      setPill((p) => (p && p.x === x && p.w === w ? p : { x, w }));
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    if (track.current) ro.observe(track.current);
+    for (const item of refs.current) if (item) ro.observe(item, { box: "border-box" });
     return () => ro.disconnect();
-  });
+  }, [index, optionKeys]);
   // A track too narrow for its options scrolls sideways: the chosen one is brought into it, by the track's own
   // scroll, so the page never moves (as in Tabs).
   useLayoutEffect(() => {

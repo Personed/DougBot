@@ -922,6 +922,34 @@ describe("what the provider or a person gets wrong", () => {
 });
 
 describe("suggest mode over HTTP (ADR doug-0141)", () => {
+  test("a removed reviewer cannot reopen a conversation or send its saved suggestion", async () => {
+    const f = await start({
+      reply: () => ({ chunks: [JSON.stringify({ text: "Posso enviar o catálogo hoje!" })] }),
+    });
+    const n = await number(f);
+    await n.hears("vocês têm catálogo?");
+    const chatId = (await n.chats())[0]?.id ?? "";
+    const colleague = await joinByInvitation(f.server, f.owner, f.orgId, "reviewer@example.com");
+    const idOf = async (person: Browser) =>
+      ((await (await person("/api/auth/get-session")).json()) as { user: { id: string } }).user.id;
+    const [ownerId, colleagueId] = await Promise.all([idOf(f.owner), idOf(colleague)]);
+    expect((await n.patch({ people: [ownerId, colleagueId] })).status).toBe(200);
+    const path = `${n.base}/chats/${chatId}`;
+    const saved = await f.api(`${path}/suggest`, { json: { kind: "reply", save: true } });
+    expect(saved.status).toBe(200);
+    const { suggestion } = (await saved.json()) as { suggestion: { id: string; messages: string[] } };
+    const url = `/api/app/organizations/${f.orgId}/whatsapp${path}`;
+    const opened = await colleague(`${url}/messages`);
+    expect(opened.status).toBe(200);
+    expect(await opened.json()).toMatchObject({ chat: { suggestion: { id: suggestion.id } } });
+    expect((await n.patch({ people: [ownerId] })).status).toBe(200);
+    expect((await colleague(`${url}/messages`)).status).toBe(404);
+    expect((await colleague(`${url}/suggestion/send`, { json: { suggestionId: suggestion.id } })).status).toBe(404);
+    expect(n.sends()).toEqual([]);
+    const owner = await f.read<{ chat: Chat }>(`${path}/messages`);
+    expect(owner.chat.suggestion).toMatchObject(suggestion);
+  }, 30_000);
+
   test("PATCH agentMode, POST /suggest with save, filter=suggestions, POST /suggestion/send + 409 stale, DELETE /suggestion", async () => {
     const f = await start({
       reply: () => ({ chunks: [JSON.stringify({ text: "Posso enviar o catálogo hoje!" })] }),

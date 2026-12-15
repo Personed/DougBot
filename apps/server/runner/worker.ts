@@ -20,7 +20,7 @@ import { type AccountGrant, agentAccountHome, agentAccountsDir, grantOf, lentAcc
 import { dropAgySignIns } from "./agy-home";
 import { BrainManager, turnContext } from "./brain";
 import { CodexAppServers } from "./brain-codex-app";
-import { BrowserManager, type BrowserManagerOptions, launchChrome } from "./browser";
+import { BrowserManager, type BrowserManagerOptions, browserEngineOf, launchChrome, launchObscura } from "./browser";
 import type { BrowserPorts } from "./browser-ports";
 import { type Dial, RunnerConnection, type SocketHandlers } from "./connection";
 import { DEFAULT_LIMITS, machineOs, prepareWorkspace } from "./daemon";
@@ -767,7 +767,14 @@ export async function runWorker(o: WorkerOptions): Promise<number> {
     onChange: () => queueMicrotask(lease),
     kept: () => state.browserKept === true,
     locale: () => state.locale,
-    ...(chrome ? { startChrome: (exe, args, profile, env) => launchChrome(exe, args, profile, env, chrome) } : {}),
+    ...(chrome
+      ? {
+          startChrome: (exe, args, profile, env) =>
+            browserEngineOf(exe) === "obscura"
+              ? launchObscura(exe, args, profile, env, chrome)
+              : launchChrome(exe, args, profile, env, chrome),
+        }
+      : {}),
     // The agents share their memory (`agentLimits`): the limit a page dies at is all of theirs.
     memoryEvents: {
       agent: path.join(agentCgroup(process.getuid?.() ?? 0), "memory.events"),

@@ -262,8 +262,8 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     const saved = await save();
     expect(saved.isError).toBeFalsy();
     const suggestionId = String(saved.data?.suggestionId);
-    const send = () =>
-      sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, first.chatId, { suggestionId, keepFailed: true });
+    const send = (userId = f.owner.id) =>
+      sendWhatsAppSuggestion(deps, userId, f.org.id, account.id, first.chatId, { suggestionId, keepFailed: true });
     const pending = async () => {
       const [chat] = await f.db.select().from(schema.whatsappChats).where(eq(schema.whatsappChats.id, first.chatId));
       return chat?.suggestion;
@@ -275,8 +275,25 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
         throw new WhatsAppGatewayError(status, message);
       };
     };
-    return { first, hears, post, gateway, suggestionId, send, pending, fail, save };
+    return { account, deps, first, hears, post, gateway, suggestionId, send, pending, fail, save };
   }
+
+  test("two reviewers racing to confirm the same reviewed draft send it only once", async () => {
+    const { account, deps, gateway, pending, send } = await reviewedDraft();
+    const colleague = await addMember(f.db, f.org.id, "member", "Bia");
+    await updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { people: [f.owner.id, colleague.id] });
+    const results = await Promise.allSettled([send(), send(colleague.id)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toEqual([
+      expect.objectContaining({ value: expect.objectContaining({ sentCount: 1 }) }),
+    ]);
+    expect(results.filter((r) => r.status === "rejected")).toEqual([
+      expect.objectContaining({ reason: expect.objectContaining({ code: "whatsapp.suggestion_stale" }) }),
+    ]);
+    expect(gateway.calls.filter((c) => c.op === "send")).toEqual([
+      expect.objectContaining({ text: "O total estimado é R$ 950." }),
+    ]);
+    expect(await pending()).toBeNull();
+  });
 
   test("reviewed draft survives a disconnected whatsmeow session, but not an uncertain gateway failure", async () => {
     const { fail, pending, send, suggestionId, gateway } = await reviewedDraft();

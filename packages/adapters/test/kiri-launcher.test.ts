@@ -40,11 +40,17 @@ describe("Kiri agent computer launcher", () => {
   test("creates and starts one labeled container without putting the enrollment code in its command", async () => {
     const raw: string[][] = [];
     let archiveBytes = "";
+    let pulled = false;
     const run = (argv: string[]) => {
       raw.push(argv);
       const call = parseCalls([argv])[0]!;
-      if (call.url.startsWith("/images/talos:test/json")) return reply({ message: "missing" }, 404);
-      if (call.url.startsWith("/images/create")) return reply({}, 200);
+      if (call.url.startsWith("/images/talos:test/json")) {
+        return pulled ? reply({ Id: "image-current" }, 200) : reply({ message: "missing" }, 404);
+      }
+      if (call.url.startsWith("/images/create")) {
+        pulled = true;
+        return reply({}, 200);
+      }
       if (call.url.startsWith("/containers/create")) return reply({ Id: "container-id" }, 201);
       if (call.url.includes("/archive")) {
         const file = argv.find((part) => part.startsWith("@"))?.slice(1);
@@ -58,6 +64,8 @@ describe("Kiri agent computer launcher", () => {
       image: "talos:test",
       serverUrl: "http://127.0.0.1:3000",
       root: root(),
+      memoryMb: 512,
+      cpus: 0.75,
       run,
       runSync: (argv) => run(argv),
     });
@@ -74,6 +82,9 @@ describe("Kiri agent computer launcher", () => {
       HostConfig: {
         Mounts: { Type: string; Source: string; Target: string; ReadOnly?: boolean }[];
         ExtraHosts?: string[];
+        Memory?: number;
+        MemorySwap?: number;
+        NanoCpus?: number;
       };
       Cmd: string[];
       User?: string;
@@ -85,6 +96,9 @@ describe("Kiri agent computer launcher", () => {
     expect(body.HostConfig.Mounts).toEqual([
       { Type: "volume", Source: "talos-computer-machine-1", Target: "/home/bun" },
     ]);
+    expect(body.HostConfig.Memory).toBe(512 * 1024 * 1024);
+    expect(body.HostConfig.MemorySwap).toBe(512 * 1024 * 1024);
+    expect(body.HostConfig.NanoCpus).toBe(750_000_000);
     expect(JSON.stringify(body)).not.toContain("secret-enroll");
     expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/archive?path=/")).toBe(true);
     expect(archiveBytes.slice(0, 100).replace(/\0.*$/, "")).toBe("home/bun/enroll");
@@ -99,6 +113,100 @@ describe("Kiri agent computer launcher", () => {
     expect(body.Cmd[1]).not.toContain("/home/bun/enroll ] &&");
     expect(body.Cmd[1]).not.toContain("then;");
     expect(body.Cmd[1]).not.toContain("fi;");
+  });
+
+  test("applies current memory and CPU limits to a computer created before them", async () => {
+    const raw: string[][] = [];
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      const call = parseCalls([argv])[0]!;
+      if (call.url.startsWith("/images/talos:test/json")) return reply({}, 200);
+      if (call.url.startsWith("/containers/create")) return reply({ message: "Conflict" }, 409);
+      if (call.url.includes("/update")) return reply({ Warnings: [] }, 200);
+      return reply("", 204);
+    };
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: root(),
+      memoryMb: 512,
+      cpus: 0.75,
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.start("org-1", "machine-1");
+
+    const update = parseCalls(raw).find((call) => call.url === "/containers/talos-computer-machine-1/update");
+    expect(update?.method).toBe("POST");
+    expect(update?.body).toEqual({ Memory: 512 * 1024 * 1024, MemorySwap: 512 * 1024 * 1024, NanoCpus: 750_000_000 });
+    expect(parseCalls(raw).some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
+  });
+
+  test("replaces only a sleeping container whose image is outdated, keeping its volume", async () => {
+    const raw: string[][] = [];
+    let creates = 0;
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      const call = parseCalls([argv])[0]!;
+      if (call.url.startsWith("/images/talos:test/json")) return reply({ Id: "image-new" }, 200);
+      if (call.url.startsWith("/containers/create")) {
+        creates += 1;
+        return creates === 1 ? reply({ message: "Conflict" }, 409) : reply({ Id: "container-id" }, 201);
+      }
+      if (call.url === "/containers/talos-computer-machine-1/json") {
+        return reply({ Image: "image-old", State: { Running: false } }, 200);
+      }
+      return reply("", 204);
+    };
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: root(),
+      memoryMb: 512,
+      cpus: 0.75,
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.start("org-1", "machine-1");
+
+    const calls = parseCalls(raw);
+    expect(calls.map((call) => [call.method, call.url])).toContainEqual([
+      "DELETE",
+      "/containers/talos-computer-machine-1?force=true",
+    ]);
+    expect(calls.some((call) => call.method === "DELETE" && call.url.startsWith("/volumes/"))).toBe(false);
+    expect(calls.filter((call) => call.url.startsWith("/containers/create"))).toHaveLength(2);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/update")).toBe(false);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
+  });
+
+  test("a running outdated computer is left alone until it sleeps", async () => {
+    const raw: string[][] = [];
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      const call = parseCalls([argv])[0]!;
+      if (call.url.startsWith("/images/talos:test/json")) return reply({ Id: "image-new" }, 200);
+      if (call.url.startsWith("/containers/create")) return reply({ message: "Conflict" }, 409);
+      if (call.url === "/containers/talos-computer-machine-1/json") {
+        return reply({ Image: "image-old", State: { Running: true } }, 200);
+      }
+      return reply("", 204);
+    };
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: root(),
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.start("org-1", "machine-1");
+
+    const calls = parseCalls(raw);
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
   });
 
   test("starts, stops and inspects the same named container", async () => {
