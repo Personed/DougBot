@@ -4,6 +4,7 @@ import {
   type BlockSpec,
   BlockSpecError,
   blockSpecText,
+  blockWidgetAt,
   compileBlock,
   copyStudioWords,
   dryRunBlock,
@@ -14,7 +15,6 @@ import {
   specActs,
   viewBlock,
 } from "../src/blocks/spec";
-import { blockWidgetAt } from "../src/widgets/spec";
 
 const run = (src: string, values: Record<string, Value> = {}) =>
   evalExpr(parseExpr(src), (n) => (Object.hasOwn(values, n) ? values[n] : undefined));
