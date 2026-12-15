@@ -56,6 +56,7 @@ import { isRightHand, isRightHandId } from "../right-hand";
 import {
   machineScope,
   noSeatMessage,
+  rightHandSharedSeatOnly,
   SHARED_SEAT,
   screenPersonOf,
   seatUserOf,
@@ -511,7 +512,11 @@ export async function screenAccess(
   // (`viewerScope`), and a handoff of another person's seat is never theirs to read or end. Its shared seat's screen
   // (asked for by name, or a handoff no person's seat owns) goes by the rule of any agent's below.
   const seat = isRightHand(row);
-  const ofShared = seat && (shared || (handoff != null && handoff.seatUserId === null));
+  // A dedicated one-user computer only has the shared interactive seat (ADR 0279). It must be authorized as the
+  // shared screen even when the caller asked for what would elsewhere be their personal seat: otherwise the personal
+  // `own_*` key would open a screen the workspace may share.
+  const sharedOnly = seat && (await rightHandSharedSeatOnly(db, orgId));
+  const ofShared = seat && (shared || sharedOnly || (handoff != null && handoff.seatUserId === null));
   if (seat && !ofShared) {
     const access = { owner: userId, machineId: await rightHandHomeId(db, orgId), admin: false, seat };
     if (handoff && handoff.seatUserId !== userId) return { access, refusal: "none" } as const;

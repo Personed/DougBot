@@ -37,6 +37,22 @@ export const viewerSeat = (viewer: { userId: string; shared?: boolean }) =>
 export const seatUserOf = (owner: string | null | false | undefined): string | null =>
   owner && owner !== SHARED_SEAT ? owner : null;
 
+type InteractiveSeatMachine = {
+  dedicatedAgentId: string | null;
+  executors?: { mode?: string | null } | null;
+};
+
+/** A dedicated one-user computer can't keep people's seats apart, but its boundary keeps other agents out (ADR 0279). */
+export const dedicatedOneUserMachine = (machine: InteractiveSeatMachine | null | undefined) =>
+  machine ? machine.dedicatedAgentId !== null && machine.executors?.mode !== "system" : false;
+
+/** Whether the right hand's interactive screen on its home computer is the shared seat even for a person's own request. */
+export async function rightHandSharedSeatOnly(db: Database, orgId: string) {
+  const machineId = await rightHandHomeId(db, orgId);
+  const machine = machineId ? await (await machines()).getMachine(db, orgId, machineId) : null;
+  return dedicatedOneUserMachine(machine);
+}
+
 /**
  * Loaded on first use: both modules import this one, and a static import back would
  * run their importers before they have finished loading.
@@ -528,7 +544,7 @@ export async function viewerScope(
   // A dedicated one-user computer (Kiri, ADR 0279) has no other agents sharing its user. The right hand's interactive
   // screen there is its shared seat: personal seats would still be impossible, but unlike a shared workspace computer
   // no unrelated agent can read what that seat holds.
-  const dedicatedOneUser = machine ? machine.dedicatedAgentId !== null && machine.executors?.mode !== "system" : false;
+  const dedicatedOneUser = dedicatedOneUserMachine(machine);
   const seatUser = shared || dedicatedOneUser ? SHARED_SEAT : viewerId;
   const seat = await seatOn(
     db,

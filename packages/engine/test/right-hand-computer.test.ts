@@ -14,6 +14,7 @@ import {
   openPersonAgentDm,
   RIGHT_HAND,
   removeMember,
+  screenAccess,
   SHARED_SEAT,
   seatOf,
   seatState,
@@ -262,6 +263,11 @@ test("a dedicated one-user computer opens the right hand's shared seat, never a 
   const shared = await seatId(SHARED_SEAT);
   expect(scope).toMatchObject({ machineId, seat: true, scope: { id: shared } });
   expect(await seatOf(f.db, f.org.id, f.owner.id, false)).toBeNull();
+
+  // It is the shared seat for access too: a member's own-computers key never opens what others may be using.
+  const bia = await addMember(f.db, f.org.id, "member", "Bia");
+  expect((await screenAccess(f.db, f.owner.id, f.org.id, lodi.id, undefined, "desktop")).refusal).toBeNull();
+  expect((await screenAccess(f.db, bia.id, f.org.id, lodi.id, undefined, "desktop")).refusal).not.toBeNull();
 });
 
 test("the hub refuses the agent's own id for anything but its locked chat turn", async () => {
