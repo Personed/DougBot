@@ -508,9 +508,19 @@ export async function issueDedicatedMachine(
       if (!row) throw new Error("dedicated machine insert returned nothing");
       rowId = row.id;
     }
+    const [before] = await tx
+      .select({ machineId: agents.machineId })
+      .from(agents)
+      .where(and(eq(agents.orgId, input.orgId), eq(agents.id, input.agent.id)));
     const moved = await tx
       .update(agents)
-      .set({ machineId: rowId, updatedAt: now })
+      .set({
+        machineId: rowId,
+        // A machine account is a folder on the computer it was signed in on (ADR 0041): moving computers starts on
+        // the new computer's own sign-in instead of pointing at an account the selection correctly rejects there.
+        ...(before?.machineId !== rowId ? { brainAccountId: null } : {}),
+        updatedAt: now,
+      })
       .where(
         and(
           eq(agents.orgId, input.orgId),

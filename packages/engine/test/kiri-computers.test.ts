@@ -108,7 +108,19 @@ test("an agent the shared managed computer adopted moves to a dedicated computer
   f = await setup();
   const shared = await issueManagedMachine({ db: f.db }, f.org.id);
   if (!shared) throw new Error("no shared machine");
-  await f.db.update(schema.agents).set({ machineId: shared.machineId }).where(eq(schema.agents.id, f.agent.id));
+  const accountId = crypto.randomUUID();
+  await f.db.insert(schema.machineAccounts).values({
+    id: accountId,
+    orgId: f.org.id,
+    machineId: shared.machineId,
+    kind: "claude_code",
+    label: "Old computer",
+    status: "active",
+  });
+  await f.db
+    .update(schema.agents)
+    .set({ machineId: shared.machineId, brainAccountId: accountId })
+    .where(eq(schema.agents.id, f.agent.id));
   const { launcher } = fakeLauncher();
 
   const result = await provisionKiriComputers({ db: f.db, launcher, pubsub: f.pubsub });
@@ -117,6 +129,7 @@ test("an agent the shared managed computer adopted moves to a dedicated computer
   expect(machine?.id).not.toBe(shared.machineId);
   const [agent] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
   expect(agent?.machineId).toBe(machine?.id);
+  expect(agent?.brainAccountId).toBeNull();
 });
 
 test("only the dedicated agent's queued or running work keeps its computer awake", async () => {
@@ -150,7 +163,19 @@ test("a dedicated computer whose enrollment expired before pairing gets a new co
     .values({ orgId: f.org.id, kind: "managed", dedicatedAgentId: f.agent.id, name: "Dedicated" })
     .returning();
   if (!machine) throw new Error("no machine");
-  await f.db.update(schema.agents).set({ machineId: machine.id }).where(eq(schema.agents.id, f.agent.id));
+  const accountId = crypto.randomUUID();
+  await f.db.insert(schema.machineAccounts).values({
+    id: accountId,
+    orgId: f.org.id,
+    machineId: machine.id,
+    kind: "claude_code",
+    label: "Same computer",
+    status: "active",
+  });
+  await f.db
+    .update(schema.agents)
+    .set({ machineId: machine.id, brainAccountId: accountId })
+    .where(eq(schema.agents.id, f.agent.id));
   const { launcher, launched } = fakeLauncher();
   expect((await provisionKiriComputers({ db: f.db, launcher, now: () => now })).started).toEqual([f.agent.id]);
   expect(launched).toHaveLength(1);
@@ -174,6 +199,8 @@ test("a dedicated computer whose enrollment expired before pairing gets a new co
   expect((await provisionKiriComputers({ db: f.db, launcher, now: () => now })).started).toEqual([f.agent.id]);
   expect(launched).toHaveLength(2);
   expect(launched[1]?.enrollCode).not.toBe(firstCode);
+  const [agent] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
+  expect(agent?.brainAccountId).toBe(accountId);
 });
 
 test("an idle dedicated computer stops by machine id and wakes by the same machine id", async () => {
