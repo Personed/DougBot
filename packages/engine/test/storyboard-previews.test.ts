@@ -119,6 +119,15 @@ test("preserves order and literal captions through 12 scenes and 60 seconds", ()
   expect(() => composeStoryboard(read(["0–61"]), storyboardTemplate)).toThrow();
 });
 
+test("accepts the studio's seconds suffix without changing scene order or length", () => {
+  const composition = composeStoryboard(read(["00–03s", "03s–07s"]), storyboardTemplate);
+  expect(composition.seconds).toBe(7);
+  expect(composition.scenes.map(({ position, seconds }) => [position, seconds])).toEqual([
+    [0, 3],
+    [1, 4],
+  ]);
+});
+
 test("rejects ambiguous times, unavailable media, unsupported templates and oversized captions", () => {
   for (const ranges of [["0"], ["0–-1"], ["0–NaN"], ["0–Infinity"], ["0–0"], ["0–2", "3–4"]]) {
     expect(() => composeStoryboard(read(ranges), storyboardTemplate)).toThrow(/consecutive positive/);

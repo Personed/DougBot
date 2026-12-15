@@ -8,7 +8,7 @@ const durationError = () =>
   new ValidationError("Use consecutive positive scene ranges starting at zero", "storyboard.duration");
 
 function timeOf(value: string) {
-  const clock = /^(?:(\d{1,2}):([0-5]\d)|(\d{1,3}))$/.exec(value);
+  const clock = /^(?:(\d{1,2}):([0-5]\d)|(\d{1,3})s?)$/.exec(value);
   if (!clock) throw durationError();
   return clock[3] !== undefined ? Number(clock[3]) : Number(clock[1]) * 60 + Number(clock[2]);
 }
