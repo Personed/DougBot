@@ -184,9 +184,9 @@ export const envVars = {
   TALOS_IMAGE: {
     schema: z.string().optional(),
     description:
-      "The image the compose file runs (`ghcr.io/talosapp/talos:latest` unset), which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version: the updater leaves it, and the notice of a newer server takes this line out in its command. An existing install's `DOUGBOT_IMAGE` is read when this is unset, with a deprecation warning that names the variable only.",
+      "The image the compose file runs (`ghcr.io/personed/talos:edge` unset), which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version: the updater leaves it, and the notice of a newer server takes this line out in its command. An existing install's `DOUGBOT_IMAGE` is read when this is unset, with a deprecation warning that names the variable only.",
     section: "Server",
-    example: "ghcr.io/talosapp/talos:1.2.3",
+    example: "ghcr.io/personed/talos:2026.12.15",
   },
   SERVER_UPDATE_CHECK: {
     schema: z
@@ -221,7 +221,7 @@ export const envVars = {
     schema: z
       .string()
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
-      .default("ghcr.io/talosapp/talos:latest"),
+      .default("ghcr.io/personed/talos:edge"),
     description:
       "The published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Set it to your own image when you run a modified version.",
     section: "Server",
@@ -2373,9 +2373,21 @@ export const envVars = {
     section: "Operator",
   },
   KIRI_AGENT_IMAGE: {
-    schema: z.string().min(1).default("ghcr.io/talosapp/talos:latest"),
+    schema: z.string().min(1).default("ghcr.io/personed/talos-computer:edge"),
     description:
-      "With `MACHINE_PROVISIONING=kiri`: the image every agent's computer container runs. It must contain the runner, XFCE/TigerVNC and the browser; TALOS's own image is the default so a container install already has it locally.",
+      "With `MACHINE_PROVISIONING=kiri`: the minimal image every agent's computer container runs. It contains the runner, XFCE/TigerVNC, agent-browser and Obscura, without the API server or Chrome.",
+    section: "Operator",
+  },
+  KIRI_COMPUTER_MEMORY_MB: {
+    schema: z.coerce.number().int().min(256).max(8192).default(512),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: the most memory one active agent computer may use, in MiB, swap included. A stopped computer uses none; raise this only for agents whose commands or pages need more.",
+    section: "Operator",
+  },
+  KIRI_COMPUTER_CPU: {
+    schema: z.coerce.number().min(0.1).max(8).default(0.75),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: how many CPUs one active agent computer may use, fractions included. On a 1 vCPU server the default leaves room for the API and the other services.",
     section: "Operator",
   },
   KIRI_SERVER_URL: {

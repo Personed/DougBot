@@ -20,6 +20,7 @@ import {
   openPersonAgentDm,
   parseInstructionsDraft,
   postPersonMessage,
+  retryWhatsAppMessage,
   runBlockAct,
   sendWhatsAppSuggestion,
   setWhatsAppBrain,
@@ -56,8 +57,7 @@ afterEach(async () => {
 const ANA = "5511999990000@s.whatsapp.net";
 const reply = () => ({ chunks: [JSON.stringify({ action: "reply", messages: ["Oi!"], note: "" })] });
 
-async function number() {
-  const gateway = createFakeWhatsAppGateway();
+async function number(gateway = createFakeWhatsAppGateway(), label = "Comercial") {
   const deps: WhatsAppAgentDeps = {
     db: f.db,
     gateway,
@@ -69,24 +69,27 @@ async function number() {
     context: f.context,
     sleep: async () => {},
   };
-  const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Comercial" });
+  const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label });
+  const [row] = await f.db.select().from(schema.whatsappAccounts).where(eq(schema.whatsappAccounts.id, account.id));
+  if (!row) throw new Error("WhatsApp account missing");
+  const { instanceId } = row;
   const secret = gateway.last("connect")?.token as string;
   const post = (payload: unknown) => handleWhatsAppEvent(deps, secret, payload);
   await post({
     event: "Connected",
     data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Ana" },
-    instanceId: "instance-1",
+    instanceId,
   });
   await updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { agentId: f.agent.id, agentOn: true });
   let seq = 0;
-  const hears = async (body: string) => {
+  const hears = async (body: string, jid = ANA) => {
     const id = `IN${++seq}`;
     await post({
       event: "Message",
       data: {
         Info: {
-          Chat: ANA,
-          Sender: ANA,
+          Chat: jid,
+          Sender: jid,
           IsFromMe: false,
           ID: id,
           PushName: "Ana",
@@ -94,10 +97,13 @@ async function number() {
         },
         Message: { conversation: body },
       },
-      instanceId: "instance-1",
+      instanceId,
     });
     const jobs = await f.db.select().from(schema.outbox).where(eq(schema.outbox.kind, WHATSAPP_AGENT_JOB));
-    const [stored] = await f.db.select().from(schema.whatsappMessages).where(eq(schema.whatsappMessages.waId, id));
+    const [stored] = await f.db
+      .select()
+      .from(schema.whatsappMessages)
+      .where(and(eq(schema.whatsappMessages.accountId, account.id), eq(schema.whatsappMessages.waId, id)));
     const job = jobs.find((j) => j.payload.messageId === stored?.id);
     if (!job) throw new Error("no job queued");
     return { chatId: String(job.payload.chatId), messageId: String(job.payload.messageId) };
@@ -258,12 +264,12 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     if (!read || !suggest) throw new Error("WhatsApp tools missing");
     const source = (await read.execute({ conversation: first.chatId }, ctx)).data;
     const draft = { ...source, text: "O total estimado é R$ 950." };
-    const save = () => suggest.execute(draft, ctx);
+    const save = (text = draft.text) => suggest.execute({ ...draft, text }, ctx);
     const saved = await save();
     expect(saved.isError).toBeFalsy();
     const suggestionId = String(saved.data?.suggestionId);
-    const send = () =>
-      sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, first.chatId, { suggestionId, keepFailed: true });
+    const send = (userId = f.owner.id) =>
+      sendWhatsAppSuggestion(deps, userId, f.org.id, account.id, first.chatId, { suggestionId, keepFailed: true });
     const pending = async () => {
       const [chat] = await f.db.select().from(schema.whatsappChats).where(eq(schema.whatsappChats.id, first.chatId));
       return chat?.suggestion;
@@ -275,8 +281,25 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
         throw new WhatsAppGatewayError(status, message);
       };
     };
-    return { first, hears, post, gateway, suggestionId, send, pending, fail, save };
+    return { account, deps, first, hears, post, gateway, suggestionId, send, pending, fail, save, ctx, read, suggest };
   }
+
+  test("two reviewers racing to confirm the same reviewed draft send it only once", async () => {
+    const { account, deps, gateway, pending, send } = await reviewedDraft();
+    const colleague = await addMember(f.db, f.org.id, "member", "Bia");
+    await updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { people: [f.owner.id, colleague.id] });
+    const results = await Promise.allSettled([send(), send(colleague.id)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toEqual([
+      expect.objectContaining({ value: expect.objectContaining({ sentCount: 1 }) }),
+    ]);
+    expect(results.filter((r) => r.status === "rejected")).toEqual([
+      expect.objectContaining({ reason: expect.objectContaining({ code: "whatsapp.suggestion_stale" }) }),
+    ]);
+    expect(gateway.calls.filter((c) => c.op === "send")).toEqual([
+      expect.objectContaining({ text: "O total estimado é R$ 950." }),
+    ]);
+    expect(await pending()).toBeNull();
+  });
 
   test("reviewed draft survives a disconnected whatsmeow session, but not an uncertain gateway failure", async () => {
     const { fail, pending, send, suggestionId, gateway } = await reviewedDraft();
@@ -288,6 +311,78 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     expect(await pending()).toBeNull();
     await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
     expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+  });
+
+  test("confirming a replaced reviewed draft does not send or clear its replacement", async () => {
+    const { account, deps, first, gateway, pending, send, save, suggestionId } = await reviewedDraft();
+    const replacement = await save("O total revisado é R$ 900.");
+    expect(replacement.isError).toBeFalsy();
+    const replacementId = String(replacement.data?.suggestionId);
+    expect(replacementId).not.toBe(suggestionId);
+    await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    expect((await pending())?.id).toBe(replacementId);
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+    await expect(
+      sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, first.chatId, { suggestionId: replacementId }),
+    ).resolves.toMatchObject({ sentCount: 1 });
+    expect(gateway.calls.filter((c) => c.op === "send").map((c) => c.text)).toEqual(["O total revisado é R$ 900."]);
+  });
+
+  test("reviewed confirmation cannot cross accounts or conversations with the same contact name", async () => {
+    const { account, deps, first, gateway, hears, pending, send, suggestionId, ctx, read, suggest } =
+      await reviewedDraft();
+    const sameName = await hears("quanto custa para mim?", "5511999990001@s.whatsapp.net");
+    const other = await number(gateway, "Suporte");
+    const sameJid = await other.hears("quanto custa nesta conta?");
+    for (const [accountId, chatId] of [
+      [account.id, sameName.chatId],
+      [other.account.id, first.chatId],
+      [other.account.id, sameJid.chatId],
+    ] as const) {
+      await expect(
+        sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, accountId, chatId, { suggestionId }),
+      ).rejects.toThrow();
+    }
+    const source = (await read.execute({ conversation: first.chatId }, ctx)).data;
+    expect(
+      (await suggest.execute({ ...source, conversation: sameJid.chatId, text: "Não envie isto." }, ctx)).isError,
+    ).toBe(true);
+    expect((await pending())?.id).toBe(suggestionId);
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+    await expect(send()).resolves.toMatchObject({ sentCount: 1 });
+    expect(gateway.calls.filter((c) => c.op === "send")).toEqual([
+      expect.objectContaining({ to: ANA, text: "O total estimado é R$ 950." }),
+    ]);
+  });
+
+  test("a definite refusal after partial legacy delivery retries only the undelivered text", async () => {
+    f = await setup({ reply });
+    const { account, deps, gateway, hears } = await number();
+    const { chatId } = await hears("quanto custa?");
+    const original = gateway.sendText;
+    gateway.sendText = async (token, input) => {
+      if (input.text === "Posso enviar os detalhes.") {
+        gateway.sendText = original;
+        throw new WhatsAppGatewayError(400, "message refused");
+      }
+      return original(token, input);
+    };
+    const result = await sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, chatId, {
+      messages: ["O total é R$ 950.", "Posso enviar os detalhes."],
+      keepFailed: true,
+    });
+    expect(result).toMatchObject({ sentCount: 1, failed: true });
+    expect(result.messageIds).toHaveLength(2);
+    const failedId = result.messageIds[1];
+    if (!failedId) throw new Error("Failed message missing");
+    expect(gateway.calls.filter((c) => c.op === "send").map((c) => c.text)).toEqual(["O total é R$ 950."]);
+    await expect(retryWhatsAppMessage(deps, f.owner.id, f.org.id, account.id, failedId)).resolves.toMatchObject({
+      status: "sent",
+    });
+    expect(gateway.calls.filter((c) => c.op === "send").map((c) => c.text)).toEqual([
+      "O total é R$ 950.",
+      "Posso enviar os detalhes.",
+    ]);
   });
 
   test.each([0, 14])("reviewed draft checks the original after WhatsApp protocol change %i", async (type) => {

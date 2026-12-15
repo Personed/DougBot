@@ -25,6 +25,6 @@ Agent computers are single-user runners, not system-mode runners. System mode as
 
 - Machine rows may now be many managed computers per workspace, so the old one-managed-machine partial unique index applies only to the shared workspace computer (`dedicated_agent_id is null`). A second partial unique index makes one dedicated computer per agent.
 - A dedicated computer's first hello never adopts every unassigned agent in the workspace; it belongs only to its agent. The shared managed computer keeps the older adoption behavior.
-- The official image contains the runner, XFCE/TigerVNC, Chromium and basic development tools. Using the same image for the server and Kiri computers avoids a second image build or tag to keep in step; Kiri pulls that image once when its own image store does not have it yet.
+- The official image originally contained the runner, XFCE/TigerVNC, Chromium and basic development tools, so the server image doubled as the Kiri computer image. ADR 0280 replaces that consequence with a separate minimal computer image using Obscura; the dedicated-container boundary and sleep/wake model here are unchanged.
 - Operators must expose Kiri's socket to the server and choose a `KIRI_SERVER_URL` the containers can reach. In a containerized install this is normally the installation's public URL or the host gateway.
 - Idle resource use is zero at the container level. Kiri itself and the server still consume their own resources, and disk state remains allocated so the computer can resume quickly.

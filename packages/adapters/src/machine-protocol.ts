@@ -2216,6 +2216,14 @@ export const CHROME_FAILURES = {
     "Google Chrome on this computer is older than the one the agent's browser last ran on. Update Google Chrome on it, then try again.",
 } as const;
 
+/** The same failures where Obscura is the computer's browser engine. */
+export const OBSCURA_FAILURES = {
+  missing: "Obscura isn't installed on this computer. Its admin should update or reinstall this computer's image.",
+  start: "Obscura didn't start on this computer.",
+  profile: CHROME_FAILURES.profile,
+  outdated: CHROME_FAILURES.outdated,
+} as const;
+
 export type ChromeFailure = "missing" | "start" | "profile" | "outdated";
 /** The way out of a Chrome that closed as it started for no cause we know. */
 const UPDATE_CHROME =
@@ -2254,8 +2262,10 @@ export function chromeExitCause(code: number | null, signal: string | null, plat
 
 /** Which of `CHROME_FAILURES` a runner's message is, or null for another one (an older runner's, a busy computer). */
 export function chromeFailureKind(message: string): ChromeFailure | null {
-  if (message.startsWith("Google Chrome isn't installed")) return "missing";
-  if (message.startsWith(CHROME_FAILURES.start)) return "start";
+  if (message.startsWith("Google Chrome isn't installed") || message.startsWith(OBSCURA_FAILURES.missing)) {
+    return "missing";
+  }
+  if (message.startsWith(CHROME_FAILURES.start) || message.startsWith(OBSCURA_FAILURES.start)) return "start";
   if (message.startsWith(CHROME_FAILURES.profile)) return "profile";
   if (message.startsWith(CHROME_FAILURES.outdated)) return "outdated";
   return null;
@@ -4224,6 +4234,8 @@ export type MachineErrorCode =
   | "not_allowed"
   /** Protocol 12: the agent browser can't run here (no binary, no Chrome, too many sessions); the message says why. */
   | "browser_unavailable"
+  /** Protocol 12: the engine automates pages in the background and has no desktop window to show. */
+  | "browser_headless"
   /** Protocol 14: `mission.worktree` `ensure` with `baseSha` found neither the folder nor the branch. */
   | "branch_missing"
   /**
