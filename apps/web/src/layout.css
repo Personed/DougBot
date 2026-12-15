@@ -3268,6 +3268,7 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
 .chart-pie {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 18px;
 }
@@ -3298,7 +3299,7 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   color: var(--faint);
 }
 .chart-pie__legend {
-  flex: 1;
+  flex: 1 1 96px;
   min-width: 0;
   margin: 0;
   padding: 0;
