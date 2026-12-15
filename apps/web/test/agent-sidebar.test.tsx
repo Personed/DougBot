@@ -308,6 +308,8 @@ describe("what the viewer sees", () => {
       ["Li os posts da semana", "18 posts em 3 contas"],
       ["Montando a planilha", "Planilhas Google"],
     ]);
+    expect(within(side() as HTMLElement).getByText("Concluída")).toBeTruthy();
+    expect(within(side() as HTMLElement).getByText("Em andamento")).toBeTruthy();
   });
 
   test("Agora's steps still to come: its plan's next ones after the calls, a hollow dot, read back on a reload", async () => {

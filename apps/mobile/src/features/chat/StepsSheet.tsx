@@ -1,6 +1,6 @@
 import type { LiveRun } from "@talos/client";
 import { simpleScreens } from "@talos/client/lib/simple-mode";
-import { toolPhrase } from "@talos/client/lib/work";
+import { formatDuration, toolItemsLive, toolPhrase } from "@talos/client/lib/work";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";
@@ -62,9 +62,15 @@ export function StepsSheet({
     ? planTimeline(plan)
     : run
       ? stepsTimeline(
-          turnItems(run),
+          toolItemsLive(run.work ?? [], run.status === "failed", false),
           (line) => toolPhrase(t, line, i18n.language || "pt-BR", true),
-          (line) => (line.count > 1 ? t("chat.work.times", { count: line.count }) : null),
+          (line) =>
+            [
+              t(`places.run.callState.${line.refusal ? "refused" : line.state}`),
+              line.ms === null ? null : formatDuration(t, line.ms),
+            ]
+              .filter(Boolean)
+              .join(" · "),
         )
       : [];
   const since = run?.startedAt ?? run?.workingSince;

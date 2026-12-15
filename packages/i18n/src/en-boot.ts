@@ -1498,6 +1498,15 @@ export const enBoot = {
       open: "Open",
     },
     run: {
+      callState: {
+        run: "In progress",
+        done: "Completed",
+        fail: "Failed",
+        stop: "Not completed",
+        waiting: "Waiting for a decision",
+        refused: "Refused",
+        unconfirmed: "Outcome unconfirmed",
+      },
       /** How far the agent is in its own plan, on the working line ("Montando a planilha · 3 de 4"). */
       planAt: "{{at}} of {{of}}",
       /** A finished call's counts (the engine's `stepOutcome`), the line under its step in the agent's pane. */

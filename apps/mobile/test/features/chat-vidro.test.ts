@@ -202,6 +202,18 @@ describe("the steps sheet's timeline", () => {
       { key: "b", label: "step b", hint: null, state: "now" },
     ]);
   });
+
+  test("a failed or unconfirmed call does not get a completion check", () => {
+    expect(
+      stepsTimeline(
+        [
+          { kind: "call", key: "a", line: line("a", "fail") },
+          { kind: "call", key: "b", line: line("b", "stop") },
+        ],
+        (l) => l.key,
+      ).map((step) => step.state),
+    ).toEqual(["fail", "stop"]);
+  });
 });
 
 describe("the conversation's glass", () => {
