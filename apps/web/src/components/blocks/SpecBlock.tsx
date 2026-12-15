@@ -105,7 +105,11 @@ function PinPart({ path }: { path: string }) {
       size="sm"
       icon="pin"
       aria-label={`${t("widgets.pin.label")} — ${preview.title}`}
-      onClick={() => pin.open(path)}
+      onClick={(e) => {
+        e.stopPropagation();
+        pin.open(path);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
     >
       {t("widgets.pin.action")}
     </Button>

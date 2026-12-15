@@ -66,14 +66,26 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
 
 test("the chat pins a visible result by revision and path, not by client-calculated data", async () => {
   const { block, api, artifactId } = await renderSpecBlock("Orçamento", {
-    parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+    parts: [
+      {
+        type: "card",
+        label: "Cenário",
+        name: "scenario",
+        value: "estimate",
+        parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+      },
+    ],
   });
   const requests: unknown[] = [];
   api.dashboards.pinWidget = async (_orgId, _dashboardId, input) => {
     requests.push(input);
     throw new Error("stop after verifying the request");
   };
-  fireEvent.click(within(block).getByRole("button", { name: /Total do cenário/ }));
+  const card = block.querySelector("[data-pick]")!;
+  const pin = within(card as HTMLElement).getByRole("button", { name: /Total do cenário/ });
+  expect(fireEvent.keyDown(pin, { key: "Enter" })).toBe(true);
+  fireEvent.click(pin);
+  expect(card.getAttribute("aria-pressed")).toBe("false");
   const dialog = within(await within(document.body).findByRole("dialog"));
   expect(dialog.getByText("R$ 950,57")).toBeTruthy();
   const keep = dialog.getByRole("switch");
@@ -89,7 +101,7 @@ test("the chat pins a visible result by revision and path, not by client-calcula
     {
       artifactId,
       version: 1,
-      partPath: "parts.0",
+      partPath: "parts.0.0",
       rev: 0,
       mode: "snapshot",
       schedule: "manual",
