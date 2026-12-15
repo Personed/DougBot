@@ -28,6 +28,7 @@ export function DiagramPart({
   const say = (br: string, en: string) => (pt ? br : en);
   const navigate = useNavigate();
   const [selected, select] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [error, showError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState(false);
@@ -39,6 +40,7 @@ export function DiagramPart({
   const preview = !canvas.isError && canvas.data?.content.kind === "canvas" ? canvas.data.content.preview : null;
   const selectedNode = part.diagram.nodes.find(({ id }) => id === selected);
   const mayEdit = !oldVersion && values.loaded && org.permissions?.includes("post") && !part.canvasId;
+  const editingDiagram = mayEdit && editing;
   const focusNode = (id: string) => (nodeButtons.current.get(id) ?? heading.current)?.focus({ preventScroll: true });
   const commit = async (change?: DiagramChange) => {
     if (working.current) return;
@@ -67,9 +69,14 @@ export function DiagramPart({
         <p className="spec-block__note">{say("Versão anterior · somente leitura", "Older version · read-only")}</p>
       )}
       {mayEdit && (
-        <Button size="sm" variant="ghost" aria-expanded={review} onClick={() => setReview(!review)}>
-          {say("Revisar fluxo", "Review flow")}
-        </Button>
+        <div className="ac-acts">
+          <Button size="sm" variant="ghost" aria-expanded={review} onClick={() => setReview(!review)}>
+            {say("Revisar fluxo", "Review flow")}
+          </Button>
+          <Button size="sm" variant="ghost" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+            {say("Editar diagrama", "Edit diagram")}
+          </Button>
+        </div>
       )}
       {mayEdit && review && (
         <Suspense fallback={null}>
@@ -112,7 +119,7 @@ export function DiagramPart({
               <Drawing
                 diagram={part.diagram}
                 onMove={
-                  mayEdit
+                  editingDiagram
                     ? (node, x, y) => {
                         select(node.id);
                         void commit({ type: "node", id: node.id, expected: node.rev, x, y });
@@ -125,7 +132,7 @@ export function DiagramPart({
           <ol className="spec-block__list">
             {part.reading.nodes.map(({ id, text }) => (
               <li key={id}>
-                {mayEdit ? (
+                {editingDiagram ? (
                   <Button
                     ref={(el) => {
                       if (el) nodeButtons.current.set(id, el);
@@ -136,10 +143,10 @@ export function DiagramPart({
                     aria-pressed={selected === id}
                     onClick={() => select(id)}
                   >
-                    {text}
+                    {text.replace(/^\d+\. /, "")}
                   </Button>
                 ) : (
-                  text
+                  text.replace(/^\d+\. /, "")
                 )}
               </li>
             ))}
@@ -149,7 +156,7 @@ export function DiagramPart({
               {part.reading.edges.map(({ id, text }) => (
                 <li key={id}>
                   {text}{" "}
-                  {mayEdit && (
+                  {editingDiagram && (
                     <Button
                       size="sm"
                       variant="ghost"
@@ -165,7 +172,7 @@ export function DiagramPart({
           )}
         </>
       )}
-      {mayEdit && selectedNode && (
+      {editingDiagram && selectedNode && (
         <form
           key={`${selectedNode.id}@${selectedNode.rev}`}
           onSubmit={(event) => {
@@ -210,7 +217,7 @@ export function DiagramPart({
           </div>
         </form>
       )}
-      {mayEdit && selectedNode && part.diagram.nodes.length > 1 && (
+      {editingDiagram && selectedNode && part.diagram.nodes.length > 1 && (
         <form
           onSubmit={(event) => {
             event.preventDefault();

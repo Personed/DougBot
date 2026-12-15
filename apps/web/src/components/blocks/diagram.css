@@ -8,7 +8,7 @@
 .spec-diagram-drawing svg {
   display: block;
   width: 100%;
-  max-width: 34rem;
+  max-width: 26rem;
 }
 .spec-diagram-drawing__edge {
   fill: none;
@@ -23,7 +23,7 @@
   fill: var(--ink);
   text-anchor: middle;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 16px;
   stroke: none;
 }
 .spec-diagram-drawing text.spec-diagram-drawing__edge-label {

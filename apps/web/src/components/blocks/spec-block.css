@@ -56,6 +56,12 @@
   display: grid;
   gap: var(--space-4);
 }
+.spec-diagram ol {
+  padding-inline-start: var(--space-6);
+}
+.spec-diagram ol button {
+  display: block;
+}
 .spec-diagram__canvas {
   aspect-ratio: 16 / 9;
   width: 100%;

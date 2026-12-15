@@ -6,6 +6,8 @@ import "./diagram.css";
 type Diagram = Extract<BlockViewPart, { kind: "diagram" }>["diagram"];
 type Node = Diagram["nodes"][number];
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
+const scaleX = 3;
+const scaleY = 1.5;
 
 export default function DiagramDrawing({
   diagram,
@@ -28,8 +30,8 @@ export default function DiagramDrawing({
     return start && cursor && start.pointer === event.pointerId
       ? {
           id: start.node.id,
-          x: clamp(start.node.x + (cursor.x - start.x) / 5),
-          y: clamp(start.node.y + (cursor.y - start.y) / 2.6),
+          x: clamp(start.node.x + (cursor.x - start.x) / scaleX),
+          y: clamp(start.node.y + (cursor.y - start.y) / scaleY),
         }
       : null;
   };
@@ -39,13 +41,13 @@ export default function DiagramDrawing({
   };
   const boxes = diagram.nodes.map((node) => {
     const { x, y } = position?.id === node.id ? position : node;
-    return { x: 24 + x * 5 - 12, y: 24 + y * 2.6 - 12, w: 24, h: 24 };
+    return { x: 24 + x * scaleX - 12, y: 24 + y * scaleY - 12, w: 24, h: 24 };
   });
   const positions = new Map(diagram.nodes.map((node, i) => [node.id, boxes[i]]));
   const parallels = new Map<string, number>();
   return (
     <div className="spec-diagram-drawing" aria-hidden="true">
-      <svg ref={svg} viewBox="0 0 548 308" role="presentation">
+      <svg ref={svg} viewBox="0 0 348 198" role="presentation">
         <defs>
           <marker id={arrow} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
             <path d="M0 0L8 4L0 8Z" fill="currentColor" />

@@ -562,17 +562,18 @@ function drawCanvasDiagram(doc: ReturnType<typeof newLiveDoc>, diagram: ReturnTy
         {
           type: "shape",
           kind: node.role === "decision" ? "diamond" : node.role === "step" ? "rect" : "ellipse",
-          x: node.x * 20,
-          y: node.y * 12,
+          x: node.x * 10,
+          y: node.y * 7,
           w: 180,
-          h: 80,
+          h: 96,
           text: node.label,
+          style: { size: 32 },
         },
         null,
       ),
     ]),
   );
-  addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description }, null);
+  addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description, style: { size: 32 } }, null);
   for (const edge of diagram.edges) {
     const from = nodes.get(edge.from);
     const to = nodes.get(edge.to);

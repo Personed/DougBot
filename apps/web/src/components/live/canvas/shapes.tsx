@@ -193,7 +193,12 @@ function GeometricShape({ shape, editing }: { shape: ShapeView; editing: boolean
       <svg className="cnv-geo__svg" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         {geoOutline(kind, w, h, shape.radius)}
       </svg>
-      <CanvasRich shape={shape} editing={editing} className="cnv-geo__text" />
+      <CanvasRich
+        shape={shape}
+        editing={editing}
+        className="cnv-geo__text"
+        style={shape.style?.size ? { fontSize: shape.style.size } : undefined}
+      />
     </div>
   );
 }
