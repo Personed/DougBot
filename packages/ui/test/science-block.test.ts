@@ -51,6 +51,17 @@ describe("science notes in declarative blocks", () => {
     expect(p.text).toContain("(0; —)");
   });
 
+  test("samples a decimal singularity on its exact grid point", () => {
+    const p = parse({
+      ...linear,
+      formula: "1/(x-0.3)",
+      domain: { ...linear.domain, min: 0, max: 0.4, step: 0.1 },
+      parameters: [],
+    }).parts[0];
+    if (p?.type !== "note" || !p.science) throw new Error("expected science note");
+    expect(sampleScience(p.science)[3]).toEqual({ x: 0.3, y: null });
+  });
+
   test.each([
     [{ ...linear, formula: "fetch(x)" }, "science"],
     [{ ...linear, formula: "x + secret" }, "unknown variable"],

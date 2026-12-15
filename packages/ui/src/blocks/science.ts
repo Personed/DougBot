@@ -132,10 +132,26 @@ export function parseScience(raw: unknown): ScienceSpec {
   return spec;
 }
 
+function decimalGrid(values: number[]) {
+  const decimals = values.map((value) => {
+    const [mantissa = "", exponent = "0"] = String(value).split("e");
+    return {
+      integer: BigInt(mantissa.replace(".", "")),
+      exponent: Number(exponent) - (mantissa.split(".")[1]?.length ?? 0),
+    };
+  });
+  const exponent = Math.min(...decimals.map((d) => d.exponent));
+  return {
+    integers: decimals.map((d) => d.integer * 10n ** BigInt(d.exponent - exponent)),
+    number: (integer: bigint) => Number(`${integer}e${exponent}`),
+  };
+}
+
 function sampleCount({ min, max, step }: Range) {
-  const ratio = (max - min) / step;
-  const nearest = Math.round(ratio);
-  return (Math.abs(ratio - nearest) < 1e-10 ? nearest : Math.floor(ratio)) + 1;
+  const {
+    integers: [start = 0n, end = 0n, stride = 1n],
+  } = decimalGrid([min, max, step]);
+  return Number((end - start) / stride + 1n);
 }
 
 export function scienceParameterValue(parameter: ScienceParameter, raw: number | undefined): number {
@@ -147,10 +163,13 @@ export function sampleScience(spec: ScienceSpec, values: Readonly<Record<string,
   const expr = programs.get(spec) ?? parseExpr(spec.formula);
   const params = new Map(spec.parameters.map((p) => [p.name, scienceParameterValue(p, values[p.name])]));
   const budget = createBudget();
-  const { min, max, step } = spec.domain;
+  const { min, step } = spec.domain;
+  const {
+    integers: [start = 0n, stride = 1n],
+    number,
+  } = decimalGrid([min, step]);
   return Array.from({ length: sampleCount(spec.domain) }, (_, i) => {
-    const raw = Math.min(max, min + i * step);
-    const x = Math.abs(raw) < step * 1e-12 ? 0 : raw;
+    const x = number(start + BigInt(i) * stride);
     const y = evalExpr(expr, (name) => (name === "x" ? x : params.get(name)), budget);
     return { x, y: typeof y === "number" && Number.isFinite(y) ? y : null };
   });
