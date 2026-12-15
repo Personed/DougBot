@@ -118,6 +118,34 @@ describe("a thread open, then Aprovações, then back to the channel and the thr
 });
 
 describe("a conversation shown again", () => {
+  test("a thread reply heard before disconnect stays in its workspace, channel and thread", async () => {
+    const otherOrgId = "00000000-0000-4000-8000-0000000000b2";
+    const state = seedState();
+    state.me?.organizations.push({ id: otherOrgId, name: "Estúdio Norte", role: "owner" });
+    const api = createFakeApi(state);
+    const read = api.chat.messages;
+    api.chat.messages = (orgId, channelId, options) =>
+      orgId === otherOrgId ? Promise.resolve([]) : read(orgId, channelId, options);
+    const { socket, sockets, go } = await openApp(`/org/${ORG_ID}/c/${ENG_ID}`, state, api);
+    const side = await openPanel();
+    const text = "Revisão de orçamento para a próxima edição";
+    const reply = message("r-scoped", text);
+    state.messages.push(reply);
+    await heard(socket, reply);
+    expect(inView(side, text)).toHaveLength(1);
+    await act(async () => socket.drop());
+
+    await go("/org/$orgId/c/$channelId", { channelId: ENG_ID, orgId: otherOrgId });
+    expect(inView(document.body, text)).toHaveLength(0);
+    expect(sockets.last()).not.toBe(socket);
+    await go("/org/$orgId/c/$channelId", { channelId: GENERAL_ID });
+    expect(inView(document.body, text)).toHaveLength(0);
+    await go("/org/$orgId/c/$channelId", { channelId: ENG_ID });
+    expect(inView(document.body, text)).toHaveLength(0);
+    const reopened = await openPanel();
+    expect(inView(reopened, text)).toHaveLength(1);
+  });
+
   test("while the socket is still coming back: what was said meanwhile, read by the showing itself", async () => {
     const { socket, sockets, state, go } = await openApp(`/org/${ORG_ID}/c/${ENG_ID}`);
     await go("/org/$orgId/c/$channelId", { channelId: GENERAL_ID });
