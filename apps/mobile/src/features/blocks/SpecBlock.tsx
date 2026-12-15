@@ -23,7 +23,19 @@ import {
   type MarkedText,
   parseBlockSpec,
   pipelineWords,
+  SCIENCE_PLOT,
+  type ScienceSpec,
   type SlideEdit,
+  SOLID_VIEWS,
+  type SolidDimensions,
+  type SolidSpec,
+  type SolidView,
+  sampleScience,
+  scienceAxis,
+  sciencePlot,
+  solidDefaults,
+  solidFace,
+  solidVolume,
   viewBlock,
 } from "@talos/ui/blocks/spec";
 import * as Clipboard from "expo-clipboard";
@@ -50,6 +62,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { botDoAgente, corDoBot } from "@/brand/bots";
 import { openLink } from "@/lib/open-link";
@@ -486,7 +499,10 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
         </Text>
       );
     case "note":
-      return (
+      if (p.solid) return <SolidNote key={JSON.stringify(p.solid)} solid={p.solid} />;
+      return p.science ? (
+        <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+      ) : (
         <Text variant="footnote" tone="faint">
           {p.text}
         </Text>
@@ -2017,6 +2033,147 @@ const THUMB = 22;
  * The kit's slider on the phone: a track that fills with ink and a cut-corner thumb, dragged sideways (a vertical
  * drag stays the conversation's scroll) or tapped. It snaps to the part's step and says each new value as it lands.
  */
+function ScienceNote({ science }: { science: ScienceSpec }) {
+  const { i18n } = useTranslation();
+  const c = useColors();
+  const pt = i18n.language?.startsWith("pt");
+  const [values, setValues] = useState<Record<string, number>>({});
+  const [step, setStep] = useState(0);
+  const last = science.steps.length - 1;
+  const points = useMemo(() => sampleScience(science, values), [science, values]);
+  const { width, height } = SCIENCE_PLOT;
+  const xLabel = scienceAxis(science.domain.label, science.domain.unit);
+  const yLabel = scienceAxis(science.output.label, science.output.unit);
+  const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: science.output.precision });
+  const xNum = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 17 });
+  return (
+    <View style={scienceStyles.body}>
+      <Text variant="subhead">{science.summary}</Text>
+      <Text variant="footnote" tone="faint">
+        {yLabel} = {science.formula}
+      </Text>
+      {science.parameters.map((p) => {
+        const value = values[p.name] ?? p.value;
+        const shown = scienceAxis(xNum.format(value), p.unit);
+        return (
+          <View key={p.name}>
+            <Label text={p.label} value={shown} />
+            <Slider
+              part={{ ...p, kind: "slider", key: p.name, value, shown }}
+              onChange={(next) => setValues((old) => ({ ...old, [p.name]: next }))}
+            />
+          </View>
+        );
+      })}
+      <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+        <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
+        {sciencePlot(science, points).map(({ x, cx, cy }) => (
+          <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
+        ))}
+      </Svg>
+      <Table
+        header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
+        rows={points.map(({ x, y }) =>
+          [xNum.format(x), y === null ? (pt ? "Indefinido" : "Undefined") : num.format(y)].map((text) => [
+            { kind: "text", text },
+          ]),
+        )}
+        align={["left", "left"]}
+        surface={c.raised}
+      />
+      {points.some(({ y }) => y === null) && (
+        <Text variant="footnote" tone="faint">
+          {pt ? "Pontos sem valor finito não aparecem no gráfico." : "Points without a finite value are not plotted."}
+        </Text>
+      )}
+      <Text variant="subhead" accessibilityLiveRegion="polite">
+        {step + 1}/{last + 1} · {science.steps[step]}
+      </Text>
+      {last > 0 && (
+        <View style={scienceStyles.actions}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={step === 0}
+            label={pt ? "Voltar" : "Previous"}
+            onPress={() => setStep(step - 1)}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={step === last}
+            label={pt ? "Avançar" : "Next"}
+            onPress={() => setStep(step + 1)}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SolidNote({ solid }: { solid: SolidSpec }) {
+  const { i18n } = useTranslation();
+  const c = useColors();
+  const pt = i18n.language?.startsWith("pt");
+  const [dimensions, setDimensions] = useState(() => solidDefaults(solid));
+  const [face, setFace] = useState<SolidView>("front");
+  const names = pt ? { front: "Frente", top: "Topo", side: "Lado" } : { front: "Front", top: "Top", side: "Side" };
+  const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const sizes = solidFace(dimensions, face);
+  const scale = 100 / Math.max(...sizes);
+  const w = sizes[0] * scale;
+  const h = sizes[1] * scale;
+  return (
+    <View style={scienceStyles.body}>
+      <Text variant="subhead">{solid.description}</Text>
+      {solid.dimensions.map((p, i) => {
+        const value = dimensions[i] ?? p.value;
+        const shown = `${num.format(value)} cm`;
+        return (
+          <View key={p.name}>
+            <Label text={p.label} value={shown} />
+            <Slider
+              part={{ ...p, kind: "slider", key: p.name, value, shown }}
+              onChange={(next) =>
+                setDimensions((old) => {
+                  const result: SolidDimensions = [...old];
+                  result[i] = next;
+                  return result;
+                })
+              }
+            />
+          </View>
+        );
+      })}
+      <Text variant="subhead">
+        {dimensions.map((n) => num.format(n)).join(" × ")} cm · Volume: {num.format(solidVolume(dimensions))} cm³
+      </Text>
+      <View style={scienceStyles.actions}>
+        {SOLID_VIEWS.map((side) => (
+          <Button
+            key={side}
+            variant={face === side ? "secondary" : "ghost"}
+            size="sm"
+            onPress={() => setFace(side)}
+            label={solid.points.find((point) => point.face === side)?.label ?? names[side]}
+          />
+        ))}
+      </View>
+      <Text variant="footnote" tone="faint">
+        {names[face]}: {sizes.map((n) => num.format(n)).join(" × ")} cm
+      </Text>
+      <Svg accessible={false} width="100%" height={120} viewBox="0 0 240 120">
+        <Rect x={(240 - w) / 2} y={(120 - h) / 2} width={w} height={h} fill="none" stroke={c.ink} />
+      </Svg>
+    </View>
+  );
+}
+
+const scienceStyles = StyleSheet.create({
+  body: { gap: 12 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+});
+
 function Slider({
   part,
   onChange,

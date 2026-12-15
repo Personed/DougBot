@@ -71,6 +71,18 @@
 .spec-block__slider {
   display: block;
 }
+.spec-science {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.spec-science__plot {
+  display: block;
+  width: 100%;
+  max-width: 24em;
+  color: var(--ink);
+}
 .spec-block__slider input[type="range"] {
   --p: 50%;
   appearance: none;

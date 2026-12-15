@@ -57,6 +57,76 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
   return { block, replies };
 }
 
+test("scientific table and plot react locally and expose manual steps in reduced motion", async () => {
+  const { block, replies } = await renderSpecBlock("Uma reta", {
+    parts: [
+      {
+        type: "note",
+        science: {
+          summary: "A reta tem inclinação e intercepto.",
+          formula: "a*x+1",
+          domain: { label: "x", unit: "1", min: -1, max: 1, step: 1 },
+          output: { label: "y", unit: "1", precision: 1 },
+          parameters: [{ name: "a", label: "Inclinação", unit: "1", min: 1, max: 4, step: 1, value: 2 }],
+          steps: ["Multiplique pela inclinação.", "Some o intercepto."],
+        },
+      },
+    ],
+  });
+  const scope = within(block);
+  const table = scope.getByRole("table", { name: "x → y" });
+  const outputs = () => [...table.querySelectorAll("tbody td:nth-child(2)")].map((cell) => cell.textContent);
+  expect(outputs()).toEqual(["-1", "1", "3"]);
+  expect(block.querySelectorAll(".spec-science__plot circle")).toHaveLength(3);
+  fireEvent.change(scope.getByRole("slider", { name: /Inclinação/ }), { target: { value: "3" } });
+  expect(outputs()).toEqual(["-2", "1", "4"]);
+  fireEvent.click(scope.getByRole("button", { name: "Avançar" }));
+  expect(scope.getByText(/Some o intercepto/)).toBeTruthy();
+  expect(scope.queryByRole("button", { name: "Reproduzir" })).toBeNull();
+  expect(replies).toEqual([]);
+});
+
+test("solid keeps dimensions when the lazily loaded projection closes and opens", async () => {
+  const { block, replies } = await renderSpecBlock("Um sólido", {
+    parts: [
+      {
+        type: "note",
+        solid: {
+          shape: "cuboid",
+          description: "Sólido com seis faces retangulares.",
+          dimensions: ["width", "height", "depth"].map((name, i) => ({
+            name,
+            label: name,
+            unit: "cm",
+            min: 1,
+            max: 8,
+            step: 1,
+            value: i + 2,
+          })),
+          camera: { yaw: 30, pitch: 20 },
+          points: [{ face: "top", label: "Face superior" }],
+        },
+      },
+    ],
+  });
+  const scope = within(block);
+  expect(scope.getByText(/Volume: 24 cm³/)).toBeTruthy();
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(0);
+  fireEvent.click(scope.getByRole("button", { name: "Abrir em 3D" }));
+  await settle(10);
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
+  fireEvent.change(scope.getByRole("slider", { name: /width/ }), { target: { value: "5" } });
+  fireEvent.click(scope.getByRole("button", { name: "Voltar para 2D" }));
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(0);
+  fireEvent.click(scope.getByRole("button", { name: "Face superior" }));
+  expect(scope.getByText(/Topo: 5 × 4 cm/)).toBeTruthy();
+  fireEvent.click(scope.getByRole("button", { name: "Abrir em 3D" }));
+  await settle(6);
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
+  expect(scope.getByText(/Volume: 60 cm³/)).toBeTruthy();
+  expect(replies).toEqual([]);
+});
+
 describe("CHESS creative studio UI in Web SpecBlock", () => {
   test("IdeasDeck filters by format, toggles card selection and dispatches selected handoff", async () => {
     const { block, replies } = await renderSpecBlock("Mesa de Pautas", {

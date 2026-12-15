@@ -40,6 +40,8 @@ import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { LocalRange, ScienceNote } from "./ScienceNote";
+import { SolidNote } from "./SolidNote";
 import { SourceMark } from "./SourceMark";
 import {
   AdPreviewPart,
@@ -337,7 +339,12 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     case "text":
       return <p className="spec-block__text">{p.text}</p>;
     case "note":
-      return <p className="spec-block__note">{p.text}</p>;
+      if (p.solid) return <SolidNote key={JSON.stringify(p.solid)} solid={p.solid} />;
+      return p.science ? (
+        <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+      ) : (
+        <p className="spec-block__note">{p.text}</p>
+      );
     case "list":
       return (
         <ul className="spec-block__list">
@@ -348,27 +355,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
           ))}
         </ul>
       );
-    case "slider": {
-      const pct = ((p.value - p.min) / (p.max - p.min)) * 100;
-      return (
-        <label className="spec-block__slider" htmlFor={id}>
-          <span className="spec-block__label">
-            <span>{p.label}</span>
-            <b>{p.shown}</b>
-          </span>
-          <input
-            id={id}
-            type="range"
-            min={p.min}
-            max={p.max}
-            step={p.step}
-            value={p.value}
-            style={{ "--p": `${pct}%` } as CSSProperties}
-            onChange={(e) => set(e.target.value)}
-          />
-        </label>
-      );
-    }
+    case "slider":
+      return <LocalRange parameter={p} value={p.value} shown={p.shown} change={set} />;
     case "choice":
       return (
         <div className="spec-block__choice">
