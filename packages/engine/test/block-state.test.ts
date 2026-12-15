@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { desc, schema } from "@talos/db";
+import { desc, schema, sql } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
 import { type BlockSpec, currentDiagram, diagramNodeKey, findDiagram } from "@talos/ui/blocks/spec";
 import {
@@ -73,6 +73,93 @@ async function wheel() {
 }
 
 describe("a live block's state is everyone's (ADR 0113)", () => {
+  test("diagram blob reads and writes do not hold SQLite's connection lock", async () => {
+    const { block: _wheel } = await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      {
+        title: "Fluxo",
+        content: {
+          kind: "block",
+          spec: {
+            parts: [
+              {
+                type: "diagram",
+                name: "flow",
+                label: "Fluxo",
+                description: "Uma etapa.",
+                nodes: [{ id: "a", label: "A", role: "start", x: 20, y: 20 }],
+                edges: [],
+              },
+            ],
+          },
+        },
+      },
+    );
+    for (const phase of ["get", "put"] as const) {
+      const started = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      const deps = {
+        ...artifactDeps,
+        blobs: {
+          async forOrg(id: string) {
+            const location = await artifactDeps.blobs.forOrg(id);
+            return phase !== "put"
+              ? location
+              : {
+                  ...location,
+                  store: {
+                    ...location.store,
+                    async put(...args: Parameters<typeof location.store.put>) {
+                      started.resolve();
+                      await release.promise;
+                      return location.store.put(...args);
+                    },
+                  },
+                };
+          },
+          async forConfig(id: string, config: string | null) {
+            const store = await artifactDeps.blobs.forConfig(id, config);
+            return phase !== "get"
+              ? store
+              : {
+                  ...store,
+                  async get(key: string) {
+                    started.resolve();
+                    await release.promise;
+                    return store.get(key);
+                  },
+                };
+          },
+        },
+      };
+      const action =
+        phase === "get"
+          ? editBlockDiagram(deps, owner.id, org.id, block.id, 1, "flow", { type: "node", id: "a", expected: 0, x: 30 })
+          : expandBlockDiagram(deps, owner.id, org.id, block.id, 1, "flow");
+      try {
+        await Promise.race([
+          started.promise,
+          action.then(() => {
+            throw new Error("Storage was not used");
+          }),
+        ]);
+        expect(
+          await Promise.race([
+            f.db.execute(sql`select 1`).then(() => "query completed"),
+            Bun.sleep(500).then(() => "connection locked"),
+          ]),
+        ).toBe("query completed");
+      } finally {
+        release.resolve();
+        await action;
+      }
+    }
+  });
+
   test("diagram edits merge by node, reject stale changes, and expand to a single canvas", async () => {
     const { bia } = await wheel();
     const { artifactDeps, owner, org, agent, general } = f;

@@ -25,12 +25,12 @@ import {
   type Value,
   viewBlock,
 } from "@talos/ui/blocks/spec";
-import { type ArtifactDeps, excerptOf, getArtifact } from "./artifacts";
+import { type ArtifactDeps, excerptOf, getArtifact, prepareLiveArtifact } from "./artifacts";
 import { requireChannelAccess } from "./channels";
 import { simulateDiagramFlow } from "./diagram-flow";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishListChanged } from "./events";
-import { createLiveFile } from "./live/create";
+import { liveProblems, newLiveDoc, overLimit } from "./live/preview";
 import { can } from "./organizations";
 import { enqueueIndex } from "./search";
 import { neutralizeUntrusted, untrustedBlock } from "./untrusted";
@@ -360,160 +360,171 @@ async function changeDiagram(
   name: string,
   change?: DiagramChange,
 ) {
-  const outcome = await deps.db.transaction(async (tx) => {
-    const db: Database = tx;
-    const scoped = { ...deps, db, pubsub: undefined };
-    const a = await blockFor(scoped, userId, orgId, artifactId, version);
-    refuseAppView(a.content);
-    const { membership } = await requireChannelAccess(db, userId, orgId, a.channelId);
+  const actor = { type: "person" as const, userId };
+  const a = await blockFor(deps, userId, orgId, artifactId, version);
+  refuseAppView(a.content);
+  if (a.version !== version) throw new ConflictError("This block has a newer version", "block.version_conflict");
+  const spec = a.content.kind === "block" ? a.content.spec : undefined;
+  const original = spec && findDiagram(spec, name);
+  if (!original) throw new NotFoundError("Diagram not found");
+  const canvasKey = diagramCanvasKey(name);
+  const filter = and(
+    eq(blockStates.artifactId, artifactId),
+    eq(blockStates.version, version),
+    eq(blockStates.orgId, orgId),
+  );
+  let staged: Awaited<ReturnType<typeof prepareLiveArtifact>> | undefined;
+  let preparedRev = 0;
+  if (!change) {
+    const { membership } = await requireChannelAccess(deps.db, userId, orgId, a.channelId);
     if (!can(membership, "post")) throw new ForbiddenError();
-    const [head] = await tx
-      .select({ version: artifacts.currentVersion, excerpt: artifacts.excerpt, inDrive: artifacts.inDrive })
-      .from(artifacts)
-      .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId), isNull(artifacts.deletedAt)))
-      .for("update");
-    if (head?.version !== version) throw new ConflictError("This block has a newer version", "block.version_conflict");
-    const spec = a.content.kind === "block" ? a.content.spec : undefined;
-    const original = spec && findDiagram(spec, name);
-    if (!original) throw new NotFoundError("Diagram not found");
-    await tx.insert(blockStates).values({ artifactId, version, orgId }).onConflictDoNothing();
-    const filter = and(
-      eq(blockStates.artifactId, artifactId),
-      eq(blockStates.version, version),
-      eq(blockStates.orgId, orgId),
-    );
-    const [old] = await tx.select().from(blockStates).where(filter).for("update");
-    if (!old) throw new NotFoundError("Block not found");
-    const canvasKey = diagramCanvasKey(name);
-    const actor = { type: "person" as const, userId };
-    const canvas = old.state[canvasKey];
-    if (typeof canvas === "string") {
-      if (change) throw new ConflictError("This diagram now lives in the canvas");
-      const file = await getArtifact(scoped, actor, orgId, canvas);
-      if (file.kind !== "canvas") throw new NotFoundError("Canvas not found");
-      return { channelId: a.channelId, row: old, canvasId: file.id, changed: false };
-    }
-    const diagram = currentDiagram(original, old.state);
-    let canvasId: string | undefined;
-    let created: Awaited<ReturnType<typeof createLiveFile>> | undefined;
-    let key: string;
-    let value: unknown;
-    if (!change) {
-      if (diagram.nodes.length === 0) throw new ValidationError("The diagram has no nodes");
-      created = await createLiveFile(scoped, actor, orgId, {
-        kind: "canvas",
-        title: diagram.label,
-        channelId: a.channelId,
-        threadId: a.threadId,
-        note: `Diagram ${artifactId}@${version}/${name}`,
-        init(doc) {
-          const nodes = new Map(
-            diagram.nodes.map((node) => [
-              node.id,
-              addShape(
-                doc,
-                {
-                  type: "shape",
-                  kind: node.role === "decision" ? "diamond" : node.role === "step" ? "rect" : "ellipse",
-                  x: node.x * 20,
-                  y: node.y * 12,
-                  w: 180,
-                  h: 80,
-                  text: node.label,
-                },
-                null,
-              ),
-            ]),
-          );
-          addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description }, null);
-          for (const edge of diagram.edges) {
-            const from = nodes.get(edge.from);
-            const to = nodes.get(edge.to);
-            if (from && to)
-              addShape(
-                doc,
-                { type: "arrow", from: { shape: from }, to: { shape: to }, route: "curve", label: edge.label },
-                null,
-              );
-          }
-        },
-      });
-      canvasId = created.id;
-      key = canvasKey;
-      value = canvasId;
-    } else if (change.type === "node") {
-      key = diagramNodeKey(name, change.id);
-      const node = diagram.nodes.find(({ id }) => id === change.id);
-      if (!node || node.rev !== change.expected)
-        throw new ConflictError("This node has changed", "block.revision_conflict");
-      value = diagramNodeEdit({
-        x: change.x ?? node.x,
-        y: change.y ?? node.y,
-        label: change.label ?? node.label,
-        removed: change.remove === true,
-        rev: old.rev + 1,
-      });
-      if (!value) throw new ValidationError("Invalid diagram node");
-    } else {
-      if (old.rev !== change.expected) throw new ConflictError("This diagram has changed", "block.revision_conflict");
-      key = diagramEdgesKey(name);
-      const previous = diagram.edges.find(({ id }) => id === change.id);
-      if (change.remove && !previous) throw new NotFoundError("Connection not found");
-      const next = {
-        id: change.id,
-        from: change.from ?? previous?.from,
-        to: change.to ?? previous?.to,
-        label: change.label ?? previous?.label,
-      };
-      const edges = change.remove
-        ? diagram.edges.filter(({ id }) => id !== change.id)
-        : previous
-          ? diagram.edges.map((edge) => (edge.id === change.id ? next : edge))
-          : [...diagram.edges, next];
-      value = edges;
-    }
-    if (change && holdsSecret({ value }))
-      throw new ValidationError("That looks like a password or a key", "block.secret");
-    const at = new Date();
-    const state = { ...old.state, [key]: value };
-    if (JSON.stringify(state).length > BLOCK_STATE_BYTES) throw new ValidationError("This block holds too much");
-    if (change) {
-      const edited = currentDiagram(original, state);
-      if (edited.nodes.length === 0) throw new ValidationError("The diagram must keep at least one node");
+    const [snapshot] = await deps.db.select().from(blockStates).where(filter);
+    preparedRev = snapshot?.rev ?? 0;
+    if (typeof snapshot?.state[canvasKey] !== "string") {
+      const diagram = currentDiagram(original, snapshot?.state ?? {});
+      const doc = newLiveDoc("canvas");
       try {
-        const spec = parseBlockSpec({
-          parts: [{ ...edited, edges: change.type === "edge" ? value : edited.edges, type: "diagram" }],
+        drawCanvasDiagram(doc, diagram);
+        if (overLimit(doc, "canvas") || liveProblems(doc).length) throw new ValidationError("Invalid canvas");
+        staged = await prepareLiveArtifact(deps, actor, orgId, {
+          kind: "canvas",
+          title: diagram.label,
+          channelId: a.channelId,
+          threadId: a.threadId,
+          note: `Diagram ${artifactId}@${version}/${name}`,
+          doc,
         });
-        const part = spec.parts[0];
-        if (change.type === "edge" && part?.type === "diagram") state[key] = part.edges;
-      } catch (error) {
-        if (error instanceof BlockSpecError) throw new ValidationError(error.message, "block.spec");
-        throw error;
+      } finally {
+        doc.destroy();
       }
     }
-    const [row] = await tx
-      .update(blockStates)
-      .set({
-        state,
-        changes: { ...old.changes, [key]: { by: userId, at: at.toISOString() } },
-        rev: old.rev + 1,
-        updatedAt: at,
-      })
-      .where(filter)
-      .returning();
-    if (!row) throw new NotFoundError("Block not found");
-    if (change) {
-      const excerpt = excerptOf(a.content, state);
-      if (excerpt !== head.excerpt) {
-        await tx
-          .update(artifacts)
-          .set({ excerpt })
-          .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId)));
-        if (head.inDrive) await enqueueIndex(tx, { orgId, kind: "file", sourceId: artifactId });
+  }
+  const outcome = await deps.db
+    .transaction(async (tx) => {
+      const db: Database = tx;
+      const scoped = { ...deps, db, pubsub: undefined };
+      const { membership } = await requireChannelAccess(db, userId, orgId, a.channelId);
+      if (!can(membership, "post")) throw new ForbiddenError();
+      const [head] = await tx
+        .select({
+          version: artifacts.currentVersion,
+          excerpt: artifacts.excerpt,
+          inDrive: artifacts.inDrive,
+          channelId: artifacts.channelId,
+          threadId: artifacts.threadId,
+        })
+        .from(artifacts)
+        .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId), isNull(artifacts.deletedAt)))
+        .for("update");
+      if (head?.version !== version)
+        throw new ConflictError("This block has a newer version", "block.version_conflict");
+      if (head.channelId !== a.channelId || head.threadId !== a.threadId)
+        throw new ConflictError("The block was moved");
+      await tx.insert(blockStates).values({ artifactId, version, orgId }).onConflictDoNothing();
+      const [old] = await tx.select().from(blockStates).where(filter).for("update");
+      if (!old) throw new NotFoundError("Block not found");
+      const canvas = old.state[canvasKey];
+      if (typeof canvas === "string") {
+        if (change) throw new ConflictError("This diagram now lives in the canvas");
+        return { channelId: a.channelId, row: old, canvasId: canvas, changed: false };
       }
+      const diagram = currentDiagram(original, old.state);
+      let canvasId: string | undefined;
+      let created: Awaited<ReturnType<NonNullable<typeof staged>["insert"]>>["artifact"] | undefined;
+      let key: string;
+      let value: unknown;
+      if (!change) {
+        if (!staged || preparedRev !== old.rev)
+          throw new ConflictError("This diagram has changed", "block.revision_conflict");
+        if (!can(membership, "upload_files")) throw new ForbiddenError();
+        created = (await staged.insert(scoped)).artifact;
+        canvasId = created.id;
+        key = canvasKey;
+        value = canvasId;
+      } else if (change.type === "node") {
+        key = diagramNodeKey(name, change.id);
+        const node = diagram.nodes.find(({ id }) => id === change.id);
+        if (!node || node.rev !== change.expected)
+          throw new ConflictError("This node has changed", "block.revision_conflict");
+        value = diagramNodeEdit({
+          x: change.x ?? node.x,
+          y: change.y ?? node.y,
+          label: change.label ?? node.label,
+          removed: change.remove === true,
+          rev: old.rev + 1,
+        });
+        if (!value) throw new ValidationError("Invalid diagram node");
+      } else {
+        if (old.rev !== change.expected) throw new ConflictError("This diagram has changed", "block.revision_conflict");
+        key = diagramEdgesKey(name);
+        const previous = diagram.edges.find(({ id }) => id === change.id);
+        if (change.remove && !previous) throw new NotFoundError("Connection not found");
+        const next = {
+          id: change.id,
+          from: change.from ?? previous?.from,
+          to: change.to ?? previous?.to,
+          label: change.label ?? previous?.label,
+        };
+        const edges = change.remove
+          ? diagram.edges.filter(({ id }) => id !== change.id)
+          : previous
+            ? diagram.edges.map((edge) => (edge.id === change.id ? next : edge))
+            : [...diagram.edges, next];
+        value = edges;
+      }
+      if (change && holdsSecret({ value }))
+        throw new ValidationError("That looks like a password or a key", "block.secret");
+      const at = new Date();
+      const state = { ...old.state, [key]: value };
+      if (JSON.stringify(state).length > BLOCK_STATE_BYTES) throw new ValidationError("This block holds too much");
+      if (change) {
+        const edited = currentDiagram(original, state);
+        if (edited.nodes.length === 0) throw new ValidationError("The diagram must keep at least one node");
+        try {
+          const spec = parseBlockSpec({
+            parts: [{ ...edited, edges: change.type === "edge" ? value : edited.edges, type: "diagram" }],
+          });
+          const part = spec.parts[0];
+          if (change.type === "edge" && part?.type === "diagram") state[key] = part.edges;
+        } catch (error) {
+          if (error instanceof BlockSpecError) throw new ValidationError(error.message, "block.spec");
+          throw error;
+        }
+      }
+      const [row] = await tx
+        .update(blockStates)
+        .set({
+          state,
+          changes: { ...old.changes, [key]: { by: userId, at: at.toISOString() } },
+          rev: old.rev + 1,
+          updatedAt: at,
+        })
+        .where(filter)
+        .returning();
+      if (!row) throw new NotFoundError("Block not found");
+      if (change) {
+        const excerpt = excerptOf(a.content, state);
+        if (excerpt !== head.excerpt) {
+          await tx
+            .update(artifacts)
+            .set({ excerpt })
+            .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId)));
+          if (head.inDrive) await enqueueIndex(tx, { orgId, kind: "file", sourceId: artifactId });
+        }
+      }
+      return { channelId: a.channelId, row, canvasId, created, changed: true };
+    })
+    .catch(async (error: unknown) => {
+      await staged?.discard().catch(() => undefined);
+      throw error;
+    });
+  if (!outcome.created) {
+    await staged?.discard().catch(() => undefined);
+    if (outcome.canvasId) {
+      const file = await getArtifact(deps, actor, orgId, outcome.canvasId);
+      if (file.kind !== "canvas") throw new NotFoundError("Canvas not found");
     }
-    return { channelId: a.channelId, row, canvasId, created, changed: true };
-  });
+  }
   const block = await viewOf(deps.db, artifactId, version, outcome.row);
   if (outcome.changed)
     await publishChannelEvent(deps.pubsub, { type: "block.state", channelId: outcome.channelId, block });
@@ -526,6 +537,39 @@ async function changeDiagram(
     if (outcome.created.inDrive) await publishListChanged(deps.pubsub, orgId, "artifacts");
   }
   return { block, canvasId: outcome.canvasId };
+}
+
+function drawCanvasDiagram(doc: ReturnType<typeof newLiveDoc>, diagram: ReturnType<typeof currentDiagram>) {
+  if (!diagram.nodes.length) throw new ValidationError("The diagram has no nodes");
+  const nodes = new Map(
+    diagram.nodes.map((node) => [
+      node.id,
+      addShape(
+        doc,
+        {
+          type: "shape",
+          kind: node.role === "decision" ? "diamond" : node.role === "step" ? "rect" : "ellipse",
+          x: node.x * 20,
+          y: node.y * 12,
+          w: 180,
+          h: 80,
+          text: node.label,
+        },
+        null,
+      ),
+    ]),
+  );
+  addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description }, null);
+  for (const edge of diagram.edges) {
+    const from = nodes.get(edge.from);
+    const to = nodes.get(edge.to);
+    if (from && to)
+      addShape(
+        doc,
+        { type: "arrow", from: { shape: from }, to: { shape: to }, route: "curve", label: edge.label },
+        null,
+      );
+  }
 }
 
 export function editBlockDiagram(
