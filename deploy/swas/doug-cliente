@@ -760,9 +760,9 @@ confere_disco() { # <pasta do cliente novo>
 # Só o root lê a pasta de um cliente por dentro: a pasta e dados/ deixam passar (711), e
 # dados/app (o SQLite) e dados/files são só do uid do cliente (DOUG_UID do .env, 700): nem o de um
 # login da máquina nem o de outro cliente. dados/whatsapp (a sessão do gateway do WhatsApp, que roda
-# como root no contêiner, sem capacidades) é do root e 700. A pasta, o compose.yml e o .env são do root e sem escrita para grupo nem outros: o
-# doug-atualizar-clientes recusa o cliente que não estiver assim. Com `-hR` (o `compose`), dados/app e dados/files
-# inteiros passam ao uid do .env: um cliente que veio com os arquivos de outro uid fica certo.
+# com o uid do cliente no contêiner, sem capacidades) também é só desse uid e 700. A pasta, o compose.yml e o .env são do root e sem escrita para grupo nem outros: o
+# doug-atualizar-clientes recusa o cliente que não estiver assim. Com `-hR` (o `compose`), dados/app, dados/files
+# e dados/whatsapp inteiros passam ao uid do .env: um cliente que veio com os arquivos de outro uid fica certo.
 # A decisão de "sou root" passa por `id -u`, que o teste troca.
 ajusta_permissoes() { # <pasta> [-hR]
   local p=$1 recursivo=${2:-} f uid donos=() raiz=0
@@ -779,15 +779,15 @@ ajusta_permissoes() { # <pasta> [-hR]
   done
   donos=("$p" "$p/dados" "$p/compose.yml" "$p/.env")
   [[ ! -f $p/link-do-dono.txt ]] || donos+=("$p/link-do-dono.txt")
-  donos+=("$p/dados/whatsapp")
   # Sem root o chown não muda o dono: avisa em vez de parar (em produção este script roda como root).
   if ((raiz)); then
     chown root:root "${donos[@]}" || erro "não consegui dar $p ao root"
-    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" || erro "não consegui dar $p/dados/app e $p/dados/files ao uid $uid"
+    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" "$p/dados/whatsapp" \
+      || erro "não consegui dar $p/dados/app, $p/dados/files e $p/dados/whatsapp ao uid $uid"
   else
     chown root:root "${donos[@]}" 2>/dev/null || true
-    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" 2>/dev/null \
-      || aviso "sem root, não deu para ajustar o dono de dados/app e dados/files; rode com sudo (README)"
+    chown ${recursivo:+"$recursivo"} "$uid:$uid" "$p/dados/app" "$p/dados/files" "$p/dados/whatsapp" 2>/dev/null \
+      || aviso "sem root, não deu para ajustar o dono de dados/app, dados/files e dados/whatsapp; rode com sudo (README)"
   fi
 }
 
@@ -931,7 +931,7 @@ cmd_novo() {
 
   if ((DRY)); then
     ((existente)) && simula "a pasta já foi começada: mantenho o .env e os segredos que ela tem"
-    simula "criar $pasta/dados/app e $pasta/dados/files (700, dono o uid $uid) e $pasta/dados/whatsapp (700, do root); pasta e dados/ com 711"
+    simula "criar $pasta/dados/app, $pasta/dados/files e $pasta/dados/whatsapp (700, dono o uid $uid); pasta e dados/ com 711"
     simula "copiar compose.cliente.yml para $pasta/compose.yml (dono root, sem escrita para grupo nem outros)"
     ((existente)) || simula "gerar $pasta/.env (root, chmod 600) com segredos de openssl rand"
     simula "docker compose -p doug-$CODIGO up -d"

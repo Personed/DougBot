@@ -86,6 +86,8 @@ services:
     volumes:
       # Do uid DOUG_UID, na mesma cota do servidor: a sessão sobrevive a reinícios e atualizações.
       - ./dados/whatsapp:/data
+    # O gateway publicado roda sem root; usar o uid próprio do cliente mantém a sessão gravável e isolada dos demais.
+    user: "${DOUG_UID:-1000}:${DOUG_UID:-1000}"
     networks: [cliente]
     restart: unless-stopped
     cpus: "${DOUG_WHATSAPP_CPUS:-0.5}"

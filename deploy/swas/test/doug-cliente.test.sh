@@ -274,6 +274,7 @@ for v in 'FIRECRAWL_LOCAL: "${FIRECRAWL_LOCAL:-on}"' \
   arquivo_contem "$C" "$v" && ok "o compose liga ${v%%:*}" || falha "o compose liga ${v%%:*}"
 done
 arquivo_contem "$C" './dados/whatsapp:/data' && ok "a sessão do WhatsApp fica em dados/ (dentro da cota)" || falha "a sessão do WhatsApp fica em dados/"
+arquivo_contem "$C" 'user: "${DOUG_UID:-1000}:${DOUG_UID:-1000}"' && ok "o WhatsApp roda com o uid do cliente" || falha "o WhatsApp roda com o uid do cliente"
 ! arquivo_tem_linha "$C" '^volumes:' && ok "nenhum volume nomeado: tudo do cliente fica em dados/" || falha "nenhum volume nomeado: tudo do cliente fica em dados/"
 if python3 -c 'import yaml' 2>/dev/null; then
   confere "o meeting-bot só está na rede interna meeting-media, sem porta" python3 -c '
@@ -848,14 +849,14 @@ arquivo_tem_linha "$P64/.env" '^DOUG_REDE=10\.64\.64$' && arquivo_tem_linha "$P6
 arquivo_tem_linha "$P64/.env" '^TRUSTED_PROXIES=10\.64\.64\.0/24$' && arquivo_tem_linha "$P65/.env" '^TRUSTED_PROXIES=10\.64\.65\.0/24$' && ok "TRUSTED_PROXIES de cada cliente é só a faixa da rede dele" || falha "TRUSTED_PROXIES de cada cliente é só a faixa da rede dele" "$(grep TRUSTED "$P64/.env" "$P65/.env")"
 ! grep -q '10\.64\.65' "$P64/.env" && ! grep -q '10\.64\.64' "$P65/.env" && ok "um cliente não confia na faixa do outro" || falha "um cliente não confia na faixa do outro"
 arquivo_tem_linha "$P64/.env" '^TRUSTED_PROXIES=' && [[ $(grep -c '^TRUSTED_PROXIES=' "$P64/.env") == 1 ]] && ok ".env tem uma linha só de TRUSTED_PROXIES" || falha ".env tem uma linha só de TRUSTED_PROXIES"
-# chown: o root fica com a pasta e os arquivos, o uid do cliente com dados/files.
+# chown: o root fica com a pasta e os arquivos, o uid do cliente com os dados graváveis.
 grep -qE "^root:root $P64 $P64/dados $P64/compose.yml $P64/.env" "$FAKE_CHOWN_LOG" && ok "chown dá a pasta, dados/, compose.yml e .env ao root:root" || falha "chown dá a pasta, dados/, compose.yml e .env ao root:root" "$(cat "$FAKE_CHOWN_LOG")"
-grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files" "$FAKE_CHOWN_LOG" && grep -qxF "1000000065:1000000065 $P65/dados/app $P65/dados/files" "$FAKE_CHOWN_LOG" && ok "chown dá dados/app e dados/files ao uid do cliente (1000000064, 1000000065), não ao 1000" || falha "chown dá dados/app e dados/files ao uid do cliente" "$(cat "$FAKE_CHOWN_LOG")"
+grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files $P64/dados/whatsapp" "$FAKE_CHOWN_LOG" && grep -qxF "1000000065:1000000065 $P65/dados/app $P65/dados/files $P65/dados/whatsapp" "$FAKE_CHOWN_LOG" && ok "chown dá dados/app, dados/files e dados/whatsapp ao uid do cliente (1000000064, 1000000065), não ao 1000" || falha "chown dá dados/app, dados/files e dados/whatsapp ao uid do cliente" "$(cat "$FAKE_CHOWN_LOG")"
 ! grep -qE '(^| )1000(:| )' "$FAKE_CHOWN_LOG" && ok "nenhum chown usa o uid 1000 (um login da máquina)" || falha "nenhum chown usa o uid 1000"
-grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files" <(grep '/dados/files$' "$FAKE_CHOWN_LOG" | sort -u | grep 064-) && [[ $(grep -c "dados/files$" "$FAKE_CHOWN_LOG" | head -1) -ge 5 ]] && ok "cada cliente leva o chown de dados/app e dados/files" || falha "cada cliente leva o chown de dados/app e dados/files"
+grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files $P64/dados/whatsapp" <(grep '/dados/whatsapp$' "$FAKE_CHOWN_LOG" | sort -u | grep 064-) && [[ $(grep -c "dados/whatsapp$" "$FAKE_CHOWN_LOG" | head -1) -ge 5 ]] && ok "cada cliente leva o chown de dados/app, dados/files e dados/whatsapp" || falha "cada cliente leva o chown de dados/app, dados/files e dados/whatsapp"
 : >"$FAKE_CHOWN_LOG"
 rodar compose 064
-grep -qxF -- "-hR 1000000064:1000000064 $P64/dados/app $P64/dados/files" "$FAKE_CHOWN_LOG" && ok "compose refaz o dono de todo o dados/app e dados/files (chown -hR, sem seguir links)" || falha "compose refaz o dono de dados/app e dados/files" "$(cat "$FAKE_CHOWN_LOG")"
+grep -qxF -- "-hR 1000000064:1000000064 $P64/dados/app $P64/dados/files $P64/dados/whatsapp" "$FAKE_CHOWN_LOG" && ok "compose refaz o dono de todo o dados/app, dados/files e dados/whatsapp (chown -hR, sem seguir links)" || falha "compose refaz o dono de dados/app, dados/files e dados/whatsapp" "$(cat "$FAKE_CHOWN_LOG")"
 # Um .env de antes do uid ganha as variáveis com `compose`.
 grep -v '^DOUG_UID=\|^DOUG_REDE=' "$P64/.env" >"$P64/.env.t" && cat "$P64/.env.t" >"$P64/.env" && rm -f "$P64/.env.t"
 rodar compose 064
@@ -1106,14 +1107,14 @@ P=$DOUG_CLIENTES_DIR/064-padaria-aurora
 printf 'ubuntu:1000000000:1000\n' >"$DOUG_ETC_DIR/subuid"
 : >"$FAKE_CHOWN_LOG"
 DOUG_UID_BASE=100000 rodar compose 064
-[[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "compose lê o uid do .env: não o recalcula nem o confere de novo (base e subuid mudaram)" || falha "compose lê o uid do .env" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+[[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files $P/dados/whatsapp" "$FAKE_CHOWN_LOG" && ok "compose lê o uid do .env: não o recalcula nem o confere de novo (base e subuid mudaram)" || falha "compose lê o uid do .env" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 awk -F'\t' '$1 != "064"' "$REGISTRO" >"$REGISTRO.x" && mv "$REGISTRO.x" "$REGISTRO"
 DOUG_UID_BASE=100000 rodar novo 064 padaria-aurora "Padaria Aurora"
 [[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && ok "a retomada do novo também lê o uid do .env" || falha "a retomada do novo também lê o uid do .env" "$SAIDA"
 sed -i 's/^DOUG_UID=.*/DOUG_UID=4242/' "$P/.env"
 : >"$FAKE_CHOWN_LOG"
 rodar compose 064
-arquivo_tem_linha "$P/.env" '^DOUG_UID=4242$' && grep -qxF -- "-hR 4242:4242 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "o uid que está no .env (4242) é o que vale, em qualquer comando" || falha "o uid do .env é o que vale" "$(cat "$FAKE_CHOWN_LOG")"
+arquivo_tem_linha "$P/.env" '^DOUG_UID=4242$' && grep -qxF -- "-hR 4242:4242 $P/dados/app $P/dados/files $P/dados/whatsapp" "$FAKE_CHOWN_LOG" && ok "o uid que está no .env (4242) é o que vale, em qualquer comando" || falha "o uid do .env é o que vale" "$(cat "$FAKE_CHOWN_LOG")"
 # Um .env de antes do uid, no meio de um novo que caiu: o uid conferido entra nele.
 grep -v '^DOUG_UID=' "$P/.env" >"$P/.env.t" && cat "$P/.env.t" >"$P/.env" && rm -f "$P/.env.t"
 awk -F'\t' '$1 != "064"' "$REGISTRO" >"$REGISTRO.x" && mv "$REGISTRO.x" "$REGISTRO"
@@ -1262,11 +1263,11 @@ echo "chown: o ramo root"
 novo_ambiente root8
 FAKE_ID_ROOT=1 rodar novo 064 padaria-aurora "Padaria Aurora" --imagem agentes-zim:doug-abc1234
 P=$DOUG_CLIENTES_DIR/064-padaria-aurora
-grep -qF "root:root $P $P/dados $P/compose.yml $P/.env" "$FAKE_CHOWN_LOG" && grep -qxF "1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "como root: a pasta, dados/, o compose.yml e o .env vão a root:root e dados/app/files ao uid do cliente" || falha "como root: os chown" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+grep -qF "root:root $P $P/dados $P/compose.yml $P/.env" "$FAKE_CHOWN_LOG" && grep -qxF "1000000064:1000000064 $P/dados/app $P/dados/files $P/dados/whatsapp" "$FAKE_CHOWN_LOG" && ok "como root: a pasta, dados/, o compose.yml e o .env vão a root:root e dados/app/files/whatsapp ao uid do cliente" || falha "como root: os chown" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 ! grep -q -- '-hR' "$FAKE_CHOWN_LOG" && ok "o novo não faz chown recursivo (a pasta é nova)" || falha "o novo não faz chown recursivo"
 : >"$FAKE_CHOWN_LOG"
 FAKE_ID_ROOT=1 rodar compose 064
-grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && grep -qF "root:root $P $P/dados" "$FAKE_CHOWN_LOG" && ok "como root, o compose passa todo o dados/app e dados/files ao uid do .env (chown -hR: um cliente com os dados de outro uid fica certo)" || falha "como root, o compose faz chown -hR" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files $P/dados/whatsapp" "$FAKE_CHOWN_LOG" && grep -qF "root:root $P $P/dados" "$FAKE_CHOWN_LOG" && ok "como root, o compose passa todo o dados/app, dados/files e dados/whatsapp ao uid do .env (chown -hR: um cliente com os dados de outro uid fica certo)" || falha "como root, o compose faz chown -hR" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 FAKE_ID_ROOT=1 FAKE_CHOWN_FAIL=1 rodar compose 064
 [[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não consegui dar" && ok "como root, um chown que falha para o comando (não é ignorado)" || falha "como root, um chown que falha para o comando" "$SAIDA"
 FAKE_CHOWN_FAIL=1 rodar compose 064
