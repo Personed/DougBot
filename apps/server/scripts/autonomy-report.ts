@@ -11,7 +11,9 @@
 import { parseArgs } from "node:util";
 import { loadConfig } from "@talos/config";
 import { createDatabase } from "@talos/db";
-import { autonomyReport, autonomyTable } from "@talos/engine";
+// Direct modules, not the package root: the production image bundles these scripts and the root's circular graph
+// leaves report constants unset in that bundle.
+import { autonomyReport, autonomyTable } from "@talos/engine/autonomy-report";
 
 const { values } = parseArgs({ options: { day: { type: "string" }, org: { type: "string" } } });
 const day = values.day ?? new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);

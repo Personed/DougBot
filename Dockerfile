@@ -25,6 +25,13 @@ RUN bun build packages/setup/src/index.ts --target=node --banner '#!/usr/bin/env
 # Only the bundle the cleaning made goes in. Without a file, or with a broken, incomplete or original one, the image
 # carries none and the build goes on, saying why (also in doug-team-texts.status).
 RUN bun packages/engine/scripts/doug-team-image.ts .doug-texts /doug-texts
+# The two operator reports documented for `docker compose exec ... bun run report:*`: bundled, with the assets their
+# imports carry, because the production image no longer carries the source tree. The build-stage package.json is then
+# pointed at those bundles; the repository's scripts still run the TypeScript sources in development.
+RUN bun build apps/server/scripts/autonomy-report.ts apps/server/scripts/jev-report.ts \
+    --target=bun --outdir=/report-scripts --external=libpg-query --external=@resvg/resvg-wasm \
+ && sed -i 's#bun --env-file=.env apps/server/scripts/autonomy-report.ts#bun /app/report-scripts/autonomy-report.js#' package.json \
+ && sed -i 's#bun --env-file=.env apps/server/scripts/jev-report.ts#bun /app/report-scripts/jev-report.js#' package.json
 # The packages again, for the platform the image runs on (amd64 → x64, arm64 → arm64). No install scripts: they
 # would run this machine's binaries against the other platform's, and nothing the server runs needs one.
 RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
@@ -153,6 +160,7 @@ ENV FIRECRAWL_CHROME_PATH=/usr/local/bin/firecrawl-chromium
 COPY --from=build /doug-texts/ /usr/local/share/talos/
 COPY --from=build /app/talos-server /app/talos-server
 COPY --from=build /app/apps/web/dist /app/apps/web/dist
+COPY --from=build /report-scripts /app/report-scripts
 COPY --from=build /app/packages/db/migrations-sqlite /app/packages/db/migrations-sqlite
 COPY --from=build /app/packages/engine/assets /app/packages/engine/assets
 COPY --from=build /runtime-node-modules /app/node_modules

@@ -34,10 +34,10 @@ never sent to browsers.
 - Nothing else: the installer fetches the Bun it runs the setup on. The same setup also runs from the
   app's image.
 - A small team can start with 1 vCPU, 3 GB of RAM and 30 GB of disk. The app's container is capped
-  at 768 MB by default (a booted server measured about 141 MiB after startup); each active Kiri agent
+  at 768 MB by default (a booted server measured about 136 MiB after startup); each active Kiri agent
   computer is capped at 512 MB and 0.75 CPU (a desktop with Obscura measured about 98 MiB), while a
   stopped computer uses no memory or CPU. Optional services (especially meetings and embeddings)
-  need more. Docker reports the two core images as about 1.5 GB and 1.0 GB (about 716 MB compressed
+  need more. Docker reports the two core images as about 1.8 GB and 1.0 GB (about 796 MB compressed
   to download), the optional services add their own images, and `/app/data` grows with use, so keep
   several GB free.
 - To reach it from your phone and your team, a Tailscale account (signing up is free): private HTTPS,
