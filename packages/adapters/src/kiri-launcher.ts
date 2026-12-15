@@ -170,7 +170,7 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
   const shellCommand = (server: string) =>
     [
       "mkdir -p /home/bun/runner /home/bun/agentes",
-      "if [ -f /home/bun/enroll ] && [ ! -f /home/bun/runner/config.json ]; then",
+      "if [ -f /home/bun/enroll ]; then",
       `  bun /app/apps/web/dist/runner/agentes-runner.mjs pair --server '${server.replaceAll("'", "'\\''")}' --enroll-file /home/bun/enroll --home /home/bun/runner --dir /home/bun/agentes || exit $?`,
       "fi",
       "if [ -f /home/bun/runner/config.json ]; then",

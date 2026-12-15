@@ -94,6 +94,9 @@ describe("Kiri agent computer launcher", () => {
     expect(body.Cmd.join(" ")).toContain("http://host.docker.internal:3000");
     expect(body.Cmd[1]).not.toContain("--system");
     expect(body.Cmd[1]).toContain("tools enable $tool");
+    // A replacement enrollment code must pair even when the volume still has the revoked pairing's config.
+    expect(body.Cmd[1]).toContain("if [ -f /home/bun/enroll ]; then");
+    expect(body.Cmd[1]).not.toContain("/home/bun/enroll ] &&");
     expect(body.Cmd[1]).not.toContain("then;");
     expect(body.Cmd[1]).not.toContain("fi;");
   });
