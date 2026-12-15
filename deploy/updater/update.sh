@@ -14,7 +14,7 @@ set -u
 EVERY=${AUTO_UPDATE_EVERY:-5}
 COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
 REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
-WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/personed/whatsapp:edge}
 BACKUP_REF=${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
