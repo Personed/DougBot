@@ -110,9 +110,11 @@ export function WidgetPeek({
       {/* Only for whoever edits the board: someone who only sees it gets the preview alone. */}
       {canEdit ? (
         <Link.Menu>
-          <Link.MenuAction icon="arrow.clockwise" onPress={updateNow}>
-            {t("widgets.menu.refresh")}
-          </Link.MenuAction>
+          {w.blockSource?.mode !== "snapshot" && (
+            <Link.MenuAction icon="arrow.clockwise" onPress={updateNow}>
+              {t("widgets.menu.refresh")}
+            </Link.MenuAction>
+          )}
           <Link.MenuAction icon="square.grid.2x2" onPress={() => router.push(`/board-organize/${board.id}`)}>
             {t("widgets.organize.start")}
           </Link.MenuAction>

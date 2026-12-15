@@ -143,6 +143,18 @@ export const HomeChoice = z
   })
   .openapi("HomeChoice");
 
+const BlockSource = z.object({
+  artifactId: z.uuid(),
+  version: z.number().int().positive(),
+  partPath: z
+    .string()
+    .max(120)
+    .regex(/^parts(?:\.\d+)+$/),
+  rev: z.number().int().nonnegative(),
+  mode: z.enum(["snapshot", "linked"]),
+  locale: z.enum(["en", "pt-BR"]),
+});
+
 export const Widget = z
   .object({
     id: z.uuid(),
@@ -201,6 +213,8 @@ export const Widget = z
     nextRunAt: z.string().nullable(),
     routineId: z.uuid().nullable(),
     sourceMessageId: z.uuid().nullable(),
+    blockSource: BlockSource.optional(),
+    timezone: z.string().optional(),
     createdBy: z.object({ kind: z.enum(["person", "agent"]), id: z.string() }).nullable(),
     draft: z.boolean().openapi({
       description: "A test not created yet (“Test” in New widget): only its creator sees it, on no board.",
@@ -337,7 +351,7 @@ export const CreateWidgetBody = z
   })
   .openapi("CreateWidget");
 
-export const PinWidgetBody = z
+const PinMessageWidget = z
   .object({
     messageId: z.uuid(),
     block: z.string().min(2).max(20_000),
@@ -345,7 +359,18 @@ export const PinWidgetBody = z
     size: WidgetSize.optional(),
     title: z.string().trim().min(1).max(80).optional(),
   })
-  .openapi("PinWidget");
+  .openapi("PinMessageWidget");
+
+const PinBlockWidget = BlockSource.extend({
+  schedule: WidgetSchedule.optional(),
+  clientRequestId: z.uuid(),
+  size: WidgetSize.optional(),
+  title: z.string().trim().min(1).max(80).optional(),
+})
+  .strict()
+  .openapi("PinBlockWidget");
+
+export const PinWidgetBody = z.union([PinMessageWidget, PinBlockWidget]).openapi("PinWidget");
 
 export const UpdateWidgetBody = z
   .object({

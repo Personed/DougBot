@@ -1,4 +1,4 @@
-import type { WidgetSchedule } from "@talos/client";
+import type { PinBlockWidgetInput, WidgetSchedule, WidgetSpec } from "@talos/client";
 import { useDashboards, useHomeDashboard, usePinWidget } from "@talos/client";
 import { errorText } from "@talos/client/lib/errors";
 import {
@@ -25,37 +25,39 @@ import "./widgets.css";
 
 /** How often a pinned chart may be redone (not "manual": that is "just pin"). */
 const KEEP_SCHEDULES = ["half", "hour", "day", "week"] as const satisfies readonly WidgetSchedule[];
-type KeepSchedule = (typeof KEEP_SCHEDULES)[number];
 
 /**
  * "Pin to a dashboard" on an agent's chart in the chat (ADR 0135): the chart as it will look, where it goes (My Home
  * or a board the person edits) and whether its agent keeps it updated; it keeps the chart's data either way.
  */
-export function PinToDashboard({
-  orgId,
-  messageId,
-  block,
-  agentId,
-  onClose,
-}: {
-  orgId: string;
-  messageId: string;
-  /** The ```chart block's JSON, as the message has it. */
-  block: string;
-  agentId: string;
-  onClose: () => void;
-}) {
+export function PinToDashboard(
+  props: {
+    orgId: string;
+    agentId: string;
+    onClose: () => void;
+  } & (
+    | { messageId: string; block: string }
+    | {
+        source: PinBlockWidgetInput;
+        preview: { title: string; spec: WidgetSpec };
+      }
+  ),
+) {
+  const { orgId, agentId, onClose } = props;
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
-  const read = useMemo(() => chartBlockToWidgetSpec(block), [block]);
+  const fromBlock = "source" in props;
+  const block = fromBlock ? null : props.block;
+  const chart = useMemo(() => (block ? chartBlockToWidgetSpec(block) : null), [block]);
+  const read = fromBlock ? props.preview : chart;
   const home = useHomeDashboard(orgId);
   const boards = useDashboards(orgId);
   const pin = usePinWidget(orgId);
   const { name, color } = useWidgetAgent(agentId);
   const [dest, setDest] = useState("home");
   const [keep, setKeep] = useState(false);
-  const [schedule, setSchedule] = useState<KeepSchedule>("day");
+  const [schedule, setSchedule] = useState<WidgetSchedule>(fromBlock ? "manual" : "day");
   const id = useId();
   const editable = (boards.data?.dashboards ?? []).filter((d) => d.kind === "board" && d.canEdit);
   const target = dest === "home" ? home.data : editable.find((d) => d.id === dest);
@@ -66,7 +68,9 @@ export function PinToDashboard({
   const submit = () => {
     if (!read || !target) return;
     pin.mutate(
-      { dashboardId: target.id, messageId, block, schedule: chosen, size },
+      fromBlock
+        ? { dashboardId: target.id, ...props.source, mode: keep ? "linked" : "snapshot", schedule: chosen, size }
+        : { dashboardId: target.id, messageId: props.messageId, block: props.block, schedule: chosen, size },
       {
         onSuccess: (widget) => {
           onClose();
@@ -95,7 +99,7 @@ export function PinToDashboard({
       open
       onOpenChange={(open) => !open && onClose()}
       title={t("widgets.pin.label")}
-      description={t("widgets.pin.subtitle")}
+      description={fromBlock ? undefined : t("widgets.pin.subtitle")}
       closeLabel={t("common.close")}
       width={480}
       className="wpin"
@@ -133,27 +137,48 @@ export function PinToDashboard({
               ]}
             />
           </Field>
-          <div className="wpin__keep">
-            <Switch id={`${id}-keep`} checked={keep} onCheckedChange={setKeep} aria-describedby={`${id}-keep-hint`} />
-            <span className="wpin__keep-text">
-              <label htmlFor={`${id}-keep`}>{t("dashboards.newWidget.keepUpdated")}</label>
-              <small id={`${id}-keep-hint`}>
-                {keep
-                  ? t("dashboards.newWidget.steps.redoes", { name, schedule: t(`widgets.schedulesInline.${schedule}`) })
-                  : t("dashboards.newWidget.steps.noRedoHint")}
-              </small>
-            </span>
-          </div>
-          {keep && (
+          {
+            <div className="wpin__keep">
+              <Switch id={`${id}-keep`} checked={keep} onCheckedChange={setKeep} aria-describedby={`${id}-keep-hint`} />
+              <span className="wpin__keep-text">
+                <label htmlFor={`${id}-keep`}>{t("dashboards.newWidget.keepUpdated")}</label>
+                <small id={`${id}-keep-hint`}>
+                  {keep
+                    ? fromBlock
+                      ? t("widgets.pin.linkedHint")
+                      : t("dashboards.newWidget.steps.redoes", {
+                          name,
+                          schedule: t(`widgets.schedulesInline.${schedule}`),
+                        })
+                    : t(fromBlock ? "widgets.pin.snapshotHint" : "dashboards.newWidget.steps.noRedoHint")}
+                </small>
+              </span>
+            </div>
+          }
+          {keep && fromBlock ? (
+            <Field label={t("dashboards.newWidget.updates")}>
+              <Select<WidgetSchedule>
+                value={schedule}
+                onValueChange={setSchedule}
+                options={(["manual", ...KEEP_SCHEDULES] as const).map((s) => ({
+                  value: s,
+                  label: t(`widgets.schedules.${s}`),
+                }))}
+              />
+            </Field>
+          ) : keep ? (
             <Field label={t("dashboards.newWidget.updates")} group>
-              <Segmented<KeepSchedule>
+              <Segmented<WidgetSchedule>
                 label={t("dashboards.newWidget.updates")}
                 value={schedule}
                 onValueChange={setSchedule}
-                options={KEEP_SCHEDULES.map((s) => ({ value: s, label: t(`widgets.schedulesShort.${s}`) }))}
+                options={KEEP_SCHEDULES.map((s) => ({
+                  value: s,
+                  label: t(`widgets.schedulesShort.${s}`),
+                }))}
               />
             </Field>
-          )}
+          ) : null}
           {pin.isError && <Alert>{errorText(t, pin.error, i18n.language)}</Alert>}
         </DialogBody>
       </Locked>

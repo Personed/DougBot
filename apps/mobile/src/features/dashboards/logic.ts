@@ -10,6 +10,7 @@ import {
   type Member,
   type NotificationKind,
   type OrgRole,
+  type PinBlockWidgetInput,
   type ShareDashboardInput,
   type Widget,
   type WidgetFormat,
@@ -509,12 +510,12 @@ export function roleNamesOf(roleIds: readonly string[], roles: readonly Pick<Org
 // ── Pin from a message ───────────────────────────────────────────────────────
 
 /** A message's charts handed to "Pin to a dashboard" (a route can't carry them in its URL). */
-export interface PinDraft {
-  messageId: string;
+export type PinDraft = {
   agentId: string;
-  /** The ```chart blocks' JSON, in order. */
-  blocks: string[];
-}
+} & (
+  | { messageId: string; blocks: string[] }
+  | { source: PinBlockWidgetInput; preview: { title: string; spec: WidgetSpec } }
+);
 
 let pinDraft: PinDraft | null = null;
 

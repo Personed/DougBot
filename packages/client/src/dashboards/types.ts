@@ -176,6 +176,8 @@ export interface Widget {
   nextRunAt: string | null;
   routineId: string | null;
   sourceMessageId: string | null;
+  blockSource?: WidgetBlockSource;
+  timezone?: string;
   createdBy: { kind: "person" | "agent"; id: string } | null;
   /** A test not created yet ("Test" in New widget): only its creator sees it, on no board. */
   draft: boolean;
@@ -306,7 +308,25 @@ export interface CreateWidgetInput {
   size?: WidgetSize;
 }
 
-export interface PinWidgetInput {
+export interface WidgetBlockSource {
+  artifactId: string;
+  version: number;
+  partPath: string;
+  rev: number;
+  mode: "snapshot" | "linked";
+  locale: "en" | "pt-BR";
+}
+
+export type PinBlockWidgetInput = WidgetBlockSource & {
+  schedule?: WidgetSchedule;
+  clientRequestId: string;
+  size?: WidgetSize;
+  title?: string;
+};
+
+export type PinWidgetInput = PinMessageWidgetInput | PinBlockWidgetInput;
+
+export interface PinMessageWidgetInput {
   messageId: string;
   block: string;
   schedule: WidgetSchedule;
