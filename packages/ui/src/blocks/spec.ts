@@ -7,6 +7,14 @@
  */
 
 import {
+  DIAGRAM_LIMITS,
+  type DiagramReading,
+  type DiagramSpec,
+  diagramBytes,
+  diagramReading,
+  parseDiagram,
+} from "./diagram";
+import {
   createBudget,
   type EvalOptions,
   type Expr,
@@ -113,6 +121,7 @@ export type BlockPart = PartBase &
   (
     | { type: "heading" | "text" | "note"; text: string }
     | { type: "list"; items: string[] }
+    | ({ type: "diagram" } & DiagramSpec)
     | {
         type: "slider";
         name: string;
@@ -972,6 +981,7 @@ const PART_TYPES = new Set([
   "text",
   "note",
   "list",
+  "diagram",
   "slider",
   "choice",
   "field",
@@ -1033,6 +1043,8 @@ export function parseBlockSpec(raw: unknown, { reserveServerState = false } = {}
 /** Collects names and formulas while it cleans a spec, then checks every formula reads only known names. */
 class Checker {
   private parts = 0;
+  private diagramBytes = 0;
+  private diagramNames = new Set<string>();
   /** Whether a button holds a server action: its block keeps `ACTED_STATE`. */
   acts = false;
   private inputs = new Map<string, string>();
@@ -1208,6 +1220,17 @@ class Checker {
       case "text":
       case "note":
         return { ...base, type, text: this.filled(raw.text, `${at}.text`, L.text) };
+      case "diagram": {
+        const invalid = (reason: string): never => {
+          throw new BlockSpecError(reason);
+        };
+        const diagram = parseDiagram(raw, at, invalid);
+        if (this.diagramNames.has(diagram.name)) invalid(`${at}.name: duplicate diagram`);
+        this.diagramNames.add(diagram.name);
+        this.diagramBytes += diagramBytes(diagram);
+        if (this.diagramBytes > DIAGRAM_LIMITS.partsBytes) invalid("diagrams in this block are too large");
+        return { ...base, type, ...diagram };
+      }
       case "list": {
         if (!Array.isArray(raw.items) || raw.items.length === 0 || raw.items.length > L.items)
           throw new BlockSpecError(`${at}.items must list 1 to ${L.items} lines`);
@@ -2324,6 +2347,7 @@ export function formatBlockValue(
 export type BlockViewPart = { key: string } & (
   | { kind: "heading" | "text" | "note"; text: string }
   | { kind: "list"; items: string[] }
+  | { kind: "diagram"; diagram: DiagramSpec; reading: DiagramReading }
   | {
       kind: "slider";
       name: string;
@@ -2999,6 +3023,8 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
         return { key, kind: p.type, text: fill(p.text) };
       case "list":
         return { key, kind: "list", items: p.items.map(fill) };
+      case "diagram":
+        return { key, kind: "diagram", diagram: p, reading: diagramReading(p, words.locale) };
       case "slider": {
         const value = clampStep(toNumber(values[p.name]), p.min, p.max, p.step);
         return {
@@ -4060,6 +4086,10 @@ export function blockSpecText(spec: BlockSpec): string {
       if ("label" in p && typeof p.label === "string") out.push(p.label);
       if ("text" in p && typeof p.text === "string") out.push(p.text);
       if (p.type === "list") out.push(...p.items);
+      if (p.type === "diagram") {
+        const reading = diagramReading(p);
+        out.push(p.description, ...reading.nodes.map((node) => node.text), ...reading.edges.map((edge) => edge.text));
+      }
       if (p.type === "choice") out.push(...p.options);
       if (p.type === "card" && p.sub) out.push(p.sub);
       if (p.type === "stats") out.push(...p.items.map((s) => s.label));

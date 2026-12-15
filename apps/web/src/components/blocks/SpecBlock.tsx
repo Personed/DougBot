@@ -40,6 +40,7 @@ import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { DiagramPart } from "./DiagramPart";
 import { SourceMark } from "./SourceMark";
 import {
   AdPreviewPart,
@@ -332,6 +333,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} />;
     case "heading":
       return <h3 className="spec-block__heading">{p.text}</h3>;
     case "text":

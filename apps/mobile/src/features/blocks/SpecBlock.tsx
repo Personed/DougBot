@@ -473,6 +473,27 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return (
+        <View style={styles.list}>
+          <Text variant="callout" accessibilityRole="header">
+            {p.diagram.label}
+          </Text>
+          <Text variant="subhead" tone="ink2">
+            {p.diagram.description}
+          </Text>
+          {p.reading.nodes.map(({ id, text }) => (
+            <Text key={id} variant="subhead" tone="ink2">
+              {text}
+            </Text>
+          ))}
+          {p.reading.edges.map(({ id, text }, i) => (
+            <Text key={id} variant="subhead" tone="ink2">
+              {i + 1}. {text}
+            </Text>
+          ))}
+        </View>
+      );
     case "heading":
       return (
         <Text variant="callout" style={styles.heading}>
