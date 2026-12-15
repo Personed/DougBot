@@ -980,8 +980,8 @@ export function reconcileRuns(
         for (const call of recorded) {
           const index = work.findIndex((item) => item.kind === "call" && !item.unidentified && item.id === call.id);
           const item = work[index];
-          if (!item) work.push(call);
-          else if (item.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
+          if (!item && (!r.work?.length || a.status === "waiting_approval")) work.push(call);
+          else if (item?.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
             work[index] = { ...call, code: item.code, output: item.output };
           }
         }
