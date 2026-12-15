@@ -5,6 +5,7 @@ import type {
   MailAdapters,
   Presence,
   PushSender,
+  SandboxLauncher,
   SearchIndexResolver,
   SearchKind,
   WebPushSender,
@@ -183,6 +184,7 @@ import { checkInWork, followUpWork, WORK_CHECK_IN_JOB, WORK_FOLLOW_UP_JOB } from
 import {
   ACCOUNT_DELETE_JOB,
   type DeletionDeps,
+  MACHINE_COMPUTER_PURGE_JOB,
   ORG_DELETE_JOB,
   purgeAccount,
   purgeWorkspace,
@@ -263,6 +265,8 @@ export interface JobDeps extends RunExecutorDeps {
     info(message: string, data?: Record<string, unknown>): void;
     warn(message: string, data?: Record<string, unknown>): void;
   };
+  /** Removes managed computers' external runtimes and volumes after their workspace is gone (`machine.computer.purge`). */
+  machineComputers?: SandboxLauncher | null;
   /** Drive (routines' reports, polls). */
   artifacts?: ArtifactDeps;
   /** Agents' computers: the hub and public URL missions use. */
@@ -1221,6 +1225,10 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
         orgOf(job),
         String(job.payload.channelId),
       );
+    },
+    // A computer whose workspace was deleted: remove the runtime and volume its launcher owns outside the database.
+    [MACHINE_COMPUTER_PURGE_JOB]: async (job) => {
+      await deps.machineComputers?.purge?.(String(job.payload.orgId), String(job.payload.machineId));
     },
     // A workspace whose deletion's date came (`purgeWorkspace`): a no-op once restored, kept or gone.
     [ORG_DELETE_JOB]: async (job, ctx) => {

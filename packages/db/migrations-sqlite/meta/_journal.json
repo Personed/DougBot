@@ -22,6 +22,13 @@
       "when": 1797227634285,
       "tag": "0002_shared_whatsapp_tenant_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797278459150,
+      "tag": "0003_dedicated_agent_computers",
+      "breakpoints": true
     }
   ]
 }

@@ -88,6 +88,17 @@ RUN apt-get update \
       "https://github.com/vercel-labs/agent-browser/releases/download/v0.42.0/agent-browser-${target}" \
  && echo "${sha}  /usr/local/bin/agent-browser" | sha256sum -c - \
  && chmod 755 /usr/local/bin/agent-browser
+# An agent computer in Kiri runs this same image (ADR 0279): its runner, XFCE screen and TigerVNC, and the basic
+# development tools agents expect. They are small beside Chromium, so the server image doubles as the
+# agent-computer image: no second image build or tag to keep in step, and Kiri pulls this same image once if needed.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+    tigervnc-standalone-server xauth dbus-x11 \
+    xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar xfce4-terminal \
+    adwaita-icon-theme elementary-xfce-icon-theme fonts-noto-core \
+    python3 python3-pip python3-gi python3-xlib xdotool scrot at-spi2-core \
+    git nodejs npm util-linux bubblewrap \
+ && rm -rf /var/lib/apt/lists/*
 ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
 # Firecrawl Local and the Chromium it renders JavaScript pages with: no sandbox of Chrome's own, which needs the
 # capabilities the container drops. FIRECRAWL_LOCAL=off leaves it unused.

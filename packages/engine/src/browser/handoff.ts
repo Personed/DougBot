@@ -20,7 +20,7 @@ import {
   schema,
   sql,
 } from "@talos/db";
-import { getAgentCached, workspaceHomeId } from "../agents";
+import { getAgentCached, rightHandHomeId } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { isChannelMember } from "../channels";
@@ -56,6 +56,7 @@ import { isRightHand, isRightHandId } from "../right-hand";
 import {
   machineScope,
   noSeatMessage,
+  rightHandSharedSeatOnly,
   SHARED_SEAT,
   screenPersonOf,
   seatUserOf,
@@ -511,14 +512,18 @@ export async function screenAccess(
   // (`viewerScope`), and a handoff of another person's seat is never theirs to read or end. Its shared seat's screen
   // (asked for by name, or a handoff no person's seat owns) goes by the rule of any agent's below.
   const seat = isRightHand(row);
-  const ofShared = seat && (shared || (handoff != null && handoff.seatUserId === null));
+  // A dedicated one-user computer only has the shared interactive seat (ADR 0279). It must be authorized as the
+  // shared screen even when the caller asked for what would elsewhere be their personal seat: otherwise the personal
+  // `own_*` key would open a screen the workspace may share.
+  const sharedOnly = seat && (await rightHandSharedSeatOnly(db, orgId));
+  const ofShared = seat && (shared || sharedOnly || (handoff != null && handoff.seatUserId === null));
   if (seat && !ofShared) {
-    const access = { owner: userId, machineId: await workspaceHomeId(db, orgId), admin: false, seat };
+    const access = { owner: userId, machineId: await rightHandHomeId(db, orgId), admin: false, seat };
     if (handoff && handoff.seatUserId !== userId) return { access, refusal: "none" } as const;
     const keyed = admin || can(membership, full ? "own_computers" : "own_browsers");
     return { access, refusal: keyed ? null : "level" } as const;
   }
-  const agent = { owner: row.owner, machineId: seat ? await workspaceHomeId(db, orgId) : row.machineId };
+  const agent = { owner: row.owner, machineId: seat ? await rightHandHomeId(db, orgId) : row.machineId };
   const access = { ...agent, admin, seat };
   if (admin) return { access, refusal: null };
   const theirs = await seesScreenAsTheirs(db, userId, orgId, agentId, agent, handoff, screen, ofShared);

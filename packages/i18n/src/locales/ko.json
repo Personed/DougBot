@@ -4825,6 +4825,7 @@
     },
     "title": "{{org}}의 컴퓨터",
     "titlePersonal": "내 에이전트의 컴퓨터",
+    "agentTitle": "{{agent}} · 컴퓨터",
     "titleInSentence": "{{org}}의 컴퓨터",
     "titleInSentencePersonal": "내 에이전트의 컴퓨터",
     "users": "에이전트마다 사용자가 하나씩 있고, 각자 자기 폴더를 써요.",

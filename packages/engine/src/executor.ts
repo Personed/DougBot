@@ -6969,8 +6969,12 @@ async function executeRunInner(
           }
         : null;
 
+      // A message to an agent whose computer is asleep wakes it at once (ADR 0279), whether the first thought is a
+      // computer turn or a model turn: the container is the agent's computer, not a tool started only when needed.
+      const runMachine = plan.session?.machineId ?? agent.machineId ?? null;
+      if (computerTurns === 0 && runMachine) void deps.machines?.wake?.(runMachine, "run").catch(() => {});
       // A shared computer's line (`roomGate`): its first turn waits behind the runs ahead, and agents' turns are spaced.
-      const roomMachine = plan.kind !== "model" ? (plan.session?.machineId ?? agent.machineId ?? null) : null;
+      const roomMachine = plan.kind !== "model" ? runMachine : null;
       if (!roomMachine) await leaveLine();
       /**
        * Where its admission is told: at once for a run that never waited (after the transcript holding `roomAsk` is

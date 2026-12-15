@@ -301,6 +301,11 @@ export interface DesktopManagerOptions {
    * this one only says whether the computer can (`info`) and serves none itself.
    */
   workers?: boolean;
+  /**
+   * A managed computer dedicated to one agent (ADR 0279): its container is the isolation boundary, so the agent may
+   * use its screen as the runner's user. Never set on a shared computer.
+   */
+  dedicated?: boolean;
   /** Root (system mode's `desktop-check`): the helper starts through the agent's launcher, as its `uid`. */
   launcher?: { prefix: string[]; uid: number };
   /** The agent's delivered secrets: everything it reads is redacted with them (`agentSecrets`). */
@@ -626,7 +631,10 @@ export class DesktopManager {
   /** `hello.desktopUse`: whether agents can use their desktops here, and what is missing when they can't. */
   info(): RunnerDesktopUseInfo {
     if (this.sys.platform !== "linux") return { available: false, reason: NEEDS_LINUX, code: "desktop_use_linux" };
-    const refusal = this.opts.workers ? null : ownUserRefusal(null, this.helperUid, this.opts.uids?.() ?? null);
+    const refusal =
+      this.opts.workers || this.opts.dedicated
+        ? null
+        : ownUserRefusal(null, this.helperUid, this.opts.uids?.() ?? null);
     if (refusal) return { available: false, reason: refusal, code: "desktop_use_own_user" };
     const desktops = this.opts.desktops.info();
     if (!desktops.available) {
@@ -771,7 +779,9 @@ export class DesktopManager {
     // Root in system mode serves none: `OP_ROUTES` sends these to the agent's worker.
     const refusal = this.opts.workers
       ? RUNNER_USER
-      : ownUserRefusal(agent.id, this.helperUid, this.opts.uids?.() ?? null);
+      : this.opts.dedicated
+        ? null
+        : ownUserRefusal(agent.id, this.helperUid, this.opts.uids?.() ?? null);
     if (refusal) throw new RunnerError("desktop_unavailable", refusal);
     const started = await this.opts.desktops.ensure(agent);
     const s = this.opts.desktops.session(agent.id);

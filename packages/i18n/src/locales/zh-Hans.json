@@ -4844,6 +4844,7 @@
     },
     "title": "{{org}} 的电脑",
     "titlePersonal": "你的智能体的电脑",
+    "agentTitle": "{{agent}} · 计算机",
     "titleInSentence": "{{org}} 的电脑",
     "titleInSentencePersonal": "你的智能体的电脑",
     "users": "每个智能体一个用户，各有自己的文件夹。",

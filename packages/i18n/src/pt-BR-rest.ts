@@ -481,6 +481,8 @@ export const ptBRRest = {
     },
     title: "Computador da {{org}}",
     titlePersonal: "Computador dos seus agentes",
+    /** O computador próprio de um agente, nomeado pelo servidor (Kiri, ADR 0279). */
+    agentTitle: "{{agent}} · computador",
     /** After the sentence's own article ("quando o {{computer}} ficar pronto"). */
     titleInSentence: "computador da {{org}}",
     titleInSentencePersonal: "computador dos seus agentes",

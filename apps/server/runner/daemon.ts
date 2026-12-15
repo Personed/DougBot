@@ -315,6 +315,7 @@ export function configFromGrant(
     server: input.server,
     machineId: grant.machineId,
     name: grant.name || input.name || os.hostname(),
+    ...(grant.dedicated === true ? { dedicated: true } : {}),
     token: grant.token,
     workspace: input.workspace,
     exec: tools.commands,
@@ -1514,6 +1515,7 @@ export class RunnerDaemon implements RequestObserver {
     const desktopUse = new DesktopManager({
       desktops: this.desktops,
       workers: config.mode === "system",
+      dedicated: config.dedicated === true,
       secrets: (agent) => agentSecrets(secretsDir, agent),
       browserPid: (agentId) => browser.chromePid(agentId),
       numbered: this.desktopRefsGiven,

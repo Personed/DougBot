@@ -344,6 +344,11 @@ export const machines = pgTable(
     /** Last time a run or a person wanted this computer (written at most every 30 s per server process). */
     wantedAt: timestamp({ withTimezone: true }),
     /**
+     * A managed computer dedicated to one agent (Kiri, ADR 0279); null: the workspace's shared managed computer or
+     * another kind of computer. No foreign key: machines and agents reference one another.
+     */
+    dedicatedAgentId: uuid(),
+    /**
      * The coding CLIs' own MCP servers turned off for the workspace's turns here, per engine (`claude`, `codex`,
      * `opencode`), by the ids the runner lists (docs/adr/doug-0152-cli-mcps.md). The computer's files are never edited
      * for it.
@@ -361,7 +366,10 @@ export const machines = pgTable(
     // Removed ones too: turning the server's computer back on, or issuing a
     // managed computer again, brings the same row back.
     uniqueIndex("machines_host_org").on(t.orgId).where(sql`${t.kind} = 'host'`),
-    uniqueIndex("machines_managed_org").on(t.orgId).where(sql`${t.kind} = 'managed'`),
+    uniqueIndex("machines_managed_org").on(t.orgId).where(sql`${t.kind} = 'managed' and ${t.dedicatedAgentId} is null`),
+    uniqueIndex("machines_dedicated_agent")
+      .on(t.orgId, t.dedicatedAgentId)
+      .where(sql`${t.dedicatedAgentId} is not null`),
   ],
 );
 

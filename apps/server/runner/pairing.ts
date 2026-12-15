@@ -32,6 +32,8 @@ export interface DeviceGrant {
   audience?: "everyone" | "people" | "owner";
   owner?: string;
   url?: string;
+  /** One agent's own managed computer (ADR 0279): desktop use as the runner's user is safe because no other agent lives here. */
+  dedicated?: boolean;
 }
 
 export type PairingFailure = "expired" | "denied" | "network" | "internal" | "canceled" | "link_invalid";
@@ -276,6 +278,7 @@ export async function pollDeviceToken(
         ...(audience ? { audience } : {}),
         ...(typeof g.owner === "string" && g.owner ? { owner: g.owner } : {}),
         ...(typeof g.url === "string" && /^https?:\/\//.test(g.url) ? { url: g.url } : {}),
+        ...(g.dedicated === true ? { dedicated: true } : {}),
       };
     }
     const word = errorWord(res.json);

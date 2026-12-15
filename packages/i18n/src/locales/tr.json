@@ -5051,6 +5051,7 @@
     },
     "title": "{{org}} bilgisayarı",
     "titlePersonal": "Ajanlarınızın bilgisayarı",
+    "agentTitle": "{{agent}} · bilgisayar",
     "titleInSentence": "{{org}} bilgisayarı",
     "titleInSentencePersonal": "ajanlarınızın bilgisayarı",
     "users": "Her ajan için bir kullanıcı: her birinin kendi klasörü var.",

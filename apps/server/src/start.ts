@@ -16,6 +16,7 @@ import {
   createGoogleMailAdapter,
   createHttpMeetingBridge,
   createKeyedGifs,
+  createKiriSandboxLauncher,
   createLogEmailSender,
   createMemoryPresence,
   createMemoryPubSub,
@@ -772,11 +773,41 @@ async function boot(
   });
   // Firecrawl Local for agents' web reading (docs/adr/doug-0113-firecrawl-local.md): off without its program.
   const firecrawlLocal = await startFirecrawlLocal(config, log);
+  // Each workspace's own computer on this host (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27).
+  // A server-hosted runner is on this same host: where the HTTP listener covers loopback, it dials the server
+  // directly instead of going out through the public edge and back (Vertra's included). A custom bind that excludes
+  // loopback keeps the public URL.
+  const loopbackSandboxUrl = ["0.0.0.0", "::", "127.0.0.1", "localhost"].includes(config.HOST)
+    ? `http://127.0.0.1:${config.PORT}`
+    : config.PUBLIC_URL;
+  const createKiriComputers = () =>
+    createKiriSandboxLauncher({
+      root: config.KIRI_STATE_DIR,
+      image: config.KIRI_AGENT_IMAGE,
+      serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
+      socket: config.KIRI_SOCKET,
+      log: (line) => log.info(line),
+    });
+  const kiriActive = config.MACHINE_PROVISIONING === "kiri";
+  const sandboxes = kiriActive
+    ? createKiriComputers()
+    : config.MACHINE_PROVISIONING === "server"
+      ? createProcessSandboxLauncher({
+          root: config.SERVER_SANDBOX_DIR,
+          serverUrl: loopbackSandboxUrl,
+          command: config.SERVER_SANDBOX_RUNNER.split(/\s+/).filter(Boolean),
+          log: (line) => log.info(line),
+        })
+      : undefined;
+  // A dedicated computer stays Kiri's even when provisioning is later turned off: deletion still has to remove its
+  // container and volume. Creating the launcher only builds its configuration; it touches Kiri when a purge runs.
+  const machineComputerPurger = kiriActive && sandboxes ? sandboxes : createKiriComputers();
   const engine = buildEngine({
     db: database.db,
     config,
     adapters,
     modelProviders,
+    machineComputers: machineComputerPurger,
     serverBrowser,
     firecrawlLocal,
     onTiming: (name, ms, attrs) => log.info("latency", { metric: name, ms, ...attrs }),
@@ -883,26 +914,16 @@ async function boot(
   // The restart hold reads the workers (their long jobs) and the workers' pump reads the hold on its first turn,
   // before the hold below exists: declared first, nothing is held until it is made (ADR doug-0005).
   let restartHold: ReturnType<typeof createRestartHold> | undefined;
-  // Each workspace's own computer on this host (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27).
-  // A server-hosted runner is on this same host: where the HTTP listener covers loopback, it dials the server
-  // directly instead of going out through the public edge and back (Vertra's included). A custom bind that excludes
-  // loopback keeps the public URL.
-  const loopbackSandboxUrl = ["0.0.0.0", "::", "127.0.0.1", "localhost"].includes(config.HOST)
-    ? `http://127.0.0.1:${config.PORT}`
-    : config.PUBLIC_URL;
-  const sandboxes =
-    config.MACHINE_PROVISIONING === "server"
-      ? createProcessSandboxLauncher({
-          root: config.SERVER_SANDBOX_DIR,
-          serverUrl: loopbackSandboxUrl,
-          command: config.SERVER_SANDBOX_RUNNER.split(/\s+/).filter(Boolean),
-          log: (line) => log.info(line),
-        })
-      : undefined;
   const workers = startWorkers({
     db: database.db,
     marketplaceFeed: marketplaceFeedSourceOf(config),
-    ...(sandboxes ? { sandboxes } : {}),
+    ...(sandboxes
+      ? {
+          sandboxes,
+          machineProvisioning: config.MACHINE_PROVISIONING === "kiri" ? ("kiri" as const) : ("server" as const),
+          serverSandboxIdleMs: config.SERVER_SANDBOX_IDLE_MS,
+        }
+      : {}),
     house: engine.house,
     walletCharges: engine.walletCharges,
     walletRelayVoice: config.WALLET_RELAY_SERVE === "on" ? (engine.walletRelayServices.voice ?? null) : null,

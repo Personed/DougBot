@@ -5251,6 +5251,7 @@
     },
     "title": "Ordinateur de {{org}}",
     "titlePersonal": "Ordinateur de vos agents",
+    "agentTitle": "{{agent}} · ordinateur",
     "titleInSentence": "l'ordinateur de {{org}}",
     "titleInSentencePersonal": "l'ordinateur de vos agents",
     "users": "Un utilisateur par agent : chacun a son propre dossier.",

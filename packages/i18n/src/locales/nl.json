@@ -5087,6 +5087,7 @@
     },
     "title": "Computer van {{org}}",
     "titlePersonal": "Computer van je agents",
+    "agentTitle": "{{agent}} · computer",
     "titleInSentence": "de computer van {{org}}",
     "titleInSentencePersonal": "de computer van je agents",
     "users": "Eén gebruiker per agent: elk heeft een eigen map.",

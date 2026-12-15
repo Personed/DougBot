@@ -5506,6 +5506,7 @@
     },
     "title": "Komputer przestrzeni {{org}}",
     "titlePersonal": "Komputer twoich agentów",
+    "agentTitle": "{{agent}} · komputer",
     "titleInSentence": "komputer przestrzeni {{org}}",
     "titleInSentencePersonal": "komputer twoich agentów",
     "users": "Jeden użytkownik na agenta: każdy ma własny folder.",

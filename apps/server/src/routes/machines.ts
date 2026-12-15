@@ -1781,6 +1781,10 @@ export function registerMachinePublicRoutes(api: OpenAPIHono, deps: AppDeps) {
                 .enum(["everyone", "people", "owner"])
                 .openapi({ description: "Who may use it, as it joined (its owner, everyone, or people and roles)." }),
               owner: z.string().nullable().openapi({ description: "The name of the person who connected it." }),
+              dedicated: z
+                .boolean()
+                .optional()
+                .openapi({ description: "One agent's own managed computer (ADR 0279); absent otherwise." }),
               url: z.url().openapi({ description: "Its page in the web app, where who may use it changes." }),
             })
             .openapi("MachineDeviceToken"),
