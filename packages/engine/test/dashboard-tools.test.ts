@@ -394,7 +394,11 @@ describe("create_widget", () => {
 describe("share_dashboard and list_dashboards", () => {
   test("dashboard tools and routine views do not name a widget whose source was removed", async () => {
     const results = await setupAgent(() => [{ name: "list_dashboards", input: {} }]);
-    const board = await createDashboard(dash(), f.owner.id, f.org.id, { title: "Metrics" });
+    const board = await createDashboard(dash(), f.owner.id, f.org.id, {
+      title: "Metrics",
+      audience: "private",
+      editPolicy: "owner",
+    });
     const file = await createArtifact(
       f.artifactDeps,
       { type: "agent", agentId: f.agent.id, channelId: f.general.id },

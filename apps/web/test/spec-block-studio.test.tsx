@@ -81,8 +81,8 @@ test("the chat pins a visible result by revision and path, not by client-calcula
     requests.push(input);
     throw new Error("stop after verifying the request");
   };
-  const card = block.querySelector("[data-pick]")!;
-  const pin = within(card as HTMLElement).getByRole("button", { name: /Total do cenário/ });
+  const card = within(block).getByRole("button", { name: /Cenário/, pressed: false });
+  const pin = within(card).getByRole("button", { name: /Total do cenário/ });
   expect(fireEvent.keyDown(pin, { key: "Enter" })).toBe(true);
   fireEvent.click(pin);
   expect(card.getAttribute("aria-pressed")).toBe("false");
