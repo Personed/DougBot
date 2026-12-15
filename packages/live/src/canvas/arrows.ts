@@ -74,14 +74,15 @@ export function parallelArrows(arrow: ShapeView, shapes: readonly ShapeView[]): 
   return out.sort((x, y) => (x.id < y.id ? -1 : 1));
 }
 
-/** The most a fan spreads over a side, in box fractions from its middle. */
-const FAN_STEP = 0.24;
+/** A fan's lanes stay inside the middle 70% of a side: never on the corners, never two on one spot. */
 const FAN_MIN = 0.15;
 const FAN_MAX = 0.85;
+const FAN_STEP_MAX = 0.24;
 
-/** A fanned anchor for arrow `index` of `count` between two boxes: spread along the facing sides, symmetric. */
+/** A fanned anchor for arrow `index` of `count` between two boxes: spread along the facing sides, symmetric — the step shrinks as the fan grows, so even the widest fan (24 connections) keeps every lane distinct. */
 function fanAnchor(count: number, index: number, horizontal: boolean, side: 0 | 1): ArrowAnchor {
-  const spread = count > 1 ? (index - (count - 1) / 2) * FAN_STEP : 0;
+  const step = count > 1 ? Math.min(FAN_STEP_MAX, (FAN_MAX - FAN_MIN) / (count - 1)) : 0;
+  const spread = count > 1 ? (index - (count - 1) / 2) * step : 0;
   const at = Math.min(FAN_MAX, Math.max(FAN_MIN, 0.5 + spread));
   return horizontal ? { x: side, y: at } : { x: at, y: side };
 }
@@ -133,8 +134,9 @@ export function resolveArrowLine(
     fan.findIndex((s) => s.id === arrow.id),
   );
   const count = fan.length;
-  const ca = center(fromBox as Box);
-  const cb = center(toBox as Box);
+  const mid = (end: Box | Point): Point => ("w" in end ? center(end) : { x: end.x, y: end.y });
+  const ca = mid(fromBox);
+  const cb = mid(toBox);
   const startRes = (() => {
     if (!("w" in fromBox)) return { point: fromBox as Point, normal: unit(cb.x - ca.x, cb.y - ca.y) };
     if (anchorFrom) return anchorPoint(fromBox, anchorFrom);

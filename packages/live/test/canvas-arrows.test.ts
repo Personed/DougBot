@@ -88,6 +88,21 @@ describe("arrow anchors, loops and fans (ADR 0281)", () => {
     expect(routed.mid.x > 190 && routed.mid.y > 148).toBe(true);
   });
 
+  test("an arrow from a shape to a free point has real coordinates (no NaN)", () => {
+    const one = arrow("e1", { shape: "a" }, { x: 900, y: 400 });
+    const line = resolveArrowLine(one, byId, [one]);
+    expect(line && [line.x1, line.y1, line.x2, line.y2].every((n) => Number.isFinite(n))).toBe(true);
+    expect(line && line.x2 === 900 && line.y2 === 400).toBe(true);
+    // the bound end leaves a's border in the direction of the free point, not at its center
+    expect(line && line.x1 !== 190).toBe(true);
+  });
+
+  test("six parallel arrows still take six distinct lanes", () => {
+    const es = [1, 2, 3, 4, 5, 6].map((i) => arrow(`e${i}`, { shape: "a" }, { shape: "b" }));
+    const ys = es.map((e) => resolveArrowLine(e, byId, es)?.y1 ?? 0);
+    expect(new Set(ys.map((y) => y.toFixed(2))).size).toBe(6);
+  });
+
   test("a document without anchors keeps exactly the old geometry", () => {
     // ends as free points or single shape-bound arrows resolve identically to arrowPath
     const one = arrow("e1", { shape: "a" }, { shape: "b" });
