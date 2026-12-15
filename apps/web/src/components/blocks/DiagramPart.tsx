@@ -1,4 +1,4 @@
-import type { DiagramChange, useBlockValues } from "@talos/client";
+import { type DiagramChange, useArtifact, type useBlockValues } from "@talos/client";
 import { ErrorBoundary } from "@talos/client/lib/error-boundary";
 import { Button, Field, Input } from "@talos/ui";
 import type { BlockViewPart } from "@talos/ui/blocks/spec";
@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 
 const Drawing = lazy(() => import("./DiagramDrawing"));
+const CanvasMini = lazy(() => import("../live/canvas/CanvasMini").then(({ CanvasMini }) => ({ default: CanvasMini })));
 const nothing = () => null;
 
 export function DiagramPart({
@@ -27,15 +28,22 @@ export function DiagramPart({
   const [error, showError] = useState(false);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const nodeButtons = useRef(new Map<string, HTMLButtonElement>());
+  const canvas = useArtifact(org.id, part.canvasId ?? null);
+  const preview = !canvas.isError && canvas.data?.content.kind === "canvas" ? canvas.data.content.preview : null;
   const selectedNode = part.diagram.nodes.find(({ id }) => id === selected);
   const mayEdit = values.loaded && org.permissions?.includes("post") && !part.canvasId;
+  const focusNode = (id: string) => (nodeButtons.current.get(id) ?? heading.current)?.focus({ preventScroll: true });
   const commit = async (change?: DiagramChange) => {
     if (working.current) return;
     working.current = true;
     setBusy(true);
     showError(false);
     try {
-      const fileId = part.canvasId ?? (await values.diagram(part.diagram.name, change));
+      const fileId = part.canvasId
+        ? (await canvas.refetch({ throwOnError: true })).data?.id
+        : await values.diagram(part.diagram.name, change);
       if (fileId) await navigate({ to: "/org/$orgId/drive/$fileId", params: { orgId: org.id, fileId } });
     } catch {
       showError(true);
@@ -46,56 +54,90 @@ export function DiagramPart({
   };
   return (
     <section className="spec-diagram" aria-labelledby={label}>
-      <h3 className="spec-block__heading" id={label}>
+      <h3 className="spec-block__heading" id={label} ref={heading} tabIndex={-1}>
         {part.diagram.label}
       </h3>
       <p className="spec-block__text">{part.diagram.description}</p>
-      <ErrorBoundary fallback={nothing}>
-        <Suspense fallback={null}>
-          <Drawing
-            diagram={part.diagram}
-            onMove={
-              mayEdit
-                ? (node, x, y) => {
-                    select(node.id);
-                    void commit({ type: "node", id: node.id, expected: node.rev, x, y });
-                  }
-                : undefined
-            }
-          />
-        </Suspense>
-      </ErrorBoundary>
-      <ul className="spec-block__list">
-        {part.reading.nodes.map(({ id, text }) => (
-          <li key={id}>
-            {mayEdit ? (
-              <Button size="sm" variant="ghost" aria-pressed={selected === id} onClick={() => select(id)}>
-                {text}
-              </Button>
-            ) : (
-              text
-            )}
-          </li>
-        ))}
-      </ul>
-      {part.reading.edges.length > 0 && (
-        <ol className="spec-block__list">
-          {part.reading.edges.map(({ id, text }) => (
-            <li key={id}>
-              {text}{" "}
-              {mayEdit && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => void commit({ type: "edge", id, expected: values.rev, remove: true })}
-                >
-                  {say("Remover conexão", "Remove connection")}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ol>
+      {part.canvasId ? (
+        preview ? (
+          <>
+            <ErrorBoundary fallback={nothing}>
+              <Suspense fallback={null}>
+                <div className="spec-diagram__canvas">
+                  <CanvasMini preview={preview} fileId={part.canvasId} />
+                </div>
+              </Suspense>
+            </ErrorBoundary>
+            <ul className="spec-block__list">
+              {preview.shapes.map(({ id, text }) => text && <li key={id}>{text}</li>)}
+            </ul>
+          </>
+        ) : (
+          canvas.isError && (
+            <p className="spec-block__note" role="status">
+              {say("Não foi possível carregar a prévia do canvas.", "Could not load the canvas preview.")}
+            </p>
+          )
+        )
+      ) : (
+        <>
+          <ErrorBoundary fallback={nothing}>
+            <Suspense fallback={null}>
+              <Drawing
+                diagram={part.diagram}
+                onMove={
+                  mayEdit
+                    ? (node, x, y) => {
+                        select(node.id);
+                        void commit({ type: "node", id: node.id, expected: node.rev, x, y });
+                      }
+                    : undefined
+                }
+              />
+            </Suspense>
+          </ErrorBoundary>
+          <ol className="spec-block__list">
+            {part.reading.nodes.map(({ id, text }) => (
+              <li key={id}>
+                {mayEdit ? (
+                  <Button
+                    ref={(el) => {
+                      if (el) nodeButtons.current.set(id, el);
+                      else nodeButtons.current.delete(id);
+                    }}
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={selected === id}
+                    onClick={() => select(id)}
+                  >
+                    {text}
+                  </Button>
+                ) : (
+                  text
+                )}
+              </li>
+            ))}
+          </ol>
+          {part.reading.edges.length > 0 && (
+            <ol className="spec-block__list">
+              {part.reading.edges.map(({ id, text }) => (
+                <li key={id}>
+                  {text}{" "}
+                  {mayEdit && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => void commit({ type: "edge", id, expected: values.rev, remove: true })}
+                    >
+                      {say("Remover conexão", "Remove connection")}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
       {mayEdit && selectedNode && (
         <form
@@ -103,6 +145,7 @@ export function DiagramPart({
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
+            focusNode(selectedNode.id);
             void commit({
               type: "node",
               id: selectedNode.id,
@@ -131,9 +174,10 @@ export function DiagramPart({
               size="sm"
               variant="ghost"
               disabled={busy}
-              onClick={() =>
-                void commit({ type: "node", id: selectedNode.id, expected: selectedNode.rev, remove: true })
-              }
+              onClick={() => {
+                heading.current?.focus({ preventScroll: true });
+                void commit({ type: "node", id: selectedNode.id, expected: selectedNode.rev, remove: true });
+              }}
             >
               {say("Remover etapa", "Remove step")}
             </Button>
@@ -176,7 +220,7 @@ export function DiagramPart({
           )}
         </p>
       )}
-      {(part.canvasId || (mayEdit && org.permissions?.includes("upload_files"))) && (
+      {((part.canvasId && !canvas.isError) || (mayEdit && org.permissions?.includes("upload_files"))) && (
         <div className="ac-acts">
           <Button size="sm" disabled={busy} onClick={() => void commit()}>
             {say("Abrir no canvas", "Open in canvas")}

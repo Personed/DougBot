@@ -56,6 +56,12 @@
   display: grid;
   gap: var(--space-4);
 }
+.spec-diagram__canvas {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: 34rem;
+  overflow: hidden;
+}
 .spec-diagram li button {
   max-width: 100%;
   white-space: normal;

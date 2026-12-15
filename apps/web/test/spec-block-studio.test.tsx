@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { ApiError, keys } from "@talos/client";
 import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -50,12 +51,70 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
     createdAt: new Date().toISOString(),
   });
 
-  await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+  const { services } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies };
+  return { block, replies, api, created, client: services.queryClient };
 }
+
+test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
+  const { block, api, created, client } = await renderSpecBlock("Processo", {
+    parts: [
+      {
+        type: "diagram",
+        name: "processo",
+        label: "Processo no chat",
+        description: "Acompanhe o diagrama.",
+        nodes: [{ id: "inicio", label: "Etapa original", role: "start", x: 20, y: 30 }],
+        edges: [],
+      },
+    ],
+  });
+  const card = within(block);
+  expect(card.getByText(/Etapa original/)).toBeTruthy();
+  const canvasId = "expanded-canvas";
+  const get = api.artifacts.get;
+  let canRead = true;
+  let text = "Etapa no canvas";
+  api.artifacts.get = async (orgId, id, version) => {
+    if (id !== canvasId) return get(orgId, id, version);
+    if (!canRead) throw new ApiError(403, "forbidden", "Forbidden");
+    return {
+      ...(await get(orgId, created.id)),
+      id,
+      kind: "canvas",
+      content: {
+        kind: "canvas",
+        preview: {
+          bg: "plain",
+          bounds: { x: 0, y: 0, w: 100, h: 60 },
+          count: 1,
+          shapes: [{ id: "shape", type: "text", x: 0, y: 0, w: 100, h: 60, text }],
+        },
+      },
+    };
+  };
+  await act(async () => {
+    client.setQueryData(keys.blockState(ORG_ID, created.id, 1), {
+      id: created.id,
+      version: 1,
+      state: { "_diagram_processo--canvas": canvasId },
+      changes: {},
+      rev: 1,
+    });
+  });
+  await card.findByText(text, { selector: "li" });
+  expect(card.queryByText(/Etapa original/)).toBeNull();
+  text = "Etapa alterada no canvas";
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await card.findByText(text, { selector: "li" });
+  canRead = false;
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await card.findByText("Não foi possível carregar a prévia do canvas.");
+  expect(card.queryByText(text, { selector: "li" })).toBeNull();
+  expect(card.queryByRole("button", { name: "Abrir no canvas" })).toBeNull();
+});
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {
   test("IdeasDeck filters by format, toggles card selection and dispatches selected handoff", async () => {

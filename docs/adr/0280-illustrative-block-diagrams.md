@@ -36,3 +36,10 @@ hardware real nem compara recursos de edição avançada.
 Konva tem licença MIT e o pacote publicado não declara dependências de runtime. Nesta escala, sua cena interativa
 não trouxe ganho mensurável de fluidez e adicionou 39.595 bytes gzip ao protótipo. Mantemos SVG sem nova
 dependência; o canvas colaborativo existente continua responsável por câmera, seleção e edição avançada.
+
+## Depois da expansão
+
+O canvas é a única fonte de edição depois de expandir. Na web o chat passa a mostrar a prévia atual do arquivo,
+autorizada pela mesma leitura do Drive e atualizada pelo evento de prévia existente; não tenta converter de volta
+as formas livres em nós e conexões. As palavras da prévia ficam disponíveis sem o desenho e a prévia deixa de ser
+mostrada se a leitura do arquivo for recusada. A descrição do bloco continua como contexto da conversa.
