@@ -21,7 +21,7 @@ import { getAgent } from "./agents";
 import { type AiStatusDeps, rightHandWorkAi } from "./ai-status";
 import { decidesAgentApprovals, MAX_OWN_ACTIONS, OWN_ACTION_NAME } from "./approval-rules";
 import { cancelRoutineAhead, type RoutineAheadView, routinesAhead } from "./approvals";
-import type { ArtifactDeps } from "./artifacts";
+import { type ArtifactDeps, personReadsDriveArtifact } from "./artifacts";
 import {
   audienceError,
   audienceSql,
@@ -158,6 +158,7 @@ const {
   webhookEndpoints,
   dashboards,
   dashboardWidgets,
+  diagramFlowProposals,
   connectorConnections,
 } = schema;
 
@@ -774,7 +775,7 @@ async function runDetails(db: Database, orgId: string, runs: RunRow[]): Promise<
 }
 
 /** One run; `detailed`: the viewer reads the routine's records (else only its outcome). */
-function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRunView {
+function runView(run: RunRow, details: RunDetails, detailed: boolean, readsStock: boolean): RoutineRunView {
   const agentRun = run.agentRunId ? details.agentRuns.get(run.agentRunId) : undefined;
   const status = runStatus(run, agentRun);
   // Stopped by a person: their name (the stop cancels the agent run in their name; a run that never
@@ -804,7 +805,8 @@ function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRu
               : "waiting_plan"
             : run.code,
     ...(by ? { codeParams: { by } } : cause ? { codeParams: cause.errorParams } : {}),
-    summary: detailed && run.status !== "canceled" ? run.summary : "",
+    summary:
+      detailed && run.status !== "canceled" && (run.code !== "diagram_review_draft" || readsStock) ? run.summary : "",
     brain: run.brain,
     link: link && run.messageId ? { ...link, messageId: run.messageId } : null,
     ...(status === "waiting" ? { approvalId } : {}),
@@ -816,13 +818,13 @@ function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRu
  * A routine's recent runs, each with its weight in the run strip: its cost as a share of the priciest
  * of them, or its tokens when none cost anything (a computer brain's plan pays).
  */
-function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean): RoutineRunView[] {
+function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean, readsStock: boolean): RoutineRunView[] {
   const used = (r: RunRow) => details.usage.get(r.agentRunId ?? "") ?? { cost: 0, tokens: 0 };
   const byCost = runs.some((r) => used(r).cost > 0);
   const amount = (r: RunRow) => (byCost ? used(r).cost : used(r).tokens);
   const max = Math.max(0, ...runs.map(amount));
   return runs.map((r) => {
-    const view = runView(r, details, detailed);
+    const view = runView(r, details, detailed, readsStock);
     return {
       ...view,
       summary: replyExcerpt(view.summary, RECORD_EXCERPT),
@@ -833,6 +835,21 @@ function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean): Ro
 
 /** The conversation a routine reports to (a channel, a thread's, a DM); null for DM and Drive routines. */
 const conversationOf = (t: RoutineTarget) => (t.type === "channel" || t.type === "conversation" ? t.channelId : null);
+
+async function readableFlowRecords(db: Database, orgId: string, runs: RunRow[], viewerId: string | null) {
+  const ids = [...new Set(runs.filter((r) => r.code === "diagram_review_draft").map((r) => r.routineId))];
+  if (!viewerId || !ids.length) return new Set<string>();
+  const sources = await db
+    .select({ routineId: diagramFlowProposals.routineId, artifactId: diagramFlowProposals.stockArtifactId })
+    .from(diagramFlowProposals)
+    .where(and(eq(diagramFlowProposals.orgId, orgId), inArray(diagramFlowProposals.routineId, ids)));
+  const readable = await Promise.all(
+    sources.map(async (p) =>
+      (await personReadsDriveArtifact(db, viewerId, orgId, p.artifactId)) ? p.routineId : null,
+    ),
+  );
+  return new Set(readable.filter((id): id is string => id !== null));
+}
 
 const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
@@ -1112,10 +1129,11 @@ async function views(
     const reason = await pauseContinuesPastPlan(db, orgId, a.id);
     if (reason) pastPlan.set(a.id, reason);
   }
+  const flowRecords = await readableFlowRecords(db, orgId, recentRows, model ? null : viewerId);
   return rows.map((r): RoutineView => {
     const right = rights.get(r.id) as ViewerRights;
     const lastRuns = recent.get(r.id) ?? [];
-    const runs = recentViews(lastRuns, details, right.reads);
+    const runs = recentViews(lastRuns, details, right.reads, flowRecords.has(r.id));
     // Its runs in progress: queued or being started (held emails are left out above), or whose agent run
     // still works or waits. A run that already handed off is not at work: its report is out and the turn
     // left of it (its own record) says nothing new for the routine, so only a wait of it shows.
@@ -2553,9 +2571,12 @@ export async function listRoutineRuns(
       .limit(100),
     viewerRights(db, orgId, [routine], actorId),
   ]);
-  const details = await runDetails(db, orgId, runs);
   const reads = rights.get(routine.id)?.reads ?? false;
-  return runs.map((r) => runView(r, details, reads));
+  const [details, flowRecords] = await Promise.all([
+    runDetails(db, orgId, runs),
+    readableFlowRecords(db, orgId, runs, reads ? actorId : null),
+  ]);
+  return runs.map((r) => runView(r, details, reads, flowRecords.has(routine.id)));
 }
 
 /**

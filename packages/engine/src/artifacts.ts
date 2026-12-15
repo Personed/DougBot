@@ -1168,6 +1168,11 @@ async function loadArtifact(db: Database, orgId: string, id: string) {
   return a ?? null;
 }
 
+export async function personReadsDriveArtifact(db: Database, userId: string, orgId: string, id: string) {
+  const a = await loadArtifact(db, orgId, id);
+  return !!a?.inDrive && (await personCanRead(db, userId, orgId, a));
+}
+
 /**
  * An agent's "not found", with what to do: a bare one left agents asking people to send the file again. One text for
  * a wrong id and a file out of reach, deleted or not: which of them it is would say a private conversation holds it.

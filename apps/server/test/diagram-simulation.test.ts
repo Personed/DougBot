@@ -210,6 +210,25 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
       orderId: "order-1",
       drafts: [{ sku: "ABC", available: 15 }],
     });
+    const history = async () => {
+      const response = await api(`${path}/runs`);
+      expect(response.status).toBe(200);
+      return (await response.json()) as { runs: { status: string; summary: string }[] };
+    };
+    expect((await history()).runs[0]?.summary).toContain('"available":15');
+    await t.db.update(schema.artifacts).set({ inDrive: false }).where(eq(schema.artifacts.id, table.id));
+    expect((await history()).runs[0]).toMatchObject({ status: "reported", summary: "" });
+    const listing = await api("/routines");
+    expect(listing.status).toBe(200);
+    expect(await listing.json()).toMatchObject({
+      routines: expect.arrayContaining([
+        expect.objectContaining({
+          id: routineId,
+          recentRuns: [expect.objectContaining({ status: "reported", summary: "" })],
+        }),
+      ]),
+    });
+    await t.db.update(schema.artifacts).set({ inDrive: true }).where(eq(schema.artifacts.id, table.id));
     expect((await api(path, { method: "PATCH", json: { active: false } })).status).toBe(200);
     expect((await send("paused")).status).toBe(404);
     expect((await api(path, { method: "PATCH", json: { active: true } })).status).toBe(200);
