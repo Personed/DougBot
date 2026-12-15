@@ -786,6 +786,8 @@ async function boot(
       image: config.KIRI_AGENT_IMAGE,
       serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
       socket: config.KIRI_SOCKET,
+      memoryMb: config.KIRI_COMPUTER_MEMORY_MB,
+      cpus: config.KIRI_COMPUTER_CPU,
       log: (line) => log.info(line),
     });
   const kiriActive = config.MACHINE_PROVISIONING === "kiri";
