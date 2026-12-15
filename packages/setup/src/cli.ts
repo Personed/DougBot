@@ -43,7 +43,7 @@ import {
   certificateProblem,
   checkJevKey,
   checkRequirements,
-  composeTakesUpstreamFallback,
+  composeImageEntries,
   computerFiles,
   computerOffer,
   computerUpToDate,
@@ -76,7 +76,6 @@ import {
   HOST_TOKEN_FILE,
   hostState,
   httpUrlProblem,
-  IMAGE,
   INSTALL_URL,
   ISSUES_URL,
   installedCommands,
@@ -862,7 +861,7 @@ async function run(opts: Options, ui: Ui, image: boolean): Promise<Result> {
   Object.assign(entries, legacyEntries(content, legacy));
   Object.assign(entries, ownImageEntries(content));
   const composeContent = composeFile ? readOrNull(join(dir, composeFile)) : null;
-  if (composeTakesUpstreamFallback(composeContent, content)) entries.TALOS_IMAGE = IMAGE;
+  Object.assign(entries, composeImageEntries(composeContent, content, process.env));
   if (hostPort) entries.HOST_PORT = hostPort;
   const hostname = opts.hostname ?? tailnetHostname(content, legacy);
   const port = hostPort ?? (envValue(content, "HOST_PORT") || "3000");

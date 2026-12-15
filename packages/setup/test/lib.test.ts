@@ -16,7 +16,7 @@ import {
   certificateOutcome,
   checkJevKey,
   checkRequirements,
-  composeTakesUpstreamFallback,
+  composeImageEntries,
   computerCommand,
   computerFiles,
   computerInstall,
@@ -844,10 +844,20 @@ describe("Tailscale", () => {
     expect(namesUpstreamImage('image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"')).toBe(false);
     const upstreamCompose =
       'services:\n  talos:\n    image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"\n';
-    expect(composeTakesUpstreamFallback(upstreamCompose, null)).toBe(true);
-    expect(composeTakesUpstreamFallback(upstreamCompose, "TALOS_IMAGE=ghcr.io/example/fork:1\n")).toBe(false);
-    expect(composeTakesUpstreamFallback(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toBe(false);
-    expect(composeTakesUpstreamFallback("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toBe(false);
+    expect(composeImageEntries(upstreamCompose, null)).toEqual({ TALOS_IMAGE: IMAGE });
+    expect(composeImageEntries(upstreamCompose, "TALOS_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      DOUGBOT_IMAGE: IMAGE,
+    });
+    expect(composeImageEntries(upstreamCompose, null, { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" })).toEqual({});
+    const legacyKeyCompose = 'services:\n  talos:\n    image: "${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}"\n';
+    expect(composeImageEntries(legacyKeyCompose, null)).toEqual({ AGENTES_IMAGE: IMAGE });
+    expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      AGENTES_IMAGE: IMAGE,
+    });
+    expect(composeImageEntries("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toEqual({});
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});

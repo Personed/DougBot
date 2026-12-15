@@ -736,15 +736,36 @@ export const appImageOf = (content: string | null): string => {
   return selected && !namesOutsideForkImage(selected) ? selected : IMAGE;
 };
 
+/** The image variables a compose file may use, in the order its own interpolation gives them precedence. */
+const APP_IMAGE_KEYS = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"];
+
 /**
- * Whether a compose file's app image falls back to upstream TALOS and no image is chosen in .env. In that case the
- * setup writes the fork's image explicitly: reusing the file is safe, but its default is not this fork's server.
+ * The image entry a reused compose file needs when its fallback is upstream TALOS. The key is the first one that file's
+ * image line reads, never always TALOS_IMAGE: an older file may interpolate only AGENTES_IMAGE. A value already chosen
+ * in .env, or explicitly in the setup's own environment for one of the keys the file reads, is left alone.
  */
-export const composeTakesUpstreamFallback = (compose: string | null, content: string | null): boolean => {
+export function composeImageEntries(
+  compose: string | null,
+  content: string | null,
+  environment: Record<string, string | undefined> = {},
+): Record<string, string> {
   const line = compose?.split("\n").find((entry) => entry.includes("image:") && entry.includes("talosapp/talos"));
-  if (!line || !/(?:TALOS|DOUGBOT|AGENTES)_IMAGE/.test(line)) return false;
-  return !["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].some((key) => envValue(content, key));
-};
+  if (!line) return {};
+  const keys = APP_IMAGE_KEYS.filter((key) => line.includes(key)).sort((a, b) => line.indexOf(a) - line.indexOf(b));
+  const first = keys[0];
+  if (first === undefined) return {};
+  const active = keys
+    .map((key) => {
+      const exported = Object.prototype.hasOwnProperty.call(environment, key);
+      return { key, exported, value: exported ? environment[key] : envValue(content, key) };
+    })
+    .find((entry) => entry.value);
+  if (!active) return { [first]: IMAGE };
+  if (!namesOutsideForkImage(active.value ?? null)) return {};
+  // An exported custom image is left alone, but an upstream one is not a way around the fork's own server.
+  if (active.exported) return active.key === first ? {} : { [first]: IMAGE };
+  return { [active.key]: IMAGE };
+}
 
 /**
  * The original project's backup and speech service images. This fork publishes backup itself; speech remains an
