@@ -35,6 +35,15 @@ case "$*" in
 *'.Mounts'*) echo /var/run/docker.sock ;;
 "compose config --services") val services || printf 'postgres\\nupdater\\ntalos\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
+"compose config")
+  wired=
+  old_ifs=$IFS; IFS=,
+  for file in \${COMPOSE_FILE:-}; do
+    grep -Eq '^[[:space:]]*UPDATER_COMPUTER_IMAGE:|^[[:space:]]*-[[:space:]]*UPDATER_COMPUTER_IMAGE=' "$file" 2>/dev/null && wired=1
+  done
+  IFS=$old_ifs
+  [[ -n $wired ]] && printf '  updater:\\n    environment:\\n      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge\\n'
+  ;;
 "compose up --force-recreate --detach --no-deps --wait"*)
   attempts=$(($(val kiri_up_attempts || echo 0)+1))
   echo "$attempts" >"$state/kiri_up_attempts"
@@ -217,6 +226,26 @@ describe("deploy/updater/update.sh", () => {
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
     expect(calls.match(/compose up --force-recreate/g)).toHaveLength(2);
     expect(calls).not.toContain("docker run --detach --rm");
+  });
+
+  test("an overlay already wiring the updater as a YAML list is not overwritten", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      - UPDATER_COMPUTER_IMAGE=ghcr.io/personed/talos-computer:edge
+# operator's note stays here
+`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+    expect(calls).not.toContain("compose up --force-recreate");
   });
 
   test("a current Kiri overlay is not downloaded over again when no app update is pending", () => {

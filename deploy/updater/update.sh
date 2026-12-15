@@ -184,8 +184,19 @@ restore_compose() {
 # The pre-split overlay points computers at the server image and never gives this service the computer image or
 # Kiri's socket. Only that shape is repaired when no app update is pending; otherwise this pass would download the
 # overlay again on every tick forever. A customized overlay that already wires the updater is left alone here.
+# Compose accepts environment as a mapping or a list and canonicalizes both here; reading the rendered config keeps
+# either operator-written form from looking like the pre-split overlay.
+compose_has_updater_computer_image() {
+  docker compose config 2>/dev/null | awk '
+    $0 == "  updater:" { inside = 1; next }
+    /^  [^ ]/ { inside = 0 }
+    inside && /^[[:space:]]+UPDATER_COMPUTER_IMAGE:/ { found = 1 }
+    END { exit(found ? 0 : 1) }
+  '
+}
+
 kiri_overlay_needs_repair() {
-  ! grep -q '^[[:space:]]*UPDATER_COMPUTER_IMAGE:' "$kiri_file" 2>/dev/null
+  ! compose_has_updater_computer_image
 }
 
 # The Kiri overlay in place of the old, kept only when Compose reads it. The first update to the minimal-computer
