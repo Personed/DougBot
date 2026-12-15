@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import type { StoryboardComposition, StoryboardRenderer } from "@talos/adapters/storyboard";
 import { and, eq, schema } from "@talos/db";
 import { compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
-import { createArtifact, deleteArtifact, getArtifact, listArtifacts } from "../src/artifacts";
+import { createArtifact, deleteArtifact, getArtifact, listArtifacts, updateArtifact } from "../src/artifacts";
 import { setBlockState } from "../src/block-state";
 import { openDm } from "../src/dms";
 import { createOrganization } from "../src/organizations";
@@ -47,7 +47,7 @@ afterEach(async () => {
 
 async function source(renderer: StoryboardRenderer, { thread = false, dm = false } = {}) {
   f = await setup();
-  const { db, org, owner, general, artifactDeps, platformBlobs } = f;
+  const { db, org, owner, general, agent, artifactDeps, platformBlobs } = f;
   const recipient = dm ? await addMember(db, org.id, "member", "Recipient") : null;
   const channel = recipient ? await openDm(db, owner.id, org.id, { userId: recipient.id }) : general;
   const actor = { type: "person" as const, userId: owner.id };
@@ -93,6 +93,7 @@ async function source(renderer: StoryboardRenderer, { thread = false, dm = false
     owner,
     general,
     actor,
+    agent,
     artifact,
     root,
     input,
@@ -203,6 +204,30 @@ test("stale review conflicts before queuing and disabling rendering keeps the or
     job: null,
   });
   expect((await getArtifact(disabled, s.actor, s.org.id, s.artifact.id)).kind).toBe("block");
+});
+
+test("status distinguishes the current storyboard version from an older one", async () => {
+  const s = await source({ render: async () => fakeBytes });
+  const input = await s.input();
+  const job = await s.request(input);
+  await updateArtifact(
+    s.deps,
+    { type: "agent", agentId: s.agent.id, channelId: s.channel.id },
+    s.org.id,
+    s.artifact.id,
+    {
+      content: { kind: "block", spec: specOf(["0–3"]) },
+    },
+  );
+  expect(await s.latest()).toMatchObject({ stale: true, job: { id: job.id } });
+  expect(await latestStoryboard(s.deps, s.owner.id, s.org.id, s.artifact.id, { ...selection, version: 2 })).toEqual({
+    available: true,
+    stale: false,
+    job: null,
+  });
+  await expect(s.request({ ...input, clientRequestId: crypto.randomUUID() })).rejects.toMatchObject({
+    code: "storyboard.changed",
+  });
 });
 
 test("a quota failure can retry publication of the staged output without a second render", async () => {
