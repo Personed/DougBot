@@ -94,7 +94,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
 }
 
