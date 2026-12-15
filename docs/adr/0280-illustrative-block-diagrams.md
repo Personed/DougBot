@@ -15,3 +15,24 @@ palavras abastecem a leitura do agente e a pesquisa existente quando alguém gua
 permanece mesmo quando o módulo de desenho falha. No celular ela não depende de uma biblioteca gráfica.
 Ao produzir a resposta, o agente inclui a descrição dirigida na conversa para clientes que não conheçam a variante.
 Para grafos maiores, usa o documento de canvas ou descreve o fluxo integralmente na conversa.
+
+## Desenho compacto: SVG ou Konva
+
+Comparamos dois protótipos minificados com Bun 1.4.4, isolados do React e do editor, com a mesma geometria de
+setas, 12 nós numerados e 24 conexões numeradas. O protótipo SVG atualiza os elementos do DOM; o Konva 10.14.0
+importa apenas Stage, Layer, Rect, Path, Text e Line e redesenha a camada a cada atualização. Em Chromium
+headless 159.0.8154.6, movemos um nó por frame por 150 frames, em três páginas novas por variante e largura.
+
+| Desenho | JS minificado bruto / gzip / Brotli (bytes) | 390 px: p95 do frame / atualização | 1280 px: p95 do frame / atualização |
+| --- | ---: | ---: | ---: |
+| SVG | 2.773 / 1.413 / 1.218 | 16,8 ms / 0,5 ms | 16,8 ms / 0,5 ms |
+| Konva | 131.471 / 41.008 / 35.463 | 16,8 ms / 2,6 ms | 16,7 ms / 1,9 ms |
+
+O SVG não excedeu 20 ms em nenhum dos 450 frames por largura; o Konva excedeu em um frame a 390 px e em nenhum
+a 1280 px. A atualização mede o trabalho síncrono de JS/DOM ou canvas, não o custo da pintura do navegador.
+Os bytes são dos protótipos isolados, não do bundle inteiro do chat. A rodada não mede latência de toque em
+hardware real nem compara recursos de edição avançada.
+
+Konva tem licença MIT e o pacote publicado não declara dependências de runtime. Nesta escala, sua cena interativa
+não trouxe ganho mensurável de fluidez e adicionou 39.595 bytes gzip ao protótipo. Mantemos SVG sem nova
+dependência; o canvas colaborativo existente continua responsável por câmera, seleção e edição avançada.
