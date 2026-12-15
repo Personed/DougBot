@@ -76,6 +76,8 @@ async function runAgain(
     type?: [string, string][];
     /** What the app answers the setup's probe (`APP_PROBE`). */
     app?: string;
+    /** Variables explicitly set around the setup, as a shell exports them. */
+    environment?: Record<string, string>;
     /** Run first in the setup's process. */
     first?: string;
     /** The agents' computer asked for, on a Mac whatever machine runs this; else answered no. */
@@ -121,7 +123,13 @@ esac
     const script = `${resolves}${mac}${o.first ?? ""}globalThis.fetch = ${o.fetch ?? `async () => new Response("{}")`};
 const { main } = await import(${JSON.stringify(CLI)});
 process.exitCode = await main(${JSON.stringify([...args, ...computer, "--email", "skip", "--telemetry", "off"])});`;
-    const env_ = { PATH: `${box.bin}:/usr/bin:/bin`, HOME: box.dir, NO_COLOR: "1", LANG: o.lang ?? "en_US.UTF-8" };
+    const env_ = {
+      PATH: `${box.bin}:/usr/bin:/bin`,
+      HOME: box.dir,
+      NO_COLOR: "1",
+      LANG: o.lang ?? "en_US.UTF-8",
+      ...o.environment,
+    };
     const lines = (file: string) => readFileSync(file, "utf8").trim().split("\n");
     const read = () => ({
       env: readFileSync(join(box.dir, ".env"), "utf8"),
@@ -435,6 +443,48 @@ test("a folder the original project left is never changed: TALOS goes in a folde
   // Neither its .env nor Docker touched: agentes.chat keeps running as it is.
   expect(run.env).toBe(`TALOS_SECRET=secret\nPOSTGRES_PASSWORD=password\n${env}`);
   expect(run.calls.filter((call) => call.startsWith("compose"))).toEqual([]);
+}, 60_000);
+
+test("an upstream TALOS compose is reused with the fork's image written in .env", async () => {
+  const upstream = readFileSync(COMPOSE, "utf8").replaceAll(
+    "ghcr.io/personed/talos:edge",
+    "ghcr.io/talosapp/talos:latest",
+  );
+  const run = await runAgain("PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n", ["--network", "local"], {
+    first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
+  });
+  expect(run.code).toBe(0);
+  expect(run.env).toContain("TALOS_IMAGE=ghcr.io/personed/talos:edge");
+}, 60_000);
+
+test("a compose whose only image key is AGENTES_IMAGE gets that key, not an unread TALOS_IMAGE", async () => {
+  const upstream = readFileSync(COMPOSE, "utf8").replace(
+    'image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}"',
+    'image: "${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}"',
+  );
+  const run = await runAgain("PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n", ["--network", "local"], {
+    first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
+  });
+  expect(run.code).toBe(0);
+  expect(run.env).toContain("AGENTES_IMAGE=ghcr.io/personed/talos:edge");
+}, 60_000);
+
+test("an image exported around the setup stays chosen instead of being hidden behind TALOS_IMAGE", async () => {
+  const upstream = readFileSync(COMPOSE, "utf8").replaceAll(
+    "ghcr.io/personed/talos:edge",
+    "ghcr.io/talosapp/talos:latest",
+  );
+  const run = await runAgain(
+    "PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n",
+    ["--network", "local", "--no-start"],
+    {
+      environment: { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" },
+      first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
+    },
+  );
+  expect(run.code).toBe(0);
+  expect(run.env).not.toContain("TALOS_IMAGE=ghcr.io/personed/talos:edge");
+  expect(run.env).toContain("DOUGBOT_IMAGE=ghcr.io/example/fork:1");
 }, 60_000);
 
 test("another program on port 3000 (agentes.chat beside it): TALOS takes the next free port", async () => {

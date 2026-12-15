@@ -17,8 +17,8 @@ import { en } from "./text/en";
  * talos.app, which runs the official TALOS repository's main (docs/adr/doug-0044-talos-official-repo.md).
  */
 export const INSTALL_URL = "https://talos.app/install";
-/** Every instance serves its own build's compose file there; TALOS's follows main, so it can be ahead of `:latest`. */
-export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
+/** The fork's compose file on main; the edge image it names is published after that main's green CI. */
+export const COMPOSE_URL = "https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml";
 /**
  * The pre-rebrand install host still serves the same compose while talos.app's public registration and migration
  * finish (ADR 9009). It is only a bootstrap mirror: the downloaded file itself is the TALOS compose.
@@ -32,8 +32,8 @@ export const DOWNLOAD_URL = "https://talos.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** TALOS's image, published by talos.app's update once it runs healthy there (ADR doug-0044). */
-export const IMAGE = "ghcr.io/talosapp/talos:latest";
+/** The fork's moving main image, published by its CI after a green run. */
+export const IMAGE = "ghcr.io/personed/talos:edge";
 /**
  * TALOS: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
  * as `brandText` in @talos/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
@@ -707,12 +707,18 @@ export const appServiceOf = (compose: string | null): string =>
     : APP_SERVICE;
 
 /**
- * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest), never TALOS's: a folder an
- * install of that project left (`~/agentes`, which install.sh takes for one of TALOS's from before the rename) names
- * it in its compose file and its .env, and running it shows that project's screens instead of TALOS's.
+ * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest). A folder running it is left
+ * alone: its database is not this fork's to open.
  */
 const UPSTREAM_APP_IMAGE = /agentes-chat\/agentes(?![\w/-])/;
 export const namesUpstreamImage = (text: string | null): boolean => text !== null && UPSTREAM_APP_IMAGE.test(text);
+
+/**
+ * An app image outside this fork, including the upstream TALOS one: not a folder to refuse, but never an image to
+ * keep, because it runs neither this fork's server nor its agent computers.
+ */
+const OUTSIDE_FORK_APP_IMAGE = /(?:agentes-chat\/agentes|talosapp\/talos)(?![\w/-])/;
+const namesOutsideForkImage = (text: string | null): boolean => text !== null && OUTSIDE_FORK_APP_IMAGE.test(text);
 
 /**
  * A folder the original project made (its compose file names that project's image): TALOS never opens its database,
@@ -724,21 +730,56 @@ export const upstreamFolderProblem = (dir: string): Problem => ({
   fix: t().app.upstreamFolderFix,
 });
 
-/** The app's image this .env holds, if it is TALOS's: an image of the original project counts as none. */
-export const appImageOf = (content: string | null): string =>
-  [envValue(content, "TALOS_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
-    (image) => image && !namesUpstreamImage(image),
-  ) ?? IMAGE;
+/** The app's image this .env selects, with the compose file's precedence; an image outside this fork counts as none. */
+export const appImageOf = (content: string | null): string => {
+  const selected = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].map((key) => envValue(content, key)).find(Boolean);
+  return selected && !namesOutsideForkImage(selected) ? selected : IMAGE;
+};
+
+/** The image variables a compose file may use, in the order its own interpolation gives them precedence. */
+const APP_IMAGE_KEYS = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"];
 
 /**
- * The original project's images of the compose file's backup and speech services, which TALOS publishes as its own
- * since its update does (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-12-07).
+ * The image entry a reused compose file needs when its fallback is upstream TALOS. The key is the first one that file's
+ * image line reads, never always TALOS_IMAGE: an older file may interpolate only AGENTES_IMAGE. A value already chosen
+ * in .env is kept when it is this fork's or a custom one; one explicitly exported around the setup is the person's choice.
+ */
+export function composeImageEntries(
+  compose: string | null,
+  content: string | null,
+  environment: Record<string, string | undefined> = {},
+): Record<string, string> {
+  const line = compose?.split("\n").find((entry) => entry.includes("image:") && entry.includes("talosapp/talos"));
+  if (!line) return {};
+  const keys = APP_IMAGE_KEYS.filter((key) => line.includes(key)).sort((a, b) => line.indexOf(a) - line.indexOf(b));
+  const first = keys[0];
+  if (first === undefined) return {};
+  const active = keys
+    .map((key) => {
+      const exported = Object.prototype.hasOwnProperty.call(environment, key);
+      return { key, exported, value: exported ? environment[key] : envValue(content, key) };
+    })
+    .find((entry) => entry.value);
+  if (!active) return { [first]: IMAGE };
+  if (!namesOutsideForkImage(active.value ?? null)) {
+    // A custom image exported only around the setup is configuration too: write it, or --no-start's later
+    // `docker compose up` runs the compose file without it.
+    return active.exported ? { [active.key]: active.value as string } : {};
+  }
+  // An explicitly exported image is the person's choice, even when it names upstream; the file's upstream value is not.
+  if (active.exported) return {};
+  return { [active.key]: IMAGE };
+}
+
+/**
+ * The original project's backup and speech service images. This fork publishes backup itself; speech remains an
+ * upstream image and exists here only so an older install's key can be carried forward.
  */
 const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
 const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
 /** TALOS's image of each of those services, under the .env name that holds it. */
 export const SERVICE_IMAGES = {
-  DOUGBOT_BACKUP_IMAGE: "ghcr.io/talosapp/backup:latest",
+  DOUGBOT_BACKUP_IMAGE: "ghcr.io/personed/backup:edge",
   DOUGBOT_SPEECH_IMAGE: "ghcr.io/talosapp/speech:latest",
 } as const;
 
@@ -755,7 +796,8 @@ const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
  */
 export const ownImageEntries = (content: string | null): Record<string, string> => {
   const entries: Record<string, string> = {};
-  if (namesUpstreamImage(envValue(content, "TALOS_IMAGE"))) entries.TALOS_IMAGE = IMAGE;
+  const selected = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].map((key) => envValue(content, key)).find(Boolean);
+  if (namesOutsideForkImage(selected ?? null)) entries.TALOS_IMAGE = IMAGE;
   for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
     if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
   }
@@ -785,7 +827,7 @@ export function legacyEntries(content: string | null, legacy: boolean): Record<s
     if (
       value &&
       !envValue(content, now as string) &&
-      !(namesUpstreamImage(value) || namesUpstreamServiceImage(value))
+      !(namesOutsideForkImage(value) || namesUpstreamServiceImage(value))
     ) {
       entries[now as string] = value;
     }

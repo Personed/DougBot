@@ -466,7 +466,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     const override = compose("deploy/kiri/docker-compose.yml").services.talos;
     expect(environmentOf(override).MACHINE_PROVISIONING).toBe("${MACHINE_PROVISIONING:-kiri}");
     expect(environmentOf(override).KIRI_AGENT_IMAGE).toBe(
-      "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}}",
+      "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}}",
     );
     expect(environmentOf(override).KIRI_SOCKET).toBe("/run/kiri/docker.sock");
     expect(text(".dockerignore")).toContain("!deploy/kiri/docker-compose.yml");

@@ -43,6 +43,7 @@ import {
   certificateProblem,
   checkJevKey,
   checkRequirements,
+  composeImageEntries,
   computerFiles,
   computerOffer,
   computerUpToDate,
@@ -859,6 +860,8 @@ async function run(opts: Options, ui: Ui, image: boolean): Promise<Result> {
   const legacy = composeFile !== null && appServiceOf(readOrNull(join(dir, composeFile))) === LEGACY_APP_SERVICE;
   Object.assign(entries, legacyEntries(content, legacy));
   Object.assign(entries, ownImageEntries(content));
+  const composeContent = composeFile ? readOrNull(join(dir, composeFile)) : null;
+  Object.assign(entries, composeImageEntries(composeContent, content, process.env));
   if (hostPort) entries.HOST_PORT = hostPort;
   const hostname = opts.hostname ?? tailnetHostname(content, legacy);
   const port = hostPort ?? (envValue(content, "HOST_PORT") || "3000");

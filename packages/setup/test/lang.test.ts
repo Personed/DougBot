@@ -166,7 +166,7 @@ describe("the words", () => {
       "e-mail: nenhum por enquanto (configure SMTP_URL ou MILLIONSEND_API_KEY depois)",
       "computador dos agentes: não é esta máquina (ligue um depois em Configurações › Dispositivos)",
       "estatísticas de uso: enviadas ao TALOS (TELEMETRY=on)",
-      "compose: baixar o docker-compose.yml de https://talos.app/install/docker-compose.yml",
+      "compose: baixar o docker-compose.yml de https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml",
       "ligar: docker compose up -d e esperar o /api/health",
       "fim: o endereço e o que fazer depois",
     ]);

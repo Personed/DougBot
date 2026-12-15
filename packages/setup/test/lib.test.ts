@@ -16,6 +16,7 @@ import {
   certificateOutcome,
   checkJevKey,
   checkRequirements,
+  composeImageEntries,
   computerCommand,
   computerFiles,
   computerInstall,
@@ -786,7 +787,6 @@ describe("Tailscale", () => {
     const env =
       "AGENTES_SECRET=s\nPOSTGRES_PASSWORD=p\nAGENTES_IMAGE=ghcr.io/talosapp/talos:1.2.0\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(env, true)).toEqual({
-      TALOS_IMAGE: "ghcr.io/talosapp/talos:1.2.0",
       TALOS_MEMORY: "3g",
     });
     expect(
@@ -810,7 +810,21 @@ describe("Tailscale", () => {
     expect(ownImageEntries("TALOS_IMAGE=ghcr.io/agentes-chat/agentes@sha256:abc\n")).toEqual({
       TALOS_IMAGE: IMAGE,
     });
-    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/talosapp/talos:1.2.0\n")).toEqual({});
+    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/talosapp/talos:1.2.0\n")).toEqual({
+      TALOS_IMAGE: IMAGE,
+    });
+    // The current compose file still reads the legacy alias when TALOS_IMAGE is absent, so an upstream image there is replaced too.
+    expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      TALOS_IMAGE: IMAGE,
+    });
+    // A TALOS_IMAGE already chosen wins over the alias and is never overwritten because of it.
+    expect(
+      ownImageEntries("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n"),
+    ).toEqual({});
+    expect(appImageOf("DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toBe("ghcr.io/example/fork:1");
+    expect(appImageOf("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/example/other:2\n")).toBe(
+      "ghcr.io/example/fork:1",
+    );
     // Optional-service images of the original project are never carried over.
     expect(ownImageEntries("TALOS_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
     // The WhatsApp gateway built by hand from the old instructions becomes TALOS's image; any other one stays.
@@ -823,9 +837,30 @@ describe("Tailscale", () => {
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
     expect(current).not.toMatch(/ghcr\.io\/agentes-chat\//);
     expect(appImageOf(upstream)).toBe(IMAGE);
-    expect(appImageOf(env)).toBe("ghcr.io/talosapp/talos:1.2.0");
+    expect(appImageOf(env)).toBe(IMAGE);
     expect(namesUpstreamImage("image: ghcr.io/agentes-chat/backup:latest")).toBe(false);
     expect(namesUpstreamImage(`image: \${AGENTES_IMAGE:-ghcr.io/agentes-chat/agentes:latest}`)).toBe(true);
+    // The upstream TALOS image is replaced, but unlike the original project it is not a folder the setup refuses.
+    expect(namesUpstreamImage('image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"')).toBe(false);
+    const upstreamCompose =
+      'services:\n  talos:\n    image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"\n';
+    expect(composeImageEntries(upstreamCompose, null)).toEqual({ TALOS_IMAGE: IMAGE });
+    expect(composeImageEntries(upstreamCompose, "TALOS_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      DOUGBOT_IMAGE: IMAGE,
+    });
+    expect(composeImageEntries(upstreamCompose, null, { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" })).toEqual({
+      DOUGBOT_IMAGE: "ghcr.io/example/fork:1",
+    });
+    expect(composeImageEntries(upstreamCompose, null, { TALOS_IMAGE: "ghcr.io/talosapp/talos:latest" })).toEqual({});
+    const legacyKeyCompose = 'services:\n  talos:\n    image: "${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}"\n';
+    expect(composeImageEntries(legacyKeyCompose, null)).toEqual({ AGENTES_IMAGE: IMAGE });
+    expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
+    expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      AGENTES_IMAGE: IMAGE,
+    });
+    expect(composeImageEntries("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toEqual({});
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});
@@ -1593,7 +1628,7 @@ describe("the plan", () => {
       "email: none for now (set SMTP_URL or MILLIONSEND_API_KEY later)",
       "agents' computer: this machine, each agent a user of its own with a screen (HOST_COMPUTER_TOKEN, also in host-computer-token)",
       "usage statistics: sent to TALOS (TELEMETRY=on)",
-      "compose: download docker-compose.yml from https://talos.app/install/docker-compose.yml",
+      "compose: download docker-compose.yml from https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml",
       "start: docker compose up -d tailscale, wait until it's on the tailnet with HTTPS",
       "PUBLIC_URL: write the address Tailscale gives it (https://<device>.<tailnet>.ts.net)",
       "start: docker compose up -d, wait for the HTTPS certificate and /api/health",
