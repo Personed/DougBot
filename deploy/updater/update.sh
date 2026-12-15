@@ -15,6 +15,7 @@ EVERY=${AUTO_UPDATE_EVERY:-5}
 COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
 REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
 WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+BACKUP_REF=${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
 APP=${UPDATER_APP_URL:-http://talos:3000}
@@ -264,6 +265,10 @@ check() {
       say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
       return
     fi
+  fi
+  # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
+  if docker compose config --services | grep -qx backup && ! held_ref "$BACKUP_REF"; then
+    docker compose pull --quiet backup >/dev/null 2>&1 || say "couldn't reach $BACKUP_REF; the app update goes on and backup tries again later"
   fi
   new=$(docker image inspect --format '{{.Id}}' "$REF") || return
   if [ "$new" = "$running" ]; then return; fi

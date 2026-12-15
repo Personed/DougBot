@@ -41,6 +41,7 @@ case "$*" in
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} "*) val latest ;;
 "compose pull --quiet whatsapp") exit "$(val whatsapp_pull_fails || echo 0)" ;;
+"compose pull --quiet backup") exit "$(val backup_pull_fails || echo 0)" ;;
 "compose run --rm --no-deps -T talos migrate") exit "$(val migrate_fails || echo 0)" ;;
 "compose up --detach --remove-orphans --wait"*) [[ -n \${TALOS_IMAGE:-} ]] && exit 0; exit "$(val up_fails || echo 0)" ;;
 esac
@@ -126,9 +127,26 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const { calls } = run();
     expect(calls).toContain("docker pull --quiet ghcr.io/personed/talos:edge");
+    expect(calls).not.toContain("compose pull --quiet backup");
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);
+  });
+
+  test("the backup profile's moving image is pulled even when the app is already current", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    const { calls } = run();
+    expect(calls).toContain("compose pull --quiet backup");
+    expect(calls).not.toContain("migrate");
+  });
+
+  test("a backup pull failure doesn't hold back the app's update", () => {
+    writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    writeFileSync(join(state, "backup_pull_fails"), "1\n");
+    const { calls, out } = run();
+    expect(out).toContain("couldn't reach ghcr.io/personed/backup:edge");
+    expect(calls).toContain("compose run --rm --no-deps -T talos migrate");
   });
 
   test("a running PostgreSQL install is never swapped onto an empty SQLite database", () => {
