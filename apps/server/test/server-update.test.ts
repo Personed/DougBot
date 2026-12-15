@@ -12,7 +12,7 @@ const registry = (async (input: string | URL | Request) => {
   const url = String(input);
   const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
   if (url.startsWith("https://ghcr.io/token")) return ok({ token: "t" });
-  if (url.endsWith("/manifests/latest")) return ok({ config: { digest: "sha256:cfg" } });
+  if (url.includes("/manifests/")) return ok({ config: { digest: "sha256:cfg" } });
   if (url.endsWith("/blobs/sha256:cfg")) return ok({ config: { Env: [`DOUG_COMMIT=${NEW}`] } });
   return new Response("", { status: 404 });
 }) as typeof fetch;

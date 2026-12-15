@@ -15,8 +15,9 @@ function gitFiles(args: string[]): string[] {
 describe("Vertra unified-service template", () => {
   test("keeps /app/data writable by uid 1000 in the Docker runtime", () => {
     const dockerfile = readFileSync(resolve(root, "Dockerfile"), "utf8");
-    const dataDir = dockerfile.indexOf("RUN install -d -o bun -g bun /app/data /app/data/files");
-    const user = dockerfile.indexOf("USER bun");
+    const serverStage = dockerfile.slice(dockerfile.indexOf("FROM oven/bun:1.4.4 AS server"));
+    const dataDir = serverStage.indexOf("RUN install -d -o bun -g bun /app/data /app/data/files");
+    const user = serverStage.indexOf("USER bun");
     expect(dataDir).toBeGreaterThanOrEqual(0);
     expect(user).toBeGreaterThan(dataDir);
     expect(dockerfile).toContain('VOLUME ["/app/data"]');

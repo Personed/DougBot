@@ -13,9 +13,15 @@ set -u
 
 EVERY=${AUTO_UPDATE_EVERY:-5}
 COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
+DEFAULT_KIRI_COMPOSE_URL=https://raw.githubusercontent.com/Personed/DougBot/main/deploy/kiri/docker-compose.yml
+case $COMPOSE_URL in
+*/docker-compose.yml) DEFAULT_KIRI_COMPOSE_URL=${COMPOSE_URL%/docker-compose.yml}/deploy/kiri/docker-compose.yml ;;
+esac
+KIRI_COMPOSE_URL=${AUTO_UPDATE_KIRI_COMPOSE_URL:-$DEFAULT_KIRI_COMPOSE_URL}
 REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
 WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/personed/whatsapp:edge}
 BACKUP_REF=${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
+COMPUTER_REF=${UPDATER_COMPUTER_IMAGE:-}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
 APP=${UPDATER_APP_URL:-http://talos:3000}
@@ -26,6 +32,7 @@ TICK=${UPDATER_TICK:-10}
 say() { printf '%s updater: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 short() { id=${1#sha256:}; printf '%.12s' "$id"; }
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+file_sum() { cksum "$1" 2>/dev/null | awk '{print $1 ":" $2}'; }
 
 # Compose as the person runs it: their project, files and directory, read from this container's own labels. The
 # directory is mounted at MOUNT and reached by its path on the host, so the paths Compose hands Docker are the host's.
@@ -65,6 +72,25 @@ COMPOSE_FILE=$files
 COMPOSE_PATH_SEPARATOR=,
 export COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PATH_SEPARATOR
 main_file=${files%%,*}
+# The Kiri overlay is a second compose file beside the main one, at the documented name. Only the overlay's own
+# leading comment marks it: variables alone, Kiri in a file's name, or a copied comment in an override never make an
+# operator's own Compose file one the updater may overwrite.
+kiri_file=
+rest=$files
+while [ -n "$rest" ]; do
+  one=${rest%%,*}
+  if [ "$one" = "$rest" ]; then rest=; else rest=${rest#*,}; fi
+  [ "$one" = "$main_file" ] && continue
+  case ${one##*/} in
+  docker-compose.kiri.yml)
+    if grep -q '^# Agent computers in Kiri (ADR 0279), over the install' "$one" 2>/dev/null \
+      && grep -q '^[[:space:]]*MACHINE_PROVISIONING:' "$one" 2>/dev/null && grep -q '^[[:space:]]*KIRI_AGENT_IMAGE:' "$one" 2>/dev/null; then
+      kiri_file=$one
+      break
+    fi
+    ;;
+  esac
+done
 mkdir -p "$STATE"
 
 # Every core service except this one, the meeting sidecars (updated in their own idle-only pass, doug-0126) and the
@@ -151,6 +177,108 @@ fresh_compose() {
   fi
 }
 
+save_compose() {
+  cp "$main_file" "$STATE/compose.previous"
+  if [ -n "$kiri_file" ] && [ -f "$kiri_file" ]; then cp "$kiri_file" "$STATE/kiri-compose.previous"; fi
+}
+
+restore_compose() {
+  cp "$STATE/compose.previous" "$main_file"
+  if [ -n "$kiri_file" ] && [ -f "$STATE/kiri-compose.previous" ]; then cp "$STATE/kiri-compose.previous" "$kiri_file"; fi
+}
+
+# The pre-split overlay points computers at the server image and never gives this service the computer image or
+# Kiri's socket. Only that shape is repaired when no app update is pending; otherwise this pass would download the
+# overlay again on every tick forever. A customized overlay that already wires the updater is left alone here.
+# Compose accepts environment as a mapping or a list and canonicalizes both here. Render the main file with only
+# this overlay: a separate override that wires the updater must not make the pre-split overlay itself look repaired.
+compose_has_updater_computer_image() {
+  rendered=$STATE/kiri-compose.rendered
+  if COMPOSE_FILE="$main_file,$kiri_file" docker compose config >"$rendered" 2>/dev/null; then
+    awk '
+      $0 == "  updater:" { inside = 1; next }
+      /^  [^ ]/ { inside = 0 }
+      inside && /^[[:space:]]+UPDATER_COMPUTER_IMAGE:/ { found = 1 }
+      END { exit(found ? 0 : 1) }
+    ' "$rendered"
+    result=$?
+    rm -f "$rendered"
+    return "$result"
+  fi
+  rm -f "$rendered"
+  # A current overlay can depend on networks or other pieces declared in an override, which the isolated render
+  # above intentionally excludes. Validation failure then means indeterminate, not pre-split: fall back to the
+  # overlay's two active environment spellings instead of overwriting a customized file.
+  grep -q '^[[:space:]]*UPDATER_COMPUTER_IMAGE:' "$kiri_file" 2>/dev/null ||
+    grep -q "^[[:space:]]*-[[:space:]]*[\"']*UPDATER_COMPUTER_IMAGE=" "$kiri_file" 2>/dev/null
+}
+
+kiri_overlay_needs_repair() {
+  ! compose_has_updater_computer_image
+}
+
+# The Kiri overlay in place of the old, kept only when Compose reads it. The first update to the minimal-computer
+# runtime is made by the updater script already running, which doesn't know the overlay; once that update recreates
+# this service, this pass repairs the old overlay even though the app image itself is already current.
+fresh_kiri_compose() {
+  current_image=$1
+  if [ -z "$kiri_file" ]; then return 0; fi
+  if [ "$(lower "$KIRI_COMPOSE_URL")" = off ]; then return 0; fi
+  fresh=$STATE/kiri-compose.new
+  if ! wget -q -T 30 -O "$fresh" "$KIRI_COMPOSE_URL" || ! grep -q '^services:' "$fresh" || ! grep -q '^[[:space:]]*KIRI_AGENT_IMAGE:' "$fresh"; then
+    rm -f "$fresh"
+    say "couldn't download the Kiri compose file from $KIRI_COMPOSE_URL, keeping this one"
+    return 1
+  fi
+  # A repair whose server rollback already ran is not tried again in the same bytes; the next upstream overlay has
+  # another checksum. Otherwise a persistent incompatibility would restart the server on every updater tick.
+  fresh_sum=$(file_sum "$fresh")
+  failed_sum=$(cat "$STATE/kiri-compose.failed" 2>/dev/null || true)
+  if [ -n "$fresh_sum" ] && [ -n "$failed_sum" ] && [ "$fresh_sum:$current_image" = "$failed_sum" ]; then
+    rm -f "$fresh"
+    return 1
+  fi
+  if cmp -s "$fresh" "$kiri_file"; then
+    rm -f "$fresh"
+    return 0
+  fi
+  if ! cat "$fresh" >"$kiri_file" 2>/dev/null; then
+    rm -f "$fresh"
+    say "couldn't write the new Kiri compose file over $kiri_file, keeping this one"
+    return 1
+  fi
+  rm -f "$fresh"
+  if ! docker compose config --quiet; then
+    cp "$STATE/kiri-compose.previous" "$kiri_file" 2>/dev/null
+    say "the new Kiri compose file doesn't read with this .env, keeping the one before"
+    return 1
+  fi
+  touch "$STATE/kiri-compose.changed"
+}
+
+# A same-image repair still has to recreate the server once: Compose environment is read when a container is
+# created, so overwriting the overlay alone leaves the running server creating computers from its old reference.
+restart_talos_for_kiri_overlay() {
+  container=$1 image=$2
+  hold_for_restart "$container"
+  # Force the one-time recreation even when only the updater half of the overlay changed: the restart hold above
+  # must end in a restarted server, never in a server left holding new work until its timeout.
+  if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
+    rm -f "$STATE/kiri-compose.failed"
+    return 0
+  fi
+  failed_sum=$(file_sum "$kiri_file")
+  if [ -n "$failed_sum" ]; then printf '%s:%s\n' "$failed_sum" "$image" >"$STATE/kiri-compose.failed"; fi
+  cp "$STATE/kiri-compose.previous" "$kiri_file" 2>/dev/null
+  rm -f "$STATE/kiri-compose.changed"
+  if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
+    say "the repaired Kiri overlay didn't keep the server healthy; the overlay before it is back, and this one won't be tried again"
+  else
+    say "the repaired Kiri overlay didn't keep the server healthy and the overlay before it didn't either: docker compose logs talos"
+  fi
+  return 1
+}
+
 # This service runs the old script until it is recreated, which it can't do to itself: a container of the same
 # image does it a moment later, with the host's directory at its own path.
 swap_self() {
@@ -177,19 +305,21 @@ update() {
   if [ -n "$whatsapp_container" ]; then
     whatsapp_running=$(docker inspect --format '{{.Image}}' "$whatsapp_container" 2>/dev/null || true)
   fi
-  cp "$main_file" "$STATE/compose.previous"
+  save_compose
+  rm -f "$STATE/kiri-compose.changed"
   fresh_compose
+  fresh_kiri_compose "$new" || true
   # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
   # first; until then the updater keeps the version that still reads it.
   if [ -n "$postgres_live" ] && grep -q 'sqlite:///' "$main_file"; then
-    cp "$STATE/compose.previous" "$main_file"
+    restore_compose
     printf '%s\n' "$new" >"$STATE/skip"
     say "this server still runs PostgreSQL: migrate its data to SQLite before updating; staying on $(short "$running")"
     return
   fi
   # Before the swap, so a migration that fails leaves the running version serving.
   if ! docker compose run --rm --no-deps -T talos migrate; then
-    cp "$STATE/compose.previous" "$main_file"
+    restore_compose
     printf '%s\n' "$new" >"$STATE/skip"
     say "the migration failed: this server stays on $(short "$running") and won't try $(short "$new") again"
     return
@@ -203,12 +333,12 @@ update() {
     say "updated to $(short "$new")"
     update_whatsapp
     update_meetings
-    if ! cmp -s "$STATE/compose.previous" "$main_file"; then swap_self; fi
+    if ! cmp -s "$STATE/compose.previous" "$main_file" || [ -f "$STATE/kiri-compose.changed" ]; then swap_self; fi
     return
   fi
   docker compose logs --no-color --tail 50 talos || true
   say "$(short "$new") is not healthy, going back to $(short "$running")"
-  cp "$STATE/compose.previous" "$main_file"
+  restore_compose
   printf '%s\n' "$new" >"$STATE/skip"
   # shellcheck disable=SC2046 # one word per service
   if [ -n "$whatsapp_running" ]; then
@@ -266,6 +396,19 @@ check() {
       return
     fi
   fi
+  # Kiri computers created after the update need the runner/runtime image that goes with this core. Kiri keeps
+  # its own image store, so this pull goes to its socket, never to Docker's. Existing computers keep their volumes
+  # and pairing; their containers move onto the image when they are next asleep.
+  if [ -n "$COMPUTER_REF" ] && ! held_ref "$COMPUTER_REF"; then
+    if ! docker -H unix://"${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" pull --quiet "$COMPUTER_REF" >/dev/null; then
+      say "couldn't reach $COMPUTER_REF in Kiri, trying again in $EVERY minutes"
+      return
+    fi
+    # Containers still using an older computer image keep it until they are asleep and recreated; prune drops it
+    # only once none does, so low-disk installations do not collect one desktop runtime per update.
+    docker -H unix://"${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" image prune --force \
+      --filter label=org.opencontainers.image.title=talos-computer >/dev/null 2>&1 || true
+  fi
   # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
   # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back
   # on every tick, but a pulled image it doesn't run yet recreates it even when the app itself is already current.
@@ -291,7 +434,15 @@ check() {
     fi
   fi
   new=$(docker image inspect --format '{{.Id}}' "$REF") || return
-  if [ "$new" = "$running" ]; then return; fi
+  if [ "$new" = "$running" ]; then
+    if [ -n "$kiri_file" ] && kiri_overlay_needs_repair; then
+      save_compose
+      rm -f "$STATE/kiri-compose.changed"
+      fresh_kiri_compose "$running" || true
+      if [ -f "$STATE/kiri-compose.changed" ] && restart_talos_for_kiri_overlay "$container" "$running"; then swap_self; fi
+    fi
+    return
+  fi
   if [ -f "$STATE/skip" ] && [ "$(cat "$STATE/skip")" = "$new" ]; then return; fi
   update "$container" "$running" "$new"
 }
