@@ -244,17 +244,18 @@ describe("a block's spec", () => {
         data: { quantity: 20, unit: 5000, preciseUnit: 5003 },
         compute: {
           base: "quantity * (precise ? preciseUnit : unit)",
-          total: "round(base * (100 - discount) / 100, 0)",
-          unitEstimate: "total / installments",
+          total: "round(base*(10000-round(discount*100,0))/10000,0)",
+          totalText: "fmt(floor(total/100),'brl') + ',' + slice('0'+text(total%100),-2)",
+          unitEstimate: "precise ? total / installments : null",
         },
         parts: [
           { type: "switch", name: "precise", label: "Use precise unit price" },
           { type: "slider", name: "discount", label: "Discount", min: 0, max: 10, value: 5 },
           { type: "field", name: "installments", input: "number", label: "Installments", when: "precise" },
-          { type: "stat", label: "Total", value: "total", format: "brl_cents" },
-          { type: "stat", label: "Per installment", value: "unitEstimate", format: "brl_cents", when: "precise" },
+          { type: "stat", label: "Total", value: "totalText" },
+          { type: "stat", label: "Per installment", value: "unitEstimate", when: "precise" },
         ],
-        send: { label: "Use estimate", text: "Total {total:brl_cents}" },
+        send: { label: "Use estimate", text: "Total {totalText}" },
       }),
     );
     for (const [discount, total] of [
@@ -271,14 +272,30 @@ describe("a block's spec", () => {
     const precise = viewBlock(spec, { precise: true, discount: 5 }, words);
     expect(precise.send?.text).toBe("Total R$ 950,57");
     expect(precise.parts.at(-1)).toMatchObject({ kind: "stats", items: [{ text: "–" }] });
+    const zero = viewBlock(spec, { precise: true, discount: 5, installments: 0 }, words);
+    expect(zero.errors).toEqual([]);
+    expect(zero.parts.at(-1)).toMatchObject({ kind: "stats", items: [{ text: "–" }] });
+    const discount = precise.parts.find((part) => part.kind === "slider");
+    if (!discount) throw new Error("Discount slider missing");
+    expect(inputValue(discount, "-1")).toBe(0);
+    expect(inputValue(discount, "11")).toBe(10);
     const field = precise.parts.find((part) => part.kind === "field");
     if (!field) throw new Error("Conditional installment field missing");
     expect(inputValue(field, "1,5")).toBe(1.5);
+    const hidden = viewBlock(spec, { precise: false, installments: "invalid" }, words);
+    expect(hidden.values.unitEstimate).toBeNull();
+    expect(hidden.send?.text).toBe("Total R$ 950,00");
   });
 
   test("its words are what search finds", () => {
     expect(blockSpecText(SIMULATOR)).toContain("Preço");
     expect(blockSpecText(SIMULATOR)).toContain("Usar este preço");
+  });
+
+  test("a decimal discount rounds a half-cent once, without floating-point loss on the percentage", () => {
+    const total = "round(base*(10000-round(discount*100,0))/10000,0)";
+    expect(run(total, { base: 10500, discount: 3.9 })).toBe(10091);
+    expect(run(total, { base: 10500, discount: 3.91 })).toBe(10089);
   });
 });
 

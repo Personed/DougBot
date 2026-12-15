@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
-import type { BlockSpec } from "@talos/ui/blocks/spec";
+import { type BlockSpec, compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
 import {
   addChannelMember,
   BLOCK_MANUAL,
@@ -141,6 +141,28 @@ describe("the prompt", () => {
     expect(BLOCK_MANUAL).toContain("its block_id for “change it to 8%”");
     expect(BLOCK_MANUAL).toContain("Correct a validation error once, then use text.");
     expect(BLOCK_MANUAL.length).toBeLessThan(9500);
+  });
+
+  test("the manual's BRL centavos formula follows the reader's decimal separator", () => {
+    const formula = BLOCK_MANUAL.match(/Display [^:\n]+: (fmt[^\n]+?)\. Guard hidden inputs\./)?.[1];
+    if (!formula) throw new Error("No BRL display formula in the block manual");
+    const compiled = compileBlock(
+      parseBlockSpec({
+        data: { total: 120050 },
+        compute: { money: formula },
+        parts: [{ type: "stat", label: "Total", value: "money" }],
+        send: { label: "Confirm", text: "{money}" },
+      }),
+    );
+    for (const [locale, money] of [
+      ["en", "R$ 1,200.50"],
+      ["pt-BR", "R$ 1.200,50"],
+    ] as const) {
+      const view = viewBlock(compiled, {}, { locale, thousand: "k" });
+      expect(view.errors).toEqual([]);
+      expect(view.parts[0]).toMatchObject({ items: [{ text: money }] });
+      expect(view.send?.text).toBe(money);
+    }
   });
 
   test("show_block is short and says to show one unprompted; the manual comes with a call without html", async () => {
