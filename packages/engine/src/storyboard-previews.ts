@@ -11,6 +11,7 @@ import { publishMessageCreated } from "./events";
 import { messageView } from "./messages";
 import { can } from "./organizations";
 import { enqueue, type JobHandler } from "./outbox";
+import { closedRefusal } from "./standing";
 import { composeStoryboard, storyboardPart, storyboardTemplate } from "./storyboard-composition";
 
 const { storyboardPreviews: previews, artifacts, blockStates, messages, threads } = schema;
@@ -36,9 +37,11 @@ function fingerprint(value: object) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
-async function checkOrigin(db: Executor, origin: Origin) {
+async function checkOrigin(db: Executor, origin: Origin, write = true) {
   const { orgId, userId, channelId, sourceId, threadId } = origin;
   const { channel, membership } = await requireChannelAccess(db, userId, orgId, channelId);
+  const closed = write && closedRefusal(membership.standing);
+  if (closed) throw closed;
   if (channel.deletedAt || !can(membership, "upload_files") || !can(membership, "post")) throw new ForbiddenError();
   if (channel.kind === "dm") await assertNoBlockInDm(db, orgId, userId, channel.dmKey);
   const [source] = await db
@@ -234,7 +237,7 @@ export async function latestStoryboard(
     await getArtifact(deps, person(userId), orgId, sourceId, selection.version);
     return { available: !!deps.storyboard, job: null };
   }
-  await checkOrigin(deps.db, { ...row, orgId, userId, sourceId });
+  await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, false);
   return { available: !!deps.storyboard, job: view(row) };
 }
 
@@ -398,6 +401,7 @@ export function storyboardJob(deps: ArtifactDeps | undefined): JobHandler {
     }
     try {
       if (ctx.owned && !(await ctx.owned())) return;
+      await checkOrigin(deps.db, row);
       const published: { message?: typeof messages.$inferSelect } = {};
       await createFileArtifact(deps, person(row.userId), row.orgId, {
         title: title(row.format),

@@ -275,6 +275,29 @@ test("a block created during rendering prevents the preview from reaching the DM
   expect(await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id))).toHaveLength(0);
 });
 
+test("a workspace scheduled for deletion during rendering stays read-only", async () => {
+  const s = await source({
+    render: async () => {
+      await s.db
+        .update(organizations)
+        .set({ deletionDueAt: new Date(Date.now() + 60_000) })
+        .where(eq(organizations.id, s.org.id));
+      return fakeBytes;
+    },
+  });
+  await s.request(await s.input());
+  const put = s.platformBlobs.put;
+  let writes = 0;
+  s.platformBlobs.put = async (...args) => {
+    writes++;
+    await put(...args);
+  };
+  await s.run();
+  expect(writes).toBe(0);
+  expect((await s.latest()).job).toMatchObject({ status: "failed", error: "storyboard.origin_unavailable" });
+  expect(await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id))).toHaveLength(0);
+});
+
 test("trashing the origin after blob write rolls back publication and removes the orphan", async () => {
   const s = await source({ render: async () => fakeBytes });
   const job = await s.request(await s.input());
