@@ -1,5 +1,6 @@
 import type { Peer } from "@talos/live/awareness";
 import {
+  type ArrowLineInfo,
   type ArrowRoute,
   arrowPath,
   type Box,
@@ -80,7 +81,28 @@ export function shapeAt(
     if (!shape || shape.type === "frame") continue;
     if (shape.type === "arrow") {
       const line = arrowLine(shape, byId);
-      if (line && segmentDistance(p, line) <= r) return shape.id;
+      if (!line) continue;
+      // A loop's reach follows its cubic arc, not the chord between its ends (ADR 0281).
+      if (line.loop && line.n1 && line.n2) {
+        const bulge = line.bulge ?? 0;
+        const c1 = { x: line.x1 + line.n1.x * bulge, y: line.y1 + line.n1.y * bulge };
+        const c2 = { x: line.x2 + line.n2.x * bulge, y: line.y2 + line.n2.y * bulge };
+        let prev = { x: line.x1, y: line.y1 };
+        let hit = false;
+        for (let i = 1; i <= 16 && !hit; i++) {
+          const t = i / 16;
+          const u = 1 - t;
+          const at = {
+            x: u * u * u * line.x1 + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * line.x2,
+            y: u * u * u * line.y1 + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * line.y2,
+          };
+          hit = segmentDistance(p, { x1: prev.x, y1: prev.y, x2: at.x, y2: at.y }) <= r;
+          prev = at;
+        }
+        if (hit) return shape.id;
+        continue;
+      }
+      if (segmentDistance(p, line) <= r) return shape.id;
       continue;
     }
     if (containsPoint(targetBox(shape, s), p, shape.rot ?? 0)) return shape.id;
@@ -127,10 +149,7 @@ export const holdsWords = (s: Pick<ShapeView, "type">) => s.type === "note" || s
  * An arrow's line now (bound ends follow their shapes), or null when an end's shape is gone. The shared resolution
  * (ADR 0281): anchors, loops and the fan of parallel arrows separate their ends here too.
  */
-export function arrowLine(
-  arrow: ShapeView,
-  byId: ReadonlyMap<string, ShapeView>,
-): { x1: number; y1: number; x2: number; y2: number } | null {
+export function arrowLine(arrow: ShapeView, byId: ReadonlyMap<string, ShapeView>): ArrowLineInfo | null {
   return resolveArrowLine(arrow, byId, [...byId.values()]);
 }
 
