@@ -62,6 +62,12 @@ describe("science notes in declarative blocks", () => {
     expect(sampleScience(p.science)[3]).toEqual({ x: 0.3, y: null });
   });
 
+  test("a reciprocal of an undefined intermediate remains undefined", () => {
+    const p = parse({ ...linear, formula: "1/(1/x)", parameters: [] }).parts[0];
+    if (p?.type !== "note" || !p.science) throw new Error("expected science note");
+    expect(sampleScience(p.science).map(({ y }) => y)).toEqual([-1, null, 1]);
+  });
+
   test.each([
     [{ ...linear, formula: "fetch(x)" }, "science"],
     [{ ...linear, formula: "x + secret" }, "unknown variable"],

@@ -162,7 +162,7 @@ export function scienceParameterValue(parameter: ScienceParameter, raw: number |
 export function sampleScience(spec: ScienceSpec, values: Readonly<Record<string, number>> = {}): Point[] {
   const expr = programs.get(spec) ?? parseExpr(spec.formula);
   const params = new Map(spec.parameters.map((p) => [p.name, scienceParameterValue(p, values[p.name])]));
-  const budget = createBudget();
+  const budget = createBudget({ finiteNumbers: true });
   const { min, step } = spec.domain;
   const {
     integers: [start = 0n, stride = 1n],
