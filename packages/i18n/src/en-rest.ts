@@ -14425,6 +14425,7 @@ export const enRest = {
       caption: "A caption is too long for this preview.",
       media: "This preview does not support external media.",
       changed: "The storyboard changed. Review it again before generating a preview.",
+      stale: "Open the latest storyboard version to generate a preview.",
       busy: "Too many previews are waiting. Try again shortly.",
       failed: "Couldn’t generate the preview. Try again.",
       publishFailed: "Couldn’t save the preview. Check Drive storage and try again.",

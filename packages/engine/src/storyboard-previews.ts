@@ -234,11 +234,11 @@ export async function latestStoryboard(
     .orderBy(desc(previews.createdAt), desc(previews.id))
     .limit(1);
   if (!row) {
-    await getArtifact(deps, person(userId), orgId, sourceId, selection.version);
-    return { available: !!deps.storyboard, job: null };
+    const source = await getArtifact(deps, person(userId), orgId, sourceId, selection.version);
+    return { available: !!deps.storyboard, stale: source.version !== selection.version, job: null };
   }
-  await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, false);
-  return { available: !!deps.storyboard, job: view(row) };
+  const source = await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, false);
+  return { available: !!deps.storyboard, stale: source.version !== selection.version, job: view(row) };
 }
 
 export async function changeStoryboard(

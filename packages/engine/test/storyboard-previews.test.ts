@@ -199,6 +199,7 @@ test("stale review conflicts before queuing and disabling rendering keeps the or
   const disabled = { ...s.deps, storyboard: null };
   expect(await latestStoryboard(disabled, s.owner.id, s.org.id, s.artifact.id, selection)).toEqual({
     available: false,
+    stale: false,
     job: null,
   });
   expect((await getArtifact(disabled, s.actor, s.org.id, s.artifact.id)).kind).toBe("block");

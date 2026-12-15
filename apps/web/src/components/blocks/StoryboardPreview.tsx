@@ -30,6 +30,9 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<StoryboardFormat>("mp4");
   const [confirmation, setConfirmation] = useState<(StoryboardReview & { clientRequestId: string }) | null>(null);
+  const refreshOnConflict = (error: unknown) => {
+    if (errorCode(error) === "storyboard.changed") void cache.invalidateQueries({ queryKey: key });
+  };
   const status = useQuery({
     queryKey: key,
     queryFn: () => api.get(orgId, id, selection),
@@ -38,9 +41,10 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const review = useMutation({
     mutationFn: () => api.review(orgId, id, selection),
     onSuccess: (result) => setConfirmation({ ...result, clientRequestId: newClientId() }),
+    onError: refreshOnConflict,
   });
   const save = (job: StoryboardJob) => {
-    cache.setQueryData(key, { available: status.data?.available ?? true, job });
+    cache.setQueryData(key, { available: status.data?.available ?? true, stale: status.data?.stale ?? false, job });
     void cache.invalidateQueries({ queryKey: key });
   };
   const request = useMutation({
@@ -50,6 +54,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
       save(job);
       setOpen(false);
     },
+    onError: refreshOnConflict,
   });
   const change = useMutation({
     mutationFn: ({ job, action }: { job: StoryboardJob; action: "cancel" | "retry" }) =>
@@ -89,13 +94,13 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
     review.mutate();
   }
   if (!status.data) return null;
-  const available = status.data.available;
+  const { available, stale } = status.data;
   const state = job?.status;
   const error = errorCode(request.error ?? review.error);
   return (
     <section className="sb-preview" aria-label={t("blocks.storyboard.title")}>
       <div className="ac-acts">
-        {available && !pending(job) && (
+        {available && !stale && !pending(job) && (
           <Button
             size="sm"
             onClick={() => {
@@ -125,6 +130,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
         {state === "running" && t("blocks.storyboard.running")}
         {state === "canceled" && t("blocks.storyboard.canceled")}
         {state === "failed" && message(job?.error)}
+        {available && stale && t("blocks.storyboard.stale")}
         {!available && !state && t("blocks.storyboard.unavailable")}
         {change.isError && message(errorCode(change.error))}
       </span>
@@ -132,8 +138,10 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
       <Dialog open={open} onOpenChange={setOpen} title={t("blocks.storyboard.title")} closeLabel={t("common.close")}>
         <DialogBody>
           {review.isPending && <p role="status">{t("blocks.storyboard.loading")}</p>}
-          {(review.isError || request.isError) && <p role="alert">{message(error)}</p>}
-          {confirmation && (
+          {(stale || review.isError || request.isError) && (
+            <p role="alert">{stale ? t("blocks.storyboard.stale") : message(error)}</p>
+          )}
+          {!stale && confirmation && (
             <>
               <p>
                 {t("blocks.storyboard.summary", {
@@ -172,15 +180,16 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
         </DialogBody>
         <DialogFooter>
           <Button onClick={() => setOpen(false)}>{t("common.close")}</Button>
-          {error === "storyboard.changed" ? (
-            <Button onClick={load}>{t("blocks.storyboard.review")}</Button>
-          ) : (
-            confirmation && (
-              <Button variant="primary" loading={request.isPending} onClick={() => request.mutate(confirmation)}>
-                {t("blocks.storyboard.render")}
-              </Button>
-            )
-          )}
+          {!stale &&
+            (error === "storyboard.changed" ? (
+              <Button onClick={load}>{t("blocks.storyboard.review")}</Button>
+            ) : (
+              confirmation && (
+                <Button variant="primary" loading={request.isPending} onClick={() => request.mutate(confirmation)}>
+                  {t("blocks.storyboard.render")}
+                </Button>
+              )
+            ))}
         </DialogFooter>
       </Dialog>
     </section>

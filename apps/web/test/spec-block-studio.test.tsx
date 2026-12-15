@@ -73,7 +73,7 @@ test("reviews the frozen scene and queues only after explicitly confirming a for
       ],
     },
     {
-      get: async () => ({ available: true, job: requests.length ? queued : null }),
+      get: async () => ({ available: true, stale: false, job: requests.length ? queued : null }),
       review: async () => ({
         rev: 3,
         digest: "reviewed",
@@ -101,6 +101,24 @@ test("reviews the frozen scene and queues only after explicitly confirming a for
   expect(requests).toEqual([
     expect.objectContaining({ part: "parts.0", version: 1, rev: 3, digest: "reviewed", format: "gif" }),
   ]);
+});
+
+test("an older storyboard version does not offer a preview review", async () => {
+  const unexpected = async () => {
+    throw new Error("old version must not request a review or render");
+  };
+  await renderSpecBlock(
+    "Roteiro antigo",
+    { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
+    {
+      get: async () => ({ available: true, stale: true, job: null }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  expect(await screen().findByText("Abra a versão mais recente do roteiro para gerar uma prévia.")).toBeTruthy();
+  expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
 });
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {

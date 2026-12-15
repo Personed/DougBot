@@ -53,7 +53,10 @@ export function storyboardRoutes(deps: AppDeps) {
       security,
       summary: "Read a person's latest storyboard preview",
       request: { params, query },
-      responses: { 200: json(z.object({ available: z.boolean(), job: job.nullable() })), ...errors },
+      responses: {
+        200: json(z.object({ available: z.boolean(), stale: z.boolean(), job: job.nullable() })),
+        ...errors,
+      },
     }),
     async (c) => {
       const { orgId, artifactId } = c.req.valid("param");
