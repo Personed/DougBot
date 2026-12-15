@@ -127,6 +127,10 @@ const REASONS = new Map<string, string>([
   ["paused", "This computer is paused. Open the browser again once it resumes."],
   ["desktop_busy", "This computer is short of memory right now. Try again in a few minutes."],
   ["browser_unavailable", "The browser can't run on this computer right now. Try again in a few minutes."],
+  [
+    "browser_headless",
+    "This computer's browser runs in the background and has no desktop window. Open the agent's browser view in TALOS instead.",
+  ],
 ] satisfies [MachineErrorCode, string][]);
 const AGAIN = "Something went wrong. Try again in a minute.";
 /** A note's text columns; its window has two more on each side. */

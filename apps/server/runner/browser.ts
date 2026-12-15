@@ -25,6 +25,7 @@ import {
   type AgentPointerAct,
   type AgentScope,
   agentBrowserUrl,
+  BROWSER_DEVICE_SIZES,
   BROWSER_LIMITS,
   BROWSER_TABS_KEPT,
   BROWSER_TABS_LISTED,
@@ -44,6 +45,7 @@ import {
   DESKTOP_SIZE,
   type MachineReplies,
   type MachineRequest,
+  OBSCURA_FAILURES,
   parseBrowserInputEvent,
   type RunnerBrowserInfo,
   type RunnerFrame,
@@ -569,6 +571,51 @@ export function findChrome(
   return chromeCandidates(home, platform, env, arch).find((exe) => existsSync(exe)) ?? null;
 }
 
+/** The browser engine a runner drives through `agent-browser`. */
+export type AgentBrowserEngine = "chrome" | "obscura";
+
+/** A browser executable and the engine its command line belongs to. */
+export interface BrowserExecutable {
+  exe: string;
+  engine: AgentBrowserEngine;
+}
+
+/** Obscura in the Kiri computer image. */
+export const OBSCURA_LINUX = "/usr/local/bin/obscura";
+
+/** The engine an executable is, named by its file name (`obscura` is never Chrome). */
+export const browserEngineOf = (exe: string): AgentBrowserEngine =>
+  path.basename(exe).startsWith("obscura") ? "obscura" : "chrome";
+
+/**
+ * The browser the runner uses: an explicit `AGENT_BROWSER_EXECUTABLE_PATH` first (the computer image sets it to
+ * Obscura), then the computer's Chrome, then Obscura at its image path. Obscura is the fallback only where no Chrome
+ * exists, so personal computers keep their browser while minimal Kiri computers need none.
+ */
+export function findBrowserExecutable(
+  home: string = os.homedir(),
+  platform: string = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  arch: string = process.arch,
+): BrowserExecutable | null {
+  const configured = env.AGENT_BROWSER_EXECUTABLE_PATH;
+  if (configured && existsSync(configured)) return { exe: configured, engine: browserEngineOf(configured) };
+  const chrome = findChrome(home, platform, env, arch);
+  if (chrome) return { exe: chrome, engine: "chrome" };
+  if (platform === "linux" && existsSync(OBSCURA_LINUX)) return { exe: OBSCURA_LINUX, engine: "obscura" };
+  return null;
+}
+
+/** Obscura's version (`obscura 0.2.9`), or null. */
+export function obscuraVersion(exe: string): string | null {
+  try {
+    const out = spawnSync(exe, ["--version"], { encoding: "utf8", timeout: QUICK_TIMEOUT_MS });
+    return /\bobscura\s+(\d+\.\d+\.\d+)/i.exec(out.stdout ?? "")?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** What people call the browser at `exe`: "Chromium" for one of `CHROMIUM_LINUX`, else "Google Chrome". */
 export const chromeName = (exe: string) =>
   (CHROMIUM_LINUX as readonly string[]).includes(exe) ? "Chromium" : "Google Chrome";
@@ -733,6 +780,35 @@ export function chromeLaunchArgs(
 const blankPage = (headed: boolean, startPage?: string) =>
   headed ? NEW_TAB_URL : startPage ? pathToFileURL(startPage).href : "about:blank";
 
+/** The readiness file Obscura writes once its CDP listener is open. */
+export const OBSCURA_READY_FILE = "obscura-ready.json";
+
+/**
+ * Obscura as the agent's browser engine: one lightweight process per agent, its cookies and storage in the same
+ * profile folder Chrome would use. Loopback and private addresses stay reachable because the agent already commands
+ * its own computer; local start pages are file URLs, so file access stays on as it is under Chrome.
+ */
+export function obscuraLaunchArgs(
+  profile: string,
+  debuggingPort = 0,
+  /** ADR 0237: a borrowing computer's proxy flags (`egressProxyChromeArgs`); Obscura takes one proxy URL. */
+  proxy: readonly string[] = [],
+): string[] {
+  const proxyServer = proxy.find((arg) => arg.startsWith("--proxy-server="))?.slice("--proxy-server=".length);
+  return [
+    "serve",
+    "--host",
+    "127.0.0.1",
+    `--port=${debuggingPort}`,
+    "--workers=1",
+    `--storage-dir=${profile}`,
+    `--ready-file=${path.join(profile, OBSCURA_READY_FILE)}`,
+    "--allow-private-network",
+    "--allow-file-access",
+    ...(proxyServer ? [`--proxy=${proxyServer}`] : []),
+  ];
+}
+
 /** Where a headed Chrome draws: the agent's desktop. */
 export interface ChromeDisplay {
   display: number;
@@ -886,6 +962,8 @@ export interface OwnChrome {
   port: number;
   /** Its browser endpoint on that port (`/devtools/browser/<id>`), which its traffic is counted on. */
   wsPath?: string;
+  /** Which engine the process is; absent in tests that fake Chrome. */
+  engine?: AgentBrowserEngine;
   /** Asks it to quit, then kills it if it lingers. */
   kill(): void;
   /** Settles when the process is gone. */
@@ -934,6 +1012,24 @@ export function missingLibrariesText(missing: string[]): string {
   return `This computer is missing system libraries Chrome needs (${names}). Install them on it, then try again.`;
 }
 
+/** Whether every listener on a loopback port belongs to this user (a fixed port another user took is never trusted). */
+export function localPortOwned(port: number): boolean {
+  const uid = process.getuid?.();
+  if (uid === undefined) return false;
+  const result = spawnSync("ss", ["-Htln", "-e"], { encoding: "utf8", timeout: 1000 });
+  if (result.status !== 0) return false;
+  const rows = (result.stdout ?? "").split("\n").filter((line) => {
+    const cols = line.trim().split(/\s+/);
+    const local = cols[3] ?? "";
+    return (
+      cols[0] === "LISTEN" &&
+      (local.startsWith("127.0.0.1:") || local.startsWith("0.0.0.0:")) &&
+      Number(local.slice(local.lastIndexOf(":") + 1)) === port
+    );
+  });
+  return rows.length > 0 && rows.every((line) => Number(/\buid:(\d+)\b/.exec(line)?.[1]) === uid);
+}
+
 /**
  * Starts Chrome and waits for its debugging port (Chrome writes it to
  * `<profile>/DevToolsActivePort` with `--remote-debugging-port=0`, its
@@ -945,22 +1041,7 @@ export async function launchChrome(
   profile: string,
   env?: Record<string, string>,
   start: Spawn = spawn,
-  ownsPort: (port: number) => boolean = (port) => {
-    const uid = process.getuid?.();
-    if (uid === undefined) return false;
-    const result = spawnSync("ss", ["-Htln", "-e"], { encoding: "utf8", timeout: 1000 });
-    if (result.status !== 0) return false;
-    const rows = (result.stdout ?? "").split("\n").filter((line) => {
-      const cols = line.trim().split(/\s+/);
-      const local = cols[3] ?? "";
-      return (
-        cols[0] === "LISTEN" &&
-        (local.startsWith("127.0.0.1:") || local.startsWith("0.0.0.0:")) &&
-        Number(local.slice(local.lastIndexOf(":") + 1)) === port
-      );
-    });
-    return rows.length > 0 && rows.every((line) => Number(/\buid:(\d+)\b/.exec(line)?.[1]) === uid);
-  },
+  ownsPort: (port: number) => boolean = localPortOwned,
 ): Promise<OwnChrome> {
   const portFile = path.join(profile, "DevToolsActivePort");
   const fixedPort = Number(args.find((arg) => arg.startsWith("--remote-debugging-port="))?.split("=")[1] ?? 0);
@@ -1078,6 +1159,100 @@ export async function launchChrome(
   // one still running would hold the profile.
   await exited;
   throw new ChromeStartError("Chrome didn't open its debugging port in time", output.trim());
+}
+
+/**
+ * Starts Obscura and waits for its readiness file. The file carries the port it picked for `--port=0` and its
+ * browser endpoint. Unlike Chrome, Obscura's CDP targets belong to the connection that created them, so the runner
+ * never uses a second direct connection for pages: `agent-browser`'s daemon remains the only client that drives them.
+ */
+export async function launchObscura(
+  exe: string,
+  args: string[],
+  profile: string,
+  env?: Record<string, string>,
+  start: Spawn = spawn,
+  ownsPort: (port: number) => boolean = localPortOwned,
+): Promise<OwnChrome> {
+  const readyFile =
+    args.find((arg) => arg.startsWith("--ready-file="))?.slice("--ready-file=".length) ??
+    path.join(profile, OBSCURA_READY_FILE);
+  const fixedPort = Number(args.find((arg) => arg.startsWith("--port="))?.split("=")[1] ?? 0);
+  if (!Number.isInteger(fixedPort) || fixedPort < 0 || fixedPort > 65_535) {
+    throw new ChromeStartError("Invalid Obscura debugging port", "");
+  }
+  await rm(readyFile, { force: true });
+  const child = start(exe, args, { stdio: ["ignore", "ignore", "pipe"], windowsHide: true, ...(env ? { env } : {}) });
+  let output = "";
+  let started = false;
+  child.stderr?.on("data", (chunk: Buffer) => {
+    if (!started) output = (output + chunk.toString()).slice(-4000);
+  });
+  const outputClosed = new Promise<void>((resolve) => {
+    if (child.stderr) child.stderr.once("close", () => resolve());
+    else resolve();
+  });
+  const events = child as unknown as EventEmitter;
+  let gone = false;
+  const exited = new Promise<void>((resolve) => {
+    events.once("exit", () => {
+      gone = true;
+      resolve();
+    });
+    events.once("error", () => {
+      gone = true;
+      resolve();
+    });
+  });
+  const kill = () => {
+    if (gone) return;
+    try {
+      child.kill("SIGTERM");
+    } catch {
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (gone) return;
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        // gone
+      }
+    }, CHROME_KILL_MS);
+    (timer as { unref?: () => void }).unref?.();
+  };
+  const deadline = Date.now() + CHROME_START_MS;
+  while (Date.now() < deadline) {
+    if (gone) {
+      await Promise.race([outputClosed, new Promise((r) => setTimeout(r, 500))]);
+      const detail = output.trim();
+      const missing = missingLibraries(exe, output);
+      if (missing.length > 0) {
+        throw new ChromeStartError(missingLibrariesText(missing), `missing ${missing.join(", ")}: ${detail}`, missing);
+      }
+      const exit = child.exitCode === null ? `signal ${child.signalCode ?? "unknown"}` : `exit code ${child.exitCode}`;
+      throw new ChromeStartError(`Obscura closed while starting (${exit})`, detail);
+    }
+    const ready = readJson<unknown>(readyFile);
+    const port = isRecord(ready) ? Number(ready.port) : 0;
+    const wsPath = isRecord(ready) && typeof ready.websocket_path === "string" ? ready.websocket_path : "";
+    const validPath = /^\/devtools\/browser(?:\/[\w-]+)?$/.test(wsPath);
+    if (
+      Number.isInteger(port) &&
+      port > 0 &&
+      port < 65536 &&
+      (!fixedPort || (port === fixedPort && ownsPort(port))) &&
+      validPath
+    ) {
+      if (!child.pid) break;
+      started = true;
+      return { pid: child.pid, port, wsPath, engine: "obscura", kill, exited };
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  kill();
+  await exited;
+  throw new ChromeStartError("Obscura didn't open its debugging port in time", output.trim());
 }
 
 /** macOS's `open`, which starts an app through Launch Services. */
@@ -2066,6 +2241,8 @@ interface Session {
   chrome?: OwnChrome;
   /** A Chrome being started: a second command waits for it. */
   chromeStarting?: Promise<OwnChrome>;
+  /** The page Obscura opens once its process is up (Chrome receives it as a launch argument instead). */
+  initialPage?: string;
   /** The last web page it showed: a help request's browser that closed anyway opens again there. */
   url?: string;
   /** Its last Chrome ran on the agent's desktop. */
@@ -2367,7 +2544,8 @@ export class BrowserManager {
 
   /** `hello.browser`: whether this computer can serve the agent browser (cheap: nothing is started). */
   info(): RunnerBrowserInfo {
-    const version = this.diskVersion();
+    const browser = this.browser();
+    const version = browser?.engine === "obscura" ? obscuraVersion(browser.exe) : this.diskVersion();
     const recent = this.recentFailure();
     if (!this.opts.command && !this.bundled() && !agentBrowserTarget()) {
       return {
@@ -2376,9 +2554,15 @@ export class BrowserManager {
         code: "browser_unsupported",
       };
     }
-    const exe = this.chrome();
-    const chrome = exe
-      ? { chrome: version ? `${chromeName(exe)} ${version}` : chromeName(exe) }
+    const chrome = browser
+      ? {
+          chrome:
+            browser.engine === "obscura"
+              ? `Obscura${version ? ` ${version}` : ""}`
+              : version
+                ? `${chromeName(browser.exe)} ${version}`
+                : chromeName(browser.exe),
+        }
       : { chromeMissing: true as const };
     if (recent)
       return { available: false, version: AGENT_BROWSER_VERSION, reason: recent.reason, code: recent.code, ...chrome };
@@ -2405,15 +2589,33 @@ export class BrowserManager {
     return ownedSafely(file) && lstatSync(file).isFile() ? file : null;
   }
 
-  /** The computer's Google Chrome (tests: `opts.chrome`). */
+  /** The computer's browser executable (tests: `opts.chrome`, whose name decides the fake engine). */
+  private browser(): BrowserExecutable | null {
+    if (this.opts.chrome) {
+      const exe = this.opts.chrome();
+      return exe ? { exe, engine: browserEngineOf(exe) } : null;
+    }
+    return findBrowserExecutable(this.userHome);
+  }
+
+  /** The executable, whatever engine it is. Kept under the old name because most of the manager is engine-neutral. */
   private chrome(): string | null {
-    return this.opts.chrome ? this.opts.chrome() : findChrome(this.userHome);
+    return this.browser()?.exe ?? null;
+  }
+
+  /** The engine the executable belongs to. */
+  private browserEngine(): AgentBrowserEngine {
+    const found = this.browser();
+    if (found) return found.engine;
+    const configured = process.env.AGENT_BROWSER_EXECUTABLE_PATH;
+    return configured && browserEngineOf(configured) === "obscura" ? "obscura" : "chrome";
   }
 
   /** The version of Chrome on disk, read again after `VERSION_CHECK_MS` or when `fresh`; null without a Chrome. */
   private diskVersion(fresh = false): string | null {
-    const exe = this.chrome();
-    if (!exe) return null;
+    const browser = this.browser();
+    if (!browser || browser.engine !== "chrome") return null;
+    const exe = browser.exe;
     const known = this.onDisk;
     if (!fresh && known?.exe === exe && this.now() - known.at < VERSION_CHECK_MS) return known.version;
     const version = (this.opts.chromeVersion ?? chromeVersion)(exe);
@@ -3043,7 +3245,7 @@ export class BrowserManager {
     if (session.deadline) session.deadline.step = command;
     if (!NO_PAGE.has(command)) await this.foreground(session, stops);
     if (command === "agentes:viewport") {
-      const answer = this.setViewport(session, browserViewportOf(args) ?? null);
+      const answer = await this.setViewport(session, browserViewportOf(args) ?? null);
       this.noteAct(session, command, args, answer, link);
       return answer;
     }
@@ -3092,7 +3294,7 @@ export class BrowserManager {
     // agent-browser sizes the page for a full-page shot and leaves it at the window's pixel ratio after (measured on
     // Chrome for Testing 156): the emulated size goes back.
     if (session.viewport && command === "screenshot" && (args.includes("--full") || args.includes("-f"))) {
-      this.setViewport(session, session.viewport);
+      await this.setViewport(session, session.viewport);
     }
     // Up when it just answered (the next read skips the check); unknown after an error.
     session.aliveAt = answer.success ? this.now() : null;
@@ -3546,7 +3748,10 @@ export class BrowserManager {
     // A profile's Chrome never goes on a desktop: there the acting agent's own tools could read the shared account.
     const profileSession = isProfileKey(session.agentId);
     if (profileSession && asked) throw new RunnerError("not_allowed", "A browser profile only runs in the background");
-    const desktop = onDesktop && !profileSession;
+    const engine = this.browserEngine();
+    // Obscura is a headless engine: it never draws an X11 window on the desktop, whose live screen stays the
+    // computer's own. The web browser surface still shows its pages through `agent-browser`.
+    const desktop = engine === "chrome" && onDesktop && !profileSession;
     const running = session.chrome;
     if (!running && session.chromeStarting) {
       if (session.deadline) session.deadline.step = "launch";
@@ -3561,7 +3766,8 @@ export class BrowserManager {
     if (session.deadline) session.deadline.step = desktop ? "desktop" : "launch";
     const where = desktop ? await this.desktopFor(agent, session, asked, setup) : null;
     if (session.deadline) session.deadline.step = "launch";
-    if (asked && !where) throw new RunnerError("desktop_unavailable", "The agent's desktop isn't running");
+    if (asked && !where && engine === "chrome")
+      throw new RunnerError("desktop_unavailable", "The agent's desktop isn't running");
     const startedAt = this.now();
     let page: string | undefined;
     if (running) {
@@ -3577,46 +3783,57 @@ export class BrowserManager {
     const profile = path.join(session.folder, AGENT_BROWSER_PROFILE);
     const starting = (async () => {
       const exe = this.chrome();
+      const failures = engine === "obscura" ? OBSCURA_FAILURES : CHROME_FAILURES;
       if (!exe) {
         throw new RunnerError(
           "browser_unavailable",
-          this.opts.installedByRoot
-            ? CHROME_FAILURES.missingServer
-            : usesChromium()
-              ? CHROME_FAILURES.missingChromium
-              : CHROME_FAILURES.missing,
+          engine === "obscura"
+            ? OBSCURA_FAILURES.missing
+            : this.opts.installedByRoot
+              ? CHROME_FAILURES.missingServer
+              : usesChromium()
+                ? CHROME_FAILURES.missingChromium
+                : CHROME_FAILURES.missing,
         );
       }
-      const version = this.diskVersion(true);
-      const last = profileChromeVersion(profile);
+      const version = engine === "chrome" ? this.diskVersion(true) : null;
+      const last = engine === "chrome" ? profileChromeVersion(profile) : null;
       if (version && last && Number.parseInt(last, 10) > Number.parseInt(version, 10)) {
         this.opts.log(
           `the browser of ${agent.handle} didn't start: Chrome ${version} is older than its profile's ${last}`,
         );
-        throw new RunnerError("browser_unavailable", CHROME_FAILURES.outdated);
+        throw new RunnerError("browser_unavailable", failures.outdated);
       }
-      const start = this.opts.startChrome ?? (process.platform === "darwin" ? launchChromeBehind : launchChrome);
+      const start =
+        this.opts.startChrome ??
+        (engine === "obscura" ? launchObscura : process.platform === "darwin" ? launchChromeBehind : launchChrome);
       await this.clearStaleLock(profile);
       // A Chrome that only restarts or moves to or from the desktop keeps to its one page.
       const reopened = running || profileSession ? null : this.reopenedTabs(profile, allowed);
       const launch = async (on: ChromeDisplay | null) => {
-        prepareProfile(profile);
         const startPage = this.opts.startPageDirectory
           ? path.join(this.opts.startPageDirectory, START_FILE)
           : prepareStartPage(this.startDir(agent, session.folder, exe), agent, this.opts.startPageData?.(agent));
-        await forgetTabs(profile);
-        const args = chromeLaunchArgs(
-          version,
-          profile,
-          process.platform,
-          undefined,
-          on !== null,
-          reopened ?? page,
-          this.opts.fixedPorts?.cdp ?? 0,
-          startPage,
-          this.opts.privateNetwork?.(),
-          egressProxyChromeArgs(),
-        );
+        if (engine === "chrome") {
+          prepareProfile(profile);
+          await forgetTabs(profile);
+        }
+        const args =
+          engine === "obscura"
+            ? obscuraLaunchArgs(profile, this.opts.fixedPorts?.cdp ?? 0, egressProxyChromeArgs())
+            : chromeLaunchArgs(
+                version,
+                profile,
+                process.platform,
+                undefined,
+                on !== null,
+                reopened ?? page,
+                this.opts.fixedPorts?.cdp ?? 0,
+                startPage,
+                this.opts.privateNetwork?.(),
+                egressProxyChromeArgs(),
+              );
+        if (engine === "obscura") session.initialPage = reopened?.[0] ?? page ?? blankPage(false, startPage);
         try {
           const display = on && confinedChrome(exe) ? readableDisplay(on, session.folder) : on;
           const env = display ? chromeEnv(display) : undefined;
@@ -3663,12 +3880,12 @@ export class BrowserManager {
         const error = new RunnerError(
           "browser_unavailable",
           failed?.profile
-            ? CHROME_FAILURES.profile
+            ? failures.profile
             : failed?.missing.length
-              ? `${CHROME_FAILURES.start} ${missingLibrariesText(failed.missing)}`
-              : failed?.why
-                ? `${CHROME_FAILURES.start} ${failed.why}`
-                : CHROME_FAILURES.start,
+              ? `${failures.start} ${missingLibrariesText(failed.missing)}`
+              : failed?.why && engine === "chrome"
+                ? `${failures.start} ${failed.why}`
+                : failures.start,
         );
         if (failed && failed.missing.length === 0) {
           session.startFails = (session.startFails ?? 0) + 1;
@@ -3683,7 +3900,22 @@ export class BrowserManager {
       }
       session.startFails = 0;
       session.startCooling = undefined;
+      chrome.engine ??= engine;
       session.chrome = chrome;
+      if (engine === "obscura" && session.initialPage && !["about:blank", NEW_TAB_URL].includes(session.initialPage)) {
+        const first = session.initialPage;
+        session.initialPage = undefined;
+        const opened = await this.run(session, ["open", first], { timeoutMs: QUICK_TIMEOUT_MS, notUse: true }).catch(
+          () => null,
+        );
+        if (!opened?.success) {
+          this.opts.log(
+            `the browser of ${agent.handle} started without its first page${opened?.error ? `: ${opened.error}` : ""}`,
+          );
+        }
+      } else {
+        session.initialPage = undefined;
+      }
       // Opened again once; a start that failed keeps the record for the next one.
       if (reopened) this.dropTabs(session);
       session.version = version ?? undefined;
@@ -3722,7 +3954,9 @@ export class BrowserManager {
 
   /** A new Chrome's traffic is counted from its first command on: the counter attaches first (1 s at most). */
   private async countTraffic(session: Session, chrome: OwnChrome) {
-    if (!chrome.wsPath) return;
+    // Obscura scopes CDP targets to the connection that made them: a second browser connection would see none of
+    // `agent-browser`'s pages, so it can neither count their traffic nor guard what they send.
+    if (!chrome.wsPath || chrome.engine === "obscura") return;
     const counter = countChromeTraffic(
       `ws://127.0.0.1:${chrome.port}${chrome.wsPath}`,
       this.opts.connectDevtools,
@@ -3750,8 +3984,26 @@ export class BrowserManager {
   }
 
   /** `agentes:viewport` (protocol 52): every tab of the session's Chrome shows its page at that size, or its own. */
-  private setViewport(session: Session, viewport: BrowserViewport): BrowserAnswer {
-    const counter = session.chrome ? this.counters.get(session.chrome) : undefined;
+  private async setViewport(session: Session, viewport: BrowserViewport): Promise<BrowserAnswer> {
+    const chrome = session.chrome;
+    if (!chrome) return { success: false, data: null, error: "This computer's browser can't change its page size" };
+    if (chrome.engine === "obscura") {
+      // Obscura's CDP targets belong to agent-browser's connection, so the emulation must go through the daemon
+      // rather than the runner's own socket. This carries the size and scale; mobile touch and UA emulation are
+      // Chrome-only until Obscura exposes connection-independent targets.
+      const size = viewport ?? { device: "desktop" as const, width: DESKTOP_SIZE.width, height: DESKTOP_SIZE.height };
+      const scale =
+        viewport && viewport.device !== "desktop" ? BROWSER_DEVICE_SIZES[viewport.device]?.scale : undefined;
+      const answer = await this.run(
+        session,
+        ["set", "viewport", String(size.width), String(size.height), ...(scale ? [String(scale)] : [])],
+        { timeoutMs: QUICK_TIMEOUT_MS, notUse: true },
+      );
+      if (!answer.success) return answer;
+      session.viewport = viewport ?? undefined;
+      return { success: true, data: viewport ?? { device: "desktop" } };
+    }
+    const counter = this.counters.get(chrome);
     if (!counter) return { success: false, data: null, error: "This computer's browser can't change its page size" };
     session.viewport = viewport ?? undefined;
     counter.emulate(viewport ? emulationCommands(viewport, session.version ?? null) : null);
@@ -4091,7 +4343,7 @@ export class BrowserManager {
       timeoutMs: QUICK_TIMEOUT_MS,
       cwd: this.opts.home,
     });
-    return out.stdout.includes(`--user-data-dir=${profile}`);
+    return out.stdout.includes(`--user-data-dir=${profile}`) || out.stdout.includes(`--storage-dir=${profile}`);
   }
 
   /**
@@ -4264,7 +4516,7 @@ export class BrowserManager {
    */
   private async tidyTabs(session: Session, close: TabsClosing): Promise<Omit<BrowserTabs, "closed"> | undefined> {
     const chrome = session.chrome;
-    if (!chrome || !this.counters.has(chrome)) return undefined;
+    if (!chrome || chrome.engine === "obscura" || !this.counters.has(chrome)) return undefined;
     const call = (p: string) =>
       (this.opts.fetch ?? fetch)(`http://127.0.0.1:${chrome.port}/json/${p}`, {
         redirect: "error",
@@ -4754,6 +5006,12 @@ export class BrowserManager {
    * hides it, when it is the active one), and nothing is logged.
    */
   async show(agent: AgentScope, folder: string, installing: () => void): Promise<void> {
+    if (this.browserEngine() === "obscura") {
+      throw new RunnerError(
+        "browser_headless",
+        "Obscura runs the browser in the background and has no desktop window; use the browser view in TALOS",
+      );
+    }
     const clickedAt = this.now();
     if (!this.recentFailure() && !this.presentCommand()) installing();
     const session = await this.session(agent, folder);
@@ -5709,7 +5967,9 @@ export class BrowserManager {
   private async pageLink(session: Session, stream: Stream): Promise<PageLink | null> {
     const targetId = stream.targetId;
     const port = session.chrome?.port;
-    if (!targetId || !port || stream.closing || session.stream !== stream) return null;
+    if (!targetId || !port || stream.closing || session.stream !== stream || session.chrome?.engine === "obscura") {
+      return null;
+    }
     let link = stream.page;
     if (link && link.targetId !== targetId) link = this.closePage(stream);
     if (link && link.failedAt !== undefined) {
