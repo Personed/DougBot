@@ -41,6 +41,9 @@ packages/engine/eval
 # archaeology and compatibility tests, but it is most of the uncompressed archive.
 packages/db/migrations
 
+# Drizzle snapshots are inputs for `bun run db:generate`; the SQLite migrator reads only `meta/_journal.json` and the SQL files.
+packages/db/migrations-sqlite/meta/*_snapshot.json
+
 # Translation source snapshots are inputs for the i18n update workflow; the app loads the compiled JSON/TS bundles.
 packages/i18n/src/locales/*.source.json
 
