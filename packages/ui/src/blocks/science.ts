@@ -195,10 +195,15 @@ export function scienceFallback(s: ScienceSpec): string {
 
 export const SCIENCE_PLOT = { width: 240, height: 120, inset: 8 };
 
-export function sciencePlot({ domain }: ScienceSpec, points: Point[]) {
+export function sciencePlotRange(points: Point[]) {
   const ys = points.flatMap(({ y }) => (y === null ? [] : [y]));
-  const low = Math.min(...ys);
-  const high = Math.max(...ys);
+  return ys.length ? { low: Math.min(...ys), high: Math.max(...ys) } : null;
+}
+
+export function sciencePlot({ domain }: ScienceSpec, points: Point[]) {
+  const range = sciencePlotRange(points);
+  if (!range) return [];
+  const { low, high } = range;
   const scale = Math.max(Math.abs(low), Math.abs(high), 1);
   const { width, height, inset } = SCIENCE_PLOT;
   return points.flatMap(({ x, y }) =>

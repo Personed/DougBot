@@ -78,8 +78,10 @@ test("scientific table and plot react locally and expose manual steps in reduced
   const outputs = () => [...table.querySelectorAll("tbody td:nth-child(2)")].map((cell) => cell.textContent);
   expect(outputs()).toEqual(["-1", "1", "3"]);
   expect(block.querySelectorAll(".spec-science__plot circle")).toHaveLength(3);
+  expect(scope.getByText("Escala de y: -1 a 3")).toBeTruthy();
   fireEvent.change(scope.getByRole("slider", { name: /Inclinação/ }), { target: { value: "3" } });
   expect(outputs()).toEqual(["-2", "1", "4"]);
+  expect(scope.getByText("Escala de y: -2 a 4")).toBeTruthy();
   fireEvent.click(scope.getByRole("button", { name: "Avançar" }));
   expect(scope.getByText(/Some o intercepto/)).toBeTruthy();
   expect(scope.queryByRole("button", { name: "Reproduzir" })).toBeNull();

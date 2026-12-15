@@ -1,5 +1,12 @@
 import { Button } from "@talos/ui";
-import { SCIENCE_PLOT, type ScienceSpec, sampleScience, scienceAxis, sciencePlot } from "@talos/ui/blocks/spec";
+import {
+  SCIENCE_PLOT,
+  type ScienceSpec,
+  sampleScience,
+  scienceAxis,
+  sciencePlot,
+  sciencePlotRange,
+} from "@talos/ui/blocks/spec";
 import { type CSSProperties, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -47,6 +54,7 @@ export function ScienceNote({ science }: { science: ScienceSpec }) {
   const last = science.steps.length - 1;
   const points = useMemo(() => sampleScience(science, values), [science, values]);
   const plots = sciencePlot(science, points);
+  const axis = sciencePlotRange(points);
   const { width, height } = SCIENCE_PLOT;
   const xLabel = scienceAxis(science.domain.label, science.domain.unit);
   const yLabel = scienceAxis(science.output.label, science.output.unit);
@@ -76,6 +84,13 @@ export function ScienceNote({ science }: { science: ScienceSpec }) {
           change={(value) => setValues((old) => ({ ...old, [p.name]: value }))}
         />
       ))}
+      {axis && (
+        <p className="spec-block__note">
+          {pt
+            ? `Escala de ${yLabel}: ${xNum.format(axis.low)} a ${xNum.format(axis.high)}`
+            : `${yLabel} scale: ${xNum.format(axis.low)} to ${xNum.format(axis.high)}`}
+        </p>
+      )}
       <svg aria-hidden="true" className="spec-science__plot" viewBox={`0 0 ${width} ${height}`}>
         <path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke="var(--line)" />
         {plots.map(({ x, cx, cy }) => (

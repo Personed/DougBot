@@ -50,7 +50,14 @@ export {
   readPipelineState,
 } from "./pipeline";
 export type { ScienceSpec } from "./science";
-export { SCIENCE_PLOT, sampleScience, scienceAxis, scienceParameterValue, sciencePlot } from "./science";
+export {
+  SCIENCE_PLOT,
+  sampleScience,
+  scienceAxis,
+  scienceParameterValue,
+  sciencePlot,
+  sciencePlotRange,
+} from "./science";
 export {
   SOLID_VIEWS,
   type SolidDimensions,

@@ -33,6 +33,7 @@ import {
   sampleScience,
   scienceAxis,
   sciencePlot,
+  sciencePlotRange,
   solidDefaults,
   solidFace,
   solidVolume,
@@ -2041,6 +2042,7 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
   const [step, setStep] = useState(0);
   const last = science.steps.length - 1;
   const points = useMemo(() => sampleScience(science, values), [science, values]);
+  const axis = sciencePlotRange(points);
   const { width, height } = SCIENCE_PLOT;
   const xLabel = scienceAxis(science.domain.label, science.domain.unit);
   const yLabel = scienceAxis(science.output.label, science.output.unit);
@@ -2065,6 +2067,13 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
           </View>
         );
       })}
+      {axis && (
+        <Text variant="footnote" tone="faint">
+          {pt
+            ? `Escala de ${yLabel}: ${xNum.format(axis.low)} a ${xNum.format(axis.high)}`
+            : `${yLabel} scale: ${xNum.format(axis.low)} to ${xNum.format(axis.high)}`}
+        </Text>
+      )}
       <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
         {sciencePlot(science, points).map(({ x, cx, cy }) => (
