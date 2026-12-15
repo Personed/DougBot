@@ -118,6 +118,11 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
       content: { kind: "table", columns: ["sku", "quantity"], rows: [["ABC", "15"]] },
     });
     const base = `/blocks/${block.id}/diagram`;
+    const current = async (rev: number) => {
+      const response = await api(`${base}/proposals?version=1&rev=${rev}&name=inventory`);
+      expect(response.status).toBe(200);
+      return await response.json();
+    };
     const json = {
       name: "inventory",
       version: 1,
@@ -154,6 +159,7 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
       ).status,
     ).toBe(400);
     const stale = await propose(0);
+    expect(await current(0)).toEqual({ proposal: { ...stale, routineId: null } });
     expect(stale.graphHash).toMatch(/^[0-9a-f]{64}$/);
     const review = await api(`/approvals/${stale.approvalId}`);
     expect(review.status).toBe(200);
@@ -191,6 +197,8 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
       { routineId: string },
     ];
     expect(repeat.routineId).toBe(routineId);
+    expect(await current(1)).toEqual({ proposal: { ...p, routineId } });
+    expect(await current(2)).toEqual({ proposal: null });
     const [stored] = await t.db
       .select()
       .from(schema.diagramFlowProposals)

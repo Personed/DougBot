@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, schema } from "@talos/db";
+import { and, type Database, desc, eq, gt, inArray, isNotNull, isNull, or, schema } from "@talos/db";
 import { diagramCanvasKey } from "@talos/ui/blocks/spec";
 import { getAgent } from "./agents";
 import { publishApproval } from "./approvals";
@@ -216,6 +216,42 @@ export async function diagramFlowProposalOf(db: Database, orgId: string, routine
     .from(diagramFlowProposals)
     .where(and(eq(diagramFlowProposals.orgId, orgId), eq(diagramFlowProposals.routineId, routineId)));
   return p;
+}
+
+export async function currentDiagramFlowProposal(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  input: Pick<DiagramSimulationInput, "version" | "rev" | "name">,
+) {
+  await getArtifact(deps, { type: "person", userId }, orgId, artifactId, input.version);
+  const [current] = await deps.db
+    .select({
+      id: diagramFlowProposals.id,
+      approvalId: diagramFlowProposals.approvalId,
+      graphHash: diagramFlowProposals.graphHash,
+      routineId: diagramFlowProposals.routineId,
+    })
+    .from(diagramFlowProposals)
+    .innerJoin(approvals, and(eq(approvals.id, diagramFlowProposals.approvalId), eq(approvals.orgId, orgId)))
+    .where(
+      and(
+        eq(diagramFlowProposals.orgId, orgId),
+        eq(diagramFlowProposals.requestedBy, userId),
+        eq(diagramFlowProposals.artifactId, artifactId),
+        eq(diagramFlowProposals.version, input.version),
+        eq(diagramFlowProposals.revision, input.rev),
+        eq(diagramFlowProposals.name, input.name),
+        or(
+          isNotNull(diagramFlowProposals.routineId),
+          and(inArray(approvals.status, ["pending", "approved"]), gt(approvals.expiresAt, new Date())),
+        ),
+      ),
+    )
+    .orderBy(desc(diagramFlowProposals.createdAt), desc(diagramFlowProposals.id))
+    .limit(1);
+  return current ?? null;
 }
 
 async function proposalOf(db: Database, orgId: string, artifactId: string, id: string) {

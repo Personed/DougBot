@@ -169,6 +169,63 @@ test("changing a condition to another operation omits its old outcome from simul
   expect(await card.findByText("Custo da simulação: 3")).toBeTruthy();
 });
 
+test("reopening a diagram review discovers an approved saved proposal and lets its proposer activate", async () => {
+  const { block, api, artifactId, client } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [{ id: "order", label: "Pedido", role: "start", x: 0, y: 0 }],
+        edges: [],
+      },
+    ],
+  });
+  const proposal = { id: "proposal", approvalId: "flow-approval", graphHash: "a".repeat(64), routineId: null };
+  let saved = false;
+  api.artifacts.currentDiagramProposal = async (_orgId, id, query) => {
+    expect(id).toBe(artifactId);
+    expect(query).toEqual({ name: "pedidos", version: 1, rev: 0 });
+    return { proposal: saved ? proposal : null };
+  };
+  api.approvals.get = async () => ({
+    id: proposal.approvalId,
+    runId: null,
+    agentId: ATLAS_ID,
+    channelId: ENG_ID,
+    threadId: null,
+    messageId: null,
+    tool: "activate_diagram_flow",
+    scope: "write",
+    title: "Ativar fluxo",
+    detail: "Pedidos",
+    params: {},
+    status: "approved",
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    createdAt: new Date().toISOString(),
+    decidedByUserId: null,
+    decidedAt: null,
+    reason: null,
+    canDecide: false,
+  });
+  api.artifacts.activateDiagram = async (_orgId, id, proposalId) => {
+    expect(id).toBe(artifactId);
+    expect(proposalId).toBe(proposal.id);
+    return { routineId: "routine" };
+  };
+  const card = within(block);
+  const toggle = card.getByRole("button", { name: "Revisar fluxo" });
+  await act(async () => fireEvent.click(toggle));
+  await card.findByRole("button", { name: "Simular" });
+  await act(async () => fireEvent.click(toggle));
+  client.removeQueries({ queryKey: ["diagramFlowProposal"] });
+  saved = true;
+  await act(async () => fireEvent.click(toggle));
+  await act(async () => fireEvent.click(await card.findByRole("button", { name: "Ativar rotina" })));
+  expect(await card.findByText(/Rotina ativada/)).toBeTruthy();
+});
+
 test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
   const { block, api, created, client } = await renderSpecBlock("Processo", {
     parts: [

@@ -2394,6 +2394,10 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       diagram: (orgId, id, input) => request(`${org(orgId)}/blocks/${enc(id)}/diagram`, { json: input }),
       simulateDiagram: (orgId, id, input) =>
         request(`${org(orgId)}/blocks/${enc(id)}/diagram/simulation`, { json: input }),
+      currentDiagramProposal: (orgId, id, query) =>
+        request(`${org(orgId)}/blocks/${enc(id)}/diagram/proposals`, {
+          query: { name: query.name, version: String(query.version), rev: String(query.rev) },
+        }),
       proposeDiagram: (orgId, id, input) =>
         request(`${org(orgId)}/blocks/${enc(id)}/diagram/proposals`, { json: input }),
       activateDiagram: (orgId, id, proposalId) =>

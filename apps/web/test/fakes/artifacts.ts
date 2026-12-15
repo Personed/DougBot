@@ -605,6 +605,7 @@ export function createMockArtifacts(
     simulateDiagram: async () => {
       throw new ApiError(404, "not_found", "Diagram not found");
     },
+    currentDiagramProposal: async () => ({ proposal: null }),
     proposeDiagram: async () => {
       throw new ApiError(404, "not_found", "Diagram not found");
     },

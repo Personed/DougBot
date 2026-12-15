@@ -3062,6 +3062,11 @@ export interface ApiClient {
       id: string,
       input: import("./types").DiagramSimulationInput,
     ): Promise<import("./types").DiagramSimulationResult>;
+    currentDiagramProposal(
+      orgId: string,
+      id: string,
+      query: Pick<import("./types").DiagramSimulationInput, "version" | "rev" | "name">,
+    ): Promise<{ proposal: (import("./types").DiagramProposal & { routineId: string | null }) | null }>;
     proposeDiagram(
       orgId: string,
       id: string,

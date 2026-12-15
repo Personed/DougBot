@@ -1,5 +1,4 @@
 import {
-  type DiagramProposal,
   type DiagramSimulationInput,
   type DiagramSimulationResult,
   useApi,
@@ -8,6 +7,7 @@ import {
 } from "@talos/client";
 import { Button, Field, Input, Select } from "@talos/ui";
 import type { BlockViewPart } from "@talos/ui/blocks/spec";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApprovalAsk } from "@/components/ApprovalAsk";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -37,6 +37,7 @@ export default function DiagramFlowReview({
 }) {
   const say = (br: string, en: string) => (pt ? br : en);
   const api = useApi();
+  const qc = useQueryClient();
   const directory = useDirectory(orgId);
   const [ops, setOps] = useState<Record<string, string>>({});
   const [mins, setMins] = useState<Record<string, string>>({});
@@ -45,8 +46,13 @@ export default function DiagramFlowReview({
   const [sampleOrder, setSampleOrder] = useState("3");
   const [stockId, setStockId] = useState<string>();
   const [result, setResult] = useState<DiagramSimulationResult>();
-  const [proposal, setProposal] = useState<DiagramProposal>();
-  const [routineId, setRoutineId] = useState<string>();
+  const queryKey = ["diagramFlowProposal", orgId, artifactId, version, rev, diagram.name];
+  const saved = useQuery({
+    queryKey,
+    queryFn: () => api.artifacts.currentDiagramProposal(orgId, artifactId, { name: diagram.name, version, rev }),
+  });
+  const proposal = saved.data?.proposal;
+  const routineId = proposal?.routineId;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const tables = useArtifacts(orgId, { kind: "table" }, !!result && !proposal);
@@ -72,7 +78,9 @@ export default function DiagramFlowReview({
       op: opOf(node),
       ...(opOf(node) === "stock_at_least" ? { minimum: Number(mins[node.id] ?? 1) } : {}),
     })),
-    branches: Object.fromEntries(conditionEdges.flatMap(({ id }) => (id in branches ? [[id, branches[id]]] : []))),
+    branches: Object.fromEntries(
+      Object.entries(branches).filter(([id]) => conditionEdges.some((edge) => edge.id === id)),
+    ),
     sample: { sku: "DEMO", quantity: Number(sampleOrder), stock: { DEMO: Number(sampleStock) } },
   };
   const work = async (fn: () => Promise<void>) => {
@@ -97,7 +105,8 @@ export default function DiagramFlowReview({
       <p className="spec-block__note">
         {say("Simulação com SKU DEMO. Nenhum pedido é enviado.", "Simulation with SKU DEMO. No orders are sent.")}
       </p>
-      {!proposal && (
+      {saved.isPending && <p role="status">{say("Buscando proposta…", "Checking for a proposal…")}</p>}
+      {!proposal && saved.isSuccess && (
         <>
           {diagram.nodes.map((node) => (
             <Field key={node.id} label={node.label}>
@@ -213,10 +222,12 @@ export default function DiagramFlowReview({
                 disabled={busy || !stockId}
                 onClick={() =>
                   void work(async () => {
-                    if (stockId)
-                      setProposal(
-                        await api.artifacts.proposeDiagram(orgId, artifactId, { ...input, stockArtifactId: stockId }),
-                      );
+                    if (!stockId) return;
+                    const proposal = await api.artifacts.proposeDiagram(orgId, artifactId, {
+                      ...input,
+                      stockArtifactId: stockId,
+                    });
+                    qc.setQueryData(queryKey, { proposal: { ...proposal, routineId: null } });
                   })
                 }
               >
@@ -230,8 +241,6 @@ export default function DiagramFlowReview({
         <>
           <p className="spec-block__note">
             {say("Proposta congelada", "Frozen proposal")} · v{version}/r{rev} ·{" "}
-            {tables.artifacts?.find((table) => table.id === stockId)?.title}
-            {" · "}
             <abbr title={proposal.graphHash}>{proposal.graphHash.slice(0, 12)}</abbr>
           </p>
           {approval.data && (
@@ -247,7 +256,8 @@ export default function DiagramFlowReview({
               disabled={busy}
               onClick={() =>
                 void work(async () => {
-                  setRoutineId((await api.artifacts.activateDiagram(orgId, artifactId, proposal.id)).routineId);
+                  const { routineId } = await api.artifacts.activateDiagram(orgId, artifactId, proposal.id);
+                  qc.setQueryData(queryKey, { proposal: { ...proposal, routineId } });
                 })
               }
             >
@@ -264,7 +274,7 @@ export default function DiagramFlowReview({
           )}
         </>
       )}
-      {error && (
+      {(error || saved.isError) && (
         <p role="alert">
           {say(
             "Não foi possível continuar. Confira o fluxo, a revisão e o acesso à tabela.",

@@ -45,7 +45,11 @@ import {
   simulateBlockDiagram,
 } from "@talos/engine/block-state";
 import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@talos/engine/blocks";
-import { activateDiagramFlow, proposeDiagramFlow } from "@talos/engine/diagram-flow-proposals";
+import {
+  activateDiagramFlow,
+  currentDiagramFlowProposal,
+  proposeDiagramFlow,
+} from "@talos/engine/diagram-flow-proposals";
 import { createFolder, deleteFolder, listFolders, updateFolder } from "@talos/engine/drive-folders";
 import { ValidationError } from "@talos/engine/errors";
 import { openFileConversation } from "@talos/engine/live/conversation";
@@ -1256,6 +1260,44 @@ export function artifactRoutes(deps: AppDeps) {
       const limit = await deps.adapters.rateLimiter.consume(`block:${userId}`, { limit: 60, windowMs: 10_000 });
       if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
       return c.json(await simulateBlockDiagram(artifacts(), userId, orgId, artifactId, c.req.valid("json")), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/proposals",
+      tags,
+      security,
+      summary: "Read the caller's saved proposal for this diagram revision",
+      request: {
+        params: ArtifactParams,
+        query: DiagramInput.pick({ name: true }).extend({
+          version: z.coerce.number().int().min(1),
+          rev: z.coerce.number().int().min(0),
+        }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            proposal: z
+              .object({ id: z.uuid(), approvalId: z.uuid(), graphHash: z.string(), routineId: z.uuid().nullable() })
+              .nullable(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const proposal = await currentDiagramFlowProposal(
+        artifacts(),
+        c.get("user").id,
+        orgId,
+        artifactId,
+        c.req.valid("query"),
+      );
+      return c.json({ proposal }, 200);
     },
   );
 
