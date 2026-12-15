@@ -1,14 +1,17 @@
 import { describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import {
   adoptLegacyDatabase,
   legacyDatabaseCandidates,
   openSqliteDatabase,
   sqliteFolder,
+  sqliteMigrationsFolder,
   sqliteUrl,
 } from "../src/sqlite";
 import { pgTable, uuid as pgUuid } from "../src/sqlite-core";
@@ -376,5 +379,52 @@ test("the packaged fallback embeds every committed SQLite migration", () => {
   for (const entry of journal.entries) {
     expect(source).toContain(`${entry.tag}.sql`);
     expect(source).toContain(`folderMillis: ${entry.when}`);
+  }
+});
+
+test("upgrades a database that already applied the original storyboard migration", async () => {
+  const handle = openSqliteDatabase(":memory:");
+  try {
+    const migrations = readMigrationFiles({ migrationsFolder: sqliteMigrationsFolder });
+    const original = readFileSync(join(sqliteMigrationsFolder, "0006_storyboard_previews.sql"), "utf8").replaceAll(
+      " IF NOT EXISTS",
+      "",
+    );
+    await handle.db.dialect.migrate(
+      [
+        ...migrations.slice(0, 5),
+        {
+          sql: original.split("--> statement-breakpoint"),
+          bps: true,
+          folderMillis: 1797329641036,
+          hash: createHash("sha256").update(original).digest("hex"),
+        },
+      ],
+      handle.db.session,
+      { migrationsFolder: sqliteMigrationsFolder },
+    );
+    handle.sqlite.exec(`
+      PRAGMA foreign_keys = OFF;
+      INSERT INTO storyboard_previews
+        (id, org_id, user_id, source_id, client_request_id, digest, channel_id, version, rev, part, format)
+        VALUES ('preview', 'org', 'user', 'source', 'request', 'digest', 'channel', 1, 0, 'parts.0', 'mp4');
+      PRAGMA foreign_keys = ON;
+    `);
+
+    await handle.migrate();
+
+    expect(handle.sqlite.query("SELECT id, status FROM storyboard_previews").all()).toEqual([
+      { id: "preview", status: "queued" },
+    ]);
+    expect(handle.sqlite.query("PRAGMA table_info(dashboard_widgets)").all()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "block_source" })]),
+    );
+    expect(handle.sqlite.query("SELECT hash FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1").get()).toEqual(
+      {
+        hash: migrations.at(-1)?.hash,
+      },
+    );
+  } finally {
+    await handle.close();
   }
 });

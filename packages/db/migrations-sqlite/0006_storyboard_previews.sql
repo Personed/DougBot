@@ -1,4 +1,4 @@
-CREATE TABLE `storyboard_previews` (
+CREATE TABLE IF NOT EXISTS `storyboard_previews` (
 	`id` text PRIMARY KEY NOT NULL,
 	`org_id` text NOT NULL,
 	`user_id` text NOT NULL,
@@ -27,7 +27,7 @@ CREATE TABLE `storyboard_previews` (
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
-CREATE INDEX `storyboard_previews_org_id_status_idx` ON `storyboard_previews` (`org_id`,`status`);--> statement-breakpoint
-CREATE INDEX `storyboard_previews_status_lease_until_idx` ON `storyboard_previews` (`status`,`lease_until`);--> statement-breakpoint
-CREATE INDEX `storyboard_previews_updated_at_idx` ON `storyboard_previews` (`updated_at`);--> statement-breakpoint
-CREATE UNIQUE INDEX `storyboard_previews_org_id_user_id_client_request_id_unique` ON `storyboard_previews` (`org_id`,`user_id`,`client_request_id`);
+CREATE INDEX IF NOT EXISTS `storyboard_previews_org_id_status_idx` ON `storyboard_previews` (`org_id`,`status`);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS `storyboard_previews_status_lease_until_idx` ON `storyboard_previews` (`status`,`lease_until`);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS `storyboard_previews_updated_at_idx` ON `storyboard_previews` (`updated_at`);--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS `storyboard_previews_org_id_user_id_client_request_id_unique` ON `storyboard_previews` (`org_id`,`user_id`,`client_request_id`);
