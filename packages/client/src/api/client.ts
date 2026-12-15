@@ -900,6 +900,7 @@ export interface MeetingLibrary {
 }
 
 export interface ApiClient {
+  storyboard?: import("./storyboards").StoryboardApi;
   system: {
     health(): Promise<Health>;
     instance(): Promise<Instance>;

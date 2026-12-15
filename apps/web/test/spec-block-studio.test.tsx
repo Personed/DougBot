@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import type { StoryboardApi } from "@talos/client";
 import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
@@ -11,9 +12,10 @@ afterEach(() => {
   cleanup();
 });
 
-async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
+async function renderSpecBlock(title: string, spec: Record<string, unknown>, storyboard?: StoryboardApi) {
   const state = seedState();
   const api = createFakeApi(state);
+  if (storyboard) api.storyboard = storyboard;
   const blockStates = new Map<string, { state: Record<string, unknown>; rev: number }>();
   const replies: string[] = [];
 
@@ -56,6 +58,50 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
   if (!block) throw new Error("SpecBlock card did not render");
   return { block, replies };
 }
+
+test("reviews the frozen scene and queues only after explicitly confirming a format", async () => {
+  const requests: Parameters<StoryboardApi["request"]>[2][] = [];
+  const queued = { id: "preview", status: "queued", format: "gif", artifactId: null, error: null } as const;
+  await renderSpecBlock(
+    "Café Aurora",
+    {
+      parts: [
+        {
+          type: "timeline",
+          items: [{ time: "0–3", text: "Roteiro original" }],
+        },
+      ],
+    },
+    {
+      get: async () => ({ available: true, job: requests.length ? queued : null }),
+      review: async () => ({
+        rev: 3,
+        digest: "reviewed",
+        composition: {
+          template: { id: "portrait-captions", version: 1 },
+          seconds: 3,
+          scenes: [
+            { position: 0, seconds: 3, title: "Abertura", caption: "Café fresco.", transition: "cut", asset: null },
+          ],
+        },
+      }),
+      request: async (_org, _id, input) => {
+        requests.push(input);
+        return queued;
+      },
+      change: async () => ({ ...queued, status: "canceled" }),
+    },
+  );
+  fireEvent.click(await screen().findByRole("button", { name: "Revisar prévia" }));
+  expect(await screen().findByText("Café fresco.")).toBeTruthy();
+  expect(requests).toHaveLength(0);
+  fireEvent.click(screen().getByText("GIF"));
+  fireEvent.click(screen().getByRole("button", { name: "Gerar prévia" }));
+  expect(await screen().findByText("Na fila para gerar")).toBeTruthy();
+  expect(requests).toEqual([
+    expect.objectContaining({ part: "parts.0", version: 1, rev: 3, digest: "reviewed", format: "gif" }),
+  ]);
+});
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {
   test("IdeasDeck filters by format, toggles card selection and dispatches selected handoff", async () => {

@@ -21,6 +21,7 @@ export * from "./api/outbox";
 export * from "./api/portal-queries";
 export * from "./api/queries";
 export * from "./api/snapshot";
+export * from "./api/storyboards";
 export * from "./api/types";
 export * from "./api/work-queries";
 export * from "./browser";

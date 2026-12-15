@@ -41,6 +41,7 @@ import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
 import { SourceMark } from "./SourceMark";
+import { StoryboardPreview } from "./StoryboardPreview";
 import {
   AdPreviewPart,
   ArtReviewPart,
@@ -82,6 +83,7 @@ const CopyCaption = createContext<string>("");
 
 /** Current viewer identity for collaborative block voting and presence attributions. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
+const StoryboardSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
 
 /** In the conversation a block is at most this tall; a taller one is cut with a fade until "Show all". */
 const INLINE_HEIGHT = 420;
@@ -258,7 +260,9 @@ export function SpecBlock({
             <Say.Provider value={{ say, said, busy: reply.isPending }}>
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
-                  <Parts parts={view.parts} values={values} />
+                  <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
+                    <Parts parts={view.parts} values={values} />
+                  </StoryboardSource.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
             </Say.Provider>
@@ -1231,6 +1235,7 @@ function CopyText({ part, values }: { part: Extract<BlockViewPart, { kind: "copy
 /** Reel script timeline with Storyboard, clean Teleprompter reading mode, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
+  const source = useContext(StoryboardSource);
   const [mode, setMode] = useState<"storyboard" | "teleprompter">("storyboard");
   const [copied, setCopied] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -1364,6 +1369,7 @@ function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "t
           ))}
         </div>
       )}
+      {source && <StoryboardPreview key={`${source.id}@${source.version}:${p.key}`} {...source} part={p.key} />}
     </div>
   );
 }

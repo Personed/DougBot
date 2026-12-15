@@ -436,7 +436,15 @@ const artifactQuery = (f: ArtifactFilters) => ({
 /** Lazily loaded non-boot feature namespaces for `createHttpApi` (`http-client.ts`). */
 export function createFeatureApis({ request, files, base, nullOn, fetch: fetchImpl }: FeatureApiDeps) {
   const cloud = createRequester({ baseUrl: CLOUD_SERVER, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
+  const storyboardPath = (orgId: string, id: string) => `${org(orgId)}/blocks/${enc(id)}/storyboard`;
+  const storyboard: import("./storyboards").StoryboardApi = {
+    get: (orgId, id, query) => request(storyboardPath(orgId, id), { query: { ...query } }),
+    review: (orgId, id, query) => request(`${storyboardPath(orgId, id)}/review`, { query: { ...query } }),
+    request: (orgId, id, input) => request(storyboardPath(orgId, id), { json: input }),
+    change: (orgId, id, job, action) => request(`${storyboardPath(orgId, id)}/${enc(job)}`, { json: { action } }),
+  };
   return {
+    storyboard,
     system: {
       setTelemetry: (enabled) => request<ServerTelemetry>("/api/app/telemetry", { method: "PUT", json: { enabled } }),
       requestServerUpdate: () => request<ServerUpdate>("/api/app/server-update", { method: "POST", json: {} }),
