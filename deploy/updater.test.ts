@@ -177,6 +177,15 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("migrate");
   });
 
+  test("a pinned backup image overridden in compose is held, like a pinned app image", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    writeFileSync(join(state, "backup_ref"), "ghcr.io/example/custom-backup:2\n");
+    const { calls } = run();
+    expect(calls).not.toContain("compose pull --quiet backup");
+    expect(calls).not.toContain("compose up --detach --no-deps backup");
+  });
+
   test("a backup pull failure doesn't hold back the app's update", () => {
     writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
     writeFileSync(join(state, "backup_pull_fails"), "1\n");
