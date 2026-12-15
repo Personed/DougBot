@@ -1127,6 +1127,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
           keyWrappers: deps.connectors?.keyWrappers,
           ...(deps.artifacts
             ? {
+                artifacts: deps.artifacts,
                 sectorCards: {
                   ...deps.artifacts,
                   pubsub: deps.pubsub,

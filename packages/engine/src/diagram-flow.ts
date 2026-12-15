@@ -1,4 +1,11 @@
+import { z } from "zod";
 import { ValidationError } from "./errors";
+
+export const FlowOrder = z.strictObject({
+  orderId: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
+  sku: z.string().regex(/^[a-zA-Z0-9_]{1,32}$/),
+  quantity: z.number().int().min(1).max(100_000),
+});
 
 export const FLOW_LIMITS = { nodes: 12, edges: 24, syntheticItems: 16, cost: 24 } as const;
 
@@ -134,6 +141,16 @@ export function simulateDiagramFlow(rawPlan: unknown, rawInput: unknown) {
   }
   const stockFixture = new Map(quoted as [string, number][]);
   const input = { sku: rawInput.sku, quantity: rawInput.quantity };
+  const result = execute(plan, input, stockFixture);
+  return { mode: "simulation" as const, input, ...result, decisions: result.drafts.length ? ["review_draft"] : [] };
+}
+
+export function executeDiagramFlow(rawPlan: unknown, rawOrder: unknown, stock: ReadonlyMap<string, number>) {
+  const order = FlowOrder.parse(rawOrder);
+  return execute(planOf(rawPlan), order, stock);
+}
+
+function execute(plan: Plan, input: { sku: string; quantity: number }, stock: ReadonlyMap<string, number>) {
   const nodes = new Map(plan.nodes.map((node) => [node.id, node]));
   let next: string | undefined = plan.start;
   let available = 0;
@@ -147,11 +164,11 @@ export function simulateDiagramFlow(rawPlan: unknown, rawInput: unknown) {
     cost += units;
     if (steps.length >= FLOW_LIMITS.nodes || cost > FLOW_LIMITS.cost)
       return invalid("Simulation budget exceeded", node.id);
-    if (node.op === "read_stock") available = stockFixture.get(input.sku) ?? 0;
+    if (node.op === "read_stock") available = stock.get(input.sku) ?? 0;
     const branch = node.op === "stock_at_least" ? available >= node.minimum : undefined;
     if (node.op === "draft_reply") drafts.push({ sku: input.sku, requested: input.quantity, available });
     steps.push({ node: node.id, operation: node.op, cost: units, ...(branch !== undefined ? { branch } : {}) });
     next = plan.edges.find((edge) => edge.from === node.id && edge.branch === branch)?.to;
   }
-  return { mode: "simulation" as const, input, steps, drafts, cost, decisions: drafts.length ? ["review_draft"] : [] };
+  return { steps, drafts, cost };
 }

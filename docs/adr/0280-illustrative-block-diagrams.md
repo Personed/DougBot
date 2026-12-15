@@ -43,3 +43,25 @@ O canvas é a única fonte de edição depois de expandir. Na web o chat passa a
 autorizada pela mesma leitura do Drive e atualizada pelo evento de prévia existente; não tenta converter de volta
 as formas livres em nós e conexões. As palavras da prévia ficam disponíveis sem o desenho e a prévia deixa de ser
 mostrada se a leitura do arquivo for recusada. A descrição do bloco continua como contexto da conversa.
+
+## De uma revisão aprovada a uma rotina
+
+A revisão atribui operações aos nós e valores booleanos às saídas das condições. O mesmo executor determinístico
+serve à simulação (estoque sintético, sem conectores ou gravações) e ao subconjunto executável: receber pedido,
+ler estoque, comparar com um mínimo, preparar rascunho e finalizar. Grafos com ciclos, passos desconhecidos ou
+ramos incompletos são recusados. Mantemos os limites de 12 nós, 24 conexões e custo 24 por pedido.
+
+A proposta é explícita e congela o hash canônico do grafo, a versão do bloco, sua revisão e a identidade da
+tabela de estoque escolhida no Drive. A aprovação humana existente fica vinculada a essa proposta; mudança na
+versão/revisão (incluindo expansão) invalida a aprovação e impede a primeira ativação. Aprovar não ativa.
+A ativação pelo proponente valida novamente seu acesso, o do agente e a conversa de destino; uma transação cria
+a rotina e vincula a aprovação consumida. Repetir a ativação devolve a mesma rotina.
+
+A rotina usa o webhook existente (POST JSON estrito de até 1 KiB, com `orderId`, `sku` e `quantity` inteira
+de 1 a 100.000). Cada `orderId` é único por rotina enquanto seu registro é retido. O agendamento, a fila,
+os controles de pausa/retomada/revogação, os limites de uso e orçamento e o histórico são os das rotinas.
+Na execução, a leitura segue a política sem supervisão de `read_artifact`, sem emprestar ao agente a identidade
+do proponente. A tabela usa a revisão atual autorizada, com colunas únicas `sku` e `quantity`, SKUs únicos e
+quantidades inteiras de 0 a 100.000. Perda de acesso ou uma tabela inválida falha antes de gravar o rascunho.
+O resultado é interno ao histórico: não enviamos mensagens externas, não aceitamos operações de conectores
+arbitrárias e não traduzimos o grafo para um prompt.

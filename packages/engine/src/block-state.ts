@@ -291,19 +291,21 @@ export type DiagramChange =
   | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
   | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
 
-export async function simulateBlockDiagram(
+export interface DiagramSimulationInput {
+  version: number;
+  rev: number;
+  name: string;
+  nodes: { id: string; op: string; minimum?: number }[];
+  branches: Record<string, boolean>;
+  sample: unknown;
+}
+
+export async function diagramSimulationGraph(
   deps: ArtifactDeps,
   userId: string,
   orgId: string,
   artifactId: string,
-  input: {
-    version: number;
-    rev: number;
-    name: string;
-    nodes: { id: string; op: string; minimum?: number }[];
-    branches: Record<string, boolean>;
-    sample: unknown;
-  },
+  input: DiagramSimulationInput,
 ) {
   const block = await blockFor(deps, userId, orgId, artifactId, input.version);
   refuseAppView(block.content);
@@ -337,8 +339,9 @@ export async function simulateBlockDiagram(
   ) {
     throw new ValidationError("Operations and branches must refer to the current diagram", "diagram.flow_invalid");
   }
-  const result = simulateDiagramFlow(
-    {
+  return {
+    block,
+    graph: {
       nodes: input.nodes,
       edges: current.edges.map(({ id, from, to }) => ({
         from,
@@ -346,8 +349,18 @@ export async function simulateBlockDiagram(
         branch: Object.hasOwn(input.branches, id) ? input.branches[id] : undefined,
       })),
     },
-    input.sample,
-  );
+  };
+}
+
+export async function simulateBlockDiagram(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  input: DiagramSimulationInput,
+) {
+  const { graph } = await diagramSimulationGraph(deps, userId, orgId, artifactId, input);
+  const result = simulateDiagramFlow(graph, input.sample);
   return { ...result, version: input.version, rev: input.rev };
 }
 

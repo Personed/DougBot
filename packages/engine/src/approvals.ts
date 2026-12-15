@@ -1093,6 +1093,10 @@ export async function decideApproval(
     const [row] = await tx.select().from(approvals).where(eq(approvals.id, approvalId)).for("update");
     if (row?.status !== "pending") return { error: "This request was already decided" as const };
     const expired = row.expiresAt <= at;
+    if (!expired && input.decision === "approve" && row.tool === "activate_diagram_flow") {
+      const { assertFlowApprovalCurrent } = await import("./diagram-flow-proposals");
+      await assertFlowApprovalCurrent(tx, row.id, orgId);
+    }
     // Read under the row's lock: what is hashed is these edits on the call as it waits.
     const edit = !expired && input.edits ? await applyDraftEdits(tx, row, input.edits) : null;
     const rewritten = edit
@@ -1211,6 +1215,15 @@ export async function decideApprovals(
     const routine = input.only ? await routineIds(tx, mine) : null;
     for (const row of routine ? mine.filter((r) => routine.has(r.id)) : mine) {
       const expired = row.expiresAt <= at;
+      if (!expired && input.decision === "approve" && row.tool === "activate_diagram_flow") {
+        const { assertFlowApprovalCurrent } = await import("./diagram-flow-proposals");
+        try {
+          await assertFlowApprovalCurrent(tx, row.id, orgId);
+        } catch (error) {
+          if (error instanceof ConflictError || error instanceof NotFoundError) continue;
+          throw error;
+        }
+      }
       const [updated] = await tx
         .update(approvals)
         .set(

@@ -36,6 +36,13 @@
       "when": 1797327976045,
       "tag": "0004_block_state_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797331393242,
+      "tag": "0005_diagram_flow_proposals",
+      "breakpoints": true
     }
   ]
 }

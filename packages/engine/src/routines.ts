@@ -21,6 +21,7 @@ import { getAgent } from "./agents";
 import { type AiStatusDeps, rightHandWorkAi } from "./ai-status";
 import { decidesAgentApprovals, MAX_OWN_ACTIONS, OWN_ACTION_NAME } from "./approval-rules";
 import { cancelRoutineAhead, type RoutineAheadView, routinesAhead } from "./approvals";
+import type { ArtifactDeps } from "./artifacts";
 import {
   audienceError,
   audienceSql,
@@ -54,9 +55,11 @@ import { nextCronTime, zonedTimeForward } from "./cron";
 import { dashboardRights, viewerOf } from "./dashboards/access";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
+import { executeDiagramFlow, FlowOrder } from "./diagram-flow";
 import { openDm } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishListChanged, publishMessageCreated, publishRoutineRuns, publishUserEvent } from "./events";
+import { agentBudgetState } from "./gateway";
 import { checkGuardrailPause } from "./guardrails";
 import { releaseRoutineEmails } from "./mail/inbound";
 import {
@@ -125,6 +128,7 @@ import { describeWhen, parseSchedule, parseScheduleOrOnce, readSchedule, type Sc
 import { deliverSectorCards, type SectorCardDeps } from "./sector-cards/cards";
 import { assertCanWork, closedRefusal, deletionPending, orgStanding, standingRefusal } from "./standing";
 import { alwaysAsks } from "./tools/gateway";
+import { effectiveAgentBudget } from "./usage";
 import { checkUsageCap } from "./usage-caps";
 import {
   assertMayContinuePause,
@@ -492,6 +496,7 @@ export type RoutineTriggerInput =
 export interface RoutineDeps {
   db: Database;
   pubsub: PubSub;
+  artifacts?: ArtifactDeps;
   /** Reads schedule phrases (`schedulesOf`: the org's cheap model, `kind=summary`). */
   context?: ContextDeps;
   /** Mail adapters: email routines on Gmail/Outlook create and delete Composio triggers. */
@@ -1595,6 +1600,7 @@ export async function createRoutine(
   actorId: string,
   orgId: string,
   input: RoutineInput,
+  options?: { publish: boolean },
 ): Promise<RoutineView> {
   const { db } = deps;
   const membership = await requireRoutineManager(db, actorId, orgId, input.agentId);
@@ -1668,7 +1674,7 @@ export async function createRoutine(
       ownActions: row.ownActions,
     },
   });
-  await publishListChanged(deps.pubsub, orgId, "routines");
+  if (options?.publish !== false) await publishListChanged(deps.pubsub, orgId, "routines");
   const [view] = await views(db, [row], actorId, deps.hooks);
   return view as RoutineView;
 }
@@ -1891,6 +1897,11 @@ export async function updateRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, id);
   const membership = await requireRoutineEditor(db, actorId, orgId, current);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, id)) {
+    if (Object.entries(patch).some(([key, value]) => value !== undefined && key !== "active"))
+      throw new ForbiddenError("Review a new diagram proposal to change this routine");
+  }
   // A widget's routine follows its widget (ADR 0135 §4): only pausing and resuming it happen here.
   if (
     targetOf(current).type === "widget" &&
@@ -2297,6 +2308,9 @@ export async function duplicateRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, id);
   const membership = await requireRoutineManager(db, actorId, orgId, current.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, id))
+    throw new ForbiddenError("Review a new diagram proposal to create another routine");
   // A widget has one routine (ADR 0135 §4): a copy would redo it twice.
   if (targetOf(current).type === "widget") throw new ForbiddenError(WIDGET_ROUTINE_FIXED, "routine.widget_fixed");
   const agent = await getAgent(db, orgId, current.agentId);
@@ -2488,6 +2502,9 @@ export async function queueRoutineRun(
 export async function runRoutineNow(deps: RoutineDeps, actorId: string, orgId: string, id: string) {
   const routine = await loadRoutine(deps.db, orgId, id);
   await requireRoutineManager(deps.db, actorId, orgId, routine.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(deps.db, orgId, id))
+    throw new ConflictError("This routine needs an order from its webhook", "diagram.order_required");
   // A person is waiting on this one: told now, where a scheduled slot just passes.
   await assertCanWork(deps.db, orgId, routine.agentId);
   // A try queued for later after a failure (`retryOutsideFailure`, the only scheduled run queued ahead of its time)
@@ -2770,6 +2787,59 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   };
   const target = targetOf(routine);
   const ref = { orgId: routine.orgId, routineId: routine.id, routineRunId: run.id };
+  const { diagramFlowProposalOf, readFlowStock } = await import("./diagram-flow-proposals");
+  const flow = await diagramFlowProposalOf(db, routine.orgId, routine.id);
+  if (flow) {
+    if (!routine.active) return skip("paused");
+    const parsed = FlowOrder.safeParse(run.event?.order);
+    if (run.event?.type !== WEBHOOK_EVENT || !parsed.success) return skip("diagram_order_required");
+    const gate = await makeWayForRun(deps, routine, run);
+    if (gate === "gathered") return;
+    if (gate) return skip(gate);
+    if (!deps.artifacts) throw new Error("Drive stock is not configured");
+    const budget = await effectiveAgentBudget(db, agent);
+    const { spentNanoUsd, reservedNanoUsd } = await agentBudgetState(db, flow.orgId, flow.agentId);
+    if (budget >= 0 && spentNanoUsd + reservedNanoUsd >= budget) return skip("budget_exceeded");
+    if (
+      creator !== flow.requestedBy ||
+      routine.agentId !== flow.agentId ||
+      !(await personCanPost(db, flow.orgId, creator, flow.channelId))
+    )
+      return paused("creator_no_access");
+    await checkTarget(
+      db,
+      flow.orgId,
+      flow.agentId,
+      { type: "conversation", channelId: flow.channelId, threadId: flow.threadId },
+      creator,
+    );
+    const { stock, version } = await readFlowStock(deps.artifacts, flow, creator);
+    const order = parsed.data;
+    const { drafts, steps, cost } = executeDiagramFlow(flow.graph, order, stock);
+    const text = JSON.stringify({ stockVersion: version, orderId: order.orderId, steps, cost, drafts });
+    const completed = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ active: routines.active, deletedAt: routines.deletedAt })
+        .from(routines)
+        .where(eq(routines.id, routine.id))
+        .for("update");
+      if (!current?.active || current.deletedAt) return false;
+      const [row] = await tx
+        .update(routineRuns)
+        .set({ status: "reported", code: "diagram_review_draft", summary: text, finishedAt: new Date() })
+        .where(and(eq(routineRuns.id, run.id), eq(routineRuns.status, "starting"), isNull(routineRuns.finishedAt)))
+        .returning({ id: routineRuns.id });
+      if (!row) return false;
+      await tx
+        .update(routines)
+        .set({ lastRunAt: new Date(), updatedAt: new Date() })
+        .where(eq(routines.id, routine.id));
+      return true;
+    });
+    if (!completed) return skip("paused");
+    await afterRoutineRunEnded(deps, { ...ref, status: "reported", code: "diagram_review_draft", event: null });
+    return;
+  }
 
   if (target.type === "conversation" && target.reminder) {
     // A plain reminder: the agent's own message, mentioning the person; no run.
@@ -3053,6 +3123,9 @@ export async function takeOverRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, routineId);
   await requireRoutineManager(db, actorId, orgId, current.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, routineId))
+    throw new ForbiddenError("Review a new diagram proposal to change its owner");
   const agent = await getAgent(db, orgId, current.agentId);
   if (!agent || agent.archivedAt) throw new NotFoundError("Agent not found");
   if (!canTalkTo(agent, actorId, await speakerFor(db, orgId, actorId))) throw await audienceError(db, agent);

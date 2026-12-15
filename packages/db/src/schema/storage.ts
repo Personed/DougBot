@@ -20,6 +20,7 @@ import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";
 import { organizations } from "./tenancy";
+import { routines } from "./work";
 
 /**
  * Platform blob storage in Postgres: the fallback when the deployment has
@@ -493,4 +494,33 @@ export const blockStateRequests = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId, t.clientRequestId] }), index().on(t.createdAt)],
+);
+
+export const diagramFlowProposals = pgTable(
+  "diagram_flow_proposals",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    artifactId: uuid().notNull(),
+    version: integer().notNull(),
+    revision: integer().notNull(),
+    name: text().notNull(),
+    channelId: uuid().notNull(),
+    threadId: uuid(),
+    graphHash: text().notNull(),
+    graph: jsonb().$type<Record<string, unknown>>().notNull(),
+    stockArtifactId: uuid().notNull(),
+    agentId: uuid().notNull(),
+    requestedBy: text().notNull(),
+    approvalId: uuid().notNull().unique(),
+    routineId: uuid()
+      .unique()
+      .references(() => routines.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.orgId, t.artifactId, t.name)],
 );
