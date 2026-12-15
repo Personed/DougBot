@@ -474,3 +474,23 @@ export const blockStates = pgTable(
   },
   (t) => [primaryKey({ columns: [t.artifactId, t.version] }), index().on(t.orgId)],
 );
+
+export const blockStateRequests = pgTable(
+  "block_state_requests",
+  {
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    clientRequestId: uuid().notNull(),
+    artifactId: uuid()
+      .notNull()
+      .references(() => artifacts.id, { onDelete: "cascade" }),
+    digest: text().notNull(),
+    result: jsonb().$type<Pick<typeof blockStates.$inferSelect, "state" | "changes" | "rev">>(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.userId, t.clientRequestId] }), index().on(t.createdAt)],
+);

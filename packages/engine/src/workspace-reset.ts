@@ -191,6 +191,7 @@ export const RESET_ERASES = [
   "artifact_versions",
   "artifacts",
   "autonomy_signals",
+  "block_state_requests",
   "block_states",
   "browser_handoffs",
   "browser_profile_grants",

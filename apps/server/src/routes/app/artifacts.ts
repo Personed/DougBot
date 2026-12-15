@@ -1110,6 +1110,8 @@ export function artifactRoutes(deps: AppDeps) {
         body: body(
           z.object({
             version: z.number().int().min(1),
+            expectedRev: z.number().int().min(0).optional(),
+            clientRequestId: z.string().uuid().optional(),
             values: z.record(z.string().max(64), z.unknown()).refine((v) => Object.keys(v).length <= BLOCK_STATE_KEYS),
           }),
         ),

@@ -29,6 +29,7 @@ import sqliteSharedWhatsAppOwnershipFile from "../migrations-sqlite/0002_shared_
 import sqliteDedicatedAgentComputersFile from "../migrations-sqlite/0003_dedicated_agent_computers.sql" with {
   type: "file",
 };
+import sqliteBlockStateRequestsFile from "../migrations-sqlite/0004_block_state_requests.sql" with { type: "file" };
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
 import { SQLITE_COMPAT_STATEMENTS } from "./sqlite-extra";
@@ -1083,6 +1084,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
         const sqliteTenantOwnershipSql = readFileSync(sqliteTenantOwnershipFile, "utf8");
         const sqliteSharedWhatsAppOwnershipSql = readFileSync(sqliteSharedWhatsAppOwnershipFile, "utf8");
         const sqliteDedicatedAgentComputersSql = readFileSync(sqliteDedicatedAgentComputersFile, "utf8");
+        const sqliteBlockStateRequestsSql = readFileSync(sqliteBlockStateRequestsFile, "utf8");
         migrations = [
           {
             sql: sqliteBaselineSql.split("--> statement-breakpoint"),
@@ -1107,6 +1109,12 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
             bps: true,
             folderMillis: 1797278459150,
             hash: createHash("sha256").update(sqliteDedicatedAgentComputersSql).digest("hex"),
+          },
+          {
+            sql: sqliteBlockStateRequestsSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1797327976045,
+            hash: createHash("sha256").update(sqliteBlockStateRequestsSql).digest("hex"),
           },
         ];
       }

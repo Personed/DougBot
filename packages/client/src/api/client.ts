@@ -3052,7 +3052,13 @@ export interface ApiClient {
       input: BlockPipelineExecuteInput,
     ): Promise<BlockPipelineExecuteResult>;
     /** Sets values in a block for everyone. */
-    setBlockState(orgId: string, id: string, version: number, values: Record<string, unknown>): Promise<BlockState>;
+    setBlockState(
+      orgId: string,
+      id: string,
+      version: number,
+      values: Record<string, unknown>,
+      options?: { expectedRev?: number; clientRequestId?: string },
+    ): Promise<BlockState>;
     /** A random pick the server makes once, for everyone. */
     drawBlock(orgId: string, id: string, version: number, name: string, options: string[]): Promise<BlockState>;
     /**

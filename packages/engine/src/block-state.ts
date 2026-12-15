@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { redactCommon } from "@talos/adapters";
-import { and, type Database, eq, inArray, isNull, schema } from "@talos/db";
+import { and, type Database, eq, inArray, isNull, lt, schema } from "@talos/db";
 import {
   ACTED_STATE,
   type BlockSpec,
@@ -21,7 +22,7 @@ import { publishChannelEvent } from "./events";
 import { can } from "./organizations";
 import { neutralizeUntrusted, untrustedBlock } from "./untrusted";
 
-const { artifacts, blockStates, users } = schema;
+const { artifacts, blockStateRequests, blockStates, users } = schema;
 
 /**
  * One state per live block for everyone (ADR 0113): what a person sets in a block is kept here and reaches everyone
@@ -89,12 +90,45 @@ async function namesOf(db: Database, ids: string[]) {
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-async function viewOf(db: Database, id: string, version: number, row: Row | undefined): Promise<BlockStateView> {
+type StateResult = Pick<Row, "state" | "changes" | "rev">;
+
+async function viewOf(
+  db: Database,
+  id: string,
+  version: number,
+  row: StateResult | undefined,
+): Promise<BlockStateView> {
   if (!row) return { id, version, state: {}, changes: {}, rev: 0 };
   const names = await namesOf(db, [...new Set(Object.values(row.changes).map((c) => c.by))]);
   const changes: Record<string, BlockChange> = {};
   for (const [key, c] of Object.entries(row.changes)) changes[key] = { ...c, name: names.get(c.by) ?? "" };
   return { id, version, state: row.state, changes, rev: row.rev };
+}
+
+interface WriteOptions {
+  expectedRev?: number;
+  clientRequestId?: string;
+}
+
+function stateRequestDigest(artifactId: string, version: number, expectedRev: number | undefined, values: object) {
+  const canonical = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.keys(value)
+          .sort()
+          .map((key) => [key, canonical((value as Record<string, unknown>)[key])]),
+      );
+    }
+    return value;
+  };
+  return createHash("sha256")
+    .update(JSON.stringify([artifactId, version, expectedRev, canonical(values)]))
+    .digest("hex");
+}
+
+export async function pruneBlockStateRequests(db: Database, now = Date.now()) {
+  await db.delete(blockStateRequests).where(lt(blockStateRequests.createdAt, new Date(now - 7 * 24 * 3600_000)));
 }
 
 /**
@@ -141,6 +175,7 @@ async function write(
   drawn?: number,
   /** The server's own mark that a button's action ran (`ACTED_STATE`), merged into what is there. */
   acted?: string,
+  options?: WriteOptions,
 ): Promise<BlockStateView> {
   const a = await blockFor(deps, userId, orgId, artifactId, version);
   refuseAppView(a.content);
@@ -158,7 +193,41 @@ async function write(
     throw new ValidationError("That looks like a password or a key: everyone here would see it", "block.secret");
   }
   const at = new Date().toISOString();
-  const row = await deps.db.transaction(async (tx) => {
+  const { expectedRev, clientRequestId } = options ?? {};
+  if (JSON.stringify(values).length > BLOCK_STATE_BYTES) throw new ValidationError("This block holds too much");
+  const digest = clientRequestId ? stateRequestDigest(artifactId, version, expectedRev, values) : null;
+  const requestKey = clientRequestId
+    ? and(
+        eq(blockStateRequests.orgId, orgId),
+        eq(blockStateRequests.userId, userId),
+        eq(blockStateRequests.clientRequestId, clientRequestId),
+      )
+    : undefined;
+  const { row, changed } = await deps.db.transaction(async (tx) => {
+    if (clientRequestId && digest) {
+      const [claimed] = await tx
+        .insert(blockStateRequests)
+        .values({ orgId, userId, clientRequestId, artifactId, digest })
+        .onConflictDoNothing()
+        .returning({ digest: blockStateRequests.digest });
+      if (!claimed) {
+        const [earlier] = await tx.select().from(blockStateRequests).where(requestKey);
+        if (earlier?.digest !== digest || !earlier.result) {
+          throw new ConflictError("This request ID was already used", "block.request_conflict");
+        }
+        return { row: earlier.result, changed: false };
+      }
+    }
+    if (clientRequestId || expectedRev !== undefined) {
+      const [current] = await tx
+        .select({ version: artifacts.currentVersion })
+        .from(artifacts)
+        .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId), isNull(artifacts.deletedAt)))
+        .for("update");
+      if (current?.version !== version) {
+        throw new ConflictError("This block has a newer version. Reload and try again.", "block.version_conflict");
+      }
+    }
     await tx
       .insert(blockStates)
       .values({ artifactId, version, orgId })
@@ -169,6 +238,9 @@ async function write(
       .where(and(eq(blockStates.artifactId, artifactId), eq(blockStates.version, version)))
       .for("update");
     if (!old) throw new NotFoundError("Block not found");
+    if (expectedRev !== undefined && old.rev !== expectedRev) {
+      throw new ConflictError("This block changed. Reload and try again.", "block.revision_conflict", { rev: old.rev });
+    }
     const was = old.state[ACTED_STATE];
     const marks = typeof was === "object" && was !== null && !Array.isArray(was) ? was : {};
     const state = acted ? { ...old.state, [ACTED_STATE]: { ...marks, [acted]: "done" } } : { ...old.state, ...values };
@@ -180,10 +252,13 @@ async function write(
       .set({ state, changes, rev: old.rev + 1, updatedAt: new Date(at) })
       .where(and(eq(blockStates.artifactId, artifactId), eq(blockStates.version, version)))
       .returning();
-    return next;
+    if (!next) throw new NotFoundError("Block not found");
+    const row = { state: next.state, changes: next.changes, rev: next.rev };
+    if (requestKey) await tx.update(blockStateRequests).set({ result: row }).where(requestKey);
+    return { row, changed: true };
   });
   const block = await viewOf(deps.db, artifactId, version, row);
-  await publishChannelEvent(deps.pubsub, { type: "block.state", channelId: a.channelId, block });
+  if (changed) await publishChannelEvent(deps.pubsub, { type: "block.state", channelId: a.channelId, block });
   return block;
 }
 
@@ -193,9 +268,9 @@ export function setBlockState(
   userId: string,
   orgId: string,
   artifactId: string,
-  input: { version: number; values: Record<string, unknown> },
+  input: { version: number; values: Record<string, unknown> } & WriteOptions,
 ): Promise<BlockStateView> {
-  return write(deps, userId, orgId, artifactId, input.version, input.values);
+  return write(deps, userId, orgId, artifactId, input.version, input.values, undefined, undefined, input);
 }
 
 /** The server marks that a button's action ran (`act`), for everyone looking: the button shows it is done. */

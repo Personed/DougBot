@@ -12,9 +12,11 @@ import {
   drawBlock,
   fairIndex,
   getBlockState,
+  listRoles,
   postPersonMessage,
   setBlockState,
   updateArtifact,
+  updateRole,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
@@ -122,6 +124,9 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
       { baseVersion: 1, content: { kind: "block", spec: PRICE } },
     );
     expect(revised.version).toBe(2);
+    await expect(
+      setBlockState(artifactDeps, owner.id, org.id, block.id, { version: 1, values: { nome: "Luna" }, expectedRev: 0 }),
+    ).rejects.toMatchObject({ code: "block.version_conflict" });
     const values = { nome: "Bento" };
     await expect(
       setBlockState(artifactDeps, owner.id, Bun.randomUUIDv7(), block.id, { version: 1, values }),
@@ -132,6 +137,39 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
       rev: 1,
     });
     expect(await getBlockState(artifactDeps, owner.id, org.id, block.id, 2)).toMatchObject({ state: {}, rev: 0 });
+  });
+
+  test("returns a saved result on retry but refuses stale revisions and reuse for different values", async () => {
+    const { bia, block } = await wheel();
+    const events = f.listen(f.general.id);
+    const set = (userId: string, values: Record<string, unknown>, expectedRev: number, clientRequestId: string) =>
+      setBlockState(f.artifactDeps, userId, f.org.id, block.id, { version: 1, values, expectedRev, clientRequestId });
+    const id = Bun.randomUUIDv7();
+    const [first, duplicate] = await Promise.all([
+      set(f.owner.id, { a: { x: 1, y: 2 } }, 0, id),
+      set(f.owner.id, { a: { y: 2, x: 1 } }, 0, id),
+    ]);
+    expect(first.rev).toBe(1);
+    expect(duplicate).toEqual(first);
+    await expect(set(f.owner.id, { a: 2 }, 0, id)).rejects.toMatchObject({ code: "block.request_conflict" });
+    const secondId = Bun.randomUUIDv7();
+    await expect(set(bia.id, { b: 3 }, 0, secondId)).rejects.toMatchObject({ code: "block.revision_conflict" });
+    expect((await set(bia.id, { b: 3 }, 1, secondId)).rev).toBe(2);
+    expect(await set(f.owner.id, { a: { y: 2, x: 1 } }, 0, id)).toEqual(first);
+    expect((await getBlockState(f.artifactDeps, bia.id, f.org.id, block.id, 1)).state).toEqual({
+      a: { x: 1, y: 2 },
+      b: 3,
+    });
+    await Bun.sleep(5);
+    expect(events.filter((event) => event.type === "block.state")).toHaveLength(2);
+    const { roles } = await listRoles(f.db, f.owner.id, f.org.id);
+    const everyone = roles.find((role) => role.kind === "everyone");
+    if (!everyone) throw new Error("no everyone role");
+    await updateRole(f.db, f.owner.id, f.org.id, everyone.id, {
+      permissions: everyone.permissions.filter((permission) => permission !== "post"),
+    });
+    expect((await getBlockState(f.artifactDeps, bia.id, f.org.id, block.id, 1)).rev).toBe(2);
+    await expect(set(bia.id, { b: 3 }, 1, secondId)).rejects.toMatchObject({ name: "ForbiddenError" });
   });
 
   test("refuses bad names, too much, draws without choices, and blocks that aren't there", async () => {

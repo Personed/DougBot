@@ -32,6 +32,7 @@ import {
   signCheckpoints,
 } from "@talos/engine/audit-chain";
 import { enqueueAutonomyReport } from "@talos/engine/autonomy-report";
+import { pruneBlockStateRequests } from "@talos/engine/block-state";
 import { postAutonomyDigests } from "@talos/engine/brakes";
 import { expireBrowserHandoffs } from "@talos/engine/browser/handoff";
 import type { BrowserLive } from "@talos/engine/browser/live";
@@ -533,6 +534,7 @@ export function startWorkers(deps: WorkerDeps) {
     // Old send ids (idempotent resends) are no longer needed.
     const pruned = await pruneMessageClientIds(db);
     if (pruned > 0) log.info("pruned message client ids", { pruned });
+    await pruneBlockStateRequests(db);
     const events = await pruneOperatorEvents(db);
     if (events > 0) log.info("pruned operator events", { pruned: events });
     const cleared = await clearOldOutboxPayloads(db);
