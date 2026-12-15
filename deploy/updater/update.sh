@@ -218,6 +218,15 @@ fresh_kiri_compose() {
   touch "$STATE/kiri-compose.changed"
 }
 
+# A same-image repair still has to recreate the server once: Compose environment is read when a container is
+# created, so overwriting the overlay alone leaves the running server creating computers from its old reference.
+restart_talos_for_kiri_overlay() {
+  container=$1
+  hold_for_restart "$container"
+  docker compose up --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1 ||
+    say "the repaired Kiri overlay didn't recreate the server: docker compose up -d applies it"
+}
+
 # This service runs the old script until it is recreated, which it can't do to itself: a container of the same
 # image does it a moment later, with the host's directory at its own path.
 swap_self() {
@@ -378,7 +387,10 @@ check() {
       save_compose
       rm -f "$STATE/kiri-compose.changed"
       fresh_kiri_compose || true
-      if [ -f "$STATE/kiri-compose.changed" ]; then swap_self; fi
+      if [ -f "$STATE/kiri-compose.changed" ]; then
+        restart_talos_for_kiri_overlay "$container"
+        swap_self
+      fi
     fi
     return
   fi

@@ -189,7 +189,8 @@ describe("deploy/updater/update.sh", () => {
     const { calls } = run({ STUB_LABEL_FILES: files });
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
     expect(calls).not.toContain("talos migrate");
-    // Recreated at once, so this updater gains the overlay's Kiri socket mount instead of waiting for another app update.
+    // The server is recreated once for the overlay's new environment, and the updater at once for its Kiri socket mount.
+    expect(calls).toContain("docker compose up --detach --no-deps --wait --wait-timeout 150 talos");
     expect(calls).toContain("docker run --detach --rm");
   });
 
