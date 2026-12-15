@@ -14,6 +14,7 @@ import {
   type BlockOpen,
   type BlockViewPart,
   type BlockWords,
+  blockWidgetAt,
   classifyContentBlock,
   compileBlock,
   copyStudioWords,
@@ -26,7 +27,6 @@ import {
   type SlideEdit,
   viewBlock,
 } from "@talos/ui/blocks/spec";
-import { blockWidgetAt } from "@talos/ui/widgets/spec";
 import * as Clipboard from "expo-clipboard";
 import { randomUUID } from "expo-crypto";
 import { Image } from "expo-image";

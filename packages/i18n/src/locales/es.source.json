@@ -4876,6 +4876,15 @@
   "dashboards.errors.blockNotFound": {
     "value": "That chart isn't in the message anymore."
   },
+  "dashboards.errors.blockChanged": {
+    "value": "The block changed. Close this dialog and pin the current result."
+  },
+  "dashboards.errors.blockAudience": {
+    "value": "Some people who can see this dashboard can't see the source block. Choose a different dashboard."
+  },
+  "dashboards.errors.blockPart": {
+    "value": "This result can't be pinned."
+  },
   "dashboards.errors.notAgentMessage": {
     "value": "Only an agent's chart can be pinned."
   },
@@ -68016,6 +68025,21 @@
   },
   "widgets.pin.subtitle": {
     "value": "It keeps the chart's data. Its agent can also keep it up to date."
+  },
+  "widgets.pin.snapshot": {
+    "value": "Snapshot"
+  },
+  "widgets.pin.snapshotHint": {
+    "value": "Keeps this result as it is. It does not update when the block changes."
+  },
+  "widgets.pin.linkedHint": {
+    "value": "Recalculates from the source block without calling AI. AI cost per update: $0."
+  },
+  "widgets.pin.timezone": {
+    "value": "Time zone: {{timezone}}"
+  },
+  "widgets.pin.zeroCost": {
+    "value": "AI cost: $0"
   },
   "widgets.pin.open": {
     "value": "Open"
