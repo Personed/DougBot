@@ -27,6 +27,7 @@ import {
 } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, getArtifact } from "./artifacts";
 import { requireChannelAccess } from "./channels";
+import { simulateDiagramFlow } from "./diagram-flow";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishListChanged } from "./events";
 import { createLiveFile } from "./live/create";
@@ -288,6 +289,66 @@ export function setBlockState(
 export type DiagramChange =
   | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
   | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
+
+export async function simulateBlockDiagram(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  input: {
+    version: number;
+    rev: number;
+    name: string;
+    nodes: { id: string; op: string; minimum?: number }[];
+    branches: Record<string, boolean>;
+    sample: unknown;
+  },
+) {
+  const block = await blockFor(deps, userId, orgId, artifactId, input.version);
+  refuseAppView(block.content);
+  const diagram = block.content.kind === "block" && block.content.spec && findDiagram(block.content.spec, input.name);
+  if (!diagram) throw new NotFoundError("Diagram not found");
+  const [currentRevision] = await deps.db
+    .select({ version: artifacts.currentVersion, rev: blockStates.rev, state: blockStates.state })
+    .from(artifacts)
+    .leftJoin(
+      blockStates,
+      and(
+        eq(blockStates.orgId, artifacts.orgId),
+        eq(blockStates.artifactId, artifacts.id),
+        eq(blockStates.version, artifacts.currentVersion),
+      ),
+    )
+    .where(and(eq(artifacts.orgId, orgId), eq(artifacts.id, artifactId), isNull(artifacts.deletedAt)));
+  if (currentRevision?.version !== input.version || (currentRevision.rev ?? 0) !== input.rev) {
+    throw new ConflictError("This diagram has changed", "block.revision_conflict");
+  }
+  const state = currentRevision.state ?? {};
+  if (state[diagramCanvasKey(input.name)]) {
+    throw new ConflictError("This diagram now lives in the canvas");
+  }
+  const current = currentDiagram(diagram, state);
+  const known = new Map(current.nodes.map((node) => [node.id, node]));
+  if (
+    input.nodes.length !== known.size ||
+    input.nodes.some(({ id }) => !known.has(id)) ||
+    Object.keys(input.branches).some((id) => !current.edges.some((edge) => edge.id === id))
+  ) {
+    throw new ValidationError("Operations and branches must refer to the current diagram", "diagram.flow_invalid");
+  }
+  const result = simulateDiagramFlow(
+    {
+      nodes: input.nodes,
+      edges: current.edges.map(({ id, from, to }) => ({
+        from,
+        to,
+        branch: Object.hasOwn(input.branches, id) ? input.branches[id] : undefined,
+      })),
+    },
+    input.sample,
+  );
+  return { ...result, version: input.version, rev: input.rev };
+}
 
 async function changeDiagram(
   deps: ArtifactDeps,

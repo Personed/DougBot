@@ -42,6 +42,7 @@ import {
   expandBlockDiagram,
   getBlockState,
   setBlockState,
+  simulateBlockDiagram,
 } from "@talos/engine/block-state";
 import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@talos/engine/blocks";
 import { createFolder, deleteFolder, listFolders, updateFolder } from "@talos/engine/drive-folders";
@@ -1193,6 +1194,73 @@ export function artifactRoutes(deps: AppDeps) {
           : await expandBlockDiagram(artifacts(), userId, orgId, artifactId, version, name),
         200,
       );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/simulation",
+      tags,
+      security,
+      summary: "Simulate a compact diagram using synthetic data only",
+      request: {
+        params: ArtifactParams,
+        body: body(
+          z
+            .object({
+              version: z.number().int().min(1),
+              rev: z.number().int().min(0),
+              name: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+              nodes: z
+                .array(
+                  z
+                    .object({
+                      id: z.string().max(24),
+                      op: z.string().max(40),
+                      minimum: z.number().int().min(1).max(100_000).optional(),
+                    })
+                    .strict(),
+                )
+                .min(1)
+                .max(12),
+              branches: z.record(z.string().regex(/^[a-z][a-z0-9_]{0,23}$/), z.boolean()),
+              sample: z
+                .object({
+                  sku: z.string().max(32),
+                  quantity: z.number().int().min(1).max(100_000),
+                  stock: z.record(z.string().max(32), z.number().int().min(0).max(100_000)),
+                })
+                .strict(),
+            })
+            .strict(),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            mode: z.literal("simulation"),
+            version: z.number(),
+            rev: z.number(),
+            input: z.object({ sku: z.string(), quantity: z.number() }),
+            steps: z.array(
+              z.object({ node: z.string(), operation: z.string(), cost: z.number(), branch: z.boolean().optional() }),
+            ),
+            drafts: z.array(z.object({ sku: z.string(), requested: z.number(), available: z.number() })),
+            cost: z.number(),
+            decisions: z.array(z.string()),
+          }),
+        ),
+        429: errorResponse("Too many simulations"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`block:${userId}`, { limit: 60, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      return c.json(await simulateBlockDiagram(artifacts(), userId, orgId, artifactId, c.req.valid("json")), 200);
     },
   );
 

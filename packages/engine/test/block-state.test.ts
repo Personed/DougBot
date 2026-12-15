@@ -19,6 +19,7 @@ import {
   listRoles,
   postPersonMessage,
   setBlockState,
+  simulateBlockDiagram,
   updateArtifact,
   updateRole,
 } from "../src";
@@ -142,6 +143,28 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
     expect(currentDiagram(original, connected.block.state).edges).toEqual([
       { id: "ac", from: "a", to: "c", label: "Concluir" },
     ]);
+    const simulation = {
+      version: 1,
+      rev: 4,
+      name: "flow",
+      nodes: [
+        { id: "a", op: "order_received" },
+        { id: "c", op: "finish" },
+      ],
+      branches: {},
+      sample: { sku: "sample", quantity: 1, stock: {} },
+    };
+    await expect(
+      simulateBlockDiagram(artifactDeps, bia.id, org.id, block.id, { ...simulation, rev: 3 }),
+    ).rejects.toMatchObject({ code: "block.revision_conflict" });
+    expect(await simulateBlockDiagram(artifactDeps, bia.id, org.id, block.id, simulation)).toMatchObject({
+      mode: "simulation",
+      version: 1,
+      rev: 4,
+      drafts: [],
+      cost: 2,
+    });
+    expect((await getBlockState(artifactDeps, bia.id, org.id, block.id, 1)).rev).toBe(4);
     const open = () => expandBlockDiagram(artifactDeps, owner.id, org.id, block.id, 1, "flow");
     const [first, retry] = await Promise.all([open(), open()]);
     expect(first.canvasId).toBe(retry.canvasId);
