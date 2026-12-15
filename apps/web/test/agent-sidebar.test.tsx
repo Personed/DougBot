@@ -77,9 +77,9 @@ const openDm = async ({ state = seedState(), desktop, forbidden, agentId = ADA_I
   fake.desktops.set(ADA_ID, desktop ?? { available: true, reason: null, running: true, canControl: true });
   if (forbidden) fake.forbidden.add(ADA_ID);
   const calls = spyOn(api.desktop, "picture");
-  await renderApp(`/org/${ORG_ID}/dm/agent/${agentId}`, { api });
+  const { sockets } = await renderApp(`/org/${ORG_ID}/dm/agent/${agentId}`, { api });
   await settle(12);
-  return { api, calls };
+  return { api, calls, sockets };
 };
 
 describe("the computer section", () => {
@@ -310,6 +310,69 @@ describe("what the viewer sees", () => {
     ]);
     expect(within(side() as HTMLElement).getByText("Concluída")).toBeTruthy();
     expect(within(side() as HTMLElement).getByText("Em andamento")).toBeTruthy();
+  });
+
+  test("a tool step opens its own decision, even with two requests of the same kind", async () => {
+    widthIs(DM_SIDE_WIDE_QUERY);
+    const state = seedState();
+    const channelId = seedDm(state, { type: "agent", id: ADA_ID });
+    const template = state.approvals[0];
+    if (!template) throw new Error("Expected a seeded approval");
+    const runId = "r-ada";
+    const now = Date.now();
+    const call = { tool: template.tool, connector: null, detail: null, running: false, since: now };
+    state.activeRuns = {
+      [channelId]: [
+        {
+          runId,
+          agentId: ADA_ID,
+          channelId,
+          threadId: `m-${channelId}`,
+          status: "waiting_approval",
+          work: [
+            { ...call, id: "t1" },
+            { ...call, id: "t2" },
+          ],
+        },
+      ],
+    };
+    const shared = {
+      ...template,
+      runId,
+      agentId: ADA_ID,
+      channelId,
+      expiresAt: new Date(now + 60_000).toISOString(),
+      canDecide: false,
+    };
+    state.approvals = [
+      { ...shared, id: "second", toolUseId: "t2", status: "pending" },
+      { ...shared, id: "first", toolUseId: "t1", status: "refused" },
+    ];
+    const { sockets } = await openDm({ state });
+    const [first, second] = side()?.querySelectorAll<HTMLElement>(".vd-timeline__step") ?? [];
+    if (!first || !second) throw new Error("Expected two call steps");
+    expect(within(first).getByRole("status").textContent).toBe("Recusado");
+    expect(within(second).getByRole("status").textContent).toBe("Aguardando decisão");
+    expect(within(first).getByRole("link").getAttribute("href")).toContain("open=first");
+    expect(within(second).getByRole("link").getAttribute("href")).toContain("open=second");
+
+    const socket = sockets.last();
+    await act(async () => socket.open());
+    await act(async () => socket.push({ type: "subscribed", channelId }));
+    await act(async () => socket.drop());
+    state.approvals = state.approvals.map((a) =>
+      a.id === "second" ? { ...a, status: "approved", decidedByUserId: OTHER, decidedAt: new Date().toISOString() } : a,
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 650)));
+    const reconnected = sockets.last();
+    expect(reconnected).not.toBe(socket);
+    await act(async () => reconnected.open());
+    await act(async () => reconnected.push({ type: "subscribed", channelId }));
+    await settle(8);
+    const step = side()?.querySelectorAll<HTMLElement>(".vd-timeline__step")[1];
+    if (!step) throw new Error("Expected the second call step after reconnect");
+    expect(within(step).getByRole("status").textContent).toBe("Aprovado");
+    expect(within(step).getByRole("link").getAttribute("href")).toContain("open=second");
   });
 
   test("Agora's steps still to come: its plan's next ones after the calls, a hollow dot, read back on a reload", async () => {

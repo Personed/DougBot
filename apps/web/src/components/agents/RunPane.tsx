@@ -1,5 +1,6 @@
 import type { Agent, StepOutcome } from "@talos/client";
-import { runsAtWork, useArtifact, useArtifacts } from "@talos/client";
+import { approvalWaitsIn, runsAtWork, useApprovals, useArtifact, useArtifacts } from "@talos/client";
+import { approvalForCall, asOfNow } from "@talos/client/lib/approval-card";
 import { layWords } from "@talos/client/lib/lay-words";
 import { planNext } from "@talos/client/lib/run-plan";
 import { shownName } from "@talos/client/lib/shown-name";
@@ -12,6 +13,7 @@ import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ArtifactCard } from "@/components/artifacts/ArtifactCard";
+import { DetailsLink } from "@/components/details-link";
 import { relocalize } from "@/components/live/live-cover-helpers";
 
 const LazyLiveCover = lazy(() => import("@/components/live/LiveCover").then((m) => ({ default: m.LiveCover })));
@@ -71,7 +73,12 @@ export function RunPane({
   };
   const mail = useMailTab(agent);
   const tab = (chosen === "mail" && !mail.shown) || (chosen === "settings" && !settings) ? "now" : chosen;
-  const run = useStreams((s) => runsAtWork(s, channelId).find((r) => r.agentId === agent.id && !r.provisional));
+  const run = useStreams((s) =>
+    [...runsAtWork(s, channelId), ...approvalWaitsIn(s, channelId)].find(
+      (r) => r.agentId === agent.id && !r.provisional,
+    ),
+  );
+  const approvals = useApprovals(org.id);
   const { canStop, stop } = useStopRun();
   const simple = simpleScreens(org);
   const items = run ? toolItemsLive(run.work ?? [], false, false) : [];
@@ -119,21 +126,32 @@ export function RunPane({
               <AgentAvatar agentId={agent.id} name={agent.name} size="sm" />
               <div>
                 <b>{title}</b>
-                <small>{since === null ? t("places.run.working") : t("places.run.since", { count: since })}</small>
+                <small>
+                  {run.status === "waiting_approval"
+                    ? t("places.run.callState.waiting")
+                    : since === null
+                      ? t("places.run.working")
+                      : t("places.run.since", { count: since })}
+                </small>
               </div>
             </div>
             <ol className="vd-timeline">
               {items.map((item) => {
                 if (item.kind !== "call") return null;
-                const state = item.line.state;
                 // The agent's own words for the step when they are a person's ("Li os posts da semana"), else the
                 // step in doug-0046's lay phrase. Under it, what it came to once it ended: its counts in the reader's
                 // words ("18 posts em 3 clientes", the engine's `stepOutcome`), else what it delivered (`stepResult`),
                 // else the app it works in.
                 const call = calls.get(item.key);
-                const label = t(
-                  `places.run.callState.${call?.unconfirmed ? "unconfirmed" : call?.refusal ? "refused" : call?.held ? "waiting" : state}`,
-                );
+                const approval = approvalForCall(approvals.data, run.runId, call);
+                const decision = approval ? asOfNow(approval).status : undefined;
+                const state = decision === "pending" ? "stop" : item.line.state;
+                const label =
+                  decision && decision !== "pending"
+                    ? t(`approvals.status.${decision}`)
+                    : t(
+                        `places.run.callState.${decision === "pending" || call?.held ? "waiting" : call?.unconfirmed ? "unconfirmed" : call?.refusal ? "refused" : state}`,
+                      );
                 const duration = item.line.ms === null ? null : formatDuration(t, item.line.ms);
                 const own = layWords(call?.detail);
                 const where =
@@ -148,7 +166,15 @@ export function RunPane({
                     <span className="vd-timeline__text">
                       <span>{own ?? toolPhrase(t, item.line, i18n.language, simple)}</span>
                       {where && <small>{where}</small>}
-                      <small role="status">{[label, duration].filter(Boolean).join(" · ")}</small>
+                      <small>
+                        <span role="status">{label}</span>
+                        {duration ? ` · ${duration}` : null}
+                      </small>
+                      {approval ? (
+                        <DetailsLink item={{ kind: "approval", id: approval.id }}>
+                          {t("approval.seeRequest")}
+                        </DetailsLink>
+                      ) : null}
                     </span>
                   </li>
                 );
@@ -179,12 +205,14 @@ export function RunPane({
                   {t("places.run.stop")}
                 </Button>
               )}
-              <Button
-                className="vd-runpane__btn"
-                onClick={() => document.querySelector<HTMLTextAreaElement>(".ac-composer textarea")?.focus()}
-              >
-                {t("places.run.idea")}
-              </Button>
+              {run.status !== "waiting_approval" && (
+                <Button
+                  className="vd-runpane__btn"
+                  onClick={() => document.querySelector<HTMLTextAreaElement>(".ac-composer textarea")?.focus()}
+                >
+                  {t("places.run.idea")}
+                </Button>
+              )}
             </div>
           </>
         ) : (

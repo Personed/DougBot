@@ -1,4 +1,5 @@
-import type { LiveRun } from "@talos/client";
+import { type Approval, type LiveRun, useApprovals } from "@talos/client";
+import { approvalForCall, asOfNow } from "@talos/client/lib/approval-card";
 import { simpleScreens } from "@talos/client/lib/simple-mode";
 import { formatDuration, toolItemsLive, toolPhrase } from "@talos/client/lib/work";
 import { memo, useState } from "react";
@@ -55,36 +56,44 @@ export function StepsSheet({
   const [tab, setTab] = useState<Tab>("now");
   const { org } = useOrg();
   const dir = useDirectory();
+  const { data: approvals } = useApprovals(org?.id ?? "");
   // Simple screens (doug-0046): the steps in words alone (`toolPhrase`), no tool name, nothing a call ran or got.
   const simple = !org || simpleScreens(org);
   // A long work's own plan when it has one (the agent's steps with what each found); a run's calls otherwise.
-  const steps = plan?.length
-    ? planTimeline(plan)
-    : run
-      ? stepsTimeline(
-          toolItemsLive(run.work ?? [], run.status === "failed", false),
-          (line) => toolPhrase(t, line, i18n.language || "pt-BR", true),
-          (line) =>
-            [
-              t(`places.run.callState.${line.refusal ? "refused" : line.state}`),
-              line.ms === null ? null : formatDuration(t, line.ms),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-        )
-      : [];
+  const linked = new Map<string, Approval>();
+  const liveCalls = new Map((run?.work ?? []).flatMap((w) => (w.kind === "call" ? [[w.id, w] as const] : [])));
+  const calls = run
+    ? stepsTimeline(
+        toolItemsLive(run.work ?? [], run.status === "failed", false),
+        (line) => toolPhrase(t, line, i18n.language || "pt-BR", true),
+        (line) => {
+          const approval = approvalForCall(approvals, run.runId, liveCalls.get(line.key));
+          if (approval) linked.set(line.key, asOfNow(approval));
+          return [
+            t(`places.run.callState.${line.refusal ? "refused" : line.state}`),
+            line.ms === null ? null : formatDuration(t, line.ms),
+          ]
+            .filter(Boolean)
+            .join(" · ");
+        },
+      )
+    : [];
+  const steps = plan?.length ? planTimeline(plan) : calls;
   const since = run?.startedAt ?? run?.workingSince;
   const minutes = since ? Math.max(0, Math.floor((Date.now() - since) / 60_000)) : null;
   const when =
-    minutes === null
-      ? agentName
-      : minutes < 1
-        ? t("mobile.vidro.chat.startedNow", { name: agentName })
-        : t("mobile.vidro.chat.startedAgo", { name: agentName, count: minutes });
+    run?.status === "waiting_approval"
+      ? t("places.run.callState.waiting")
+      : minutes === null
+        ? agentName
+        : minutes < 1
+          ? t("mobile.vidro.chat.startedNow", { name: agentName })
+          : t("mobile.vidro.chat.startedAgo", { name: agentName, count: minutes });
   const close = (then?: () => void) => {
     onClose();
     if (then) setTimeout(then, 0);
   };
+  const openApproval = (id: string) => close(() => router.push({ pathname: "/approval/[id]", params: { id } }));
   return (
     <Sheet open={open && Boolean(run)} onClose={onClose}>
       <View style={styles.sheet}>
@@ -129,6 +138,28 @@ export function StepsSheet({
             />
           </GlassCard>
         )}
+        {tab === "now"
+          ? calls.map((call) => {
+              const approval = linked.get(call.key);
+              if (!approval) return null;
+              return (
+                <View key={call.key} style={styles.panel}>
+                  <RNText style={[styles.panelWords, { color: ink.ink2 }]}>{call.label}</RNText>
+                  <RNText accessibilityLiveRegion="polite" style={[styles.stepHint, { color: ink.ink3 }]}>
+                    {approval.status === "pending"
+                      ? t("places.run.callState.waiting")
+                      : t(`approvals.status.${approval.status}`)}
+                  </RNText>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    label={t("approval.seeRequest")}
+                    onPress={() => openApproval(approval.id)}
+                  />
+                </View>
+              );
+            })
+          : null}
         {onStop || onIdea ? (
           <View style={styles.actions}>
             {onStop ? (

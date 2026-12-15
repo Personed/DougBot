@@ -2161,6 +2161,9 @@ function Chat({
   const workLine: ComponentProps<typeof WorkingLine> | null = member
     ? {
         runs,
+        approvalWaits: live.approvalWaits.filter(
+          (r) => (isThread ? r.threadId === threadId : inMainTimeline(r, topIds)) && !keptBefore.has(r.runId),
+        ),
         busy: longBusy,
         busyAgentId: busyWork?.author.id ?? null,
         busyWork: busyWork?.longWork ?? null,

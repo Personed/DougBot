@@ -523,7 +523,7 @@ export function chatRoutes(deps: AppDeps) {
                   .optional()
                   .openapi({
                     description:
-                      "A running run's latest calls (the fields the task manager's steps show, never a tool's input or output), so its steps show again after a reload.",
+                      "Latest calls of an executing run or one waiting for approval (never a tool's input or output).",
                   }),
                 plan: z
                   .array(z.object({ text: z.string(), state: z.enum(["done", "now", "next"]) }))

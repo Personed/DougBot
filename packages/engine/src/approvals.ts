@@ -94,6 +94,7 @@ export interface ApprovalView {
   id: string;
   /** Null for an approval a mission's executor asked (`missionId`). */
   runId: string | null;
+  toolUseId?: string;
   missionId: string | null;
   agentId: string;
   channelId: string;
@@ -540,6 +541,7 @@ export function scalarParams(params: Record<string, unknown>) {
 export const approvalView = (a: Approval, canDecide = false, routine = false): ApprovalView => ({
   id: a.id,
   runId: a.runId,
+  ...(a.runId ? { toolUseId: a.toolUseId } : {}),
   missionId: a.missionId ?? null,
   agentId: a.agentId,
   channelId: a.channelId,

@@ -9,6 +9,7 @@ import {
   applyMembershipEvent,
   applyReceiptEvent,
   applyTypingEvent,
+  approvalWaitsIn,
   type BlockState,
   type ChannelEvent,
   type ConsultsState,
@@ -389,6 +390,7 @@ function applyToCache(qc: QueryClient, orgId: string, channelId: string, event: 
 export interface ChatLive {
   /** Runs in this channel, oldest first. */
   runs: LiveRun[];
+  approvalWaits: LiveRun[];
   /** Agents asking agents right now. */
   consults: LiveConsult[];
   /** Agents' receipts on people's messages, by message id (`receiptView` reads one). */
@@ -432,10 +434,12 @@ export function useChatLive(orgId: string, channelId: string, enabled: boolean):
   // Questions agents asked from here still out (the "asking…" line), listed with the active runs.
   useEffect(
     () =>
-      consultSeeds.subscribe((id, open, askedAt) => {
-        if (id === channelId) dispatch({ type: "consults", channelId, open, at: Date.now(), askedAt });
-      }),
-    [channelId],
+      enabled
+        ? consultSeeds.subscribe(orgId, (id, open, askedAt) => {
+            if (id === channelId) dispatch({ type: "consults", channelId, open, at: Date.now(), askedAt });
+          })
+        : undefined,
+    [orgId, channelId, enabled],
   );
 
   // On open and after every reconnect: the server's active runs replace what we guessed. The channel's events reach
@@ -576,10 +580,12 @@ export function useChatLive(orgId: string, channelId: string, enabled: boolean):
 
   // Each list keeps its identity until its own part changes: someone typing redraws the line, not the timeline.
   const runs = useMemo(() => runsInChannel(state.streams, channelId), [state.streams, channelId]);
+  const approvalWaits = useMemo(() => approvalWaitsIn(state.streams, channelId), [state.streams, channelId]);
   const consults = useMemo(() => consultsIn(state.consults, channelId), [state.consults, channelId]);
   return useMemo(
     () => ({
       runs,
+      approvalWaits,
       consults,
       receipts: state.receipts,
       expect,
@@ -590,6 +596,18 @@ export function useChatLive(orgId: string, channelId: string, enabled: boolean):
       sendTyping,
       notices: state.notices,
     }),
-    [runs, consults, state.receipts, state.typing, expect, seed, picking, stop, sendTyping, state.notices],
+    [
+      runs,
+      approvalWaits,
+      consults,
+      state.receipts,
+      state.typing,
+      expect,
+      seed,
+      picking,
+      stop,
+      sendTyping,
+      state.notices,
+    ],
   );
 }

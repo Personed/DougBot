@@ -2934,6 +2934,8 @@ export interface Approval {
   id: string;
   /** Null when a mission's executor asked (`missionId`). */
   runId: string | null;
+  /** The call identifier, scoped to its run (absent on older servers). */
+  toolUseId?: string;
   /** A mission's executor asked (ADR 0029). */
   missionId?: string | null;
   agentId: string;

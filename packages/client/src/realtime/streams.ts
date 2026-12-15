@@ -233,6 +233,8 @@ export type LiveWork =
       running: boolean;
       /** A legacy end did not identify the call; its outcome needs the persisted read. */
       unconfirmed?: boolean;
+      /** This row has a local key only, not a tool-use identifier from the server. */
+      unidentified?: boolean;
       /** When the call started (the stop confirmation says "rodando código há 2 min"). */
       since?: number;
       /** How long it took, once it ended (its line says "1,2 s"). */
@@ -634,6 +636,7 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
             kind: "call" as const,
             since: Date.now(),
             id: event.toolUseId ?? `call-${work.length}`,
+            ...(!event.toolUseId ? { unidentified: true } : {}),
             tool: event.tool ?? "",
             connector: event.connector ?? null,
             ...(event.service ? { service: event.service } : {}),
@@ -825,7 +828,8 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
     case "agent.idle": {
       const settled = settleAfterRun(state, event);
       // A failure is reported by run.finished; keep a failed row visible.
-      if (settled.runs[event.runId]?.status === "failed") return settled;
+      const status = settled.runs[event.runId]?.status;
+      if (status === "failed" || status === "waiting_approval") return settled;
       return settled.runs[event.runId] ? finish(settled, event.runId) : settled;
     }
     case "agent.passed":
@@ -844,7 +848,10 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
           errorParams,
         });
       }
-      // done: the message replaces the row; waiting_approval: the approval card does.
+      if (event.status === "waiting_approval") {
+        return upsert(reopen(settled, event.runId), event, { status: "waiting_approval" });
+      }
+      // The final message replaces the row.
       return finish(settled, event.runId, event.status === "done" || event.status === "canceled");
     }
     case "message.routed": {
@@ -938,7 +945,8 @@ export function reconcileRuns(
   // A routine's background runs show nowhere in the conversation.
   const known = new Set(active.filter((a) => isActiveStatus(a.status) && !a.background).map((a) => a.runId));
   let s = state;
-  for (const r of runsInChannel(state, channelId)) {
+  for (const r of Object.values(state.runs)) {
+    if (r.channelId !== channelId) continue;
     if (r.provisional || r.status === "failed" || known.has(r.runId)) continue;
     // News after we asked: the list may be older than this run.
     if ((r.lastEventAt ?? 0) > askedAt) continue;
@@ -949,7 +957,7 @@ export function reconcileRuns(
     // Heard to stop, yet listed by a read asked since: it stopped to wait, and went on while we weren't listening.
     const stopped = s.finished[a.runId];
     if (stopped) {
-      if (stopped >= askedAt || a.status === "waiting_approval") continue;
+      if (stopped >= askedAt) continue;
       s = reopen(s, a.runId);
     }
     const startedAt = a.startedAt ? Date.parse(a.startedAt) : undefined;
@@ -968,7 +976,8 @@ export function reconcileRuns(
       const heardAfterRead = (r.lastEventAt ?? 0) > askedAt;
       const work = r.work?.length
         ? r.work.map((item) => {
-            if (item.kind !== "call" || (!item.running && !item.unconfirmed) || heardAfterRead) return item;
+            if (item.kind !== "call" || item.unidentified || (!item.running && !item.unconfirmed) || heardAfterRead)
+              return item;
             const call = recorded.find((step) => step.kind === "call" && step.id === item.id);
             return call?.kind === "call" && !call.running ? { ...call, code: item.code, output: item.output } : item;
           })
@@ -981,6 +990,9 @@ export function reconcileRuns(
           ...s.runs,
           [a.runId]: {
             ...r,
+            ...(!heardAfterRead && (a.status === "waiting_approval" || r.status === "waiting_approval")
+              ? { status: a.status === "waiting_approval" ? "waiting_approval" : "thinking" }
+              : {}),
             // Its steps so far, when this device heard none of them (a reload, a reconnect after a long gap).
             ...(work.length ? { work } : {}),
             ...(!r.plan?.length && a.plan?.length ? { plan: a.plan } : {}),
@@ -994,10 +1006,8 @@ export function reconcileRuns(
       };
       continue;
     }
-    // Waiting for an approval: the card shows it, not a live row.
-    if (a.status === "waiting_approval") continue;
     s = upsert(s, a, {
-      status: "thinking",
+      status: a.status === "waiting_approval" ? "waiting_approval" : "thinking",
       startedAt: startedAt ?? now,
       // A server from before `workingMs` only knows the run's first start.
       workingSince: served ?? startedAt ?? now,
@@ -1069,7 +1079,10 @@ export function replyingUnder(
 
 /** Runs to show in a channel, oldest first. */
 export const runsInChannel = (state: StreamsState, channelId: string) =>
-  Object.values(state.runs).filter((r) => r.channelId === channelId);
+  Object.values(state.runs).filter((r) => r.channelId === channelId && r.status !== "waiting_approval");
+
+export const approvalWaitsIn = (state: StreamsState, channelId: string) =>
+  Object.values(state.runs).filter((r) => r.channelId === channelId && r.status === "waiting_approval");
 
 /**
  * A channel's runs that aren't over: a failed one stays in memory for its card in the conversation, and anything that

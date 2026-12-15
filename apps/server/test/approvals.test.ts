@@ -53,11 +53,28 @@ test("approvals API: list, approve (resumes the run), and decisions are final", 
   await t.drain();
 
   const list = (await (await owner(`/api/app/organizations/${orgId}/approvals?status=pending`)).json()) as {
-    approvals: { id: string; title: string; canDecide: boolean; params: unknown; messageId: string }[];
+    approvals: {
+      id: string;
+      title: string;
+      canDecide: boolean;
+      params: unknown;
+      messageId: string;
+      toolUseId: string;
+    }[];
   };
   expect(list.approvals).toHaveLength(1);
   expect(list.approvals[0]).toMatchObject({ title: "Merge PR #42", canDecide: true, params: { pr: 42 } });
   const id = list.approvals[0]?.id;
+  const [saved] = await t.db
+    .select()
+    .from(schema.approvals)
+    .where(eq(schema.approvals.id, id ?? ""));
+  expect(saved?.toolUseId).toBeTruthy();
+  expect(list.approvals[0]?.toolUseId).toBe(saved?.toolUseId);
+  const active = await (await owner(`/api/app/organizations/${orgId}/channels/${channelId}/active-runs`)).json();
+  expect(active).toMatchObject({
+    runs: [{ runId: saved?.runId, status: "waiting_approval", work: [{ id: saved?.toolUseId }] }],
+  });
 
   // Asked in the channel: the card is in the main timeline.
   const messages = (await (await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`)).json()) as {

@@ -4,6 +4,7 @@ import {
   agentStateIn,
   agentStateOfRun,
   applyChannelEvent,
+  approvalWaitsIn,
   BROWSER_UNWATCH_DELAY_MS,
   botStateIn,
   botStateOfRun,
@@ -780,6 +781,30 @@ describe("live agent runs: their words show whole, once posted", () => {
   type Ev = Parameters<typeof applyChannelEvent>[1];
   const tool = (name: string | null, id: string) => ({ type: "agent.tool", ...base, tool: name, toolUseId: id }) as Ev;
   const play = (events: Ev[], from = emptyStreams) => events.reduce((s, e) => applyChannelEvent(s, e), from);
+
+  test("approval steps stay available to details while paused, including on reconnect", () => {
+    const waiting: Ev = { type: "run.finished", ...base, status: "waiting_approval" };
+    const paused = play([
+      tool("github_merge_pr", "t1"),
+      { ...tool(null, "t1"), held: true } as Ev,
+      { type: "agent.run", ...base, status: "waiting_approval" },
+      { type: "agent.idle", ...base },
+      waiting,
+    ]);
+    expect(runsInChannel(paused, base.channelId)).toEqual([]);
+    expect(approvalWaitsIn(paused, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
+    const now = Date.now() + 1;
+    const snapshot = {
+      ...base,
+      status: "waiting_approval" as const,
+      work: [{ id: "t1", tool: "github_merge_pr", detail: null, connector: null, since: now, running: true }],
+    };
+    const restored = reconcileRuns(emptyStreams, base.channelId, [snapshot], now);
+    expect(approvalWaitsIn(restored, base.channelId)[0]?.work).toMatchObject([{ id: "t1" }]);
+    expect(approvalWaitsIn(restored, "other-channel")).toEqual([]);
+    expect(approvalWaitsIn(reconcileRuns(restored, base.channelId, [], now + 1), base.channelId)).toEqual([]);
+    expect(approvalWaitsIn(play([{ ...waiting, status: "canceled" }], paused), base.channelId)).toEqual([]);
+  });
 
   test("parallel same-name calls settle only their own IDs, even with duplicates and reordered ends", () => {
     const start = tool("github_list_prs", "t1");
