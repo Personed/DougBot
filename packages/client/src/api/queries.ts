@@ -4958,6 +4958,7 @@ export function useBlockValues(orgId: string, id: string, version: number) {
         throw error;
       }
     },
+    saving: changing.size > 0,
     set,
     draw: shared.draw,
   };

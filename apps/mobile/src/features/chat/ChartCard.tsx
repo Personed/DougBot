@@ -7,7 +7,7 @@ import {
   LinearGradient as SkiaLinearGradient,
   vec,
 } from "@shopify/react-native-skia";
-import { type ChartSpec, chartShares, chartTable, formatChartValue } from "@talos/client/lib/chart";
+import { type ChartSpec, chartPieData, chartTable, formatChartValue } from "@talos/client/lib/chart";
 import { linePoints } from "@talos/ui/sky/chart";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useMemo, useState } from "react";
@@ -192,7 +192,7 @@ export function ChartView({
   }
 }
 
-function ChartTable({ spec, surface, bare = false }: { spec: ChartSpec; surface: string; bare?: boolean }) {
+export function ChartTable({ spec, surface, bare = false }: { spec: ChartSpec; surface: string; bare?: boolean }) {
   const { t, i18n } = useTranslation();
   const { header, rows } = chartTable(spec, i18n.language, {
     item: t("mobile.chart.item"),
@@ -513,10 +513,8 @@ function Pie({ spec, accent, big }: { spec: ChartSpec; accent: string; big: bool
   const strokeWidth = Math.round(size * 0.2);
   const center = size / 2;
   const r = center - strokeWidth / 2;
-  const shares = useMemo(() => chartShares(spec), [spec]);
+  const { shares, values, total } = useMemo(() => chartPieData(spec), [spec]);
   const slices = useMemo(() => chartGlassSlices(accent, dark), [accent, dark]);
-  const values = spec.series[0]?.values ?? [];
-  const total = values.reduce((a, b) => a + b, 0);
   const [picked, setPicked] = useState<number | null>(null);
   const arcPaths = useMemo(
     () =>

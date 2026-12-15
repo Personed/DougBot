@@ -1,5 +1,6 @@
 import type { WidgetDetail, WidgetSchedule, WidgetUpdate } from "@talos/client";
 import {
+  ApiError,
   useAskWidgetChange,
   useBuildOnceAi,
   useRefreshWidget,
@@ -53,7 +54,8 @@ export function WidgetPanel({
 }) {
   const { t, i18n } = useTranslation();
   const query = useWidget(orgId, widgetId);
-  const widget = widgetId ? query.data : undefined;
+  const inaccessible = query.error instanceof ApiError && [403, 404].includes(query.error.status);
+  const widget = widgetId && !inaccessible ? query.data : undefined;
   const { name } = useWidgetAgent(widget?.agentId ?? "");
   const refresh = useRefreshWidget(orgId);
   const toast = useToast();
@@ -148,18 +150,20 @@ export function WidgetPanel({
                 onClick={startNaming}
               />
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              icon="refresh"
-              aria-label={t("widgets.menu.refresh")}
-              title={t("widgets.menu.refresh")}
-              disabled={busy}
-              onClick={() =>
-                refresh.mutate(widget.id, { onError: (e) => toast.show(errorText(t, e, i18n.language), "error") })
-              }
-            />
+            {widget.blockSource?.mode !== "snapshot" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                icon="refresh"
+                aria-label={t("widgets.menu.refresh")}
+                title={t("widgets.menu.refresh")}
+                disabled={busy}
+                onClick={() =>
+                  refresh.mutate(widget.id, { onError: (e) => toast.show(errorText(t, e, i18n.language), "error") })
+                }
+              />
+            )}
           </>
         ) : undefined
       }
@@ -226,7 +230,7 @@ function PanelBody({ orgId, widget, onClose }: { orgId: string; widget: WidgetDe
           </ul>
         )}
       </section>
-      {widget.canEdit && <AskChange orgId={orgId} widget={widget} name={name} />}
+      {widget.canEdit && !widget.blockSource && <AskChange orgId={orgId} widget={widget} name={name} />}
       {widget.canEdit && (
         <div className="wd__end">
           <Button variant="ghost" size="sm" icon="trash" className="wd__remove" onClick={() => setRemoving(true)}>
@@ -264,9 +268,19 @@ function HowItUpdates({
   const say = (e: unknown) => toast.show(errorText(t, e, i18n.language), "error");
   const next = widget.nextRunAt ? upcomingAt(t, i18n.language, widget.nextRunAt, new Date(now)) : null;
   const alert = widget.alert;
+  if (widget.blockSource?.mode === "snapshot") {
+    return (
+      <section className="wd__sec" aria-label={t("widgets.pin.snapshot")}>
+        <h3>{t("widgets.pin.snapshot")}</h3>
+        <p>{t("widgets.pin.snapshotHint")}</p>
+      </section>
+    );
+  }
   return (
     <section className="wd__sec" aria-label={t("widgets.panel.how")}>
       <h3>{t("widgets.panel.how")}</h3>
+      {widget.blockSource && <p>{t("widgets.pin.linkedHint")}</p>}
+      {widget.timezone && <p>{t("widgets.pin.timezone", { timezone: widget.timezone })}</p>}
       <ul className="wd__rows">
         <PanelRow
           icon="routines"
@@ -427,6 +441,7 @@ function HistoryRow({ update, name, now }: { update: WidgetUpdate; name: string;
           {failed ? historyFailure(t, update, name) : plainInline(update.summary ?? "") || t("widgets.panel.updated")}
           {update.alert && <small>{t("widgets.panel.alerted", { text: update.alert })}</small>}
           {update.change && <small>{t("widgets.panel.changed", { text: update.change })}</small>}
+          {update.costUsd === 0 && <small>{t("widgets.pin.zeroCost")}</small>}
         </span>
       </div>
     </li>

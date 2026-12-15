@@ -26,6 +26,7 @@ import {
   type SlideEdit,
   viewBlock,
 } from "@talos/ui/blocks/spec";
+import { blockWidgetAt } from "@talos/ui/widgets/spec";
 import * as Clipboard from "expo-clipboard";
 import { randomUUID } from "expo-crypto";
 import { Image } from "expo-image";
@@ -71,10 +72,11 @@ import { router } from "@/ui/navigation";
 import { accentInk } from "@/ui/palette";
 import { CARD_PAD } from "@/ui/rhythm";
 import { useTheme } from "@/ui/theme";
-import { ChartView } from "../chat/ChartCard";
+import { ChartTable, ChartView } from "../chat/ChartCard";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
+import { setPinDraft } from "../dashboards/logic";
 import { liveRoute } from "../live-files/routes";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
@@ -147,6 +149,17 @@ function approving<T extends { say: SayFn }>(copy: T, key: string, label: string
 
 /** Live caption text from the block's first `copy` part so feed previews follow hook switches and edits. */
 const CopyCaption = createContext<string>("");
+const BlockPin = createContext<{
+  preview: (path: string) => ReturnType<typeof blockWidgetAt>;
+  open: (path: string) => void;
+} | null>(null);
+
+function PinPart({ path }: { path: string }) {
+  const pin = useContext(BlockPin);
+  const { t } = useTranslation();
+  if (!pin?.preview(path)) return null;
+  return <Button variant="ghost" size="sm" icon="pin" label={t("widgets.pin.action")} onPress={() => pin.open(path)} />;
+}
 
 /** Current viewer identity for collaborative block voting and change attribution. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
@@ -270,6 +283,29 @@ export function SpecBlock({
     );
   }
 
+  const previewPin = (path: string) => {
+    if (view.errors.length || !values.loaded || values.saving || !agent) return null;
+    const preview = blockWidgetAt(view.parts, path);
+    return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
+  };
+  const openPin = (partPath: string) => {
+    const preview = previewPin(partPath);
+    if (!preview) return;
+    setPinDraft({
+      agentId,
+      source: {
+        artifactId: id,
+        version,
+        partPath,
+        rev: values.rev,
+        mode: "snapshot",
+        locale: i18n.language.startsWith("pt") ? "pt-BR" : "en",
+        clientRequestId: randomUUID(),
+      },
+      preview,
+    });
+    router.push("/widget-pin");
+  };
   const tall = !screen && height > INLINE_HEIGHT;
   // Cut at the card's height, or under the cap before the first measure: a text there reads no taller than its room,
   // so a measure taken then only ever raises the height kept (`keptHeightAfter`). Kept as measured, a block with one
@@ -400,7 +436,9 @@ export function SpecBlock({
           >
             <CurrentUser.Provider value={me?.user ? { id: me.user.id, name: me.user.name } : null}>
               <CopyCaption.Provider value={firstCopy}>
-                <Parts parts={view.parts} values={values} accent={accent} />
+                <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
+                  <Parts parts={view.parts} values={values} accent={accent} />
+                </BlockPin.Provider>
               </CopyCaption.Provider>
             </CurrentUser.Provider>
           </Copy.Provider>
@@ -624,12 +662,18 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
                   {s.sub}
                 </Text>
               ) : null}
+              <PinPart path={s.key} />
             </View>
           ))}
         </View>
       );
     case "result":
-      return <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />;
+      return (
+        <>
+          <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />
+          <PinPart path={p.key} />
+        </>
+      );
     case "progress":
       return (
         <View>
@@ -2288,10 +2332,13 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, drawn like a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, drawn like a message's chart, with a table fallback. */
 function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "chart" }>; accent: AgentColorName }) {
   const copy = useContext(Copy);
-  const values = part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values;
+  const { t } = useTranslation();
+  const c = useColors();
+  const [table, setTable] = useState(false);
+  const values = part.values;
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -2303,11 +2350,33 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
     part.chart === "bar"
       ? values.length >= 1
       : values.length >= 2 && (part.chart !== "pie" || values.some((v) => v > 0));
-  if (!enough) return null;
+  if (!values.length) return null;
   return (
     <View>
       {part.label ? <Label text={part.label} /> : null}
-      <ChartView spec={spec} accent={copy.accent || accent} still />
+      <PinPart path={part.key} />
+      {enough ? (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={t("mobile.chart.table")}
+          accessibilityState={{ checked: table }}
+          onPress={() => {
+            haptics.selection();
+            setTable((show) => !show);
+          }}
+          style={styles.switch}
+        >
+          <Text variant="subhead" tone="ink2" style={[styles.flex, styles.semi]}>
+            {t("mobile.chart.table")}
+          </Text>
+          <ToggleSwitch value={table} />
+        </Pressable>
+      ) : null}
+      {table || !enough ? (
+        <ChartTable spec={spec} surface={c.sunken} bare />
+      ) : (
+        <ChartView spec={spec} accent={copy.accent || accent} still />
+      )}
     </View>
   );
 }

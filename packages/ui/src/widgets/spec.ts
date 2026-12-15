@@ -4,6 +4,8 @@
  * widget). The web draws a spec with the components in this folder; the phone with its own renderer.
  */
 
+import type { BlockViewPart } from "../blocks/spec";
+
 /** What a widget draws. */
 export const WIDGET_KINDS = ["kpi", "goal", "bars", "line", "list", "text"] as const;
 export type WidgetKind = (typeof WIDGET_KINDS)[number];
@@ -101,6 +103,42 @@ export type WidgetSpec =
   | LineWidgetSpec
   | ListWidgetSpec
   | TextWidgetSpec;
+
+/** Find the visible result by its original spec path, not by its position among the visible siblings. */
+export function blockWidgetAt(
+  parts: readonly BlockViewPart[],
+  path: string,
+): { title: string; spec: WidgetSpec } | null {
+  for (const part of parts) {
+    if (part.kind === "stats") {
+      const item = part.items.find((item) => item.key === path);
+      if (item) return blockWidgetText(item.label, item.text);
+    }
+    if (part.key === path) {
+      if (part.kind === "result") return blockWidgetText(part.label, part.text);
+      if (part.kind === "chart" && part.chart !== "pie") {
+        const { label, labels, values, unit } = part;
+        const checked = validateWidgetSpec({ kind: part.chart === "bar" ? "bars" : "line", labels, values, unit });
+        if (!checked.ok || (checked.spec.kind !== "bars" && checked.spec.kind !== "line")) return null;
+        const { spec } = checked;
+        // Widget labels and units are clipped by default; don't change what a pinned series represents.
+        if ((spec.unit ?? "") !== unit || labels.some((label, i) => spec.labels[i] !== label)) return null;
+        return { title: label, spec };
+      }
+      return null;
+    }
+    if ("parts" in part && path.startsWith(`${part.key}.`)) return blockWidgetAt(part.parts, path);
+  }
+  return null;
+}
+
+function blockWidgetText(title: string, text: string): { title: string; spec: WidgetSpec } | null {
+  if (!text || text === "–") return null;
+  const checked = validateWidgetSpec({ kind: "text", items: [text] });
+  return checked.ok && checked.spec.kind === "text" && checked.spec.items[0] === text
+    ? { title, spec: checked.spec }
+    : null;
+}
 
 /** How much a spec may hold: past this the data belongs in a Drive table. */
 export const WIDGET_LIMITS = {

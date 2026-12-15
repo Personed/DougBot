@@ -1,10 +1,12 @@
 import { and, type Database, type Executor, eq, isNull, rowsOf, type SQL, schema, sql } from "@talos/db";
+import { fileRefOf } from "../artifacts";
+import { requireChannelAccess } from "../channels";
 import { ForbiddenError, NotFoundError } from "../errors";
 import { can, type Membership, requireActiveMembership } from "../organizations";
 import { maySql } from "../permissions";
 import { DASHBOARD_ERRORS, type DashboardRow, type WidgetRow } from "./types";
 
-const { dashboards, dashboardWidgets } = schema;
+const { artifacts, dashboards, dashboardWidgets } = schema;
 
 /**
  * Who sees, edits and manages a board (ADR 0135 §8).
@@ -156,9 +158,50 @@ export async function requireWidget(
         ? { see: true, edit: true, manage: true }
         : NO_RIGHTS
       : dashboardRights(row.board, viewer);
-  if (!row || !rights.see) throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
+  if (
+    !row ||
+    !rights.see ||
+    (row.widget.blockSource &&
+      (row.widget.failureCode === "source_revoked" ||
+        !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId))))
+  ) {
+    throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
+  }
   if (!rights[need]) throw forbidden();
   return { widget: row.widget, board: row.board, viewer, membership };
+}
+
+export async function canReadWidgetBlock(db: Database, userId: string, orgId: string, artifactId: string) {
+  const [source] = await db
+    .select({ channelId: artifacts.channelId })
+    .from(artifacts)
+    .where(
+      and(
+        eq(artifacts.orgId, orgId),
+        eq(artifacts.id, artifactId),
+        eq(artifacts.kind, "block"),
+        isNull(artifacts.deletedAt),
+      ),
+    );
+  if (!source?.channelId || !(await fileRefOf(db, userId, orgId, artifactId))) return false;
+  try {
+    await requireChannelAccess(db, userId, orgId, source.channelId);
+    return true;
+  } catch (error) {
+    if (error instanceof NotFoundError || error instanceof ForbiddenError) return false;
+    throw error;
+  }
+}
+
+export async function requireBlockAudience(db: Database, board: DashboardRow, artifactId: string) {
+  for (const member of await audienceMembers(db, board.orgId)) {
+    if (
+      dashboardRights(board, { ...member, mayPublish: false }).see &&
+      !(await canReadWidgetBlock(db, member.userId, board.orgId, artifactId))
+    ) {
+      throw new ForbiddenError("The destination includes readers who cannot read the source", "widget.block_audience");
+    }
+  }
 }
 
 type AudienceFields = Pick<DashboardRow, "kind" | "audience" | "audienceRoleIds" | "ownerUserId">;

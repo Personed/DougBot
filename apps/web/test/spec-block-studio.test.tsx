@@ -4,7 +4,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -39,13 +39,17 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>, old
     channelId: ENG_ID,
     content: { kind: "block", spec },
   });
-  if (old) {
-    const get = api.artifacts.get;
-    api.artifacts.get = async (orgId, id, version) => {
-      const artifact = await get(orgId, id, version);
-      return id === created.id ? { ...artifact, version: 2 } : artifact;
-    };
-  }
+  const getArtifact = api.artifacts.get;
+  api.artifacts.get = async (orgId, id, version) => {
+    const artifact = await getArtifact(orgId, id, version);
+    return id === created.id
+      ? {
+          ...artifact,
+          version: old ? 2 : artifact.version,
+          createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID },
+        }
+      : artifact;
+  };
   state.messages.push({
     id: `m-${created.id}`,
     channelId: ENG_ID,
@@ -62,7 +66,7 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>, old
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies, api, created, client: services.queryClient };
+  return { block, replies, api, created, artifactId: created.id, client: services.queryClient };
 }
 
 test("a historical diagram is readable but does not offer edits or canvas expansion", async () => {
@@ -181,6 +185,110 @@ test("expanded diagram shows the current canvas preview and hides it if access i
   await card.findByText("Não foi possível carregar a prévia do canvas.");
   expect(card.queryByText(text, { selector: "li" })).toBeNull();
   expect(card.queryByRole("button", { name: "Abrir no canvas" })).toBeNull();
+});
+
+test("the chat pins a visible result by revision and path, not by client-calculated data", async () => {
+  const { block, api, artifactId } = await renderSpecBlock("Orçamento", {
+    parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+  });
+  const requests: unknown[] = [];
+  api.dashboards.pinWidget = async (_orgId, _dashboardId, input) => {
+    requests.push(input);
+    throw new Error("stop after verifying the request");
+  };
+  fireEvent.click(within(block).getByRole("button", { name: /Total do cenário/ }));
+  const dialog = within(await within(document.body).findByRole("dialog"));
+  expect(dialog.getByText("R$ 950,57")).toBeTruthy();
+  const keep = dialog.getByRole("switch");
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(2);
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(1);
+  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: /^(fixar|pin)$/i });
+  await waitFor(() => expect(submit.disabled).toBe(false));
+  fireEvent.click(submit);
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests).toEqual([
+    {
+      artifactId,
+      version: 1,
+      partPath: "parts.0",
+      rev: 0,
+      mode: "snapshot",
+      schedule: "manual",
+      locale: expect.stringMatching(/^(en|pt-BR)$/),
+      clientRequestId: expect.any(String),
+      size: expect.any(String),
+    },
+  ]);
+});
+
+test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
+  const { block, replies } = await renderSpecBlock("Orçamento de cadernos", {
+    data: { quantity: 20, unitCents: 5000 },
+    compute: {
+      base: "quantity * unitCents",
+      total: "round(base*(10000-round(discount*100,0))/10000,0)",
+      baseText: "fmt(floor(base/100),'brl')+','+slice('0'+text(base%100),-2)",
+      totalText: "fmt(floor(total/100),'brl')+','+slice('0'+text(total%100),-2)",
+    },
+    parts: [
+      { type: "slider", name: "discount", label: "Desconto", min: 0, max: 10, value: 0, format: "pct" },
+      {
+        type: "compare",
+        left: { title: "Original", metrics: [{ label: "Total", value: "baseText" }] },
+        right: { title: "Estimativa", metrics: [{ label: "Total", value: "totalText" }] },
+      },
+      {
+        type: "chart",
+        chart: "bar",
+        label: "Totais comparados",
+        unit: "R$",
+        items: [
+          { label: "Original", value: "base / 100" },
+          { label: "Estimativa", value: "total / 100" },
+        ],
+      },
+    ],
+  });
+  const scope = within(block);
+  const chart = within(scope.getByRole("figure"));
+  const toggle = chart.getByRole("button", { name: /tabela|table/i });
+  const slider = scope.getByRole("slider");
+  expect(chart.queryByRole("table")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  const table = within(chart.getByRole("table"));
+  act(() => slider.focus());
+  fireEvent.change(slider, { target: { value: "10" } });
+  await settle(5);
+  expect(document.activeElement).toBe(slider);
+  expect(scope.getByText(/R\$ 1[.,]000[.,]00/)).toBeTruthy();
+  expect(scope.getByText(/R\$ 900[.,]00/)).toBeTruthy();
+  expect(table.getByRole("cell", { name: "R$ 900" })).toBeTruthy();
+  expect(replies).toEqual([]);
+});
+
+test("a block pie's table shows the signed values and the shares drawn in the pie", async () => {
+  const { block } = await renderSpecBlock("Movimentações", {
+    parts: [
+      {
+        type: "chart",
+        chart: "pie",
+        label: "Movimentações",
+        items: [
+          { label: "Entrada A", value: 30 },
+          { label: "Entrada B", value: 10 },
+          { label: "Saída", value: -20 },
+        ],
+      },
+    ],
+  });
+  const chart = within(within(block).getByRole("figure"));
+  expect(chart.getByText("40", { selector: ".chart-pie__total" })).toBeTruthy();
+  fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
+  expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
+  expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
 });
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {

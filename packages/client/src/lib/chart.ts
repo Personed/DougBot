@@ -82,17 +82,23 @@ const PREFIX = new Set(["R$", "US$", "$", "€", "£"]);
 
 /** 15 → "15%", 1200 → "R$ 1.200", 6.7 → "6,7%" (pt-BR), 120 with "ms" → "120 ms". */
 export function formatChartValue(value: number, unit: string | undefined, locale: string): string {
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 1 }).format(value);
+  return withUnit(
+    new Intl.NumberFormat(locale, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 1 }).format(value),
+    unit,
+  );
+}
+
+function withUnit(n: string, unit: string | undefined): string {
   if (!unit) return n;
   if (unit === "%") return `${n}%`;
   return PREFIX.has(unit) ? `${unit} ${n}` : `${n} ${unit}`;
 }
 
-/** The pie's shares, 0..1, in order. */
-export function chartShares(spec: ChartSpec): number[] {
-  const values = spec.series[0]?.values ?? [];
+/** The values, total and shares represented by the pie's slices. */
+export function chartPieData(spec: ChartSpec) {
+  const values = (spec.series[0]?.values ?? []).map((v) => Math.max(0, v));
   const total = values.reduce((a, b) => a + b, 0);
-  return values.map((v) => (total > 0 ? v / total : 0));
+  return { values, total, shares: values.map((v) => (total > 0 ? v / total : 0)) };
 }
 
 /** The same data as a table: the labels, then one column per series (and the share, for a pie). */
@@ -102,10 +108,19 @@ export function chartTable(
   words: { item: string; share: string },
 ): { header: string[]; rows: string[][] } {
   const header = [words.item, ...spec.series.map((s) => s.name || words.item)];
-  const shares = spec.type === "pie" ? chartShares(spec) : null;
+  const shares = spec.type === "pie" ? chartPieData(spec).shares : null;
   if (shares) header.push(words.share);
+  const money = spec.unit !== undefined && PREFIX.has(spec.unit);
+  const exact = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
+  const cents = money ? new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : exact;
   const rows = spec.labels.map((label, i) => {
-    const row = [label, ...spec.series.map((s) => formatChartValue(s.values[i] ?? 0, spec.unit, locale))];
+    const row = [
+      label,
+      ...spec.series.map((s) => {
+        const value = s.values[i] ?? 0;
+        return withUnit((Number.isInteger(value) ? exact : cents).format(value), spec.unit);
+      }),
+    ];
     if (shares) row.push(formatChartValue(Math.round((shares[i] ?? 0) * 1000) / 10, "%", locale));
     return row;
   });

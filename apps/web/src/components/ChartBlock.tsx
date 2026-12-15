@@ -1,4 +1,4 @@
-import { type ChartSpec, chartShares, chartTable, formatChartValue, parseChart } from "@talos/client/lib/chart";
+import { type ChartSpec, chartPieData, chartTable, formatChartValue, parseChart } from "@talos/client/lib/chart";
 import {
   Button,
   Dialog,
@@ -186,7 +186,7 @@ export function ChartView({ spec, big = false }: { spec: ChartSpec; big?: boolea
   }
 }
 
-function ChartTable({ spec }: { spec: ChartSpec }) {
+export function ChartTable({ spec }: { spec: ChartSpec }) {
   const { t, i18n } = useTranslation();
   const { header, rows } = chartTable(spec, i18n.language, {
     item: t("common.chartItem"),
@@ -544,10 +544,8 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
   const color = useContext(ChartAccent);
   const dark = useDarkTheme();
   const size = big ? 220 : 132;
-  const shares = useMemo(() => chartShares(spec), [spec]);
+  const { shares, values, total } = useMemo(() => chartPieData(spec), [spec]);
   const slices = useMemo(() => chartTones(color, dark).slices, [color, dark]);
-  const values = spec.series[0]?.values ?? [];
-  const total = values.reduce((a, b) => a + b, 0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [tip, setTip] = useState<Tip>(null);
   const still = useContext(ChartStill);

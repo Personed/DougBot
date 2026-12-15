@@ -1124,6 +1124,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
           context: deps.context,
           ai: { gateway: deps.gateway, machines: deps.machines ?? null },
           mail: deps.mail,
+          artifacts: deps.artifacts,
           keyWrappers: deps.connectors?.keyWrappers,
           ...(deps.artifacts
             ? {

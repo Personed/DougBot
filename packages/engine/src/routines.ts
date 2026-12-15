@@ -53,6 +53,7 @@ import {
 import { type ContextDeps, judgeOf, schedulesOf } from "./context/summaries";
 import { nextCronTime, zonedTimeForward } from "./cron";
 import { dashboardRights, viewerOf } from "./dashboards/access";
+import { refreshLinkedBlock } from "./dashboards/block-source";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
 import { executeDiagramFlow, FlowOrder } from "./diagram-flow";
@@ -2741,6 +2742,9 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   if (await checkGuardrailPause(db, run.orgId, { agentId: routine.agentId, personWaiting })) {
     return skip("guardrail_paused");
   }
+  const target = targetOf(routine);
+  if (target.type === "widget" && (await refreshLinkedBlock(deps, run, target.widgetId, routine.createdByUserId)))
+    return;
   const cap = await checkUsageCap(db, run.orgId, { agentId: routine.agentId, personWaiting });
   if (cap.blocked) {
     const skipped = await skipRoutineRun(db, run.id, "usage_cap");
@@ -2785,7 +2789,6 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       await cancelRoutineAhead(deps, routine.orgId, routine.id, null);
     }
   };
-  const target = targetOf(routine);
   const ref = { orgId: routine.orgId, routineId: routine.id, routineRunId: run.id };
   const { diagramFlowProposalOf, readFlowStock } = await import("./diagram-flow-proposals");
   const flow = await diagramFlowProposalOf(db, routine.orgId, routine.id);
