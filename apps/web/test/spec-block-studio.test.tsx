@@ -11,7 +11,7 @@ afterEach(() => {
   cleanup();
 });
 
-async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
+async function renderSpecBlock(title: string, spec: Record<string, unknown>, currentVersion = 1) {
   const state = seedState();
   const api = createFakeApi(state);
   const blockStates = new Map<string, { state: Record<string, unknown>; rev: number }>();
@@ -42,7 +42,7 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
   api.artifacts.get = async (orgId, id, version) => {
     const artifact = await getArtifact(orgId, id, version);
     return id === created.id
-      ? { ...artifact, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
+      ? { ...artifact, version: currentVersion, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
       : artifact;
   };
   state.messages.push({
@@ -110,6 +110,16 @@ test("the chat pins a visible result by revision and path, not by client-calcula
       size: expect.any(String),
     },
   ]);
+});
+
+test("an older block version shows its result without offering to pin it", async () => {
+  const { block } = await renderSpecBlock(
+    "Orçamento",
+    { parts: [{ type: "result", label: "Total antigo", value: "'R$ 950,57'" }] },
+    2,
+  );
+  expect(within(block).getByText("R$ 950,57")).toBeTruthy();
+  expect(within(block).queryByRole("button", { name: /Total antigo/ })).toBeNull();
 });
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
