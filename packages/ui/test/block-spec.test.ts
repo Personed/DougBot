@@ -244,7 +244,7 @@ describe("a block's spec", () => {
         data: { quantity: 20, unit: 5000, preciseUnit: 5003 },
         compute: {
           base: "quantity * (precise ? preciseUnit : unit)",
-          total: "round(base * (100 - discount) / 100, 0)",
+          total: "round(base*(10000-round(discount*100,0))/10000,0)",
           totalText: "fmt(floor(total/100),'brl') + ',' + slice('0'+text(total%100),-2)",
           unitEstimate: "total / installments",
         },
@@ -280,6 +280,12 @@ describe("a block's spec", () => {
   test("its words are what search finds", () => {
     expect(blockSpecText(SIMULATOR)).toContain("Preço");
     expect(blockSpecText(SIMULATOR)).toContain("Usar este preço");
+  });
+
+  test("a decimal discount rounds a half-cent once, without floating-point loss on the percentage", () => {
+    const total = "round(base*(10000-round(discount*100,0))/10000,0)";
+    expect(run(total, { base: 10500, discount: 3.9 })).toBe(10091);
+    expect(run(total, { base: 10500, discount: 3.91 })).toBe(10089);
   });
 });
 
