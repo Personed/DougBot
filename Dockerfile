@@ -130,13 +130,13 @@ FROM oven/bun:1.4.4 AS server
 # (docs/adr/doug-0044-talos-official-repo.md).
 LABEL org.opencontainers.image.source="https://github.com/TALOSAPP/talos"
 WORKDIR /app
-# The Doug's browser on the server (docs/adr/doug-0062-doug-server-browser.md): Debian's Chromium and the pinned
-# agent-browser release, checked against its SHA-256 (AGENT_BROWSER_VERSION and AGENT_BROWSER_SHA256 in
-# packages/adapters/src/machine-protocol.ts; a test holds them equal). SERVER_BROWSER=off leaves them unused.
-# Chromium runs headless in this container, so Debian's hardware Mesa/LLVM stack, Vulkan validation layer,
-# documentation and icon theme are dead bytes here; the headless smoke test runs without them.
+# ffmpeg makes the light copy of a video in review for phones (docs/adr/doug-0007-video-review.md), converts the
+# audio the speech relay accepts and prepares media WhatsApp sends. The Doug's browser on the server
+# (docs/adr/doug-0062-doug-server-browser.md) is Debian's Chromium. Chromium runs headless in this container, so
+# Debian's hardware Mesa/LLVM stack, Vulkan validation layer, documentation and icon theme are dead bytes here; the
+# headless smoke test runs without them.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji ca-certificates curl \
+ && apt-get install -y --no-install-recommends ffmpeg chromium fonts-liberation fonts-noto-color-emoji ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/locale /usr/share/icons/Adwaita \
     /usr/share/poppler /usr/share/ghostscript /usr/share/fonts/type1/urw-base35 /usr/share/fonts/opentype/urw-base35 \
  && rm -f /usr/lib/*-linux-gnu/libLLVM.so.* /usr/lib/*-linux-gnu/libgallium-*.so \
