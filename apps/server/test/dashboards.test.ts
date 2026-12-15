@@ -335,7 +335,12 @@ test("a snapshot of a private conversation cannot be pinned or published to a wi
   expect((await read<Board>(await s.board(s.owner, narrow.id))).audience).toBe("private");
   await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
   expect((await read<Board>(await share())).audience).toBe("workspace");
+  await expect(restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id)).rejects.toMatchObject({
+    code: "widget.block_audience",
+  });
+  expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
   expect((await s.api(s.owner, `/widgets/${widget.id}`, { method: "DELETE" })).status).toBe(204);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
 });
 
 test("the routes need a session and our origin; people outside the workspace see none of it", async () => {
