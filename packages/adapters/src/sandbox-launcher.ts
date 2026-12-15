@@ -10,13 +10,13 @@ import path from "node:path";
  */
 export interface SandboxLauncher {
   /** Pairs a workspace's runner with `enrollCode` and keeps it running; again for the same workspace: started again. */
-  launch(input: { orgId: string; enrollCode: string }): Promise<void>;
+  launch(input: { orgId: string; enrollCode: string; machineId?: string }): Promise<void>;
   /** Starts a workspace's already paired runner; already running: nothing. */
-  start(orgId: string): Promise<void>;
+  start(orgId: string, machineId?: string): Promise<void>;
   /** Asks the workspace's runner to stop; not running: nothing. */
-  stop(orgId: string): void;
+  stop(orgId: string, machineId?: string): void;
   /** Whether the workspace's runner is running now (started and not exited, nor asked to stop) or being paired. */
-  running(orgId: string): boolean;
+  running(orgId: string, machineId?: string): boolean;
   /** Stops every runner it started (the server is stopping). */
   stopAll(): void;
 }

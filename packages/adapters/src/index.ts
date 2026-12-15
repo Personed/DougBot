@@ -76,6 +76,7 @@ export {
   trimReferences,
 } from "./imap-parse";
 export * from "./keys";
+export * from "./kiri-launcher";
 export * from "./machine-protocol";
 export * from "./mail";
 export * from "./mail-fake";

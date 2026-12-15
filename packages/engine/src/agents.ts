@@ -285,7 +285,7 @@ export function setupOfAgent(a: Agent): schema.AgentSetup {
   };
 }
 
-/** The workspace's own computer (managed, else the server's own) once it has connected (ADR 0056 §10), else null. */
+/** The workspace's shared computer (managed, else the server's own) once it has connected (ADR 0056 §10), else null. */
 export async function workspaceHomeId(db: Executor, orgId: string): Promise<string | null> {
   const [home] = await db
     .select({ id: machines.id })
@@ -295,12 +295,42 @@ export async function workspaceHomeId(db: Executor, orgId: string): Promise<stri
         eq(machines.orgId, orgId),
         inArray(machines.kind, ["managed", "host"]),
         isNotNull(machines.tokenHash),
+        isNull(machines.dedicatedAgentId),
         isNull(machines.deletedAt),
       ),
     )
     .orderBy(sql`${machines.kind} = 'managed' desc`, asc(machines.createdAt))
     .limit(1);
   return home?.id ?? null;
+}
+
+/**
+ * The computer the right hand's seats live on. In Kiri provisioning that is its own dedicated computer once connected;
+ * in a workspace with a shared managed or host computer it is that computer, as before ADR 0279.
+ */
+export async function rightHandHomeId(db: Executor, orgId: string): Promise<string | null> {
+  const [own] = await db
+    .select({ id: machines.id })
+    .from(agents)
+    .innerJoin(
+      machines,
+      and(
+        eq(machines.orgId, agents.orgId),
+        eq(machines.id, agents.machineId),
+        isNotNull(machines.tokenHash),
+        isNull(machines.deletedAt),
+      ),
+    )
+    .where(
+      and(
+        eq(agents.orgId, orgId),
+        eq(agents.builtin, "right_hand"),
+        isNull(agents.archivedAt),
+        isNull(agents.deletedAt),
+      ),
+    )
+    .limit(1);
+  return own?.id ?? workspaceHomeId(db, orgId);
 }
 
 /**

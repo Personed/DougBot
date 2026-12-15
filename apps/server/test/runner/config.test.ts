@@ -55,6 +55,7 @@ test("config: new fields are read and checked; a home without a token isn't pair
         folders: [{ path: "/data/x", agents: ["a1"] }],
         tools: { claude: true, codex: false, commands: false },
       },
+      dedicated: true,
       orgId: "o1",
       orgName: "Acme",
     },
@@ -64,6 +65,7 @@ test("config: new fields are read and checked; a home without a token isn't pair
   const c = readConfig(h);
   expect(c).toMatchObject({
     managedBy: "desktop",
+    dedicated: true,
     orgId: "o1",
     orgName: "Acme",
     paused: { until: "2030-01-01T10:00:00.000Z" },

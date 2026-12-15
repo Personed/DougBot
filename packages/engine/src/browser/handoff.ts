@@ -20,7 +20,7 @@ import {
   schema,
   sql,
 } from "@talos/db";
-import { getAgentCached, workspaceHomeId } from "../agents";
+import { getAgentCached, rightHandHomeId } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { isChannelMember } from "../channels";
@@ -513,12 +513,12 @@ export async function screenAccess(
   const seat = isRightHand(row);
   const ofShared = seat && (shared || (handoff != null && handoff.seatUserId === null));
   if (seat && !ofShared) {
-    const access = { owner: userId, machineId: await workspaceHomeId(db, orgId), admin: false, seat };
+    const access = { owner: userId, machineId: await rightHandHomeId(db, orgId), admin: false, seat };
     if (handoff && handoff.seatUserId !== userId) return { access, refusal: "none" } as const;
     const keyed = admin || can(membership, full ? "own_computers" : "own_browsers");
     return { access, refusal: keyed ? null : "level" } as const;
   }
-  const agent = { owner: row.owner, machineId: seat ? await workspaceHomeId(db, orgId) : row.machineId };
+  const agent = { owner: row.owner, machineId: seat ? await rightHandHomeId(db, orgId) : row.machineId };
   const access = { ...agent, admin, seat };
   if (admin) return { access, refusal: null };
   const theirs = await seesScreenAsTheirs(db, userId, orgId, agentId, agent, handoff, screen, ofShared);

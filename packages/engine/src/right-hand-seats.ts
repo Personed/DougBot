@@ -1,6 +1,6 @@
 import type { AgentScope } from "@talos/adapters";
 import { and, type Database, desc, type Executor, eq, isNotNull, isNull, schema, sql } from "@talos/db";
-import { getAgentCached, workspaceHomeId } from "./agents";
+import { getAgentCached, rightHandHomeId } from "./agents";
 import { fedByRoutine, runAuthorityById, UUID } from "./authority";
 import { BROWSER_SCOPE, DESKTOP_SCOPE } from "./browser/types";
 import { machineRule, mayUseDevice } from "./devices";
@@ -210,7 +210,7 @@ export async function seatScopes(
   db: Executor,
   orgId: string,
 ): Promise<{ machineId: string; agents: AgentScope[] } | null> {
-  const machineId = await workspaceHomeId(db, orgId);
+  const machineId = await rightHandHomeId(db, orgId);
   const [rightHand] = machineId
     ? await db
         .select({ handle: agents.handle, name: agents.name })
@@ -275,7 +275,7 @@ async function seatOn(
     const [person] = await db.select({ name: users.name }).from(users).where(eq(users.id, userId));
     return { ok: true, scope: seatScope(seat.id, agent, { userId, person: person?.name ?? null }) };
   }
-  const home = await workspaceHomeId(db, agent.orgId);
+  const home = await rightHandHomeId(db, agent.orgId);
   if (!home || !machine || machine.orgId !== agent.orgId) {
     return { ok: false, reason: "no_home", message: NO_HOME_MESSAGE };
   }
@@ -324,7 +324,7 @@ export async function runSeat(ctx: SeatRun): Promise<string | null> {
 
 /** Whether the workspace's own computer runs every agent as one OS user (not `system` mode). False with none. */
 export async function homeRunsOneUser(db: Executor, orgId: string): Promise<boolean> {
-  const home = await workspaceHomeId(db, orgId);
+  const home = await rightHandHomeId(db, orgId);
   if (!home) return false;
   const [row] = await db
     .select({ mode: sql<string | null>`${schema.machines.executors}->>'mode'` })
@@ -374,7 +374,7 @@ export async function seatState(
   db: Database,
   run: { orgId: string; agentId: string; channelId: string; id: string; triggerMessageId: string },
 ): Promise<SeatState> {
-  const home = await workspaceHomeId(db, run.orgId);
+  const home = await rightHandHomeId(db, run.orgId);
   const machine = home ? await (await machines()).getMachine(db, run.orgId, home) : null;
   if (!machine) return "none";
   const keys = await grantedScopeKeys(db, run.orgId, run.agentId);
@@ -421,7 +421,7 @@ export async function toolMachineId(
   agent: { orgId: string; machineId: string | null; builtin?: string | null } | null | undefined,
 ): Promise<string | null> {
   if (!agent) return null;
-  return agent.machineId ?? (isRightHand(agent) ? workspaceHomeId(db, agent.orgId) : null);
+  return agent.machineId ?? (isRightHand(agent) ? rightHandHomeId(db, agent.orgId) : null);
 }
 
 /**
@@ -523,12 +523,17 @@ export async function viewerScope(
   if (!isRightHand(agent)) {
     return { machineId: agent.machineId, scope: { id: agentId, handle: agent.handle, name: agent.name }, seat: false };
   }
-  const machineId = await workspaceHomeId(db, orgId);
+  const machineId = await rightHandHomeId(db, orgId);
   const machine = machineId ? await (await machines()).getMachine(db, orgId, machineId) : null;
+  // A dedicated one-user computer (Kiri, ADR 0279) has no other agents sharing its user. The right hand's interactive
+  // screen there is its shared seat: personal seats would still be impossible, but unlike a shared workspace computer
+  // no unrelated agent can read what that seat holds.
+  const dedicatedOneUser = machine ? machine.dedicatedAgentId !== null && machine.executors?.mode !== "system" : false;
+  const seatUser = shared || dedicatedOneUser ? SHARED_SEAT : viewerId;
   const seat = await seatOn(
     db,
     agent,
-    shared ? SHARED_SEAT : viewerId,
+    seatUser,
     machine && {
       id: machine.id,
       orgId: machine.orgId,

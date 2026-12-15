@@ -16,6 +16,7 @@ import {
   createGoogleMailAdapter,
   createHttpMeetingBridge,
   createKeyedGifs,
+  createKiriSandboxLauncher,
   createLogEmailSender,
   createMemoryPresence,
   createMemoryPubSub,
@@ -898,11 +899,25 @@ async function boot(
           command: config.SERVER_SANDBOX_RUNNER.split(/\s+/).filter(Boolean),
           log: (line) => log.info(line),
         })
-      : undefined;
+      : config.MACHINE_PROVISIONING === "kiri"
+        ? createKiriSandboxLauncher({
+            root: config.KIRI_STATE_DIR,
+            image: config.KIRI_AGENT_IMAGE,
+            serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
+            socket: config.KIRI_SOCKET,
+            log: (line) => log.info(line),
+          })
+        : undefined;
   const workers = startWorkers({
     db: database.db,
     marketplaceFeed: marketplaceFeedSourceOf(config),
-    ...(sandboxes ? { sandboxes } : {}),
+    ...(sandboxes
+      ? {
+          sandboxes,
+          machineProvisioning: config.MACHINE_PROVISIONING === "kiri" ? ("kiri" as const) : ("server" as const),
+          serverSandboxIdleMs: config.SERVER_SANDBOX_IDLE_MS,
+        }
+      : {}),
     house: engine.house,
     walletCharges: engine.walletCharges,
     walletRelayVoice: config.WALLET_RELAY_SERVE === "on" ? (engine.walletRelayServices.voice ?? null) : null,

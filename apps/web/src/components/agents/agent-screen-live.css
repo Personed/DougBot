@@ -1,0 +1,41 @@
+/* Tela in the conversation's pane: the computer's live screen takes the height the pane has, with one compact way
+   into the full computer dialog. */
+.agt-screen-live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  flex: 1;
+}
+.agt-screen-live__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+.agt-screen-live__title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.agt-screen-live__title b,
+.agt-screen-live__title small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agt-screen-live__title small {
+  color: var(--vd-ink-3);
+  font-size: 12px;
+}
+.agt-screen-live .dsk {
+  flex: 1;
+  min-height: 22rem;
+}
+.agt-screen-live .dsk-stage {
+  min-height: 20rem;
+}
+.agt-screen-live__empty {
+  min-height: 20rem;
+}

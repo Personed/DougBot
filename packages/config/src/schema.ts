@@ -2331,9 +2331,9 @@ export const envVars = {
     section: "Operator",
   },
   MACHINE_PROVISIONING: {
-    schema: z.enum(["off", "external", "server"]).default("off"),
+    schema: z.enum(["off", "external", "server", "kiri"]).default("off"),
     description:
-      "Where workspaces get their computer. `off` (default): people connect their own computers. `server`: this server starts one sandboxed runner per workspace on its own host (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27), each agent in its own folder and, when the server runs as root on Linux, as its own OS user; set `SERVER_SANDBOX_DIR`. `external`: from a provisioner you run (ADR 0056 §10): every workspace without a ready computer is a request it reads on the operator API, its people see the computer being prepared, and it hands the computer a single-use code to connect with. People may still connect computers of their own under Settings › Devices: agents use them when they name them, but always live on the workspace's computer. Needs `OPERATOR_API_TOKEN`; can't be set with `HOST_COMPUTER_TOKEN`.",
+      "Where workspaces get their computer. `off` (default): people connect their own computers. `kiri`: each agent gets its own computer in a Kiri container (ADR 0279), stopped while idle so it consumes no CPU or memory and started again when work wants it; set `KIRI_AGENT_IMAGE` and, when the server itself runs in a container, `KIRI_SERVER_URL`. `server`: this server starts one sandboxed runner per workspace on its own host (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27), each agent in its own folder and, when the server runs as root on Linux, as its own OS user; set `SERVER_SANDBOX_DIR`. `external`: from a provisioner you run (ADR 0056 §10): every workspace without a ready computer is a request it reads on the operator API, its people see the computer being prepared, and it hands the computer a single-use code to connect with. People may still connect computers of their own under Settings › Devices: agents use them when they name them, but always live on the workspace's computer. `external` needs `OPERATOR_API_TOKEN`; `server`, `external` and `kiri` can't be set with `HOST_COMPUTER_TOKEN`.",
     section: "Operator",
   },
   SERVER_SANDBOX_DIR: {
@@ -2346,6 +2346,37 @@ export const envVars = {
     schema: z.string().min(1).default("agentes-runner"),
     description:
       "With `MACHINE_PROVISIONING=server`: the runner command this server starts for each workspace (the same runner people install, the same protocol).",
+    section: "Operator",
+  },
+  KIRI_SOCKET: {
+    schema: z.string().min(1).default("/run/kiri/docker.sock"),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: Kiri's Docker Engine API socket. On Linux Kiri runs directly on the host kernel (`kiri.service`), so a stopped agent computer consumes no CPU or memory (ADR 0279).",
+    section: "Operator",
+  },
+  KIRI_AGENT_IMAGE: {
+    schema: z.string().min(1).default("ghcr.io/talosapp/talos:latest"),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: the image every agent's computer container runs. It must contain the runner, XFCE/TigerVNC and the browser; TALOS's own image is the default so a container install already has it locally.",
+    section: "Operator",
+  },
+  KIRI_SERVER_URL: {
+    schema: z.url().optional(),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: the URL agent computer containers use to reach this server. Unset: the server's loopback/public URL, with loopback translated to `host.docker.internal`; set it when the containers should use another reachable address, normally the installation's public URL.",
+    section: "Operator",
+    example: "https://talos.example.com",
+  },
+  KIRI_STATE_DIR: {
+    schema: z.string().min(1).default("/tmp/talos-kiri"),
+    description:
+      "With `MACHINE_PROVISIONING=kiri`: where the server briefly writes the archive that carries a single-use enrollment code into a new agent computer. The archive is removed after upload; the computer's persistent state is its Kiri volume.",
+    section: "Operator",
+  },
+  SERVER_SANDBOX_IDLE_MS: {
+    schema: z.coerce.number().int().min(10_000).max(3_600_000).default(300_000),
+    description:
+      "How long a server-hosted or Kiri agent computer may stay unused before it is put in standby and stopped. Runs, screen views, browser handoffs, tasks and direct wake requests count as use. A stopped Kiri container consumes no CPU or memory and starts again when wanted.",
     section: "Operator",
   },
   CLI_SESSION_DEFAULT: {

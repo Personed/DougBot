@@ -222,6 +222,7 @@ describe("only as the agent's own user", () => {
       code: "desktop_use_own_user",
     });
     expect(make({ uids: () => null }).info().available).toBe(false);
+    expect(make({ dedicated: true, uids: () => null }).info()).toEqual({ available: true });
     expect(make({ uids: () => UIDS }).info()).toEqual({ available: true });
     expect(make({ uids: () => UIDS, system: { ...linux, platform: "darwin" } }).info()).toMatchObject({
       reason: expect.stringMatching(/Linux/),
@@ -248,6 +249,14 @@ describe("only as the agent's own user", () => {
       message: expect.stringMatching(/runner's own user/),
     });
     expect([t.ensured, t.starts()]).toEqual([[], 0]);
+  });
+
+  test("a dedicated one-agent computer lets that agent use its screen as the runner's user (ADR 0279)", async () => {
+    const t = setup({ dedicated: true, uids: () => null });
+    expect(t.manager.info()).toEqual({ available: true });
+    const look = await t.manager.look(AGENT);
+    expect(look.snapshot).toContain("Applications");
+    expect(t.ensured).toEqual([AGENT.id]);
   });
 
   test("system mode's root says whether the computer can, and serves none itself: each agent's worker does", async () => {

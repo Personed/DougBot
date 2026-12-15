@@ -182,7 +182,7 @@ describe("agents waiting for their way out", () => {
 });
 
 describe("what wants it", () => {
-  test("wanted_at at most every 30 s; machine.wake_wanted only in standby, at most every 10 s, never while off", async () => {
+  test("wanted_at at most every 30 s while awake; machine.wake_wanted only in standby, at most every 10 s, never while off", async () => {
     f = await setup();
     const { machineId } = await managedComputer();
     const t = Date.now();
@@ -194,6 +194,8 @@ describe("what wants it", () => {
     await setMachineStandby(deps(), f.org.id, machineId, true);
     // The operator API off (a self-hosted server): nothing is told.
     await wantMachine(f.db, machineId, "run", t + 1);
+    // The usual write throttle never leaves a sleeping computer asleep: standby always gets a fresh wanted_at.
+    expect((await machineRow(machineId)).wantedAt?.getTime()).toBe(t + 1);
     expect(await wakeEvents()).toEqual([]);
 
     enableOperatorEvents();

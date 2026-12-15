@@ -1459,9 +1459,32 @@ export async function insertMessageWithRuns(
   if (body.includes("[[")) {
     await syncWikiLinks(tx, input.orgId, { type: "message", id: message.id, channelId: input.channelId }, body);
   }
+  const newRuns = parseJson<{ id: string; agentId: string; replyInThread: boolean }[]>(row.runs, []);
+  if (newRuns.length > 0) {
+    // Sending the message is itself a use of the agent's computer (ADR 0279): wake it even if the run later fails
+    // before its first model or computer turn (for example because no AI account is configured yet).
+    const computerRows = await tx
+      .select({ machineId: agents.machineId })
+      .from(agents)
+      .where(and(eq(agents.orgId, input.orgId), inArray(agents.id, [...new Set(newRuns.map((run) => run.agentId))])));
+    const machineIds = [...new Set(computerRows.flatMap((row) => (row.machineId ? [row.machineId] : [])))];
+    if (machineIds.length > 0) {
+      await tx
+        .update(schema.machines)
+        .set({ wantedAt: new Date() })
+        .where(
+          and(
+            eq(schema.machines.orgId, input.orgId),
+            eq(schema.machines.kind, "managed"),
+            isNull(schema.machines.deletedAt),
+            inArray(schema.machines.id, machineIds),
+          ),
+        );
+    }
+  }
   return {
     message,
-    runs: parseJson(row.runs, []),
+    runs: newRuns,
     blocked: parseJson(row.blocked ?? null, [] as string[]),
     steered: parseJson(row.steered ?? null, [] as { id: string; agentId: string }[]),
     answered: parseJson<{ id: string | null; agentId: string } | null>(row.answered ?? null, null),

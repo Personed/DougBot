@@ -250,6 +250,20 @@ test("a computer that runs every agent as one user: the workspace's shared seat,
   expect(await seatState(f.db, { ...routine, id: routine.runId })).toBe("oneUser");
 });
 
+test("a dedicated one-user computer opens the right hand's shared seat, never a personal one (ADR 0279)", async () => {
+  const { lodi, machineId } = await home(false);
+  await f.db
+    .update(schema.machines)
+    .set({ kind: "managed", dedicatedAgentId: lodi.id })
+    .where(eq(schema.machines.id, machineId));
+  await f.db.update(schema.agents).set({ machineId }).where(eq(schema.agents.id, lodi.id));
+
+  const scope = await viewerScope(f.db, f.org.id, lodi.id, f.owner.id);
+  const shared = await seatId(SHARED_SEAT);
+  expect(scope).toMatchObject({ machineId, seat: true, scope: { id: shared } });
+  expect(await seatOf(f.db, f.org.id, f.owner.id, false)).toBeNull();
+});
+
 test("the hub refuses the agent's own id for anything but its locked chat turn", async () => {
   const { hub, lodi, machineId, requests } = await home();
   const agent = { id: lodi.id, handle: lodi.handle };

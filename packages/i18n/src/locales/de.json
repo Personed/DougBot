@@ -5074,6 +5074,7 @@
     },
     "title": "Computer von {{org}}",
     "titlePersonal": "Computer deiner Agenten",
+    "agentTitle": "{{agent}} · Computer",
     "titleInSentence": "Computer von {{org}}",
     "titleInSentencePersonal": "Computer deiner Agenten",
     "users": "Ein Benutzer pro Agent: Jeder hat seinen eigenen Ordner.",

@@ -1,5 +1,5 @@
 import type { PubSub } from "@talos/adapters";
-import { and, type Database, eq, isNull, schema, sql } from "@talos/db";
+import { and, type Database, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import { type MachineRow, publishMachineUpdated } from "./machines";
 import { recordWakeWanted } from "./operator-events";
 
@@ -32,7 +32,7 @@ const managedRow = (machineId: string) =>
  * Something wants this computer now: the workspace's own computer keeps when (`wanted_at`), and one in standby asks the
  * operator to wake it (`machine.wake_wanted`). Any other computer: nothing.
  */
-export async function wantMachine(db: Database, machineId: string, why: WakeWhy, now = Date.now()) {
+export async function wantMachine(db: Executor, machineId: string, why: WakeWhy, now = Date.now()) {
   const last = wantedWrites.get(machineId);
   const write = last === undefined || now - last >= WANTED_WRITE_MS;
   if (write) {
@@ -40,13 +40,22 @@ export async function wantMachine(db: Database, machineId: string, why: WakeWhy,
     wantedWrites.set(machineId, now);
   }
   const columns = { orgId: machines.orgId, standbyAt: machines.standbyAt };
-  const [row] = write
+  let [row] = write
     ? await db
         .update(machines)
         .set({ wantedAt: new Date(now) })
         .where(managedRow(machineId))
         .returning(columns)
     : await db.select(columns).from(machines).where(managedRow(machineId));
+  // The write throttle is only an optimization while the computer is awake. One in standby must always write: its
+  // last `wanted_at` may already be older than the busy window, so skipping this write would leave it asleep.
+  if (row?.standbyAt && !write) {
+    [row] = await db
+      .update(machines)
+      .set({ wantedAt: new Date(now) })
+      .where(managedRow(machineId))
+      .returning(columns);
+  }
   if (row?.standbyAt) await recordWakeWanted(db, { orgId: row.orgId, machineId, why }, now);
 }
 
@@ -90,11 +99,20 @@ export async function machineActivity(
   const nowAt = sql`${now.toISOString()}::timestamptz`;
   // A null never reaches a decoder: the type says it may still come back.
   const at = (v: string | Date): Date | null => new Date(v);
+  const [machineRow] = await db
+    .select({ dedicatedAgentId: machines.dedicatedAgentId })
+    .from(machines)
+    .where(eq(machines.id, id))
+    .limit(1);
+  const dedicatedAgentId = machineRow?.dedicatedAgentId ?? null;
+  const runAgent = dedicatedAgentId ? sql` and ${agentRuns.agentId} = ${dedicatedAgentId}` : sql``;
+  const historyAgent = dedicatedAgentId ? sql` and a.id = ${dedicatedAgentId}` : sql``;
   const [row] = await db
     .select({
       wantedAt: machines.wantedAt,
+      // A dedicated computer's sleep is its agent's sleep: another agent busy in the workspace never keeps it awake.
       working: sql<boolean>`exists (select 1 from ${agentRuns}
-          where ${agentRuns.orgId} = ${orgId} and ${agentRuns.status} in ('queued', 'running'))
+          where ${agentRuns.orgId} = ${orgId} and ${agentRuns.status} in ('queued', 'running')${runAgent})
         or exists (select 1 from ${agentRuns}
           where ${agentRuns.waitingMachineId} = ${id} and ${agentRuns.status} = 'waiting_input')
         or exists (select 1 from ${machineTasks}
@@ -108,7 +126,7 @@ export async function machineActivity(
       // Agent by agent, on the (org_id, agent_id, created_at) indexes.
       runAt: sql<Date | null>`(select max(coalesce(r.finished_at, r.updated_at)) from ${agents} a
         join ${agentRuns} r on r.org_id = a.org_id and r.agent_id = a.id and r.created_at > ${since}
-        where a.org_id = ${orgId})`.mapWith(at),
+        where a.org_id = ${orgId}${historyAgent})`.mapWith(at),
       taskAt: sql<Date | null>`(select max(t.updated_at) from ${agents} a
         join ${machineTasks} t on t.org_id = a.org_id and t.agent_id = a.id and t.created_at > ${since}
         where a.org_id = ${orgId} and t.machine_id = ${id})`.mapWith(at),

@@ -137,6 +137,15 @@ test("a canceled pairing stops at once", async () => {
 /** What `POST /orgs/{orgId}/machines` of the operator API hands a provisioner: 32 random bytes, base64url. */
 const ISSUED = "q3v9mT0aLp8sR2wK5yN7bC1dF4gH6jZ0eU_i-oPqRsA";
 
+test("a dedicated computer's grant keeps that fact for the runner's config", async () => {
+  const code: DeviceCode = { deviceCode: "dc", userCode: "ABC234", verificationUrl: "x", expiresIn: 600, interval: 1 };
+  const grant = await pollDeviceToken(SERVER, code, {
+    fetch: async () => json(200, { ...GRANT, dedicated: true }),
+    sleep: async () => {},
+  });
+  expect(grant).toEqual({ ...GRANT, dedicated: true });
+});
+
 test("an issued code: the token on the first poll, with nothing to show and nobody to confirm", async () => {
   const server = fakeServer([json(200, GRANT)]);
   const sleeps: number[] = [];
@@ -217,12 +226,18 @@ async function enroll(answer: () => Response) {
 }
 
 test("pair --enroll-file connects: the token in the config, the code nowhere", async () => {
-  const r = await enroll(() => json(200, GRANT));
+  const r = await enroll(() => json(200, { ...GRANT, dedicated: true }));
   expect(r.exit).toBe(0);
   expect(r.seen).toEqual([{ path: "/api/machines/device/token", body: { deviceCode: ISSUED } }]);
   expect(existsSync(r.file)).toBe(false);
   const text = readFileSync(r.config, "utf8");
-  expect(JSON.parse(text)).toMatchObject({ token: GRANT.token, machineId: "m1", name: "Notebook", orgId: "o1" });
+  expect(JSON.parse(text)).toMatchObject({
+    token: GRANT.token,
+    machineId: "m1",
+    name: "Notebook",
+    orgId: "o1",
+    dedicated: true,
+  });
   expect(text).not.toContain(ISSUED);
   expect(r.output).toContain('Connected to Acme as "Notebook"');
   expect(r.output).not.toContain(ISSUED);

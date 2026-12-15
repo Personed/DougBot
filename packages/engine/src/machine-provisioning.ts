@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { PubSub } from "@talos/adapters";
-import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, or, schema, sql } from "@talos/db";
 import { serverText } from "@talos/i18n/server";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import { caches } from "./cache";
@@ -45,7 +45,7 @@ export const PROVISIONING_REASONS = ["capacity"] as const;
 export type ProvisioningReason = (typeof PROVISIONING_REASONS)[number];
 export type MachineSpecs = { cpus: number; memoryGb: number; diskGb: number };
 /** `server`: this server starts each workspace's computer itself (`server-sandbox.ts`), listed like `external`'s. */
-export type ProvisioningMode = "off" | "external" | "server";
+export type ProvisioningMode = "off" | "external" | "server" | "kiri";
 
 /** A wait longer than this gets the ready email: a spare claimed in seconds doesn't. */
 export const READY_EMAIL_AFTER_MS = 60_000;
@@ -105,6 +105,7 @@ type SetupOrg = { createdAt: Date; open: boolean; size?: schema.MachineSizeRecor
 const managedComputer = and(
   eq(machines.orgId, organizations.id),
   eq(machines.kind, "managed"),
+  isNull(machines.dedicatedAgentId),
   isNull(machines.deletedAt),
 );
 
@@ -315,7 +316,14 @@ export async function setProvisioning(
     const [managed] = await db
       .select({ id: machines.id })
       .from(machines)
-      .where(and(eq(machines.orgId, orgId), eq(machines.kind, "managed"), isNull(machines.deletedAt)));
+      .where(
+        and(
+          eq(machines.orgId, orgId),
+          eq(machines.kind, "managed"),
+          isNull(machines.dedicatedAgentId),
+          isNull(machines.deletedAt),
+        ),
+      );
     await publishProvisioning(deps, orgId, row, managed?.id ?? null);
   }
   return true;
@@ -334,6 +342,10 @@ export const managedMachineName = (orgName: string, locale: EmailLocale, persona
       : serverText(locale, "computerSetup.title", { org: orgName }),
   );
 
+/** One agent computer's name until someone renames it, in the workspace's first owner's language. */
+export const dedicatedMachineName = (agentName: string, locale: EmailLocale) =>
+  cleanMachineName(serverText(locale, "computerSetup.agentTitle", { agent: agentName }));
+
 /** The workspace was renamed: its computer, still under the name it got for the old one, takes the new one. */
 export async function followWorkspaceName(db: Executor, orgId: string, from: string, to: string) {
   for (const locale of USER_LOCALES) {
@@ -346,6 +358,7 @@ export async function followWorkspaceName(db: Executor, orgId: string, from: str
         and(
           eq(machines.orgId, orgId),
           eq(machines.kind, "managed"),
+          isNull(machines.dedicatedAgentId),
           eq(machines.name, old),
           isNull(machines.deletedAt),
         ),
@@ -406,7 +419,7 @@ export async function issueManagedMachine(
       })
       .onConflictDoUpdate({
         target: machines.orgId,
-        targetWhere: sql`${machines.kind} = 'managed'`,
+        targetWhere: sql`${machines.kind} = 'managed' and ${machines.dedicatedAgentId} is null`,
         set: { deletedAt: null, previousAgentIds: [], ...(name ? { name } : {}), updatedAt: now },
       })
       .returning({ id: machines.id, name: machines.name });
@@ -428,6 +441,104 @@ export async function issueManagedMachine(
     return row.id;
   });
   return { machineId, enrollCode, expiresAt };
+}
+
+/**
+ * A managed computer dedicated to one agent (Kiri, ADR 0279) and a single-use code for its runner. The machine is
+ * the agent's computer from its creation, unlike the workspace's shared managed computer, whose first hello adopts
+ * every agent still without one. `fromMachineIds` moves an agent off the shared computer it was given before Kiri;
+ * agents people pointed at computers of their own are never moved here.
+ */
+export async function issueDedicatedMachine(
+  deps: { db: Database; now?: () => Date },
+  input: {
+    orgId: string;
+    agent: { id: string; name: string };
+    fromMachineIds?: string[];
+    name?: string | null;
+  },
+) {
+  const { db } = deps;
+  const [org] = await db
+    .select({ id: organizations.id, standing: STANDING_COLUMNS })
+    .from(organizations)
+    .where(eq(organizations.id, input.orgId));
+  if (!org) return null;
+  const refusal = workRefusal(org.standing);
+  if (refusal) throw refusal;
+  const [owner] = await db
+    .select({ locale: users.locale })
+    .from(organizationMembers)
+    .innerJoin(users, eq(users.id, organizationMembers.userId))
+    .where(and(eq(organizationMembers.orgId, input.orgId), eq(organizationMembers.role, "owner")))
+    .orderBy(asc(organizationMembers.createdAt))
+    .limit(1);
+  const now = deps.now?.() ?? new Date();
+  const enrollCode = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now.getTime() + DEVICE_CODE_TTL_MS);
+  const fallbackName =
+    cleanMachineName(input.name) || dedicatedMachineName(input.agent.name, emailLocale(owner?.locale));
+  let issuedName = fallbackName;
+  const machineId = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ id: machines.id, name: machines.name })
+      .from(machines)
+      .where(and(eq(machines.orgId, input.orgId), eq(machines.dedicatedAgentId, input.agent.id)))
+      .limit(1);
+    let rowId = existing?.id;
+    if (existing?.name) issuedName = existing.name;
+    if (rowId) {
+      await tx
+        .update(machines)
+        .set({ deletedAt: null, updatedAt: now })
+        .where(and(eq(machines.orgId, input.orgId), eq(machines.id, rowId)));
+    } else {
+      const [row] = await tx
+        .insert(machines)
+        .values({
+          orgId: input.orgId,
+          kind: "managed",
+          dedicatedAgentId: input.agent.id,
+          name: issuedName,
+          audienceMode: "everyone",
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning({ id: machines.id });
+      if (!row) throw new Error("dedicated machine insert returned nothing");
+      rowId = row.id;
+    }
+    const moved = await tx
+      .update(agents)
+      .set({ machineId: rowId, updatedAt: now })
+      .where(
+        and(
+          eq(agents.orgId, input.orgId),
+          eq(agents.id, input.agent.id),
+          input.fromMachineIds?.length
+            ? or(isNull(agents.machineId), inArray(agents.machineId, input.fromMachineIds))
+            : isNull(agents.machineId),
+        ),
+      )
+      .returning({ id: agents.id });
+    if (moved.length === 0) return null;
+    await supersedeCodes(tx, rowId, now);
+    await tx.insert(machineDeviceCodes).values({
+      orgId: input.orgId,
+      deviceCodeHash: sha256Hex(enrollCode),
+      userCode: generateUserCode(),
+      status: "confirmed",
+      name: issuedName,
+      machineId: rowId,
+      previousMachineId: rowId,
+      decidedAt: now,
+      expiresAt,
+      createdAt: now,
+    });
+    return rowId;
+  });
+  if (!machineId) return null;
+  return { machineId, enrollCode, expiresAt, name: issuedName };
 }
 
 /**
@@ -590,7 +701,7 @@ async function queueReadyEmail(
  */
 export async function onManagedMachineHello(
   deps: { db: Database; pubsub?: PubSub; readyEmail?: ReadyEmailDeps | null },
-  machine: Pick<MachineRow, "id" | "orgId" | "name" | "kind">,
+  machine: Pick<MachineRow, "id" | "orgId" | "name" | "kind"> & { dedicatedAgentId?: string | null },
 ) {
   if (machine.kind !== "managed") return;
   const { orgId } = machine;
@@ -613,10 +724,16 @@ export async function onManagedMachineHello(
       .onConflictDoUpdate({ target: machineProvisioning.orgId, set: ready, setWhere: notReady })
       .returning();
     if (!row) return null;
+    // A dedicated Kiri computer already belongs to its agent: its hello never adopts the workspace's other
+    // agents. The shared workspace computer keeps ADR 0056's adoption of every agent still without a computer.
     const given = await tx
       .update(agents)
       .set({ machineId: machine.id, updatedAt: now })
-      .where(and(eq(agents.orgId, orgId), isNull(agents.machineId), isNull(agents.archivedAt), isNull(agents.builtin)))
+      .where(
+        machine.dedicatedAgentId
+          ? and(eq(agents.orgId, orgId), eq(agents.id, machine.dedicatedAgentId), isNull(agents.machineId))
+          : and(eq(agents.orgId, orgId), isNull(agents.machineId), isNull(agents.archivedAt), isNull(agents.builtin)),
+      )
       .returning({ id: agents.id });
     // The owners were told it would come: it goes out with the ready, or neither happens and the next hello
     // tries both again.

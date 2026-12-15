@@ -238,6 +238,10 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...valid, MACHINE_PROVISIONING: "server", HOST_COMPUTER_TOKEN: "x".repeat(40) })).toThrow(
       /HOST_COMPUTER_TOKEN/,
     );
+    expect(loadConfig({ ...valid, MACHINE_PROVISIONING: "kiri" }).KIRI_SOCKET).toBe("/run/kiri/docker.sock");
+    expect(() => loadConfig({ ...valid, MACHINE_PROVISIONING: "kiri", HOST_COMPUTER_TOKEN: "x".repeat(40) })).toThrow(
+      /HOST_COMPUTER_TOKEN/,
+    );
     expect(loadConfig(valid).CLI_SESSION_DEFAULT).toBe("off");
     expect(loadConfig({ ...valid, CLI_SESSION_DEFAULT: "on" }).CLI_SESSION_DEFAULT).toBe("on");
     // Where a workspace that hasn't chosen runs its cheap API models (docs/adr/doug-0109-cheap-models-lab-path.md).

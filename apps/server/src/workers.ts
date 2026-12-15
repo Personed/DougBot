@@ -97,7 +97,11 @@ import { reapRoutineRuns } from "@talos/engine/routine-ledger";
 import { fireDueRoutines } from "@talos/engine/routines";
 import { sweepEndedInboxes } from "@talos/engine/run-inbox";
 import { expireSecretRequests } from "@talos/engine/secrets";
-import { provisionServerSandboxes, reconcileServerSandboxes } from "@talos/engine/server-sandbox";
+import {
+  provisionKiriComputers,
+  provisionServerSandboxes,
+  reconcileServerSandboxes,
+} from "@talos/engine/server-sandbox";
 import { enqueueSkillUpdates } from "@talos/engine/skill-updates";
 import { sweepStalledRuns } from "@talos/engine/team-incidents";
 import { enqueueVaultSyncs } from "@talos/engine/vault/sync";
@@ -170,6 +174,10 @@ export interface WorkerDeps {
    * 2026-11-27); absent otherwise.
    */
   sandboxes?: SandboxLauncher;
+  /** Which computers `sandboxes` starts: shared workspace runner processes, or one Kiri container per agent. */
+  machineProvisioning?: "server" | "kiri";
+  /** How long one may stay unused before standby (`SERVER_SANDBOX_IDLE_MS`). */
+  serverSandboxIdleMs?: number;
   handlers: JobHandlers;
   pubsub: PubSub;
   /** Memory jobs (idle reflection, nightly consolidation). */
@@ -763,18 +771,30 @@ export function startWorkers(deps: WorkerDeps) {
   const sandboxes = deps.sandboxes;
   if (sandboxes) {
     every("serverSandboxes", WORKER_INTERVALS_MS.serverSandboxes, async () => {
-      const { started } = await provisionServerSandboxes({ db, launcher: sandboxes });
-      if (started.length > 0) log.info("workspace computers started on this server", { workspaces: started.length });
+      const { started } =
+        deps.machineProvisioning === "kiri"
+          ? await provisionKiriComputers({ db, launcher: sandboxes, pubsub: deps.pubsub })
+          : await provisionServerSandboxes({ db, launcher: sandboxes });
+      if (started.length > 0) {
+        log.info(
+          deps.machineProvisioning === "kiri"
+            ? "agent computers started in Kiri"
+            : "workspace computers started on this server",
+          { computers: started.length },
+        );
+      }
     });
     every("serverSandboxSleep", WORKER_INTERVALS_MS.serverSandboxSleep, async () => {
       const { slept, waking, errors } = await reconcileServerSandboxes({
         db,
         launcher: sandboxes,
         pubsub: deps.pubsub,
+        dedicated: deps.machineProvisioning === "kiri",
+        ...(deps.serverSandboxIdleMs !== undefined ? { idleMs: deps.serverSandboxIdleMs } : {}),
       });
-      if (slept.length > 0) log.info("idle workspace computers put to sleep", { workspaces: slept.length });
-      if (waking.length > 0) log.info("workspace computers waking", { workspaces: waking.length });
-      for (const error of errors) log.warn("workspace computer sleep/wake failed", { error });
+      if (slept.length > 0) log.info("idle agent computers put to sleep", { computers: slept.length });
+      if (waking.length > 0) log.info("agent computers waking", { computers: waking.length });
+      for (const error of errors) log.warn("agent computer sleep/wake failed", { error });
     });
   }
 

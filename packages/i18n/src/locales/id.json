@@ -4853,6 +4853,7 @@
     },
     "title": "Komputer {{org}}",
     "titlePersonal": "Komputer agen-agenmu",
+    "agentTitle": "{{agent}} · komputer",
     "titleInSentence": "komputer {{org}}",
     "titleInSentencePersonal": "komputer agen-agenmu",
     "users": "Satu pengguna per agen: masing-masing punya folder sendiri.",

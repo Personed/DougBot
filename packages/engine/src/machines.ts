@@ -31,7 +31,7 @@ import {
 } from "@talos/db";
 import { appLocale } from "@talos/i18n/locale";
 import { readAgentBrainChain } from "./account-policy";
-import { getAgent, workspaceHomeId } from "./agents";
+import { getAgent, rightHandHomeId, workspaceHomeId } from "./agents";
 import { listsAgentSql, managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";
 import { type AuditEntry, recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -412,7 +412,7 @@ export async function computerDriving(db: Database, userId: string, orgId: strin
   if (!agent) throw new NotFoundError("Agent not found");
   // The right hand's computer is each person's own seat on the workspace's (ADR 0175): theirs to drive with the role
   // key that gives a person their own agents' computers, and reached only as themselves (`viewerScope`).
-  const home = isRightHand(agent) ? await workspaceHomeId(db, orgId) : null;
+  const home = isRightHand(agent) ? await rightHandHomeId(db, orgId) : null;
   const machineId = home ?? agent.machineId;
   const machine = machineId ? await getMachine(db, orgId, machineId) : null;
   if (!machine) throw new NotFoundError("This agent has no computer");
@@ -456,7 +456,7 @@ export async function computerDrivers(db: Database, orgId: string, agentId: stri
     })
     .from(agents)
     .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId)));
-  const home = isRightHand(agent) ? await workspaceHomeId(db, orgId) : null;
+  const home = isRightHand(agent) ? await rightHandHomeId(db, orgId) : null;
   const machineId = home ?? agent?.machineId;
   const machine = machineId ? await getMachine(db, orgId, machineId) : null;
   if (!agent || !machine) return [];
@@ -563,7 +563,7 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
     : [];
   // The right hand uses the workspace's own computer, as each person's own seat there and a shared one (ADR 0175):
   // listed on it where seats can be kept apart, so the apps show whoever looks their own.
-  const home = await workspaceHomeId(db, orgId);
+  const home = await rightHandHomeId(db, orgId);
   const homeRow = rows.find((r) => r.machine.id === home)?.machine;
   const [rightHand] =
     homeRow?.executors?.mode === "system"
@@ -897,7 +897,7 @@ export async function machineAgents(db: Database, orgId: string, machineId: stri
     };
   });
   // The right hand's seats (ADR 0175) live on the workspace's own computer, each listed like an agent of its own.
-  const rightHand = (await workspaceHomeId(db, orgId)) === machineId ? await rightHandRow(db, orgId) : null;
+  const rightHand = (await rightHandHomeId(db, orgId)) === machineId ? await rightHandRow(db, orgId) : null;
   if (!rightHand) return listed;
   return [...listed, ...(await liveSeats(db, orgId)).map((seat) => seatListed(rightHand, seat))];
 }
@@ -1028,7 +1028,7 @@ export async function removeMachine(
 export async function detachMachine(tx: Executor, machine: Pick<MachineRow, "id" | "orgId" | "kind">) {
   const now = new Date();
   // The right hand's shared seat (ADR 0175) goes with the workspace's own computer: another one starts it anew.
-  if ((await workspaceHomeId(tx, machine.orgId)) === machine.id) await removeSeat(tx, machine.orgId, SHARED_SEAT);
+  if ((await rightHandHomeId(tx, machine.orgId)) === machine.id) await removeSeat(tx, machine.orgId, SHARED_SEAT);
   const rows = await tx
     .update(agents)
     // Its accounts (ADR 0041) stay with it: the agents leave them.
@@ -1159,6 +1159,9 @@ export async function setAgentComputerTarget(
   const admin = managesAgent(agent, actorId, membership);
   const machine = machineId ? await getMachine(deps.db, orgId, machineId) : null;
   if (machineId && !machine) throw new NotFoundError("Computer not found", "machine.not_found");
+  if (machine?.dedicatedAgentId && machine.dedicatedAgentId !== agentId) {
+    throw new ForbiddenError("This computer already belongs to another agent", "machine.dedicated");
+  }
   if (machine && !mayBeHomeFor(machine, actorId, can(membership, "administrator"))) {
     throw new ForbiddenError(
       `${machine.name} can't be an agent's computer here: agents live on the workspace computer and use ${machine.name} when they name it.`,

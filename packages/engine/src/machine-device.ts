@@ -216,6 +216,8 @@ export type DeviceTokenResult =
       /** Who may use it, as it joined, and the name of whoever connected it: the computer says so when it connects. */
       audience: DeviceAudience["mode"];
       owner: string | null;
+      /** One agent's own managed computer (ADR 0279); its runner may let that one agent use its screen as the runner's user. */
+      dedicated?: boolean;
     }
   | { ok: false; error: DeviceTokenError };
 
@@ -295,6 +297,7 @@ export async function pollDeviceToken(deps: DeviceDeps, deviceCode: string): Pro
     org: issued.org,
     audience: issued.machine.audienceMode,
     owner: issued.owner,
+    ...(issued.machine.dedicatedAgentId ? { dedicated: true } : {}),
   };
 }
 

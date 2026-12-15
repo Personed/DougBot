@@ -2104,6 +2104,7 @@
       "team.chart.layoutHorizontal"
     ],
     "it": [
+      "computerSetup.agentTitle",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
       "photo.studio.styles.pixel",
@@ -2618,6 +2619,7 @@
       "runUsage.columns.output"
     ],
     "nl": [
+      "computerSetup.agentTitle",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
       "photo.studio.styles.pixel",
