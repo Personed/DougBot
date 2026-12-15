@@ -29,9 +29,56 @@ export interface DiagramReading {
   edges: { id: string; text: string }[];
 }
 
+export const DIAGRAM_STATE_PREFIX = "_diagram_";
+export const diagramNodeKey = (diagram: string, node: string) => `${DIAGRAM_STATE_PREFIX}${diagram}-${node}`;
+export const diagramCanvasKey = (diagram: string) => `${DIAGRAM_STATE_PREFIX}${diagram}--canvas`;
+
+export type DiagramNodeEdit = { x: number; y: number; label: string; removed: boolean; rev: number };
+
+export function diagramNodeEdit(value: unknown): DiagramNodeEdit | null {
+  if (!record(value) || !coord(value.x) || !coord(value.y) || typeof value.removed !== "boolean") return null;
+  if (typeof value.label !== "string" || !value.label.trim() || value.label.length > 80) return null;
+  if (typeof value.rev !== "number" || !Number.isSafeInteger(value.rev) || value.rev < 1) return null;
+  return { x: value.x, y: value.y, label: value.label.trim(), removed: value.removed, rev: value.rev };
+}
+
+export function currentDiagram(diagram: DiagramSpec, state: Record<string, unknown>) {
+  const nodes = diagram.nodes.flatMap((node) => {
+    const edit = diagramNodeEdit(state[diagramNodeKey(diagram.name, node.id)]);
+    return edit?.removed
+      ? []
+      : [
+          {
+            ...node,
+            label: edit?.label ?? node.label,
+            x: edit?.x ?? node.x,
+            y: edit?.y ?? node.y,
+            rev: edit?.rev ?? 0,
+          },
+        ];
+  });
+  const ids = new Set(nodes.map(({ id }) => id));
+  const added = state[diagramEdgesKey(diagram.name)];
+  const edges = Array.isArray(added) && added.every(isDiagramEdge) ? added : diagram.edges;
+  return { ...diagram, nodes, edges: edges.filter(({ from, to }) => ids.has(from) && ids.has(to)) };
+}
+
+export const diagramEdgesKey = (diagram: string) => `${DIAGRAM_STATE_PREFIX}${diagram}--edges`;
+
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const identifier = /^[a-z][a-z0-9_]{0,23}$/;
+const isDiagramEdge = (value: unknown): value is DiagramEdge =>
+  record(value) &&
+  typeof value.id === "string" &&
+  identifier.test(value.id) &&
+  typeof value.from === "string" &&
+  identifier.test(value.from) &&
+  typeof value.to === "string" &&
+  identifier.test(value.to) &&
+  typeof value.label === "string" &&
+  !!value.label.trim() &&
+  value.label.length <= 80;
 const coord = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
 

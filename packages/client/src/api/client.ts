@@ -3051,6 +3051,12 @@ export interface ApiClient {
       id: string,
       input: BlockPipelineExecuteInput,
     ): Promise<BlockPipelineExecuteResult>;
+    /** Edits a compact diagram or opens its collaborative canvas. */
+    diagram(
+      orgId: string,
+      id: string,
+      input: { version: number; name: string; change?: import("./types").DiagramChange },
+    ): Promise<{ block: BlockState; canvasId?: string }>;
     /** Sets values in a block for everyone. */
     setBlockState(
       orgId: string,

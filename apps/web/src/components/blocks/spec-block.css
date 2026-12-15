@@ -52,6 +52,15 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.spec-diagram form {
+  display: grid;
+  gap: var(--space-4);
+}
+.spec-diagram li button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .spec-block__label {
   display: flex;
   justify-content: space-between;

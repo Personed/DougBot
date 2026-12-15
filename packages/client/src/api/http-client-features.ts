@@ -2391,6 +2391,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
           `${org(orgId)}/blocks/${enc(id)}/acts/${enc(act)}`,
           { method: "POST" },
         ),
+      diagram: (orgId, id, input) => request(`${org(orgId)}/blocks/${enc(id)}/diagram`, { json: input }),
       setBlockState: (orgId, id, version, values, options) =>
         request<BlockState>(`${org(orgId)}/blocks/${enc(id)}/state`, {
           method: "PUT",

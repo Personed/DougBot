@@ -1,16 +1,26 @@
 import { createHash } from "node:crypto";
 import { redactCommon } from "@talos/adapters";
 import { and, type Database, eq, inArray, isNull, lt, schema } from "@talos/db";
+import { addShape } from "@talos/live/canvas";
 import {
   ACTED_STATE,
   type BlockSpec,
+  BlockSpecError,
   type ContentKind,
   compileBlock,
+  currentDiagram,
+  DIAGRAM_STATE_PREFIX,
+  diagramCanvasKey,
+  diagramEdgesKey,
+  diagramNodeEdit,
+  diagramNodeKey,
+  findDiagram,
   type PersistedPipelineExecution,
   type PersistedPipelineState,
   PIPELINE_STATE,
   type PipelineAction,
   type PipelineStage,
+  parseBlockSpec,
   readPipelineState,
   type Value,
   viewBlock,
@@ -18,7 +28,8 @@ import {
 import { type ArtifactDeps, getArtifact } from "./artifacts";
 import { requireChannelAccess } from "./channels";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
-import { publishChannelEvent } from "./events";
+import { publishChannelEvent, publishListChanged } from "./events";
+import { createLiveFile } from "./live/create";
 import { can } from "./organizations";
 import { neutralizeUntrusted, untrustedBlock } from "./untrusted";
 
@@ -188,7 +199,8 @@ async function write(
   // Only the server says a button's action ran (docs/adr/doug-0020-doug-sector-cards.md §4).
   if (!acted && keys.includes(ACTED_STATE)) throw new ValidationError("A value has an invalid name");
   // A block's way to Gestão is the server's too (docs/adr/doug-0152-jev-content-pipeline.md): only `writeBlockPipeline`.
-  if (keys.includes(PIPELINE_STATE)) throw new ValidationError("A value has an invalid name");
+  if (keys.includes(PIPELINE_STATE) || keys.some((key) => key.startsWith(DIAGRAM_STATE_PREFIX)))
+    throw new ValidationError("A value has an invalid name");
   if (holdsSecret(values)) {
     throw new ValidationError("That looks like a password or a key: everyone here would see it", "block.secret");
   }
@@ -271,6 +283,202 @@ export function setBlockState(
   input: { version: number; values: Record<string, unknown> } & WriteOptions,
 ): Promise<BlockStateView> {
   return write(deps, userId, orgId, artifactId, input.version, input.values, undefined, undefined, input);
+}
+
+export type DiagramChange =
+  | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
+  | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
+
+async function changeDiagram(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  version: number,
+  name: string,
+  change?: DiagramChange,
+) {
+  const outcome = await deps.db.transaction(async (tx) => {
+    const db: Database = tx;
+    const scoped = { ...deps, db, pubsub: undefined };
+    const a = await blockFor(scoped, userId, orgId, artifactId, version);
+    refuseAppView(a.content);
+    const { membership } = await requireChannelAccess(db, userId, orgId, a.channelId);
+    if (!can(membership, "post")) throw new ForbiddenError();
+    const [head] = await tx
+      .select({ version: artifacts.currentVersion })
+      .from(artifacts)
+      .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId), isNull(artifacts.deletedAt)))
+      .for("update");
+    if (head?.version !== version) throw new ConflictError("This block has a newer version", "block.version_conflict");
+    const spec = a.content.kind === "block" ? a.content.spec : undefined;
+    const original = spec && findDiagram(spec, name);
+    if (!original) throw new NotFoundError("Diagram not found");
+    await tx.insert(blockStates).values({ artifactId, version, orgId }).onConflictDoNothing();
+    const filter = and(
+      eq(blockStates.artifactId, artifactId),
+      eq(blockStates.version, version),
+      eq(blockStates.orgId, orgId),
+    );
+    const [old] = await tx.select().from(blockStates).where(filter).for("update");
+    if (!old) throw new NotFoundError("Block not found");
+    const canvasKey = diagramCanvasKey(name);
+    const actor = { type: "person" as const, userId };
+    const canvas = old.state[canvasKey];
+    if (typeof canvas === "string") {
+      if (change) throw new ConflictError("This diagram now lives in the canvas");
+      const file = await getArtifact(scoped, actor, orgId, canvas);
+      if (file.kind !== "canvas") throw new NotFoundError("Canvas not found");
+      return { channelId: a.channelId, row: old, canvasId: file.id, changed: false };
+    }
+    const diagram = currentDiagram(original, old.state);
+    let canvasId: string | undefined;
+    let created: Awaited<ReturnType<typeof createLiveFile>> | undefined;
+    let key: string;
+    let value: unknown;
+    if (!change) {
+      if (diagram.nodes.length === 0) throw new ValidationError("The diagram has no nodes");
+      created = await createLiveFile(scoped, actor, orgId, {
+        kind: "canvas",
+        title: diagram.label,
+        channelId: a.channelId,
+        threadId: a.threadId,
+        note: `Diagram ${artifactId}@${version}/${name}`,
+        init(doc) {
+          const nodes = new Map(
+            diagram.nodes.map((node) => [
+              node.id,
+              addShape(
+                doc,
+                {
+                  type: "shape",
+                  kind: node.role === "decision" ? "diamond" : node.role === "step" ? "rect" : "ellipse",
+                  x: node.x * 20,
+                  y: node.y * 12,
+                  w: 180,
+                  h: 80,
+                  text: node.label,
+                },
+                null,
+              ),
+            ]),
+          );
+          addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description }, null);
+          for (const edge of diagram.edges) {
+            const from = nodes.get(edge.from);
+            const to = nodes.get(edge.to);
+            if (from && to)
+              addShape(
+                doc,
+                { type: "arrow", from: { shape: from }, to: { shape: to }, route: "curve", label: edge.label },
+                null,
+              );
+          }
+        },
+      });
+      canvasId = created.id;
+      key = canvasKey;
+      value = canvasId;
+    } else if (change.type === "node") {
+      key = diagramNodeKey(name, change.id);
+      const node = diagram.nodes.find(({ id }) => id === change.id);
+      if (!node || node.rev !== change.expected)
+        throw new ConflictError("This node has changed", "block.revision_conflict");
+      value = diagramNodeEdit({
+        x: change.x ?? node.x,
+        y: change.y ?? node.y,
+        label: change.label ?? node.label,
+        removed: change.remove === true,
+        rev: old.rev + 1,
+      });
+      if (!value) throw new ValidationError("Invalid diagram node");
+    } else {
+      if (old.rev !== change.expected) throw new ConflictError("This diagram has changed", "block.revision_conflict");
+      key = diagramEdgesKey(name);
+      const previous = diagram.edges.find(({ id }) => id === change.id);
+      if (change.remove && !previous) throw new NotFoundError("Connection not found");
+      const next = {
+        id: change.id,
+        from: change.from ?? previous?.from,
+        to: change.to ?? previous?.to,
+        label: change.label ?? previous?.label,
+      };
+      const edges = change.remove
+        ? diagram.edges.filter(({ id }) => id !== change.id)
+        : previous
+          ? diagram.edges.map((edge) => (edge.id === change.id ? next : edge))
+          : [...diagram.edges, next];
+      value = edges;
+    }
+    if (change && holdsSecret({ value }))
+      throw new ValidationError("That looks like a password or a key", "block.secret");
+    const at = new Date();
+    const state = { ...old.state, [key]: value };
+    if (JSON.stringify(state).length > BLOCK_STATE_BYTES) throw new ValidationError("This block holds too much");
+    if (change) {
+      const edited = currentDiagram(original, state);
+      if (edited.nodes.length === 0) throw new ValidationError("The diagram must keep at least one node");
+      try {
+        const spec = parseBlockSpec({
+          parts: [{ ...edited, edges: change.type === "edge" ? value : edited.edges, type: "diagram" }],
+        });
+        const part = spec.parts[0];
+        if (change.type === "edge" && part?.type === "diagram") state[key] = part.edges;
+      } catch (error) {
+        if (error instanceof BlockSpecError) throw new ValidationError(error.message, "block.spec");
+        throw error;
+      }
+    }
+    const [row] = await tx
+      .update(blockStates)
+      .set({
+        state,
+        changes: { ...old.changes, [key]: { by: userId, at: at.toISOString() } },
+        rev: old.rev + 1,
+        updatedAt: at,
+      })
+      .where(filter)
+      .returning();
+    if (!row) throw new NotFoundError("Block not found");
+    return { channelId: a.channelId, row, canvasId, created, changed: true };
+  });
+  const block = await viewOf(deps.db, artifactId, version, outcome.row);
+  if (outcome.changed)
+    await publishChannelEvent(deps.pubsub, { type: "block.state", channelId: outcome.channelId, block });
+  if (outcome.created) {
+    await publishChannelEvent(deps.pubsub, {
+      type: "artifact.created",
+      channelId: outcome.channelId,
+      artifact: outcome.created,
+    });
+    if (outcome.created.inDrive) await publishListChanged(deps.pubsub, orgId, "artifacts");
+  }
+  return { block, canvasId: outcome.canvasId };
+}
+
+export function editBlockDiagram(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  version: number,
+  name: string,
+  change: DiagramChange,
+) {
+  return changeDiagram(deps, userId, orgId, artifactId, version, name, change);
+}
+
+export async function expandBlockDiagram(
+  deps: ArtifactDeps,
+  userId: string,
+  orgId: string,
+  artifactId: string,
+  version: number,
+  name: string,
+) {
+  const { block, canvasId } = await changeDiagram(deps, userId, orgId, artifactId, version, name);
+  if (!canvasId) throw new NotFoundError("Canvas not found");
+  return { block, canvasId };
 }
 
 /** The server marks that a button's action ran (`act`), for everyone looking: the button shows it is done. */

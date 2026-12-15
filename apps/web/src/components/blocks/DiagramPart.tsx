@@ -1,12 +1,49 @@
+import type { DiagramChange, useBlockValues } from "@talos/client";
 import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { Button, Field, Input } from "@talos/ui";
 import type { BlockViewPart } from "@talos/ui/blocks/spec";
-import { lazy, Suspense, useId } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { lazy, Suspense, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useOrg } from "@/components/org-context";
 
 const Drawing = lazy(() => import("./DiagramDrawing"));
 const nothing = () => null;
 
-export function DiagramPart({ part }: { part: Extract<BlockViewPart, { kind: "diagram" }> }) {
+export function DiagramPart({
+  part,
+  values,
+}: {
+  part: Extract<BlockViewPart, { kind: "diagram" }>;
+  values: ReturnType<typeof useBlockValues>;
+}) {
   const label = useId();
+  const org = useOrg().org;
+  const { i18n } = useTranslation();
+  const pt = i18n.language.startsWith("pt");
+  const say = (br: string, en: string) => (pt ? br : en);
+  const navigate = useNavigate();
+  const [selected, select] = useState<string | null>(null);
+  const [error, showError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const working = useRef(false);
+  const selectedNode = part.diagram.nodes.find(({ id }) => id === selected);
+  const mayEdit = values.loaded && org.permissions?.includes("post") && !part.canvasId;
+  const commit = async (change?: DiagramChange) => {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    showError(false);
+    try {
+      const fileId = part.canvasId ?? (await values.diagram(part.diagram.name, change));
+      if (fileId) await navigate({ to: "/org/$orgId/drive/$fileId", params: { orgId: org.id, fileId } });
+    } catch {
+      showError(true);
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  };
   return (
     <section className="spec-diagram" aria-labelledby={label}>
       <h3 className="spec-block__heading" id={label}>
@@ -15,20 +52,136 @@ export function DiagramPart({ part }: { part: Extract<BlockViewPart, { kind: "di
       <p className="spec-block__text">{part.diagram.description}</p>
       <ErrorBoundary fallback={nothing}>
         <Suspense fallback={null}>
-          <Drawing diagram={part.diagram} />
+          <Drawing
+            diagram={part.diagram}
+            onMove={
+              mayEdit
+                ? (node, x, y) => {
+                    select(node.id);
+                    void commit({ type: "node", id: node.id, expected: node.rev, x, y });
+                  }
+                : undefined
+            }
+          />
         </Suspense>
       </ErrorBoundary>
       <ul className="spec-block__list">
         {part.reading.nodes.map(({ id, text }) => (
-          <li key={id}>{text}</li>
+          <li key={id}>
+            {mayEdit ? (
+              <Button size="sm" variant="ghost" aria-pressed={selected === id} onClick={() => select(id)}>
+                {text}
+              </Button>
+            ) : (
+              text
+            )}
+          </li>
         ))}
       </ul>
       {part.reading.edges.length > 0 && (
         <ol className="spec-block__list">
           {part.reading.edges.map(({ id, text }) => (
-            <li key={id}>{text}</li>
+            <li key={id}>
+              {text}{" "}
+              {mayEdit && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => void commit({ type: "edge", id, expected: values.rev, remove: true })}
+                >
+                  {say("Remover conexão", "Remove connection")}
+                </Button>
+              )}
+            </li>
           ))}
         </ol>
+      )}
+      {mayEdit && selectedNode && (
+        <form
+          key={`${selectedNode.id}@${selectedNode.rev}`}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            void commit({
+              type: "node",
+              id: selectedNode.id,
+              expected: selectedNode.rev,
+              x: Number(data.get("x")),
+              y: Number(data.get("y")),
+              label: String(data.get("label")),
+            });
+          }}
+        >
+          <Field label={say("Nome da etapa", "Step name")}>
+            <Input name="label" defaultValue={selectedNode.label} required maxLength={80} />
+          </Field>
+          <Field label={say("Posição horizontal (0–100)", "Horizontal position (0–100)")}>
+            <Input type="number" required name="x" min={0} max={100} step="any" defaultValue={selectedNode.x} />
+          </Field>
+          <Field label={say("Posição vertical (0–100)", "Vertical position (0–100)")}>
+            <Input type="number" required name="y" min={0} max={100} step="any" defaultValue={selectedNode.y} />
+          </Field>
+          <div className="ac-acts">
+            <Button type="submit" size="sm" disabled={busy}>
+              {say("Salvar etapa", "Save step")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() =>
+                void commit({ type: "node", id: selectedNode.id, expected: selectedNode.rev, remove: true })
+              }
+            >
+              {say("Remover etapa", "Remove step")}
+            </Button>
+          </div>
+        </form>
+      )}
+      {mayEdit && selectedNode && part.diagram.nodes.length > 1 && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const to = part.diagram.nodes[Number(data.get("destination")) - 1]?.id;
+            if (!to) return;
+            void commit({
+              type: "edge",
+              id: `e${crypto.randomUUID().replaceAll("-", "").slice(0, 18)}`,
+              expected: values.rev,
+              from: selectedNode.id,
+              to,
+              label: String(data.get("connection")),
+            });
+          }}
+        >
+          <Field label={say("Número da etapa de destino", "Destination step number")}>
+            <Input type="number" name="destination" min={1} max={part.diagram.nodes.length} required />
+          </Field>
+          <Field label={say("Nome da conexão", "Connection name")}>
+            <Input name="connection" maxLength={80} required />
+          </Field>
+          <Button type="submit" size="sm" disabled={busy}>
+            {say("Conectar", "Connect")}
+          </Button>
+        </form>
+      )}
+      {error && (
+        <p className="spec-block__note" role="alert">
+          {say(
+            "Não foi possível atualizar. Confira o acesso ou tente de novo com a versão atual.",
+            "Could not update. Check your access or try again with the current version.",
+          )}
+        </p>
+      )}
+      {(part.canvasId || (mayEdit && org.permissions?.includes("upload_files"))) && (
+        <div className="ac-acts">
+          <Button size="sm" disabled={busy} onClick={() => void commit()}>
+            {say("Abrir no canvas", "Open in canvas")}
+          </Button>
+        </div>
       )}
     </section>
   );

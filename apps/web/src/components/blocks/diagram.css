@@ -1,3 +1,7 @@
+.spec-diagram-drawing__node[data-movable] {
+  cursor: grab;
+  touch-action: none;
+}
 .spec-diagram-drawing {
   color: var(--ink2);
 }

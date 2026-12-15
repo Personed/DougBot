@@ -34,7 +34,15 @@ import {
   updateArtifact,
   withPersonFacts,
 } from "@talos/engine/artifacts";
-import { BLOCK_STATE_KEYS, DRAW_OPTIONS, drawBlock, getBlockState, setBlockState } from "@talos/engine/block-state";
+import {
+  BLOCK_STATE_KEYS,
+  DRAW_OPTIONS,
+  drawBlock,
+  editBlockDiagram,
+  expandBlockDiagram,
+  getBlockState,
+  setBlockState,
+} from "@talos/engine/block-state";
 import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@talos/engine/blocks";
 import { createFolder, deleteFolder, listFolders, updateFolder } from "@talos/engine/drive-folders";
 import { ValidationError } from "@talos/engine/errors";
@@ -1124,6 +1132,67 @@ export function artifactRoutes(deps: AppDeps) {
       const limit = await deps.adapters.rateLimiter.consume(`block:${user.id}`, { limit: 60, windowMs: 10_000 });
       if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
       return c.json(await setBlockState(artifacts(), user.id, orgId, artifactId, c.req.valid("json")), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram",
+      tags,
+      security,
+      summary: "Edit a compact diagram or open its collaborative canvas",
+      request: {
+        params: ArtifactParams,
+        body: body(
+          z
+            .object({
+              version: z.number().int().min(1),
+              name: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+              change: z
+                .discriminatedUnion("type", [
+                  z.object({
+                    type: z.literal("node"),
+                    id: z.string().max(24),
+                    expected: z.number().int().min(0),
+                    x: z.number().min(0).max(100).optional(),
+                    y: z.number().min(0).max(100).optional(),
+                    label: z.string().trim().min(1).max(80).optional(),
+                    remove: z.literal(true).optional(),
+                  }),
+                  z.object({
+                    type: z.literal("edge"),
+                    id: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+                    expected: z.number().int().min(0),
+                    from: z.string().max(24).optional(),
+                    to: z.string().max(24).optional(),
+                    label: z.string().trim().min(1).max(80).optional(),
+                    remove: z.literal(true).optional(),
+                  }),
+                ])
+                .optional(),
+            })
+            .strict(),
+        ),
+      },
+      responses: {
+        200: json(z.object({ block: BlockState, canvasId: z.uuid().optional() }), "Updated"),
+        429: errorResponse("Too many changes"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const { version, name, change } = c.req.valid("json");
+      const userId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`block:${userId}`, { limit: 60, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      return c.json(
+        change
+          ? await editBlockDiagram(artifacts(), userId, orgId, artifactId, version, name, change)
+          : await expandBlockDiagram(artifacts(), userId, orgId, artifactId, version, name),
+        200,
+      );
     },
   );
 

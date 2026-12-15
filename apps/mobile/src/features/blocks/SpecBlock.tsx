@@ -54,6 +54,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { botDoAgente, corDoBot } from "@/brand/bots";
 import { openLink } from "@/lib/open-link";
 import { serverUrl } from "@/lib/server";
+import { useOrg } from "@/providers/org";
 import {
   Button,
   fieldText,
@@ -74,6 +75,7 @@ import { ChartView } from "../chat/ChartCard";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
+import { liveRoute } from "../live-files/routes";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { tapHaptic } from "../shared/parts";
@@ -462,6 +464,60 @@ function Parts({ parts, values, accent }: { parts: BlockViewPart[]; values: Valu
   );
 }
 
+function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "diagram" }>; values: Values }) {
+  const { org } = useOrg();
+  const { i18n } = useTranslation();
+  const pt = i18n.language.startsWith("pt");
+  const toast = useToast();
+  const working = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const canOpen =
+    Boolean(part.canvasId) ||
+    (values.loaded && org?.permissions?.includes("post") && org.permissions.includes("upload_files"));
+  const open = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    try {
+      const id = part.canvasId ?? (await values.diagram(part.diagram.name));
+      if (id) router.push(liveRoute("canvas", id));
+    } catch {
+      toast({ title: pt ? "Não foi possível abrir o canvas" : "Could not open canvas", tone: "danger" });
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  };
+  return (
+    <View style={styles.list}>
+      <Text variant="callout" accessibilityRole="header">
+        {part.diagram.label}
+      </Text>
+      <Text variant="subhead" tone="ink2">
+        {part.diagram.description}
+      </Text>
+      {part.reading.nodes.map(({ id, text }) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {text}
+        </Text>
+      ))}
+      {part.reading.edges.map(({ id, text }, i) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {i + 1}. {text}
+        </Text>
+      ))}
+      {canOpen && (
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void open()}
+          label={pt ? "Abrir no canvas" : "Open in canvas"}
+        />
+      )}
+    </View>
+  );
+}
+
 function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values; accent: AgentColorName }) {
   const c = useColors();
   const copy = useContext(Copy);
@@ -474,26 +530,7 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
   };
   switch (p.kind) {
     case "diagram":
-      return (
-        <View style={styles.list}>
-          <Text variant="callout" accessibilityRole="header">
-            {p.diagram.label}
-          </Text>
-          <Text variant="subhead" tone="ink2">
-            {p.diagram.description}
-          </Text>
-          {p.reading.nodes.map(({ id, text }) => (
-            <Text key={id} variant="subhead" tone="ink2">
-              {text}
-            </Text>
-          ))}
-          {p.reading.edges.map(({ id, text }, i) => (
-            <Text key={id} variant="subhead" tone="ink2">
-              {i + 1}. {text}
-            </Text>
-          ))}
-        </View>
-      );
+      return <DiagramPart part={p} values={values} />;
     case "heading":
       return (
         <Text variant="callout" style={styles.heading}>

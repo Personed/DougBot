@@ -4860,6 +4860,10 @@ export interface BlockChange {
 }
 
 /** What a live block shows, the same for everyone in its conversation (ADR 0113). */
+export type DiagramChange =
+  | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
+  | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
+
 export interface BlockState {
   id: string;
   version: number;

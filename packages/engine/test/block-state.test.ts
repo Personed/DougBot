@@ -1,16 +1,20 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { desc, schema } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
-import type { BlockSpec } from "@talos/ui/blocks/spec";
+import { type BlockSpec, currentDiagram, diagramNodeKey, findDiagram } from "@talos/ui/blocks/spec";
 import {
   addChannelMember,
   blockShows,
   blockSpecAt,
   blockStateText,
   buildRunContext,
+  createConversationArtifact,
   drainOutbox,
   drawBlock,
+  editBlockDiagram,
+  expandBlockDiagram,
   fairIndex,
+  getArtifact,
   getBlockState,
   listRoles,
   postPersonMessage,
@@ -66,6 +70,88 @@ async function wheel() {
 }
 
 describe("a live block's state is everyone's (ADR 0113)", () => {
+  test("diagram edits merge by node, reject stale changes, and expand to a single canvas", async () => {
+    const { bia } = await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const spec: BlockSpec = {
+      parts: [
+        {
+          type: "diagram",
+          name: "flow",
+          label: "Fluxo",
+          description: "Começo e fim.",
+          nodes: [
+            { id: "a", label: "A", role: "start", x: 10, y: 10 },
+            { id: "b", label: "B", role: "step", x: 50, y: 50 },
+            { id: "c", label: "C", role: "end", x: 90, y: 90 },
+          ],
+          edges: [{ id: "ab", from: "a", to: "b", label: "Seguir" }],
+        },
+      ],
+    };
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      { title: "Fluxo", content: { kind: "block", spec } },
+    );
+    const edit = (userId: string, change: Parameters<typeof editBlockDiagram>[6]) =>
+      editBlockDiagram(artifactDeps, userId, org.id, block.id, 1, "flow", change);
+    await Promise.all([
+      edit(owner.id, { type: "node", id: "a", expected: 0, label: "Início" }),
+      edit(bia.id, { type: "node", id: "b", expected: 0, x: 30 }),
+    ]);
+    await expect(edit(bia.id, { type: "node", id: "a", expected: 0, x: 40 })).rejects.toMatchObject({
+      code: "block.revision_conflict",
+    });
+    await expect(
+      edit(owner.id, { type: "edge", expected: 2, id: "bad", from: "missing", to: "a", label: "Inválida" }),
+    ).rejects.toMatchObject({ code: "block.spec" });
+    await expect(
+      setBlockState(artifactDeps, owner.id, org.id, block.id, {
+        version: 1,
+        values: { [diagramNodeKey("flow", "a")]: "forged" },
+      }),
+    ).rejects.toMatchObject({ code: "invalid_request" });
+    const state = (await getBlockState(artifactDeps, bia.id, org.id, block.id, 1)).state;
+    const original = findDiagram(spec, "flow");
+    if (!original) throw new Error("missing diagram");
+    const edited = currentDiagram(original, state);
+    expect(edited.nodes[0]).toMatchObject({ label: "Início" });
+    expect(edited.nodes[1]).toMatchObject({ x: 30 });
+    const removed = currentDiagram(
+      original,
+      (
+        await edit(bia.id, {
+          type: "node",
+          id: "b",
+          expected: edited.nodes[1]?.rev ?? -1,
+          remove: true,
+        })
+      ).block.state,
+    );
+    expect(removed.edges).toEqual([]);
+    const connected = await edit(owner.id, {
+      type: "edge",
+      id: "ac",
+      expected: 3,
+      from: "a",
+      to: "c",
+      label: "Concluir",
+    });
+    expect(currentDiagram(original, connected.block.state).edges).toEqual([
+      { id: "ac", from: "a", to: "c", label: "Concluir" },
+    ]);
+    const open = () => expandBlockDiagram(artifactDeps, owner.id, org.id, block.id, 1, "flow");
+    const [first, retry] = await Promise.all([open(), open()]);
+    expect(first.canvasId).toBe(retry.canvasId);
+    expect(
+      (await getArtifact(artifactDeps, { type: "person", userId: bia.id }, org.id, first.canvasId)).content,
+    ).toMatchObject({ kind: "canvas" });
+    await expect(edit(owner.id, { type: "node", id: "c", expected: 0, x: 10 })).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
   test("a draw is made once on the server: everyone reads the same pick, and hears it", async () => {
     const { bia, block } = await wheel();
     const events = f.listen(f.general.id);

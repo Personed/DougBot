@@ -334,7 +334,7 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
   };
   switch (p.kind) {
     case "diagram":
-      return <DiagramPart part={p} />;
+      return <DiagramPart part={p} values={values} />;
     case "heading":
       return <h3 className="spec-block__heading">{p.text}</h3>;
     case "text":

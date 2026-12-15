@@ -599,6 +599,9 @@ export function createMockArtifacts(
     },
     reply: async () => ({ id: mockId("msg") }),
     blockAct: async (_orgId, _id, act) => ({ act, done: true as const, messageId: null }),
+    diagram: async () => {
+      throw new ApiError(404, "not_found", "Diagram not found");
+    },
     blockState: async (_orgId, id, version) => {
       const b = blockOf(id, version);
       return { id, version, state: { ...b.state }, changes: {}, rev: b.rev };

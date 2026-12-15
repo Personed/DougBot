@@ -7,13 +7,28 @@
  */
 
 import {
+  currentDiagram,
   DIAGRAM_LIMITS,
+  DIAGRAM_STATE_PREFIX,
   type DiagramReading,
   type DiagramSpec,
   diagramBytes,
+  diagramCanvasKey,
   diagramReading,
   parseDiagram,
 } from "./diagram";
+
+export {
+  currentDiagram,
+  DIAGRAM_STATE_PREFIX,
+  type DiagramNodeEdit,
+  diagramCanvasKey,
+  diagramEdgesKey,
+  diagramNodeEdit,
+  diagramNodeKey,
+  diagramReading,
+} from "./diagram";
+
 import {
   createBudget,
   type EvalOptions,
@@ -1171,7 +1186,10 @@ class Checker {
 
   private writableName(name: string, at: string) {
     if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}: "${name}" is not a valid name`);
-    if (this.reserveServerState && (name === ACTED_STATE || name === PIPELINE_STATE)) {
+    if (
+      this.reserveServerState &&
+      (name === ACTED_STATE || name === PIPELINE_STATE || name.startsWith(DIAGRAM_STATE_PREFIX))
+    ) {
       throw new BlockSpecError(`${at}: "${name}" is the server's name`);
     }
   }
@@ -2347,7 +2365,7 @@ export function formatBlockValue(
 export type BlockViewPart = { key: string } & (
   | { kind: "heading" | "text" | "note"; text: string }
   | { kind: "list"; items: string[] }
-  | { kind: "diagram"; diagram: DiagramSpec; reading: DiagramReading }
+  | { kind: "diagram"; diagram: ReturnType<typeof currentDiagram>; reading: DiagramReading; canvasId?: string }
   | {
       kind: "slider";
       name: string;
@@ -3023,8 +3041,17 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
         return { key, kind: p.type, text: fill(p.text) };
       case "list":
         return { key, kind: "list", items: p.items.map(fill) };
-      case "diagram":
-        return { key, kind: "diagram", diagram: p, reading: diagramReading(p, words.locale) };
+      case "diagram": {
+        const diagram = currentDiagram(p, state);
+        const canvasId = state[diagramCanvasKey(p.name)];
+        return {
+          key,
+          kind: "diagram",
+          diagram,
+          reading: diagramReading(diagram, words.locale),
+          ...(typeof canvasId === "string" ? { canvasId } : {}),
+        };
+      }
       case "slider": {
         const value = clampStep(toNumber(values[p.name]), p.min, p.max, p.step);
         return {
@@ -4079,7 +4106,7 @@ export function specActs(spec: BlockSpec): string[] {
 }
 
 /** The words a block shows, as plain text: what search finds when a person keeps it in the Drive. */
-export function blockSpecText(spec: BlockSpec): string {
+export function blockSpecText(spec: BlockSpec, state: Record<string, unknown> = {}): string {
   const out: string[] = [];
   const walk = (parts: BlockPart[]) => {
     for (const p of parts) {
@@ -4087,7 +4114,7 @@ export function blockSpecText(spec: BlockSpec): string {
       if ("text" in p && typeof p.text === "string") out.push(p.text);
       if (p.type === "list") out.push(...p.items);
       if (p.type === "diagram") {
-        const reading = diagramReading(p);
+        const reading = diagramReading(currentDiagram(p, state));
         out.push(p.description, ...reading.nodes.map((node) => node.text), ...reading.edges.map((edge) => edge.text));
       }
       if (p.type === "choice") out.push(...p.options);
@@ -4163,4 +4190,17 @@ export function blockSpecText(spec: BlockSpec): string {
   walk(spec.parts);
   if (spec.send) out.push(spec.send.label);
   return out.join("\n");
+}
+
+export function findDiagram(spec: BlockSpec, name: string): DiagramSpec | undefined {
+  const find = (parts: BlockPart[]): DiagramSpec | undefined => {
+    for (const part of parts) {
+      if (part.type === "diagram" && part.name === name) return part;
+      if ("parts" in part && part.parts) {
+        const child = find(part.parts);
+        if (child) return child;
+      }
+    }
+  };
+  return find(spec.parts);
 }

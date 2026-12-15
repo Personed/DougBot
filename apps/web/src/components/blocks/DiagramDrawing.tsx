@@ -1,20 +1,51 @@
 import { arrowPath, routeArrow } from "@talos/live/canvas";
 import type { BlockViewPart } from "@talos/ui/blocks/spec";
-import { useId } from "react";
+import { type PointerEvent, useId, useRef, useState } from "react";
 import "./diagram.css";
+
+type Diagram = Extract<BlockViewPart, { kind: "diagram" }>["diagram"];
+type Node = Diagram["nodes"][number];
+const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
 export default function DiagramDrawing({
   diagram,
+  onMove,
 }: {
-  diagram: Extract<BlockViewPart, { kind: "diagram" }>["diagram"];
+  diagram: Diagram;
+  onMove?: (node: Node, x: number, y: number) => void;
 }) {
   const arrow = useId();
-  const boxes = diagram.nodes.map((node) => ({ x: 24 + node.x * 5 - 12, y: 24 + node.y * 2.6 - 12, w: 24, h: 24 }));
+  const svg = useRef<SVGSVGElement>(null);
+  const gesture = useRef<{ node: Node; pointer: number; x: number; y: number } | null>(null);
+  const [position, preview] = useState<{ id: string; x: number; y: number } | null>(null);
+  const point = (event: PointerEvent) => {
+    const matrix = svg.current?.getScreenCTM();
+    return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
+  };
+  const moved = (event: PointerEvent) => {
+    const start = gesture.current;
+    const cursor = point(event);
+    return start && cursor && start.pointer === event.pointerId
+      ? {
+          id: start.node.id,
+          x: clamp(start.node.x + (cursor.x - start.x) / 5),
+          y: clamp(start.node.y + (cursor.y - start.y) / 2.6),
+        }
+      : null;
+  };
+  const cancel = () => {
+    gesture.current = null;
+    preview(null);
+  };
+  const boxes = diagram.nodes.map((node) => {
+    const { x, y } = position?.id === node.id ? position : node;
+    return { x: 24 + x * 5 - 12, y: 24 + y * 2.6 - 12, w: 24, h: 24 };
+  });
   const positions = new Map(diagram.nodes.map((node, i) => [node.id, boxes[i]]));
   const parallels = new Map<string, number>();
   return (
     <div className="spec-diagram-drawing" aria-hidden="true">
-      <svg viewBox="0 0 548 308" role="presentation">
+      <svg ref={svg} viewBox="0 0 548 308" role="presentation">
         <defs>
           <marker id={arrow} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
             <path d="M0 0L8 4L0 8Z" fill="currentColor" />
@@ -50,7 +81,42 @@ export default function DiagramDrawing({
           if (!box) return null;
           const { x, y } = box;
           return (
-            <g key={node.id} className="spec-diagram-drawing__node">
+            <g
+              key={node.id}
+              className="spec-diagram-drawing__node"
+              data-movable={onMove ? "" : undefined}
+              onPointerDown={
+                onMove
+                  ? (event) => {
+                      const cursor = point(event);
+                      if (!cursor || gesture.current || event.button !== 0) return;
+                      gesture.current = { node, pointer: event.pointerId, x: cursor.x, y: cursor.y };
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                    }
+                  : undefined
+              }
+              onPointerMove={
+                onMove
+                  ? (event) => {
+                      const next = moved(event);
+                      if (next) preview(next);
+                    }
+                  : undefined
+              }
+              onPointerUp={
+                onMove
+                  ? (event) => {
+                      const start = gesture.current;
+                      const next = moved(event);
+                      cancel();
+                      if (start && next && (start.node.x !== next.x || start.node.y !== next.y))
+                        onMove(start.node, next.x, next.y);
+                    }
+                  : undefined
+              }
+              onPointerCancel={cancel}
+              onLostPointerCapture={cancel}
+            >
               {node.role === "decision" ? (
                 <path d={`M${x + 12} ${y - 3} l15 15 -15 15 -15 -15Z`} />
               ) : (
