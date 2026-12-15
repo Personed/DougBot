@@ -771,9 +771,12 @@ configs:
         # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
         # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back
         # on every tick, but a pulled image it doesn't run yet recreates it even when the app itself is already current.
-        if docker compose config --services | grep -qx backup && ! held_ref "$$BACKUP_REF"; then
+        backup_ref=$$BACKUP_REF
+        if docker compose config --services | grep -qx backup; then
           backup_ref=$$(docker compose config --images backup 2>/dev/null | sed -n '1p')
           backup_ref=$${backup_ref:-$$BACKUP_REF}
+        fi
+        if docker compose config --services | grep -qx backup && ! held_ref "$$backup_ref"; then
           backup_container=$$(docker compose ps --all --quiet backup 2>/dev/null | sed -n '1p')
           backup_running=
           if [ -n "$$backup_container" ]; then
@@ -786,7 +789,7 @@ configs:
                 say "backup didn't restart on the new image; the app update goes on: docker compose logs backup"
             fi
           else
-            say "couldn't reach $$BACKUP_REF; the app update goes on and backup tries again later"
+            say "couldn't reach $$backup_ref; the app update goes on and backup tries again later"
           fi
         fi
         new=$$(docker image inspect --format '{{.Id}}' "$$REF") || return

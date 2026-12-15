@@ -169,10 +169,10 @@ describe("deploy/updater/update.sh", () => {
   test("a backup image overridden in compose is the one compared after its pull", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
-    writeFileSync(join(state, "backup_ref"), "ghcr.io/example/custom-backup:2\n");
+    writeFileSync(join(state, "backup_ref"), "ghcr.io/example/custom-backup:edge\n");
     writeFileSync(join(state, "backup_pull_updates"), `${NEW_BACKUP}\n`);
     const { calls } = run();
-    expect(calls).toContain("image inspect --format {{.Id}} ghcr.io/example/custom-backup:2");
+    expect(calls).toContain("image inspect --format {{.Id}} ghcr.io/example/custom-backup:edge");
     expect(calls).toContain("compose up --detach --no-deps backup");
     expect(calls).not.toContain("migrate");
   });
