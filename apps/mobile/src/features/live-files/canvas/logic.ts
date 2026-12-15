@@ -145,6 +145,21 @@ export interface ArrowDraw {
   endHead: boolean;
   /** How it runs: straight, curved or with right angles (a moving one is drawn straight until it lands). */
   route: ArrowRoute;
+  /**
+   * Its resting line by the shared resolution (ADR 0281): anchors, loops and the fan of parallel arrows — computed
+   * on the JS thread, where the resolution lives; a dragged arrow's moving copy still uses the plain line until it lands.
+   */
+  line?: {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    n1?: { x: number; y: number };
+    n2?: { x: number; y: number };
+    loop?: boolean;
+    bulge?: number;
+    labelT?: number;
+  };
 }
 
 /** The arrows to draw, their ends where their shapes are now; an arrow whose shape is gone isn't drawn. */
@@ -162,6 +177,7 @@ export function arrowDraws(shapes: readonly ShapeView[], byId: ReadonlyMap<strin
     });
     const [from, to] = ends;
     if (from && to) {
+      const resolved = resolveArrowLine(arrow, byId, shapes);
       out.push({
         id: arrow.id,
         from,
@@ -170,6 +186,7 @@ export function arrowDraws(shapes: readonly ShapeView[], byId: ReadonlyMap<strin
         startHead: arrow.heads?.start === "arrow",
         endHead: (arrow.heads?.end ?? "arrow") === "arrow",
         route: arrow.route ?? "straight",
+        ...(resolved ? { line: resolved } : {}),
       });
     }
   }
