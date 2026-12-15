@@ -1466,6 +1466,15 @@
       "open": "Abrir"
     },
     "run": {
+      "callState": {
+        "run": "En curso",
+        "done": "Completada",
+        "fail": "Fallida",
+        "stop": "No completada",
+        "waiting": "A la espera de una decisión",
+        "refused": "Rechazada",
+        "unconfirmed": "Resultado sin confirmar"
+      },
       "planAt": "{{at}} de {{of}}",
       "outcome": {
         "cards_created_one": "1 tarjeta creada",

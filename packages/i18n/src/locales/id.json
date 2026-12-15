@@ -1382,6 +1382,15 @@
       "open": "Buka"
     },
     "run": {
+      "callState": {
+        "run": "Sedang berlangsung",
+        "done": "Selesai",
+        "fail": "Gagal",
+        "stop": "Belum selesai",
+        "waiting": "Menunggu keputusan",
+        "refused": "Ditolak",
+        "unconfirmed": "Hasil belum dikonfirmasi"
+      },
       "planAt": "{{at}} dari {{of}}",
       "outcome": {
         "cards_created_other": "{{count}} kartu dibuat",

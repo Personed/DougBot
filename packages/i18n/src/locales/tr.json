@@ -1425,6 +1425,15 @@
       "open": "Aç"
     },
     "run": {
+      "callState": {
+        "run": "Devam ediyor",
+        "done": "Tamamlandı",
+        "fail": "Başarısız",
+        "stop": "Tamamlanmadı",
+        "waiting": "Karar bekleniyor",
+        "refused": "Reddedildi",
+        "unconfirmed": "Sonuç doğrulanmadı"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_one": "1 kart oluşturuldu",

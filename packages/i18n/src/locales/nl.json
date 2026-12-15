@@ -1430,6 +1430,15 @@
       "open": "Openen"
     },
     "run": {
+      "callState": {
+        "run": "Bezig",
+        "done": "Voltooid",
+        "fail": "Mislukt",
+        "stop": "Niet voltooid",
+        "waiting": "Wacht op een beslissing",
+        "refused": "Geweigerd",
+        "unconfirmed": "Uitkomst niet bevestigd"
+      },
       "planAt": "{{at}} van {{of}}",
       "outcome": {
         "cards_created_one": "1 kaart gemaakt",

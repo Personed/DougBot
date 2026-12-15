@@ -1425,6 +1425,15 @@
       "open": "Öffnen"
     },
     "run": {
+      "callState": {
+        "run": "In Bearbeitung",
+        "done": "Abgeschlossen",
+        "fail": "Fehlgeschlagen",
+        "stop": "Nicht abgeschlossen",
+        "waiting": "Wartet auf eine Entscheidung",
+        "refused": "Abgelehnt",
+        "unconfirmed": "Ergebnis nicht bestätigt"
+      },
       "planAt": "{{at}} von {{of}}",
       "outcome": {
         "cards_created_one": "1 Karte erstellt",

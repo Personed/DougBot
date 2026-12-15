@@ -1380,6 +1380,15 @@
       "open": "開く"
     },
     "run": {
+      "callState": {
+        "run": "実行中",
+        "done": "完了",
+        "fail": "失敗",
+        "stop": "未完了",
+        "waiting": "判断待ち",
+        "refused": "拒否",
+        "unconfirmed": "結果未確認"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_other": "カード{{count}}件を作成",

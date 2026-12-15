@@ -1469,6 +1469,15 @@
       "open": "Apri"
     },
     "run": {
+      "callState": {
+        "run": "In corso",
+        "done": "Completata",
+        "fail": "Non riuscita",
+        "stop": "Non completata",
+        "waiting": "In attesa di una decisione",
+        "refused": "Rifiutata",
+        "unconfirmed": "Esito non confermato"
+      },
       "planAt": "{{at}} di {{of}}",
       "outcome": {
         "cards_created_one": "1 scheda creata",

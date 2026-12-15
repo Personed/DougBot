@@ -3626,6 +3626,27 @@
   "places.decisionsPage.open": {
     "value": "Open"
   },
+  "places.run.callState.run": {
+    "value": "In progress"
+  },
+  "places.run.callState.done": {
+    "value": "Completed"
+  },
+  "places.run.callState.fail": {
+    "value": "Failed"
+  },
+  "places.run.callState.stop": {
+    "value": "Not completed"
+  },
+  "places.run.callState.waiting": {
+    "value": "Waiting for a decision"
+  },
+  "places.run.callState.refused": {
+    "value": "Refused"
+  },
+  "places.run.callState.unconfirmed": {
+    "value": "Outcome unconfirmed"
+  },
   "places.run.planAt": {
     "value": "{{at}} of {{of}}"
   },

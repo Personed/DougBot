@@ -1385,6 +1385,15 @@
       "open": "打开"
     },
     "run": {
+      "callState": {
+        "run": "进行中",
+        "done": "已完成",
+        "fail": "失败",
+        "stop": "未完成",
+        "waiting": "等待决定",
+        "refused": "已拒绝",
+        "unconfirmed": "结果未确认"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_other": "已创建 {{count}} 张卡片",

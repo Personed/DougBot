@@ -1380,6 +1380,15 @@
       "open": "열기"
     },
     "run": {
+      "callState": {
+        "run": "진행 중",
+        "done": "완료",
+        "fail": "실패",
+        "stop": "미완료",
+        "waiting": "결정 대기 중",
+        "refused": "거부됨",
+        "unconfirmed": "결과 미확인"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_other": "카드 {{count}}개 생성",
