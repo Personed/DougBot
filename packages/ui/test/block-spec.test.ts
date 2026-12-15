@@ -245,16 +245,17 @@ describe("a block's spec", () => {
         compute: {
           base: "quantity * (precise ? preciseUnit : unit)",
           total: "round(base * (100 - discount) / 100, 0)",
+          totalText: "fmt(floor(total/100),'brl') + ',' + slice('0'+text(total%100),-2)",
           unitEstimate: "total / installments",
         },
         parts: [
           { type: "switch", name: "precise", label: "Use precise unit price" },
           { type: "slider", name: "discount", label: "Discount", min: 0, max: 10, value: 5 },
           { type: "field", name: "installments", input: "number", label: "Installments", when: "precise" },
-          { type: "stat", label: "Total", value: "total", format: "brl_cents" },
-          { type: "stat", label: "Per installment", value: "unitEstimate", format: "brl_cents", when: "precise" },
+          { type: "stat", label: "Total", value: "totalText" },
+          { type: "stat", label: "Per installment", value: "unitEstimate", when: "precise" },
         ],
-        send: { label: "Use estimate", text: "Total {total:brl_cents}" },
+        send: { label: "Use estimate", text: "Total {totalText}" },
       }),
     );
     for (const [discount, total] of [
