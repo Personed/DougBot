@@ -256,6 +256,58 @@ test("a quota failure can retry publication of the staged output without a secon
   expect(calls).toBe(1);
 });
 
+test("the daily upload quota blocks publication without discarding the render", async () => {
+  const s = await source({ render: async () => fakeBytes });
+  const before = [...s.platformBlobs.objects.keys()];
+  const job = await s.request(await s.input());
+  await s.db.update(organizations).set({ limitUploadBytesPerDay: 1 }).where(eq(organizations.id, s.org.id));
+  await s.run();
+  expect((await s.latest()).job).toMatchObject({
+    status: "failed",
+    error: "storyboard.publish_failed",
+    artifactId: null,
+  });
+  const [row] = await s.db.select().from(storyboardPreviews).where(eq(storyboardPreviews.id, job.id));
+  expect(row?.staged).toBe(Buffer.from(fakeBytes).toString("base64"));
+  expect([...s.platformBlobs.objects.keys()]).toEqual(before);
+});
+
+test("the queue limits each workspace to four and the installation to 32", async () => {
+  const s = await source({ render: async () => fakeBytes });
+  const input = await s.input();
+  const first = await s.request(input);
+  for (let i = 0; i < 3; i++) await s.request({ ...input, clientRequestId: crypto.randomUUID() });
+  await expect(s.request({ ...input, clientRequestId: crypto.randomUUID() })).rejects.toMatchObject({
+    code: "storyboard.busy",
+  });
+  expect(await s.request(input)).toEqual(first);
+
+  const nextWorkspace = async (i: number) => {
+    const { organization, general } = await createOrganization(s.db, s.owner.id, { name: `Studio ${i}` });
+    const block = await createArtifact(s.deps, s.actor, organization.id, {
+      title: "Another storyboard",
+      channelId: general.id,
+      content: { kind: "block", spec: specOf(["0–2"]) },
+    });
+    const { digest, rev } = await reviewStoryboard(s.deps, s.owner.id, organization.id, block.id, selection);
+    return () =>
+      requestStoryboard(s.deps, s.owner.id, organization.id, block.id, {
+        ...input,
+        digest,
+        rev,
+        clientRequestId: crypto.randomUUID(),
+      });
+  };
+  for (let i = 1; i < 8; i++) {
+    const request = await nextWorkspace(i);
+    for (let j = 0; j < 4; j++) expect(await request()).toMatchObject({ status: "queued" });
+  }
+  const overflow = await nextWorkspace(8);
+  await expect(overflow()).rejects.toMatchObject({ code: "storyboard.busy" });
+  await s.change(first.id, "cancel");
+  expect(await overflow()).toMatchObject({ status: "queued" });
+});
+
 test("recovers a staged render after the previous worker's lease expired", async () => {
   const s = await source({
     render: async () => {
