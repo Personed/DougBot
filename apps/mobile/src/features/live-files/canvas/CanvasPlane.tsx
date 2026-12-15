@@ -476,9 +476,13 @@ export function CanvasPlane({
     if (s.type !== "arrow" || !s.label) return [];
     const a = arrows.find((d) => d.id === s.id);
     if (!a) return [];
-    const l = a.line ?? arrowLineW(a.from, a.to);
-    const t = a.line?.labelT ?? 0.5;
-    return [{ id: s.id, label: s.label, at: { x: l.x1 + (l.x2 - l.x1) * t, y: l.y1 + (l.y2 - l.y1) * t } }];
+    const l: RestingLine = a.line ?? arrowLineW(a.from, a.to);
+    // The plate sits on the path itself: a loop's cubic mid, a fanned lane's staggered point (ADR 0281).
+    const mid =
+      l.loop === true && l.n1 && l.n2
+        ? routeLoop({ x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, n1: l.n1, n2: l.n2, bulge: l.bulge ?? 0 }).mid
+        : routeArrow(l, a.route, {}, a.line?.labelT).mid;
+    return [{ id: s.id, label: s.label, at: mid }];
   });
 
   // ── Drawing: the pen's stroke and the arrow being dragged, on the UI thread until the finger lifts ──────────────
@@ -1015,6 +1019,19 @@ const liftsArrow = (a: ArrowDraw, lifted: ReadonlySet<string>) =>
   (a.from.shape !== null && lifted.has(a.from.shape)) ||
   (a.to.shape !== null && lifted.has(a.to.shape));
 
+/** A resting arrow's line: the plain segment, or the shared resolution's with its loop, fan and label data (ADR 0281). */
+interface RestingLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  n1?: { x: number; y: number };
+  n2?: { x: number; y: number };
+  loop?: boolean;
+  bulge?: number;
+  labelT?: number;
+}
+
 /** The resting arrows on their routes (the canvas's `routeArrow`), with their heads `head` world units long. */
 function routedArrows(list: readonly ArrowDraw[], head: number) {
   const heads = Skia.PathBuilder.Make();
@@ -1027,17 +1044,7 @@ function routedArrows(list: readonly ArrowDraw[], head: number) {
     heads.close();
   };
   for (const a of list) {
-    const line: {
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      n1?: { x: number; y: number };
-      n2?: { x: number; y: number };
-      loop?: boolean;
-      bulge?: number;
-      labelT?: number;
-    } = a.line ?? arrowLineW(a.from, a.to);
+    const line: RestingLine = a.line ?? arrowLineW(a.from, a.to);
     const isLoop = line.loop === true && line.n1 && line.n2;
     if (!isLoop && Math.hypot(line.x2 - line.x1, line.y2 - line.y1) < 1e-6) continue;
     // A resting loop or fanned lane keeps the shared resolution's shape (ADR 0281).
