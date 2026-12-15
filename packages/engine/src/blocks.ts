@@ -6,6 +6,7 @@ import {
   type ArtifactContent,
   type ArtifactDeps,
   type ArtifactDetailView,
+  blockCapabilityAllowed,
   type ChoiceQuestion,
   createConversationArtifact,
   getArtifact,
@@ -50,6 +51,12 @@ const DEFAULT_POLL_HOURS = 24;
 const MAX_POLL_HOURS = 7 * 24;
 /** What a block can send back: the person reads it before it goes. */
 export const BLOCK_REPLY_CHARS = 2000;
+
+const SCIENCE_MANUAL = `
+Science: use {"type":"note","science":{"summary":"…","steps":["…"],"formula":"a*x+b","domain":{"label":"x","unit":"1","min":-1,"max":1,"step":1},"output":{"label":"y","unit":"1","precision":2},"parameters":[{"name":"a","label":"Slope","unit":"1","min":-4,"max":4,"step":1,"value":2},{"name":"b","label":"Intercept","unit":"1","min":-4,"max":4,"step":1,"value":1}]}}. Use the person's language and include an explanation of the units. At most 24 points; variables, parentheses and + - * / only. "1" is dimensionless; cm, cm² and cm³ must agree with the formula. Edits are local; keep a useful text reply too.`;
+
+const SOLID_MANUAL = `
+3D: use {"type":"note","solid":{"shape":"cuboid","description":"…","dimensions":[{"name":"width","label":"Width","unit":"cm","min":1,"max":10,"step":1,"value":2},{"name":"height","label":"Height","unit":"cm","min":1,"max":10,"step":1,"value":3},{"name":"depth","label":"Depth","unit":"cm","min":1,"max":10,"step":1,"value":4}],"camera":{"yaw":30,"pitch":20},"points":[{"face":"front","label":"Front"}]}}. Use the person's language. Faces are front, top or side. Do not send assets or code. The app starts in 2D and calculates volume locally.`;
 
 /**
  * The manual an agent writes blocks from: the parts and the formula language of `@talos/ui/blocks/spec` and
@@ -511,7 +518,11 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
       const spec = input.spec;
       const html = str(input.html);
       const hasSpec = spec !== undefined && spec !== null;
-      if (!hasSpec && !html.trim()) return { content: BLOCK_MANUAL };
+      if (!hasSpec && !html.trim()) {
+        const science = blockCapabilityAllowed(deps, ctx.orgId, "science") ? SCIENCE_MANUAL : "";
+        const solid = blockCapabilityAllowed(deps, ctx.orgId, "solid") ? SOLID_MANUAL : "";
+        return { content: BLOCK_MANUAL + science + solid };
+      }
       try {
         const actor = await actorOf(ctx, deps.db);
         const title = str(input.title);

@@ -1456,6 +1456,18 @@ export const envVars = {
     description: "TALOS's own servers: the least a workspace's limit above may be, however few its members.",
     section: "Chat",
   },
+  GENUI_SCIENCE_ORGS: {
+    schema: z.string().regex(/^(?:off|\*|[a-f0-9-]{36}(?:,[a-f0-9-]{36})*)$/i).default("off"),
+    description:
+      "Workspace IDs (comma-separated, no spaces) allowed to create or revise scientific notes, or * for all. Off disables new writes; existing notes remain readable.",
+    section: "Chat",
+  },
+  GENUI_SOLID_ORGS: {
+    schema: z.string().regex(/^(?:off|\*|[a-f0-9-]{36}(?:,[a-f0-9-]{36})*)$/i).default("off"),
+    description:
+      "Workspace IDs (comma-separated, no spaces) allowed to create or revise solid notes, or * for all. Off disables new writes; existing 2D and 3D views remain readable.",
+    section: "Chat",
+  },
   CONNECTOR_GITHUB_CLIENT_ID: {
     schema: z.string().optional(),
     description:

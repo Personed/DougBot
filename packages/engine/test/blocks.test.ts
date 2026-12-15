@@ -9,6 +9,7 @@ import {
   closePoll,
   createArtifact,
   createBlockToolSource,
+  createConversationArtifact,
   drainOutbox,
   enqueue,
   getArtifact,
@@ -22,6 +23,7 @@ import {
   replyToBlock,
   type ToolContext,
   toolKind,
+  updateArtifact,
   ValidationError,
   validateContent,
   votePoll,
@@ -154,6 +156,54 @@ describe("the prompt", () => {
     const manual = await show.execute({ title: "Planos" }, {} as ToolContext);
     expect(manual.content).toBe(BLOCK_MANUAL);
     expect(manual.isError).toBeUndefined();
+  });
+
+  test("pilots science writes independently, preserving history through rollback and reactivation", async () => {
+    f = await setup();
+    const actor = { type: "agent" as const, agentId: f.agent.id, channelId: f.general.id };
+    const content = {
+      kind: "block" as const,
+      spec: {
+        parts: [
+          {
+            type: "note" as const,
+            text: "",
+            science: {
+              summary: "Reta",
+              steps: ["Leia os pontos."],
+              formula: "2*x+1",
+              domain: { label: "x", unit: "1" as const, min: -1, max: 1, step: 1 },
+              output: { label: "y", unit: "1" as const, precision: 0 },
+              parameters: [],
+            },
+          },
+        ],
+      },
+    };
+    const pilot = { ...f.artifactDeps, blockPilot: { science: new Set([f.org.id]), solid: new Set<string>() } };
+    const blocked = { ...pilot, blockPilot: { ...pilot.blockPilot, science: new Set<string>([crypto.randomUUID()]) } };
+    const show = (await createBlockToolSource(pilot).tools({ orgId: f.org.id } as ToolContext)).find(
+      (tool) => tool.name === "show_block",
+    );
+    if (!show) throw new Error("no show_block");
+    expect((await show.execute({ title: "Reta" }, { orgId: f.org.id } as ToolContext)).content).toContain(
+      "Science: use",
+    );
+    expect((await show.execute({ title: "Reta" }, { orgId: crypto.randomUUID() } as ToolContext)).content).toBe(
+      BLOCK_MANUAL,
+    );
+    await expect(createConversationArtifact(blocked, actor, f.org.id, { title: "Reta", content })).rejects.toThrow(
+      "not enabled",
+    );
+    const artifact = await createConversationArtifact(pilot, actor, f.org.id, { title: "Reta", content });
+    await expect(updateArtifact(blocked, actor, f.org.id, artifact.id, { content })).rejects.toThrow("not enabled");
+    const read = await getArtifact(blocked, person(f.owner.id), f.org.id, artifact.id);
+    expect(read.version).toBe(1);
+    expect(read.content.kind === "block" && read.content.spec?.parts[0]).toMatchObject({
+      text: expect.stringContaining("(1; 3)"),
+    });
+    const next = await updateArtifact(pilot, actor, f.org.id, artifact.id, { content, baseVersion: 1 });
+    expect(next.version).toBe(2);
   });
 
   test("says when to show a block on the tool itself, only where the tools are and never in a routine's run", async () => {

@@ -26,7 +26,15 @@ import {
   sql,
 } from "@talos/db";
 import type { LiveMode } from "@talos/live/protocol";
-import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@talos/ui/blocks/spec";
+import {
+  type BlockCapability,
+  type BlockSpec,
+  BlockSpecError,
+  blockCapabilities,
+  blockSpecText,
+  dryRunBlock,
+  parseBlockSpec,
+} from "@talos/ui/blocks/spec";
 import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import * as Y from "yjs";
 import { type AgentsDmReads, agentsDmReads, readerOfRun } from "./agents-dm-reads";
@@ -323,6 +331,26 @@ export interface ArtifactDeps {
   glance?: GlanceVideo | null;
   /** What agents read of the approval portal (never a client's finance): a task made from a card lists the card's files. */
   portal?: ApprovalPortal | null;
+  blockPilot?: Record<BlockCapability, ReadonlySet<string>>;
+}
+
+export function blockCapabilityAllowed(deps: ArtifactDeps, orgId: string, capability: BlockCapability): boolean {
+  const pilot = deps.blockPilot?.[capability];
+  return pilot?.has("*") === true || pilot?.has(orgId) === true;
+}
+
+function validateWrite(deps: ArtifactDeps, orgId: string, raw: unknown): TextContent {
+  const content = validateContent(raw);
+  if (content.kind === "block" && content.spec) {
+    for (const capability of blockCapabilities(content.spec)) {
+      if (!blockCapabilityAllowed(deps, orgId, capability))
+        throw new ValidationError(
+          `the ${capability} block is not enabled here; use text or a regular table`,
+          "block.spec",
+        );
+    }
+  }
+  return content;
 }
 
 /** Limits per kind (bytes are UTF-8 of the stored form). */
@@ -1531,7 +1559,7 @@ export async function createArtifact(
   const raw = (input.content ?? {}) as Record<string, unknown>;
   if (raw.kind === "document") return createDocument(deps, actor, orgId, { ...input, markdown: documentMarkdown(raw) });
   const place = await placeFile(deps.db, actor, orgId, input);
-  const content = validateContent(input.content);
+  const content = validateWrite(deps, orgId, input.content);
   const { artifact } = await insertArtifact(deps, actor, orgId, {
     ...place,
     kind: content.kind,
@@ -1584,7 +1612,7 @@ export async function createConversationArtifact(
   input: { title: string; content: Extract<ArtifactContent, { kind: ConversationKind }> },
 ): Promise<ArtifactDetailView> {
   const place = await placeNew(deps.db, actor, orgId, input);
-  const content = validateContent(input.content) as Extract<ArtifactContent, { kind: ConversationKind }>;
+  const content = validateWrite(deps, orgId, input.content) as Extract<ArtifactContent, { kind: ConversationKind }>;
   const { artifact } = await insertArtifact(deps, actor, orgId, {
     ...place,
     kind: content.kind,
@@ -1664,7 +1692,7 @@ export async function updateArtifact(
     throw new ValidationError("this artifact is an uploaded file: send a new version of the file instead");
   }
   if (isLiveArtifactKind(current.kind)) throw liveOnly(current.kind);
-  const content = validateContent(input.content);
+  const content = validateWrite(deps, orgId, input.content);
   if (content.kind !== current.kind) throw new ValidationError(`this artifact is a ${current.kind}`);
   // A connected app's view is the record of one call: nothing replaces it (`show_block` with its id included).
   if (current.kind === "block" && (await isAppView(deps, current))) {

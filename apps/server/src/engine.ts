@@ -525,6 +525,10 @@ export function buildEngine(o: EngineOptions) {
     blobs: createBlobStoreResolver(storage),
     pubsub: adapters.pubsub,
     portal: agentsPortal,
+    blockPilot: {
+      science: new Set(config.GENUI_SCIENCE_ORGS.toLowerCase().split(",")),
+      solid: new Set(config.GENUI_SOLID_ORGS.toLowerCase().split(",")),
+    },
   };
   // Phone calls (docs/adr/doug-0035-phone-calls.md): owner's custom line or the built-in house calling service.
   const phone: PhoneDeps = {
