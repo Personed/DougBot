@@ -22,7 +22,7 @@ export function ArtifactContentView({
 }: {
   content: ArtifactContent;
   title: string;
-  source?: { id: string; version: number; latestVersion: number; agentId?: string };
+  source?: { id: string; version: number; currentVersion: number; agentId?: string };
   /** A picture: a finger's sideways swipe (or a trackpad's flick) moves to the next or previous one. */
   onSwipe?: ((dir: 1 | -1) => void) | undefined;
   /** A picture: pulled down while fitted, it closes the viewer. */
@@ -61,7 +61,7 @@ export function ArtifactContentView({
         <SpecBlock
           id={source.id}
           version={source.version}
-          oldVersion={source.version !== source.latestVersion}
+          currentVersion={source.currentVersion}
           title={title}
           spec={content.spec}
           agentId={source.agentId ?? ""}

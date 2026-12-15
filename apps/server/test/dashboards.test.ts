@@ -8,6 +8,7 @@ import {
   insertMessage,
   notify,
   proposeDashboardAudience,
+  restoreArtifact,
   setBlockState,
 } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
@@ -230,6 +231,14 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
     201,
   );
   const detail = async () => read<Detail>(await s.api(s.owner, `/widgets/${widget.id}`));
+  expect(
+    await codeOf(
+      await s.api(s.owner, `/widgets/${widget.id}`, {
+        method: "PATCH",
+        json: { alert: { enabled: true, condition: "Total changed" } },
+      }),
+    ),
+  ).toBe("widget.block_alert");
   const refresh = async () => {
     await read<Widget>(await s.api(s.owner, `/widgets/${widget.id}/refresh`, { json: {} }));
     await t.drain();
@@ -279,6 +288,15 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
     .from(schema.routines)
     .where(eq(schema.routines.id, widget.routineId ?? ""));
   expect(routine).toMatchObject({ active: false, nextRunAt: null });
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
+  await refresh();
+  expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] } });
+  const [recovered] = await t.db
+    .select()
+    .from(schema.dashboardWidgets)
+    .where(eq(schema.dashboardWidgets.id, widget.id));
+  expect(recovered?.failureCode).toBeNull();
 });
 
 test("a snapshot of a private conversation cannot be pinned or published to a wider board", async () => {
@@ -307,13 +325,61 @@ test("a snapshot of a private conversation cannot be pinned or published to a wi
     });
   expect(await codeOf(await pin(wide.id))).toBe("widget.block_audience");
   expect((await pin(wide.id, s.ana)).status).toBe(403);
-  expect((await pin(narrow.id)).status).toBe(201);
-  const share = await s.api(s.owner, `/dashboards/${narrow.id}/share`, {
-    method: "PUT",
-    json: { audience: "workspace", editPolicy: "owner", roleIds: [] },
-  });
-  expect(await codeOf(share)).toBe("widget.block_audience");
+  const widget = await read<Widget>(await pin(narrow.id), 201);
+  const share = () =>
+    s.api(s.owner, `/dashboards/${narrow.id}/share`, {
+      method: "PUT",
+      json: { audience: "workspace", editPolicy: "owner", roleIds: [] },
+    });
+  expect(await codeOf(await share())).toBe("widget.block_audience");
   expect((await read<Board>(await s.board(s.owner, narrow.id))).audience).toBe("private");
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await share())).audience).toBe("workspace");
+  await expect(restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id)).rejects.toMatchObject({
+    code: "widget.block_audience",
+  });
+  expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
+  expect((await s.api(s.owner, `/widgets/${widget.id}`, { method: "DELETE" })).status).toBe(204);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+});
+
+test("restoring a private block does not require readers of another person's private panels", async () => {
+  const s = await start();
+  const { id: channelId } = await read<{ id: string }>(
+    await s.api(s.owner, "/channels", { json: { name: "private-data", visibility: "private" } }),
+    201,
+  );
+  await t.db.insert(schema.channelMembers).values({ orgId: s.orgId, channelId, userId: s.anaId });
+  const file = await createArtifact(t.engine.artifacts, { type: "agent", channelId, agentId: s.agentId }, s.orgId, {
+    title: "Private total",
+    content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "7" }] } },
+  });
+  const home = await read<Board>(await s.api(s.ana, "/dashboards/home"));
+  const privateBoard = await s.newBoard(s.ana, { title: "Private", audience: "private" });
+  const widgets = await Promise.all(
+    [home, privateBoard].map(async (board) =>
+      read<Widget>(
+        await s.api(s.ana, `/dashboards/${board.id}/widgets/pin`, {
+          json: {
+            artifactId: file.id,
+            version: 1,
+            partPath: "parts.0",
+            rev: 0,
+            mode: "snapshot",
+            locale: "en",
+            clientRequestId: crypto.randomUUID(),
+          },
+        }),
+        201,
+      ),
+    ),
+  );
+  expect((await s.api(s.ana, `/channels/${channelId}/leave`, { json: {} })).status).toBe(204);
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  for (const widget of widgets) {
+    expect((await s.api(s.ana, `/widgets/${widget.id}`)).status).toBe(404);
+  }
 });
 
 test("the routes need a session and our origin; people outside the workspace see none of it", async () => {

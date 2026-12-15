@@ -52,7 +52,7 @@ import {
 } from "./connector-triggers";
 import { type ContextDeps, judgeOf, schedulesOf } from "./context/summaries";
 import { nextCronTime, zonedTimeForward } from "./cron";
-import { dashboardRights, viewerOf } from "./dashboards/access";
+import { canReadWidgetBlock, dashboardRights, viewerOf } from "./dashboards/access";
 import { refreshLinkedBlock } from "./dashboards/block-source";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
@@ -1094,11 +1094,21 @@ async function views(
   const widgetIds = [...new Set(rows.map(widgetIdOf).filter(Boolean))];
   const widgetRows = await lookup(widgetIds, () =>
     db
-      .select({ id: dashboardWidgets.id, dashboardId: dashboardWidgets.dashboardId, title: dashboardWidgets.title })
+      .select({
+        id: dashboardWidgets.id,
+        dashboardId: dashboardWidgets.dashboardId,
+        title: dashboardWidgets.title,
+        blockSource: dashboardWidgets.blockSource,
+      })
       .from(dashboardWidgets)
       .where(and(eq(dashboardWidgets.orgId, orgId), inArray(dashboardWidgets.id, widgetIds))),
   );
-  const widgetById = new Map(widgetRows.map((w) => [w.id, w]));
+  const widgetById = new Map<string, { id: string; dashboardId: string; title: string }>();
+  for (const { blockSource, ...widget } of widgetRows) {
+    if (blockSource && (!viewerId || !(await canReadWidgetBlock(db, viewerId, orgId, blockSource.artifactId))))
+      continue;
+    widgetById.set(widget.id, widget);
+  }
   const week = new Map<string, { status: string; runs: number; started: number }[]>();
   for (const w of weekRows) {
     const entry = { status: w.status, runs: Number(w.runs), started: Number(w.started) };

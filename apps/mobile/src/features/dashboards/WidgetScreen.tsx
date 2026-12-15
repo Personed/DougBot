@@ -374,7 +374,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
                 />
               ))
             : null}
-          {!snapshot && (
+          {!w.blockSource && (
             <GroupedRow
               icon="bell"
               label={alertLine}
@@ -384,7 +384,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
               {...(w.canEdit ? { onPress: () => toggle("alert") } : {})}
             />
           )}
-          {open === "alert" ? (
+          {!w.blockSource && open === "alert" ? (
             <View style={styles.alert}>
               <Locked when={update.isPending} style={styles.alertFields}>
                 <GroupedRow label={t("widgets.alert.label")} toggle={alertOn} onPress={() => setAlertOn((v) => !v)} />

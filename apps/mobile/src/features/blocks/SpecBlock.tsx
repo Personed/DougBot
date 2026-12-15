@@ -195,7 +195,7 @@ type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 export function SpecBlock({
   id,
   version,
-  oldVersion = false,
+  currentVersion,
   spec: raw,
   agentId,
   title,
@@ -203,7 +203,7 @@ export function SpecBlock({
 }: {
   id: string;
   version: number;
-  oldVersion?: boolean;
+  currentVersion: number;
   spec: Record<string, unknown>;
   agentId: string;
   /** The block's title, which tells a reel's script from a carousel's copy as the server reads it. */
@@ -236,7 +236,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = { ...useBlockValues(orgId, id, version), oldVersion };
+  const values = { ...useBlockValues(orgId, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
   const thousand = t("mobile.blocks.thousand");
@@ -284,7 +284,7 @@ export function SpecBlock({
   }
 
   const previewPin = (path: string) => {
-    if (view.errors.length || !values.loaded || values.saving || !agent) return null;
+    if (version !== currentVersion || view.errors.length || !values.loaded || values.saving || !agent) return null;
     const preview = blockWidgetAt(view.parts, path);
     return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
   };

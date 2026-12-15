@@ -136,6 +136,7 @@ export async function requireWidget(
   orgId: string,
   widgetId: string,
   need: DashboardNeed,
+  options?: { removing?: boolean },
 ): Promise<{ widget: WidgetRow; board: DashboardRow; viewer: DashboardViewer; membership: Membership }> {
   const membership = await requireActiveMembership(db, actorId, orgId);
   const viewer = viewerOf(membership, actorId);
@@ -162,8 +163,8 @@ export async function requireWidget(
     !row ||
     !rights.see ||
     (row.widget.blockSource &&
-      (row.widget.failureCode === "source_revoked" ||
-        !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId))))
+      !(options?.removing && rights.manage) &&
+      !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId)))
   ) {
     throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
   }
@@ -202,6 +203,24 @@ export async function requireBlockAudience(db: Database, board: DashboardRow, ar
       throw new ForbiddenError("The destination includes readers who cannot read the source", "widget.block_audience");
     }
   }
+}
+
+export async function requireRestoredBlockAudience(db: Database, orgId: string, artifactId: string) {
+  const boards = await db
+    .select()
+    .from(dashboards)
+    .where(
+      and(
+        eq(dashboards.orgId, orgId),
+        isNull(dashboards.deletedAt),
+        eq(dashboards.kind, "board"),
+        sql`${dashboards.audience} in ('workspace', 'roles')`,
+        sql`exists (select 1 from ${dashboardWidgets} where ${dashboardWidgets.orgId} = ${orgId}
+          and ${dashboardWidgets.dashboardId} = ${dashboards.id}
+          and ${dashboardWidgets.blockSource}->>'artifactId' = ${artifactId})`,
+      ),
+    );
+  for (const board of boards) await requireBlockAudience(db, board, artifactId);
 }
 
 type AudienceFields = Pick<DashboardRow, "kind" | "audience" | "audienceRoleIds" | "ownerUserId">;

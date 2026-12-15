@@ -466,7 +466,7 @@ export function LiveBlockCard({ id, version }: { id: string; version?: number })
         <SpecBlock
           id={a.id}
           version={a.shownVersion}
-          oldVersion={a.shownVersion < a.version}
+          currentVersion={a.version}
           spec={a.content.spec}
           agentId={agentId}
           title={a.title}
@@ -516,7 +516,7 @@ export function BlockScreen({ id, version }: { id: string; version?: number }) {
             <SpecBlock
               id={a.id}
               version={a.shownVersion}
-              oldVersion={a.shownVersion < a.version}
+              currentVersion={a.version}
               spec={a.content.spec}
               agentId={a.createdBy.id}
               title={a.title}

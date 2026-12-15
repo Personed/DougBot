@@ -82,6 +82,7 @@ import {
 } from "./types";
 
 const {
+  artifacts,
   dashboards,
   dashboardWidgets,
   dashboardWidgetUpdates,
@@ -342,9 +343,7 @@ async function visibleWidgetRows(
     await Promise.all(
       rows.map(async (row) =>
         !row.blockSource ||
-        (row.failureCode !== "source_revoked" &&
-          viewer?.userId &&
-          (await canReadWidgetBlock(db, viewer.userId, row.orgId, row.blockSource.artifactId)))
+        (viewer?.userId && (await canReadWidgetBlock(db, viewer.userId, row.orgId, row.blockSource.artifactId)))
           ? row
           : null,
       ),
@@ -828,7 +827,14 @@ export async function updateDashboard(
 async function requireDashboardBlockAudience(db: Database, board: DashboardRow) {
   const widgets = (await widgetsOf(db, [board.id])).get(board.id) ?? [];
   const sources = new Set(widgets.flatMap((row) => (row.blockSource ? [row.blockSource.artifactId] : [])));
-  for (const source of sources) await requireBlockAudience(db, board, source);
+  if (!sources.size) return;
+  const existing = await db
+    .select({ id: artifacts.id, deletedAt: artifacts.deletedAt })
+    .from(artifacts)
+    .where(and(eq(artifacts.orgId, board.orgId), inArray(artifacts.id, [...sources])))
+    .orderBy(artifacts.id)
+    .for("update");
+  for (const source of existing) if (!source.deletedAt) await requireBlockAudience(db, board, source.id);
 }
 
 export async function shareDashboard(
@@ -1198,6 +1204,9 @@ export async function updateWidget(
   patch: UpdateWidgetInput,
 ): Promise<WidgetView> {
   const { widget, board, membership, viewer } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  if (widget.blockSource && patch.alert?.enabled) {
+    throw new ValidationError("Block results do not support alerts", "widget.block_alert");
+  }
   if (
     widget.blockSource &&
     (patch.prompt !== undefined ||
@@ -1303,7 +1312,7 @@ export async function removeWidget(
   orgId: string,
   widgetId: string,
 ): Promise<void> {
-  const { widget, board } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  const { widget, board } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit", { removing: true });
   await discardWidget(deps, orgId, widget, board);
 }
 
