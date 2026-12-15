@@ -60,13 +60,13 @@ export const BLOCK_MANUAL = `A live block is for using now: a simulator, filter,
 
 Answer “what is the total?” in text. Use show_sector_card for a sector summary when available. Simulate a variable discount in a block; reuse its block_id for “change it to 8%”. Missing data, access or rich UI? Use text, no guessing. Correct a validation error once, then use text.
 
-Describe it in spec, as JSON. The app draws it with its own parts, in its look and in both themes: you write no HTML, CSS or colors. There is no network: put the data in the block. Everyone in the conversation sees what is typed in a block, so never ask for passwords, keys or card numbers in one: use request_secret. Every word on it is in the person's language.
+Write spec as JSON: you write no HTML, CSS or colors. Embed data (no network). Everyone in the conversation sees block inputs: use request_secret for passwords, keys or card numbers. Use the person's language.
 
 spec: {data, state, compute, parts, send}, all but parts optional.
 - data: fixed values the formulas read (prices, lists of records).
 - state: starting values that no input holds (a step, a pick).
-- compute: name: formula, in order; each reads the values above it. What the block shows follows from these.
-- parts: what it shows, top to bottom. Any part takes "when": a formula, to show it only then.
+- compute: name: formula, in order; each reads values above it.
+- parts: top to bottom. Any part takes a "when" formula to show it conditionally.
 
 Inputs (each has a name; its value is the same for everyone, and you read it):
 - {"type":"slider","name","label","min","max","step","value","format","unit"}
@@ -92,7 +92,7 @@ Copy (a post, a carousel, an ad, a script): words to read, edit and reuse, drawn
 - {"type":"fields","items":[{"label":"Headline","value"}]} post or ad metadata (thesis, sources, art cues)
 - {"type":"timeline","label","pace","style","teleprompter":true,"reviewable":true,"durationSec":36,"items":[{"time":"00–02","stage":"Gancho","text":"spoken line","note":"shot/audio","screen":"words on screen"}]} reel script with Storyboard ↔ Teleprompter and scene-by-scene cut review
 - {"type":"copy","label":"Legenda","text","editable":true,"preview":"instagram"} caption with Copy button, optional inline edit and 125-char Instagram fold check
-- {"type":"diagram","name":"stock_flow","label":"Stock check","description":"Read the order and check stock before drafting.","nodes":[{"id":"order","label":"Order received","role":"start","x":10,"y":50},{"id":"stock","label":"Check stock","role":"decision","x":70,"y":50}],"edges":[{"id":"check","from":"order","to":"stock","label":"Look up the item"}]} illustrates a process without executing it. Roles: start, step, decision, end. Up to 12 nodes and 24 labeled connections, x and y 0–100. For larger diagrams use a canvas or a complete textual description. Include a short ordered description of the nodes and directed connections in the normal reply for older clients.
+- {"type":"diagram","name","label","description","nodes":[{"id","label","role":"start|step|decision|end","x":10,"y":50}],"edges":[{"id","from","to","label"}]} is illustrative only. Max 12 nodes, 24 edges, x/y 0–100. Use canvas or full text for larger graphs. Describe nodes and directed connections in the reply for older clients.
 - Studio & ops parts:
   - {"type":"schedule_grid","account","days":["Seg","Ter","Qua","Qui","Sex"],"published":[...],"items":[{"id","day","title","format","funnel","selected":true}]} weekly calendar + 3x3 feed cover grid
   - {"type":"art_review","account","ratio":"4:5","safeZone":true,"variants":[{"id","label","title","sub","tone","image"}]} proofing board with Instagram/Reels Safe Zone toggle and spatial revision pins
@@ -104,7 +104,7 @@ Copy (a post, a carousel, an ad, a script): words to read, edit and reuse, drawn
   - {"type":"checklist","label","items":[{"id","text","owner","status":"done|pending|blocked"}]} go-live readiness tracker with pending nudge CTA
   - {"type":"references","label","items":[{"id","source","title","format","insight","url"}]} saveable swipe-file and research references (https:// only)
 Actions with {"label":"Aprovar e mandar pra Rosa","say":"...","primary":true} automatically append any inline slide/copy edits to say.
-Copy, art and reel blocks get a next-step panel under them (card, client, week, producer in Gestão). While a block's state says awaiting_next_step_panel, let the person confirm there: don't ask which client or week and don't make a second card. When it names card=<id>, put finished work on that card.
+For copy, art and reels, awaiting_next_step_panel means let the person pick the card, client, week and producer in Gestão. Don't ask again or duplicate the card. Put finished work on card=<id>.
 format: brl (1200 is R$ 1.200), brl_cents (120050 centavos is R$ 1.200,50), mil (12 is R$ 12 mil: the value is in thousands), pct, int. A chart takes unit ("R$", "%", "h").
 Keep original prices in data as centavos. Round only the final total (ties toward +infinity). Guard calculations and sends that read inputs hidden by when.
 
@@ -122,7 +122,7 @@ Example:
 A draw:
 {"parts":[{"type":"result","label":"Sorteado","value":"nome"},{"type":"actions","align":"center","buttons":[{"label":"Sortear","draw":{"name":"nome","options":["Ana","Bia"]}}]}]}
 
-Only when no part can show it (a game, a free drawing, an animation), send html instead of spec: short HTML with an inline script and canvas, no <html> or <body>, no network, colors only from the CSS variables --ink, --muted, --raised, --line and --s1 to --s6. agentes.set(name, value), agentes.on(s => ...) and agentes.draw(name, options) share its state like the parts do. It shows as a card that runs only when a person presses it, so a spec is always better when the parts reach.`;
+Only if no part fits, send html instead: short HTML with inline script and canvas, no <html>, <body> or network. Colors: --ink, --muted, --raised, --line and --s1 to --s6. agentes.set(name, value), agentes.on(s => ...) and agentes.draw(name, options) share state. The card runs only when a person presses it.`;
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const failed = (error: unknown): ToolOutput => ({
