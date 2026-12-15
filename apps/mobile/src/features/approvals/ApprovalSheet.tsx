@@ -2,7 +2,7 @@ import { ApiError, type Approval, useApproval, useChannels, useDecideApproval } 
 import { editableOf } from "@talos/client/lib/approval-draft";
 import { aheadPhase } from "@talos/client/lib/approval-kind";
 import { approvalLeadRest } from "@talos/client/lib/approval-lead";
-import { aheadEndLine, alwaysRoutineName, approvalWaitsFor } from "@talos/client/lib/approval-words";
+import { aheadEndLine, alwaysRoutineName, approvalReason, approvalWaitsFor } from "@talos/client/lib/approval-words";
 import { nextLabel } from "@talos/client/lib/format";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, useState } from "react";
@@ -347,7 +347,7 @@ function RequestTop({
 }) {
   const { t, i18n } = useTranslation();
   const where = useApprovalWhere(a);
-  const said = approvalLeadRest(a, approvalHeadline(t, a, i18n.language), approvalSaid(a));
+  const said = approvalReason(t, a) ?? approvalLeadRest(a, approvalHeadline(t, a, i18n.language), approvalSaid(a));
   const who = [name, channel ? `#${channel}` : null].filter(Boolean).join(" · ");
   return (
     <View style={styles.top}>

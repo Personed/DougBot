@@ -66,7 +66,7 @@ function RequestDetails({ approval: a }: { approval: Approval }) {
   const channel = channels.data?.find((x) => x.id === a.channelId);
   const pending = a.status === "pending" && new Date(a.expiresAt).getTime() > now;
   // Through which service, then the values it runs with, whole; a built-in tool's action in words.
-  const facts = approvalTable(a, Number.POSITIVE_INFINITY, nameOf, true);
+  const facts = approvalTable(a, Number.POSITIVE_INFINITY, nameOf, true, t);
   const detail = !a.connector && !a.email ? approvalDetail(a) : null;
   const call = `${a.tool}(${Object.keys(a.params ?? {}).join(", ")})`;
   // Who may decide: the people it names, else the owner it was asked under or its agent's, and who administers.

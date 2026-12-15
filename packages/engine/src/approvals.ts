@@ -528,7 +528,10 @@ async function viewsOf(
     };
     const view = approvalView(r, canDecide(r), routine.has(r.id));
     const graph = graphs.get(r.id);
-    if (graph) view.params = { ...view.params, flowSteps: diagramFlowReview(graph) };
+    if (graph) {
+      view.why = "";
+      view.params = { ...view.params, flowSteps: diagramFlowReview(graph) };
+    }
     const threadId = cardThreads.has(r.id) ? (cardThreads.get(r.id) ?? null) : view.threadId;
     if (own && own.userId === viewer) {
       context.connectorAccount = own.account;

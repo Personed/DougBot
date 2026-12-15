@@ -19,9 +19,15 @@ const plan = {
 };
 
 test("synthetic stock selects the branch and produces a draft summary without an effect adapter", () => {
-  expect(diagramFlowReview(plan)).toContain(
-    "check: Comparar estoque / Compare stock ≥ 3 (Sim/Yes → draft; Não/No → stop)",
-  );
+  expect(diagramFlowReview(plan)).toContainEqual({
+    id: "check",
+    op: "stock_at_least",
+    minimum: 3,
+    outputs: [
+      { to: "draft", branch: true },
+      { to: "stop", branch: false },
+    ],
+  });
   const input = { sku: "test", quantity: 3, stock: { test: 5 } };
   const available = simulateDiagramFlow(plan, input);
   expect(simulateDiagramFlow(plan, input)).toEqual(available);

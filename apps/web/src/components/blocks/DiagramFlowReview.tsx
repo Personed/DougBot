@@ -183,13 +183,16 @@ export default function DiagramFlowReview({
             {say("Custo da simulação", "Simulation cost")}: {result.cost}
           </p>
           <ol className="spec-block__list">
-            {result.steps.map((step) => (
-              <li key={step.node}>
-                {diagram.nodes.find(({ id }) => id === step.node)?.label} ·{" "}
-                {options.find(({ value }) => value === step.operation)?.label}
-                {step.branch !== undefined && ` · ${step.branch ? say("Verdadeiro", "True") : say("Falso", "False")}`}
-              </li>
-            ))}
+            {result.steps.map((step) => {
+              const label = diagram.nodes.find(({ id }) => id === step.node)?.label;
+              const operation = options.find(({ value }) => value === step.operation)?.label;
+              return (
+                <li key={step.node}>
+                  {[label, label === operation ? undefined : operation].filter(Boolean).join(" · ")}
+                  {step.branch !== undefined && ` · ${step.branch ? say("Verdadeiro", "True") : say("Falso", "False")}`}
+                </li>
+              );
+            })}
           </ol>
           {result.drafts.map((draft, i) => (
             <p
@@ -241,13 +244,16 @@ export default function DiagramFlowReview({
         <>
           <p className="spec-block__note">
             {say("Proposta congelada", "Frozen proposal")} · v{version}/r{rev} ·{" "}
-            <abbr title={proposal.graphHash}>{proposal.graphHash.slice(0, 12)}</abbr>
+            <abbr title={proposal.graphHash} aria-label={proposal.graphHash}>
+              {proposal.graphHash.slice(0, 12)}…
+            </abbr>
           </p>
           {approval.data && (
             <ApprovalAsk
               approval={approval.data}
               agent={directory.anyAgent(approval.data.agentId)}
               members={directory.memberById}
+              peek={false}
             />
           )}
           {approval.isError && <p role="status">{say("Aprovação indisponível", "Approval unavailable")}</p>}
