@@ -292,6 +292,44 @@ export function routeArrow(
   };
 }
 
+/** A loop's line: both ends on one shape, with the outward normals and bulge of `resolveArrowLine` (ADR 0281). */
+export interface LoopLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  n1: Point;
+  n2: Point;
+  bulge: number;
+}
+
+/**
+ * A loop's path (ADR 0281): a cubic leaving its start along the start normal and arriving at its end against the end
+ * normal, bulging `bulge` world units out — around the corner between the two sides, never through the shape.
+ */
+export function routeLoop(line: LoopLine, trim: { end?: number } = {}): RoutedArrow {
+  const a = { x: line.x1, y: line.y1 };
+  const b = { x: line.x2, y: line.y2 };
+  const c1 = { x: a.x + line.n1.x * line.bulge, y: a.y + line.n1.y * line.bulge };
+  const c2 = { x: b.x + line.n2.x * line.bulge, y: b.y + line.n2.y * line.bulge };
+  // The head's tip sits short of the shape along the way in.
+  const te = trim.end ?? 0;
+  const endIn = unit(b.x - c2.x, b.y - c2.y);
+  const tip = { x: b.x - endIn.x * te, y: b.y - endIn.y * te };
+  const mid = {
+    x: 0.125 * a.x + 0.375 * c1.x + 0.375 * c2.x + 0.125 * b.x,
+    y: 0.125 * a.y + 0.375 * c1.y + 0.375 * c2.y + 0.125 * b.y,
+  };
+  return {
+    d: `M${pt(a)} C${pt(c1)} ${pt(c2)} ${pt(tip)}`,
+    mid,
+    startDir: unit(c1.x - a.x, c1.y - a.y),
+    endDir: endIn,
+    start: a,
+    end: b,
+  };
+}
+
 /** An arrow head's three corners: its tip, pointing along `dir` (a unit vector), `size` long. */
 export function arrowHeadPoints(tip: Point, dir: Point, size: number): [Point, Point, Point] {
   const base = { x: tip.x - dir.x * size, y: tip.y - dir.y * size };

@@ -8,6 +8,7 @@ import {
   type NoteColor,
   placeBoxes,
   pointsBounds,
+  resolveArrowLine,
   resolveEnd,
   type ShapeType,
   type ShapeView,
@@ -122,14 +123,15 @@ export const holdsWords = (s: Pick<ShapeView, "type">) => s.type === "note" || s
 
 // ── Arrows ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** An arrow's line now (bound ends follow their shapes), or null when an end's shape is gone. */
+/**
+ * An arrow's line now (bound ends follow their shapes), or null when an end's shape is gone. The shared resolution
+ * (ADR 0281): anchors, loops and the fan of parallel arrows separate their ends here too.
+ */
 export function arrowLine(
   arrow: ShapeView,
   byId: ReadonlyMap<string, ShapeView>,
 ): { x1: number; y1: number; x2: number; y2: number } | null {
-  const from = resolveEnd(arrow.from, byId);
-  const to = resolveEnd(arrow.to, byId);
-  return from && to ? arrowPath(from, to) : null;
+  return resolveArrowLine(arrow, byId, [...byId.values()]);
 }
 
 /** An arrow as the UI thread draws it: its ends (each a shape's box, by id, or a free point), dashes and heads. */
