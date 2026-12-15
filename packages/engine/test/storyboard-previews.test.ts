@@ -18,7 +18,7 @@ import {
 } from "../src/storyboard-previews";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-const { storyboardPreviews, outbox, messages, channels, organizations, artifacts } = schema;
+const { storyboardPreviews, outbox, messages, channels, organizations, artifacts, threads } = schema;
 const selection = { version: 1, part: "parts.0" };
 const sample = "Café: “bom dia”! 100%\n'É sério' — sim.";
 const specOf = (ranges: string[]) => ({
@@ -262,6 +262,28 @@ test("publishes in a private DM and lists the same file only for its participant
   await expect(getArtifact(s.deps, { type: "person", userId: outsider.id }, s.org.id, fileId)).rejects.toThrow();
   const [posted] = await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id));
   expect(posted?.meta).toEqual({ artifacts: [{ id: fileId, version: 1 }] });
+  const jobs = await s.db.select().from(outbox).where(eq(outbox.orgId, s.org.id));
+  expect(jobs).toContainEqual(
+    expect.objectContaining({ kind: "notifications.message", payload: { messageId: posted?.id } }),
+  );
+  expect(jobs.map((job) => job.kind)).not.toContain("message.posted");
+});
+
+test("publishing the attachment reopens a manually closed source thread", async () => {
+  const s = await source({ render: async () => fakeBytes }, { thread: true });
+  if (!s.root) throw new Error("missing thread root");
+  await s.db.insert(threads).values({
+    orgId: s.org.id,
+    channelId: s.channel.id,
+    rootMessageId: s.root.id,
+    state: "closed",
+    closedBy: s.owner.id,
+    closedAt: new Date(),
+  });
+  await s.request(await s.input());
+  await s.run();
+  const [thread] = await s.db.select().from(threads).where(eq(threads.rootMessageId, s.root.id));
+  expect(thread).toMatchObject({ state: "open", closedBy: null, closedAt: null });
 });
 
 test("a block created during rendering prevents the preview from reaching the DM", async () => {

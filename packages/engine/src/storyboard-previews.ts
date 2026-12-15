@@ -7,8 +7,8 @@ import { assertNoBlockInDm } from "./block-checks";
 import { refuseAppView } from "./block-state";
 import { requireChannelAccess } from "./channels";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
-import { publishMessageCreated } from "./events";
-import { messageView } from "./messages";
+import { publishChannelEvent, publishMessageCreated } from "./events";
+import { insertMessageWithRuns, messageView } from "./messages";
 import { can } from "./organizations";
 import { enqueue, type JobHandler } from "./outbox";
 import { closedRefusal } from "./standing";
@@ -83,7 +83,7 @@ async function checkOrigin(db: Executor, origin: Origin, write = true) {
       );
     if (archived) throw new ForbiddenError("This thread is archived");
   }
-  return source;
+  return { ...source, channelKind: channel.kind };
 }
 
 async function stateOf(db: Executor, orgId: string, sourceId: string, version: number) {
@@ -402,7 +402,7 @@ export function storyboardJob(deps: ArtifactDeps | undefined): JobHandler {
     try {
       if (ctx.owned && !(await ctx.owned())) return;
       await checkOrigin(deps.db, row);
-      const published: { message?: typeof messages.$inferSelect } = {};
+      const published: Partial<Awaited<ReturnType<typeof insertMessageWithRuns>>> = {};
       await createFileArtifact(deps, person(row.userId), row.orgId, {
         title: title(row.format),
         name: `storyboard.${row.format}`,
@@ -411,7 +411,7 @@ export function storyboardJob(deps: ArtifactDeps | undefined): JobHandler {
         channelId: row.channelId,
         threadId: row.threadId,
         inTx: async (tx, artifact) => {
-          await checkOrigin(tx, row);
+          const origin = await checkOrigin(tx, row);
           const [saved] = await tx
             .update(previews)
             .set({
@@ -425,25 +425,35 @@ export function storyboardJob(deps: ArtifactDeps | undefined): JobHandler {
             .where(running)
             .returning({ id: previews.id });
           if (!saved) throw new ConflictError("Preview no longer running");
-          const [message] = await tx
-            .insert(messages)
-            .values({
-              orgId: row.orgId,
-              channelId: row.channelId,
-              threadId: row.threadId,
-              authorType: "person",
-              authorUserId: row.userId,
-              body: "",
-              origin: "app",
-              meta: { artifacts: [{ id: artifact.id, version: 1 }] },
-            })
-            .returning();
-          if (!message) throw new Error("storyboard message not saved");
-          published.message = message;
+          Object.assign(
+            published,
+            await insertMessageWithRuns(
+              tx,
+              {
+                orgId: row.orgId,
+                channelId: row.channelId,
+                threadId: row.threadId,
+                author: person(row.userId),
+                body: "",
+                origin: "app",
+                meta: { artifacts: [{ id: artifact.id, version: 1 }] },
+              },
+              { startRuns: false, deliver: false, route: false, kind: origin.channelKind },
+            ),
+          );
         },
       });
       if (deps.pubsub && published.message) {
         await publishMessageCreated(deps.pubsub, messageView(published.message));
+        if (published.reopened && row.threadId) {
+          await publishChannelEvent(deps.pubsub, {
+            type: "thread.updated",
+            channelId: row.channelId,
+            threadId: row.threadId,
+            change: "reopened",
+            state: "open",
+          });
+        }
       }
     } catch (e) {
       if (e instanceof ForbiddenError || e instanceof NotFoundError) await fail(forbidden, true);
