@@ -266,6 +266,14 @@ services:
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
   });
 
+  test("an override copied from the official overlay is still left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.override.yml"), NEW_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.override.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(NEW_KIRI);
+  });
+
   test("an operator's override that mentions Kiri but isn't the overlay is left alone", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const override =
