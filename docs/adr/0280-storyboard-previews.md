@@ -12,7 +12,7 @@ A pessoa revê o conteúdo e escolhe MP4 ou GIF antes de gerar. A confirmação 
 
 A outbox persiste organização, pessoa, versão, revisão, parte, formato e chave idempotente. O trabalho recebe a composição congelada, não recompõe o roteiro durante o render. A saída transitória é mantida no banco até a publicação, inclusive para nova tentativa, e expira após 24 horas de inatividade. A publicação valida novamente acesso, gravação e cota. Arquivo, vínculo com o trabalho e mensagem são confirmados na mesma transação.
 
-O adaptador FFmpeg é opcional e usa subprocesso Linux com `prlimit`: 360 × 640 a 12 quadros/s, 30 s de CPU, 35 s de prazo, limite de endereço de 512 MiB e arquivo menor que 8 MiB. São até dois renders ativos na instalação e um por organização. Texto passa por arquivos privados e não vira argumento ou expressão de filtro. Não há ativos ou código de terceiros carregados pelo adaptador.
+O adaptador FFmpeg é opcional e usa subprocesso Linux com `prlimit`: 360 × 640 a 12 quadros/s no MP4 e 1 quadro/s no GIF (os cortes caem em segundos inteiros, e a paleta por quadro mantém o GIF abaixo do limite de arquivo), 30 s de CPU, 35 s de prazo, limite de endereço de 512 MiB e arquivo menor que 8 MiB. O renderizador recusa, antes de iniciar o FFmpeg, uma composição com mais de 12 cenas ou 60 s, mesmo que chegue a ele sem passar pela composição. São até dois renders ativos na instalação e um por organização. Texto passa por arquivos privados e não vira argumento ou expressão de filtro. Não há ativos ou código de terceiros carregados pelo adaptador.
 
 ## Alternativas
 

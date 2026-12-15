@@ -10,6 +10,8 @@ export const storyboardLimits = {
   width: 360,
   height: 640,
   fps: 12,
+  /** Scene cuts fall on whole seconds, so one GIF frame a second keeps every cut and the per-frame palettes under `bytes`. */
+  gifFps: 1,
   wallMs: 35_000,
   cpuSeconds: 30,
   memoryBytes: 512 * 1024 * 1024,
@@ -68,11 +70,20 @@ export function ffmpegStoryboardRenderer(): StoryboardRenderer | null {
   return {
     async render(composition, format, signal) {
       signal.throwIfAborted();
+      const seconds = composition.scenes.reduce((sum, scene) => sum + scene.seconds, 0);
+      if (
+        !composition.scenes.length ||
+        composition.scenes.length > storyboardLimits.scenes ||
+        seconds > storyboardLimits.seconds
+      )
+        throw new Error("storyboard composition past its limits");
       const root = tmpdir();
       await sweep(root);
       const dir = await mkdtemp(join(root, prefix));
       try {
-        const { width, height, fps, bytes, cpuSeconds, memoryBytes, wallMs } = storyboardLimits;
+        const { width, height, bytes, cpuSeconds, memoryBytes, wallMs } = storyboardLimits;
+        const gif = format === "gif";
+        const fps = gif ? storyboardLimits.gifFps : storyboardLimits.fps;
         const layers: string[] = [];
         let start = 0;
         for (const [i, scene] of composition.scenes.entries()) {
@@ -90,7 +101,6 @@ export function ffmpegStoryboardRenderer(): StoryboardRenderer | null {
           );
           start = end;
         }
-        const gif = format === "gif";
         const chain = `[0:v]${layers.join(",")}`;
         const graph = gif
           ? `${chain},split[a][b];[a]palettegen=max_colors=64:stats_mode=single[p];[b][p]paletteuse=new=1[v]`
