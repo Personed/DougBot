@@ -107,7 +107,6 @@ services:
       UPDATER_IMAGE: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}"
       UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
       UPDATER_BACKUP_IMAGE: "${TALOS_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}}"
-      UPDATER_COMPUTER_IMAGE: "${KIRI_AGENT_IMAGE:-}"
     configs:
       - source: updater-script
         target: /updater/update.sh
