@@ -2229,7 +2229,7 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
   const c = useColors();
   const [table, setTable] = useState(false);
   const values = part.values;
-  const spec: ChartSpec = {
+  const tableSpec: ChartSpec = {
     type: part.chart,
     title: part.label,
     labels: part.labels,
@@ -2241,8 +2241,10 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
       ? values.length >= 1
       : values.length >= 2 && (part.chart !== "pie" || values.some((v) => v > 0));
   if (!values.length) return null;
-  const data =
-    part.chart === "pie" ? { ...spec, series: [{ name: "", values: values.map((v) => Math.max(0, v)) }] } : spec;
+  const spec =
+    part.chart === "pie"
+      ? { ...tableSpec, series: [{ name: "", values: values.map((v) => Math.max(0, v)) }] }
+      : tableSpec;
   return (
     <View>
       {part.label ? <Label text={part.label} /> : null}
@@ -2264,9 +2266,9 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
         </Pressable>
       ) : null}
       {table || !enough ? (
-        <ChartTable spec={spec} surface={c.sunken} bare />
+        <ChartTable spec={tableSpec} surface={c.sunken} bare />
       ) : (
-        <ChartView spec={data} accent={copy.accent || accent} still />
+        <ChartView spec={spec} accent={copy.accent || accent} still />
       )}
     </View>
   );
