@@ -3,7 +3,7 @@ import { type StoryboardComposition, type StoryboardFormat, storyboardLimits } f
 import { and, count, desc, type Executor, eq, gt, inArray, isNotNull, isNull, lt, or, schema } from "@talos/db";
 import { compileBlock, viewBlock } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createFileArtifact, getArtifact } from "./artifacts";
-import { assertNoBlockInDm } from "./block-checks";
+import { assertNoBlockInDm, isBlockedDm } from "./block-checks";
 import { refuseAppView } from "./block-state";
 import { requireChannelAccess } from "./channels";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
@@ -14,7 +14,7 @@ import { enqueue, type JobHandler } from "./outbox";
 import { closedRefusal } from "./standing";
 import { composeStoryboard, storyboardPart, storyboardTemplate } from "./storyboard-composition";
 
-const { storyboardPreviews: previews, artifacts, blockStates, messages, threads } = schema;
+const { storyboardPreviews: previews, artifacts, blockStates, channelMembers, channels, messages, threads } = schema;
 type Preview = typeof previews.$inferSelect;
 type Origin = { orgId: string; userId: string; sourceId: string; channelId: string; threadId: string | null };
 type Selection = { version: number; part: string };
@@ -83,7 +83,7 @@ async function checkOrigin(db: Executor, origin: Origin, intent: "publish" | "re
       );
     if (archived) throw new ForbiddenError("This thread is archived");
   }
-  return { ...source, channelKind: channel.kind };
+  return { ...source, channelKind: channel.kind, dmKey: channel.kind === "dm" ? channel.dmKey : null };
 }
 
 async function stateOf(db: Executor, orgId: string, sourceId: string, version: number) {
@@ -235,10 +235,26 @@ export async function latestStoryboard(
     .limit(1);
   if (!row) {
     const source = await getArtifact(deps, person(userId), orgId, sourceId, selection.version);
-    return { available: !!deps.storyboard, stale: source.version !== selection.version, job: null };
+    const [dm] = source.channelId
+      ? await deps.db
+          .select({ key: channels.dmKey })
+          .from(channels)
+          .innerJoin(
+            channelMembers,
+            and(
+              eq(channelMembers.orgId, orgId),
+              eq(channelMembers.channelId, channels.id),
+              eq(channelMembers.userId, userId),
+            ),
+          )
+          .where(and(eq(channels.orgId, orgId), eq(channels.id, source.channelId), eq(channels.kind, "dm")))
+      : [];
+    const blocked = await isBlockedDm(deps.db, orgId, userId, dm?.key ?? null);
+    return { available: !!deps.storyboard, stale: source.version !== selection.version, blocked, job: null };
   }
   const source = await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, "read");
-  return { available: !!deps.storyboard, stale: source.version !== selection.version, job: view(row) };
+  const blocked = await isBlockedDm(deps.db, orgId, userId, source.dmKey);
+  return { available: !!deps.storyboard, stale: source.version !== selection.version, blocked, job: view(row) };
 }
 
 export async function changeStoryboard(

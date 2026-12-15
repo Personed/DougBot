@@ -28,7 +28,7 @@ export interface StoryboardApi {
     orgId: string,
     artifactId: string,
     query: StoryboardSelection,
-  ): Promise<{ available: boolean; stale: boolean; job: StoryboardJob | null }>;
+  ): Promise<{ available: boolean; stale: boolean; blocked: boolean; job: StoryboardJob | null }>;
   review(orgId: string, artifactId: string, query: StoryboardSelection): Promise<StoryboardReview>;
   request(
     orgId: string,

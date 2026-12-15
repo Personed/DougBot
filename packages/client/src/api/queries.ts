@@ -6417,7 +6417,11 @@ export function useBlockPerson(orgId: string) {
       const safety = part(api, "safety");
       return blocked ? safety.block(orgId, userId) : safety.unblock(orgId, userId);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.blocks(orgId) }),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.blocks(orgId) }),
+        qc.invalidateQueries({ queryKey: ["storyboard", orgId] }),
+      ]),
   });
 }
 

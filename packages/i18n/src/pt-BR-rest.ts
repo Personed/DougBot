@@ -14446,6 +14446,7 @@ export const ptBRRest = {
       media: "Esta prévia não aceita mídia externa.",
       changed: "O roteiro mudou. Revise de novo antes de gerar a prévia.",
       stale: "Abra a versão mais recente do roteiro para gerar uma prévia.",
+      blockedDm: "Não é possível gerar uma nova prévia enquanto o envio de mensagens estiver bloqueado nesta conversa.",
       busy: "Há muitas prévias na fila. Tente novamente em instantes.",
       failed: "Não deu para gerar a prévia. Tente de novo.",
       publishFailed: "Não deu para salvar a prévia. Confira o espaço no Drive e tente de novo.",

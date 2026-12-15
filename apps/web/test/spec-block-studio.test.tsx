@@ -73,7 +73,7 @@ test("reviews the frozen scene and queues only after explicitly confirming a for
       ],
     },
     {
-      get: async () => ({ available: true, stale: false, job: requests.length ? queued : null }),
+      get: async () => ({ available: true, stale: false, blocked: false, job: requests.length ? queued : null }),
       review: async () => ({
         rev: 3,
         digest: "reviewed",
@@ -111,7 +111,7 @@ test("an older storyboard version does not offer a preview review", async () => 
     "Roteiro antigo",
     { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
     {
-      get: async () => ({ available: true, stale: true, job: null }),
+      get: async () => ({ available: true, stale: true, blocked: false, job: null }),
       review: unexpected,
       request: unexpected,
       change: unexpected,
@@ -119,6 +119,31 @@ test("an older storyboard version does not offer a preview review", async () => 
   );
   expect(await screen().findByText("Abra a versão mais recente do roteiro para gerar uma prévia.")).toBeTruthy();
   expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
+});
+
+test("a blocked DM explains why it cannot generate a preview and offers no retry", async () => {
+  const unexpected = async () => {
+    throw new Error("a blocked DM must not request a new preview");
+  };
+  await renderSpecBlock(
+    "Roteiro em DM",
+    { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
+    {
+      get: async () => ({
+        available: true,
+        stale: false,
+        blocked: true,
+        job: { id: "preview", status: "failed", format: "gif", artifactId: null, error: "storyboard.publish_failed" },
+      }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  expect(await screen().findByText(/enquanto o envio de mensagens estiver bloqueado/)).toBeTruthy();
+  expect(screen().queryByText(/tente de novo/i)).toBeNull();
+  expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
+  expect(screen().queryByRole("button", { name: "Tentar de novo" })).toBeNull();
 });
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {

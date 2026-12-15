@@ -14426,6 +14426,7 @@ export const enRest = {
       media: "This preview does not support external media.",
       changed: "The storyboard changed. Review it again before generating a preview.",
       stale: "Open the latest storyboard version to generate a preview.",
+      blockedDm: "You can’t generate a new preview while messages are blocked in this conversation.",
       busy: "Too many previews are waiting. Try again shortly.",
       failed: "Couldn’t generate the preview. Try again.",
       publishFailed: "Couldn’t save the preview. Check Drive storage and try again.",

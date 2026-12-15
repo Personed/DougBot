@@ -54,7 +54,7 @@ export function storyboardRoutes(deps: AppDeps) {
       summary: "Read a person's latest storyboard preview",
       request: { params, query },
       responses: {
-        200: json(z.object({ available: z.boolean(), stale: z.boolean(), job: job.nullable() })),
+        200: json(z.object({ available: z.boolean(), stale: z.boolean(), blocked: z.boolean(), job: job.nullable() })),
         ...errors,
       },
     }),

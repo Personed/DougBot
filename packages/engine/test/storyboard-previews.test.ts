@@ -201,6 +201,7 @@ test("stale review conflicts before queuing and disabling rendering keeps the or
   expect(await latestStoryboard(disabled, s.owner.id, s.org.id, s.artifact.id, selection)).toEqual({
     available: false,
     stale: false,
+    blocked: false,
     job: null,
   });
   expect((await getArtifact(disabled, s.actor, s.org.id, s.artifact.id)).kind).toBe("block");
@@ -223,6 +224,7 @@ test("status distinguishes the current storyboard version from an older one", as
   expect(await latestStoryboard(s.deps, s.owner.id, s.org.id, s.artifact.id, { ...selection, version: 2 })).toEqual({
     available: true,
     stale: false,
+    blocked: false,
     job: null,
   });
   await expect(s.request({ ...input, clientRequestId: crypto.randomUUID() })).rejects.toMatchObject({
@@ -304,7 +306,13 @@ test("blocking a DM keeps an existing preview readable but refuses a new one", a
   const published = (await s.latest()).job;
   if (!published?.artifactId) throw new Error("missing published preview");
   await blockPerson(s.db, s.recipient.id, s.org.id, s.owner.id);
-  expect((await s.latest()).job).toEqual(published);
+  expect(await s.latest()).toMatchObject({ blocked: true, job: published });
+  expect(
+    await latestStoryboard(s.deps, s.owner.id, s.org.id, s.artifact.id, { ...selection, part: "parts.1" }),
+  ).toMatchObject({
+    blocked: true,
+    job: null,
+  });
   expect(await s.request(input)).toEqual(published);
   expect((await getArtifact(s.deps, s.actor, s.org.id, published.artifactId)).id).toBe(published.artifactId);
   await expect(s.request({ ...input, clientRequestId: crypto.randomUUID() })).rejects.toMatchObject({

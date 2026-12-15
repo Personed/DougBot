@@ -58,9 +58,18 @@ export async function assertNoBlockInDm(
   actorId: string,
   dmKey: string | null,
 ): Promise<void> {
-  const parts = (dmKey ?? "").split("|");
-  if (parts.length !== 2 || !parts.every((p) => p.startsWith("u:"))) return;
-  const other = parts.map((p) => p.slice(2)).find((p) => p !== actorId);
-  if (other && (await blockedBetween(db, orgId, actorId, other)))
+  if (await isBlockedDm(db, orgId, actorId, dmKey))
     throw new ForbiddenError("You can't message this person", "block.dm");
+}
+
+export async function isBlockedDm(
+  db: Executor,
+  orgId: string,
+  actorId: string,
+  dmKey: string | null,
+): Promise<boolean> {
+  const parts = (dmKey ?? "").split("|");
+  if (parts.length !== 2 || !parts.every((p) => p.startsWith("u:"))) return false;
+  const other = parts.map((p) => p.slice(2)).find((p) => p !== actorId);
+  return other !== undefined && (await blockedBetween(db, orgId, actorId, other));
 }

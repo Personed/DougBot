@@ -35,7 +35,11 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const [format, setFormat] = useState<StoryboardFormat>("mp4");
   const [confirmation, setConfirmation] = useState<(StoryboardReview & { clientRequestId: string }) | null>(null);
   const refreshOnConflict = (error: unknown) => {
-    if (errorCode(error) === "storyboard.changed") void cache.invalidateQueries({ queryKey: key });
+    const code = errorCode(error);
+    if (code === "block.dm") {
+      cache.setQueryData<Awaited<ReturnType<StoryboardApi["get"]>>>(key, (data) => data && { ...data, blocked: true });
+    }
+    if (code === "storyboard.changed" || code === "block.dm") void cache.invalidateQueries({ queryKey: key });
   };
   const status = useQuery({
     queryKey: key,
@@ -48,7 +52,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
     onError: refreshOnConflict,
   });
   const save = (job: StoryboardJob) => {
-    cache.setQueryData(key, { available: status.data?.available ?? true, stale: status.data?.stale ?? false, job });
+    cache.setQueryData(key, { ...status.data, job });
     void cache.invalidateQueries({ queryKey: key });
   };
   const request = useMutation({
@@ -64,6 +68,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
     mutationFn: ({ job, action }: { job: StoryboardJob; action: "cancel" | "retry" }) =>
       api.change(orgId, id, job.id, action),
     onSuccess: save,
+    onError: refreshOnConflict,
   });
   const job = status.data?.job;
   const message = (code?: string | null) => {
@@ -101,10 +106,13 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const { available, stale } = status.data;
   const state = job?.status;
   const error = errorCode(request.error ?? review.error);
+  const changeError = errorCode(change.error);
+  const blocked = status.data.blocked;
+  const blockedMessage = blocked ? t("blocks.storyboard.blockedDm") : null;
   return (
     <section className="sb-preview" aria-label={t("blocks.storyboard.title")}>
       <div className="ac-acts">
-        {available && !stale && !pending(job) && (
+        {available && !blocked && !stale && !pending(job) && (
           <Button
             size="sm"
             onClick={() => {
@@ -121,6 +129,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
           </Button>
         )}
         {available &&
+          !blocked &&
           job?.status === "failed" &&
           job.error !== "storyboard.expired" &&
           job.error !== "storyboard.origin_unavailable" && (
@@ -133,19 +142,19 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
         {state === "queued" && t("blocks.storyboard.queued")}
         {state === "running" && t("blocks.storyboard.running")}
         {state === "canceled" && t("blocks.storyboard.canceled")}
-        {state === "failed" && message(job?.error)}
-        {available && stale && t("blocks.storyboard.stale")}
+        {state === "failed" && !blocked && message(job?.error)}
+        {available && (blockedMessage ?? (stale && t("blocks.storyboard.stale")))}
         {!available && !state && t("blocks.storyboard.unavailable")}
-        {change.isError && message(errorCode(change.error))}
+        {change.isError && changeError !== "block.dm" && message(changeError)}
       </span>
       {job?.artifactId && <ArtifactCard artifact={{ id: job.artifactId, version: 1 }} />}
       <Dialog open={open} onOpenChange={setOpen} title={t("blocks.storyboard.title")} closeLabel={t("common.close")}>
         <DialogBody>
           {review.isPending && <p role="status">{t("blocks.storyboard.loading")}</p>}
-          {(stale || review.isError || request.isError) && (
-            <p role="alert">{stale ? t("blocks.storyboard.stale") : message(error)}</p>
+          {(blocked || stale || review.isError || request.isError) && (
+            <p role="alert">{blockedMessage ?? (stale ? t("blocks.storyboard.stale") : message(error))}</p>
           )}
-          {!stale && confirmation && (
+          {!blocked && !stale && confirmation && (
             <>
               <p>
                 {t("blocks.storyboard.summary", {
@@ -185,6 +194,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
         <DialogFooter>
           <Button onClick={() => setOpen(false)}>{t("common.close")}</Button>
           {!stale &&
+            !blocked &&
             (error === "storyboard.changed" ? (
               <Button onClick={load}>{t("blocks.storyboard.review")}</Button>
             ) : (
