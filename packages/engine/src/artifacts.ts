@@ -315,6 +315,7 @@ export type ArtifactActor =
 
 export interface ArtifactDeps {
   db: Database;
+  storyboard?: import("@talos/adapters/storyboard").StoryboardRenderer | null;
   blobs: BlobStoreResolver;
   pubsub?: PubSub;
   /** Speech to text, for the words of an audio file an agent opens (`fileForModel`); absent: none on this server. */
@@ -1375,58 +1376,72 @@ async function insertArtifact(
   const sharing = input.sharing ?? (input.channelId ? CONVERSATION_ALONE : SHARED_WITH_EVERYONE);
   const blob = await writeBlob(deps, orgId, id, 1, input.stored);
   const author = input.author ?? authorOf(actor);
-  const row = await db.transaction(async (tx) => {
-    const [a] = await tx
-      .insert(artifacts)
-      .values({
-        id,
+  const row = await db
+    .transaction(async (tx) => {
+      const [a] = await tx
+        .insert(artifacts)
+        .values({
+          id,
+          orgId,
+          kind: input.kind,
+          title: input.title,
+          channelId: input.channelId,
+          threadId: input.threadId,
+          untrusted: input.untrusted,
+          inDrive: input.inDrive ?? true,
+          excerpt: input.excerpt,
+          share: sharing.mode,
+          shareUserIds: sharing.userIds,
+          shareRoleIds: sharing.roleIds,
+          currentVersion: 1,
+          createdByType: author.type,
+          createdById: author.id,
+          updatedByType: author.type,
+          updatedById: author.id,
+        })
+        .returning();
+      if (!a) throw new Error("artifact insert returned nothing");
+      if (input.inTx && blob.storageConfigId === null) {
+        await assertStorageRoom(tx, orgId, blob.size);
+      }
+      await tx.insert(artifactVersions).values({
         orgId,
-        kind: input.kind,
-        title: input.title,
-        channelId: input.channelId,
-        threadId: input.threadId,
-        untrusted: input.untrusted,
-        inDrive: input.inDrive ?? true,
-        excerpt: input.excerpt,
-        share: sharing.mode,
-        shareUserIds: sharing.userIds,
-        shareRoleIds: sharing.roleIds,
-        currentVersion: 1,
-        createdByType: author.type,
-        createdById: author.id,
-        updatedByType: author.type,
-        updatedById: author.id,
-      })
-      .returning();
-    if (!a) throw new Error("artifact insert returned nothing");
-    await tx.insert(artifactVersions).values({
-      orgId,
-      artifactId: id,
-      version: 1,
-      storageConfigId: blob.storageConfigId,
-      blobKey: blob.key,
-      contentType: blob.contentType,
-      size: blob.size,
-      sha256: blob.sha,
-      fileName: input.stored.fileName ?? null,
-      width: blob.width,
-      height: blob.height,
-      note: input.note?.trim().slice(0, 500) || null,
-      authorType: author.type,
-      authorId: author.id,
-      runId: actor.type === "agent" ? (actor.runId ?? null) : null,
+        artifactId: id,
+        version: 1,
+        storageConfigId: blob.storageConfigId,
+        blobKey: blob.key,
+        contentType: blob.contentType,
+        size: blob.size,
+        sha256: blob.sha,
+        fileName: input.stored.fileName ?? null,
+        width: blob.width,
+        height: blob.height,
+        note: input.note?.trim().slice(0, 500) || null,
+        authorType: author.type,
+        authorId: author.id,
+        runId: actor.type === "agent" ? (actor.runId ?? null) : null,
+      });
+      await input.inTx?.(tx, a);
+      if (input.inDrive !== false) await enqueueIndex(tx, { orgId, kind: "file", sourceId: id });
+      await recordAudit(tx, {
+        orgId,
+        ...auditActor(authorOf(actor)),
+        action: "artifact.created",
+        target: { type: "artifact", id },
+        details: { kind: input.kind, version: 1, size: blob.size },
+      });
+      return a;
+    })
+    .catch(async (error: unknown) => {
+      if (input.inTx) {
+        const [saved] = await db.select({ id: artifacts.id }).from(artifacts).where(eq(artifacts.id, id));
+        if (!saved) {
+          const store = await deps.blobs.forConfig(orgId, blob.storageConfigId);
+          await store.delete(blob.key);
+        }
+      }
+      throw error;
     });
-    await input.inTx?.(tx, a);
-    if (input.inDrive !== false) await enqueueIndex(tx, { orgId, kind: "file", sourceId: id });
-    await recordAudit(tx, {
-      orgId,
-      ...auditActor(authorOf(actor)),
-      action: "artifact.created",
-      target: { type: "artifact", id },
-      details: { kind: input.kind, version: 1, size: blob.size },
-    });
-    return a;
-  });
   const artifact = view(row, editableKind(row.kind));
   if (row.channelId) {
     await publishChannelEvent(deps.pubsub, { type: "artifact.created", channelId: row.channelId, artifact });
@@ -1734,6 +1749,8 @@ export async function createFileArtifact(
      * reviews (docs/adr/doug-0014-review-for-everyone.md). Never from a request as is.
      */
     placed?: boolean;
+    /** Tie the new file to a server-side operation in the same transaction. */
+    inTx?: (tx: Executor, row: ArtifactRow) => Promise<void>;
   } & FileBytes,
 ): Promise<ArtifactDetailView> {
   const place = await (input.byProduct ? placeNew : placeFile)(deps.db, actor, orgId, input);
@@ -1746,6 +1763,7 @@ export async function createFileArtifact(
     stored: file.stored,
     note: input.note,
     author: input.author,
+    inTx: input.inTx,
   });
   return detail(artifact, 1, storedFileContent(file.name, blob, readableBytes(input)));
 }

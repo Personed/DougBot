@@ -494,3 +494,46 @@ export const blockStateRequests = pgTable(
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId, t.clientRequestId] }), index().on(t.createdAt)],
 );
+
+export const storyboardPreviews = pgTable(
+  "storyboard_previews",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sourceId: uuid()
+      .notNull()
+      .references(() => artifacts.id, { onDelete: "cascade" }),
+    clientRequestId: uuid().notNull(),
+    digest: text().notNull(),
+    channelId: uuid()
+      .notNull()
+      .references(() => channels.id, { onDelete: "cascade" }),
+    threadId: uuid(),
+    version: integer().notNull(),
+    rev: integer().notNull(),
+    part: text().notNull(),
+    format: text().$type<"mp4" | "gif">().notNull(),
+    composition: jsonb().$type<Record<string, unknown>>(),
+    status: text().$type<"queued" | "running" | "succeeded" | "failed" | "canceled">().notNull().default("queued"),
+    attempt: text(),
+    leaseUntil: timestamp({ withTimezone: true }),
+    staged: text(),
+    artifactId: uuid().references(() => artifacts.id, { onDelete: "set null" }),
+    error: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.orgId, t.userId, t.clientRequestId),
+    index().on(t.orgId, t.status),
+    index().on(t.status, t.leaseUntil),
+    index().on(t.updatedAt),
+  ],
+);

@@ -189,6 +189,7 @@ export const RESET_ERASES = [
   "approvals",
   "artifact_uploads",
   "artifact_versions",
+  "storyboard_previews",
   "artifacts",
   "autonomy_signals",
   "block_state_requests",
