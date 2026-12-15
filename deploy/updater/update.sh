@@ -1,6 +1,6 @@
 #!/bin/sh
 # TALOS's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
-# self-hosted server on the version talos.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
+# self-hosted server on the fork's edge image. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
 # that brings a new one it downloads the compose file again, migrates while the running version still serves,
 # announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
 # runs and goes back to the version before when the new one isn't healthy, never trying that one again.
@@ -12,9 +12,10 @@
 set -u
 
 EVERY=${AUTO_UPDATE_EVERY:-5}
-COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}
-REF=${UPDATER_IMAGE:-ghcr.io/talosapp/talos:latest}
+COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
+REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
 WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+BACKUP_REF=${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
 APP=${UPDATER_APP_URL:-http://talos:3000}
@@ -263,6 +264,30 @@ check() {
     if ! docker compose pull --quiet whatsapp >/dev/null; then
       say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
       return
+    fi
+  fi
+  # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
+  # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back
+  # on every tick, but a pulled image it doesn't run yet recreates it even when the app itself is already current.
+  backup_ref=$BACKUP_REF
+  if docker compose config --services | grep -qx backup; then
+    backup_ref=$(docker compose config --images backup 2>/dev/null | sed -n '1p')
+    backup_ref=${backup_ref:-$BACKUP_REF}
+  fi
+  if docker compose config --services | grep -qx backup && ! held_ref "$backup_ref"; then
+    backup_container=$(docker compose ps --all --quiet backup 2>/dev/null | sed -n '1p')
+    backup_running=
+    if [ -n "$backup_container" ]; then
+      backup_running=$(docker inspect --format '{{.Image}}' "$backup_container" 2>/dev/null || true)
+    fi
+    if docker compose pull --quiet backup >/dev/null 2>&1; then
+      backup_new=$(docker image inspect --format '{{.Id}}' "$backup_ref" 2>/dev/null || true)
+      if [ -n "$backup_new" ] && [ "$backup_new" != "$backup_running" ]; then
+        docker compose up --detach --no-deps backup >/dev/null 2>&1 ||
+          say "backup didn't restart on the new image; the app update goes on: docker compose logs backup"
+      fi
+    else
+      say "couldn't reach $backup_ref; the app update goes on and backup tries again later"
     fi
   fi
   new=$(docker image inspect --format '{{.Id}}' "$REF") || return
