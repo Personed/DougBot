@@ -126,6 +126,10 @@ test("solid keeps dimensions when the lazily loaded projection closes and opens"
   await settle(6);
   expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
   expect(scope.getByText(/Volume: 60 cm³/)).toBeTruthy();
+  const shownFace = () =>
+    [...block.querySelectorAll("svg polygon")].findIndex((face) => face.getAttribute("fill") === "var(--line2)");
+  fireEvent.click(scope.getByRole("button", { name: "Lado" }));
+  expect(shownFace()).toBe(5);
   expect(replies).toEqual([]);
 });
 

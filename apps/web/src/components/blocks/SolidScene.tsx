@@ -22,21 +22,33 @@ const FACES = [
   { ids: [3, 2, 6, 7], side: "top" },
 ] as const;
 
+const FACE_ANGLES = {
+  front: { yaw: 25, pitch: 20 },
+  top: { yaw: 25, pitch: 70 },
+  side: { yaw: -75, pitch: 15 },
+};
+
 export default function SolidScene({
   spec,
   dimensions,
-  face,
+  selection,
 }: {
   spec: SolidSpec;
   dimensions: SolidDimensions;
-  face: SolidView;
+  selection: { face: SolidView } | null;
 }) {
   const { i18n } = useTranslation();
   const pt = i18n.language?.startsWith("pt");
-  const [angles, setAngles] = useState({ yaw: 0, pitch: 0 });
+  const face = selection?.face ?? "front";
+  const [aimedAt, setAimedAt] = useState(selection);
+  const [angles, setAngles] = useState(() => (selection ? FACE_ANGLES[face] : spec.camera));
   const [zoom, setZoom] = useState(1);
-  const yaw = ((angles.yaw + spec.camera.yaw) * Math.PI) / 180;
-  const pitch = ((angles.pitch + spec.camera.pitch) * Math.PI) / 180;
+  if (selection !== aimedAt) {
+    setAimedAt(selection);
+    setAngles(selection ? FACE_ANGLES[face] : spec.camera);
+  }
+  const yaw = (angles.yaw * Math.PI) / 180;
+  const pitch = (angles.pitch * Math.PI) / 180;
   const scale = (43 / Math.hypot(...dimensions)) * zoom;
   const points = CORNERS.map(([a, b, c]) => {
     const x = a * dimensions[0] * scale;
@@ -124,7 +136,7 @@ export default function SolidScene({
           size="sm"
           onClick={() => {
             setZoom(1);
-            setAngles({ yaw: 0, pitch: 0 });
+            setAngles(spec.camera);
           }}
         >
           {pt ? "Vista inicial" : "Reset view"}

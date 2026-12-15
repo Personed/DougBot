@@ -12,13 +12,14 @@ import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LocalRange } from "./ScienceNote";
 
-type Scene = ComponentType<{ spec: SolidSpec; dimensions: SolidDimensions; face: SolidView }>;
+type Scene = ComponentType<{ spec: SolidSpec; dimensions: SolidDimensions; selection: { face: SolidView } | null }>;
 
 export function SolidNote({ solid }: { solid: SolidSpec }) {
   const { i18n } = useTranslation();
   const pt = i18n.language?.startsWith("pt");
   const [dimensions, setDimensions] = useState(() => solidDefaults(solid));
-  const [face, setFace] = useState<SolidView>("front");
+  const [selection, setSelection] = useState<{ face: SolidView } | null>(null);
+  const face = selection?.face ?? "front";
   const [open, setOpen] = useState(false);
   const [SceneView, setSceneView] = useState<Scene | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -73,7 +74,13 @@ export function SolidNote({ solid }: { solid: SolidSpec }) {
       </p>
       <div className="spec-block__actions" data-align="start">
         {SOLID_VIEWS.map((side) => (
-          <Button key={side} variant="ghost" size="sm" aria-pressed={side === face} onClick={() => setFace(side)}>
+          <Button
+            key={side}
+            variant="ghost"
+            size="sm"
+            aria-pressed={side === face}
+            onClick={() => setSelection({ face: side })}
+          >
             {solid.points.find((point) => point.face === side)?.label ?? names[side]}
           </Button>
         ))}
@@ -82,7 +89,7 @@ export function SolidNote({ solid }: { solid: SolidSpec }) {
         {names[face]}: {sizes.map((n) => num.format(n)).join(" × ")} cm
       </p>
       {open && SceneView ? (
-        <SceneView spec={solid} dimensions={dimensions} face={face} />
+        <SceneView spec={solid} dimensions={dimensions} selection={selection} />
       ) : (
         <svg aria-hidden="true" className="spec-science__plot" viewBox="0 0 240 120">
           <rect x={(240 - w) / 2} y={(120 - h) / 2} width={w} height={h} fill="none" stroke="currentColor" />
