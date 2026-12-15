@@ -95,6 +95,27 @@ const cardOf = (title: string) =>
   })();
 
 describe("live files in the Drive", () => {
+  test("Drive tiles keep GIFs still when reduced motion is requested", async () => {
+    const { api } = setup();
+    const matchMedia = window.matchMedia;
+    window.matchMedia = (query) => {
+      const media = matchMedia.call(window, query);
+      if (query === "(prefers-reduced-motion: reduce)") Object.defineProperty(media, "matches", { value: true });
+      return media;
+    };
+    try {
+      everythingInView();
+      await api.artifacts.upload(ORG_ID, new File(["GIF89a"], "previa.gif", { type: "image/gif" }));
+      await api.artifacts.upload(ORG_ID, new File(["PNG"], "estatica.png", { type: "image/png" }));
+      await renderApp(`/org/${ORG_ID}/drive`, { api });
+      await waitFor(() => expect(card("estatica.png").querySelector(".drive-pv img")).not.toBeNull());
+      await waitFor(() => expect(card("previa.gif").querySelector(".drive-pv--loading")).toBeNull());
+      expect(card("previa.gif").querySelector(".drive-pv img")).toBeNull();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   test("New makes a spreadsheet and opens its page, the title selected to be named", async () => {
     const { api, methods } = setup();
     const app = await renderApp(`/org/${ORG_ID}/drive`, { api });
