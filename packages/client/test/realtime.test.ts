@@ -824,6 +824,31 @@ describe("live agent runs: their words show whole, once posted", () => {
     expect(approvalWaitsIn(state, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
   });
 
+  test("reconnecting restores the approval call missed while a run already had steps", () => {
+    const before = play([tool("github_list_prs", "t1"), tool(null, "t1")]);
+    const now = Date.now() + 1;
+    const call = { detail: null, connector: null, since: now };
+    const restored = reconcileRuns(
+      before,
+      base.channelId,
+      [
+        {
+          ...base,
+          status: "waiting_approval",
+          work: [
+            { ...call, id: "t1", tool: "github_list_prs", running: false },
+            { ...call, id: "t2", tool: "github_merge_pr", running: true },
+          ],
+        },
+      ],
+      now,
+    );
+    expect(approvalWaitsIn(restored, base.channelId)[0]?.work?.map((item) => item.kind === "call" && item.id)).toEqual([
+      "t1",
+      "t2",
+    ]);
+  });
+
   test("parallel same-name calls settle only their own IDs, even with duplicates and reordered ends", () => {
     const start = tool("github_list_prs", "t1");
     const second = tool("github_list_prs", "t2");

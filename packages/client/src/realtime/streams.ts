@@ -975,14 +975,17 @@ export function reconcileRuns(
       const workingSince = missed ? served : mine;
       const recorded = liveWorkOf(a.work ?? []);
       const heardAfterRead = (r.lastEventAt ?? 0) > askedAt;
-      const work = r.work?.length
-        ? r.work.map((item) => {
-            if (item.kind !== "call" || item.unidentified || (!item.running && !item.unconfirmed) || heardAfterRead)
-              return item;
-            const call = recorded.find((step) => step.kind === "call" && step.id === item.id);
-            return call?.kind === "call" && !call.running ? { ...call, code: item.code, output: item.output } : item;
-          })
-        : recorded;
+      const work = r.work?.slice() ?? [];
+      if (!heardAfterRead) {
+        for (const call of recorded) {
+          const index = work.findIndex((item) => item.kind === "call" && !item.unidentified && item.id === call.id);
+          const item = work[index];
+          if (!item) work.push(call);
+          else if (item.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
+            work[index] = { ...call, code: item.code, output: item.output };
+          }
+        }
+      }
       // What the server knows better: where it started, and that it's alive.
       const lastEventAt = Math.max(r.lastEventAt ?? 0, heartbeat ?? 0) || r.lastEventAt;
       s = {
@@ -994,7 +997,7 @@ export function reconcileRuns(
             ...(!heardAfterRead && (a.status === "waiting_approval" || r.status === "waiting_approval")
               ? { status: a.status === "waiting_approval" ? "waiting_approval" : "thinking" }
               : {}),
-            // Its steps so far, when this device heard none of them (a reload, a reconnect after a long gap).
+            // Its steps so far, including calls the device missed while disconnected.
             ...(work.length ? { work } : {}),
             ...(!r.plan?.length && a.plan?.length ? { plan: a.plan } : {}),
             ...(a.triggerMessageId ? { triggerMessageId: a.triggerMessageId } : {}),
@@ -1023,7 +1026,7 @@ export function reconcileRuns(
 }
 
 /** A run's calls as the server listed them, as the live events would have built them (`ActiveRun.work`). */
-const liveWorkOf = (calls: NonNullable<ActiveRun["work"]>): LiveWork[] =>
+const liveWorkOf = (calls: NonNullable<ActiveRun["work"]>): Extract<LiveWork, { kind: "call" }>[] =>
   calls.map((c) => ({
     kind: "call" as const,
     id: c.id,
