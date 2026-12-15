@@ -193,6 +193,15 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).toContain("docker run --detach --rm");
   });
 
+  test("AUTO_UPDATE_KIRI_COMPOSE_URL=off leaves an old Kiri overlay to the operator", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files, AUTO_UPDATE_KIRI_COMPOSE_URL: "off" });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(calls).not.toContain("docker run --detach --rm");
+  });
+
   test("a current Kiri overlay is not downloaded over again when no app update is pending", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const current = `${NEW_KIRI}# operator's note stays here\n`;

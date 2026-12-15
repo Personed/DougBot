@@ -479,7 +479,9 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     expect(updater?.volumes).toEqual(["${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"]);
     // The base install never forwards KIRI_AGENT_IMAGE to the updater: without this overlay there is no Kiri socket
     // for such a pull, and one leftover variable must not hold every server update back. The overlay alone opts in.
-    expect(environmentOf(compose("docker-compose.yml").services.updater)).not.toHaveProperty("UPDATER_COMPUTER_IMAGE");
+    const baseUpdater = environmentOf(compose("docker-compose.yml").services.updater);
+    expect(baseUpdater).not.toHaveProperty("UPDATER_COMPUTER_IMAGE");
+    expect(baseUpdater.AUTO_UPDATE_KIRI_COMPOSE_URL).toBe("${AUTO_UPDATE_KIRI_COMPOSE_URL:-}");
     expect(text("Dockerfile")).toContain("tigervnc-standalone-server");
     expect(text("Dockerfile")).toContain("xfce4-session");
     for (const pkg of ["python3-gi", "python3-xlib", "xdotool", "scrot", "at-spi2-core"]) {

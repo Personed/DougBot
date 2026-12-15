@@ -103,6 +103,7 @@ services:
       AUTO_UPDATE: "${AUTO_UPDATE:-on}"
       AUTO_UPDATE_EVERY: "${AUTO_UPDATE_EVERY:-5}"
       AUTO_UPDATE_COMPOSE_URL: "${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}"
+      AUTO_UPDATE_KIRI_COMPOSE_URL: "${AUTO_UPDATE_KIRI_COMPOSE_URL:-}"
       # The app's image as the talos service above reads it.
       UPDATER_IMAGE: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}"
       UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
