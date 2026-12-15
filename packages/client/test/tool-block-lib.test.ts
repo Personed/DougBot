@@ -54,12 +54,17 @@ describe("the live calls", () => {
       applyChannelEvent,
       emptyStreams,
     );
-    // A new call ended the one before.
+    // Starting a parallel call doesn't settle the previous one.
     expect(calls(s.runs.r1?.work)).toEqual([
-      { id: "a", running: false, failed: false },
+      { id: "a", running: true, failed: false },
       { id: "b", running: true, failed: false },
     ]);
     s = applyChannelEvent(s, end("b", true));
+    expect(calls(s.runs.r1?.work)).toEqual([
+      { id: "a", running: true, failed: false },
+      { id: "b", running: false, failed: true },
+    ]);
+    s = applyChannelEvent(s, end("a"));
     expect(calls(s.runs.r1?.work)).toEqual([
       { id: "a", running: false, failed: false },
       { id: "b", running: false, failed: true },
@@ -392,6 +397,7 @@ describe("a computer command (its permission check)", () => {
       }),
       start("b", "permission_prompt", { detail: "rm /etc/agentes", command: "rm -rf /etc/agentes" }),
     ].reduce(applyChannelEvent, emptyStreams);
+    s = applyChannelEvent(s, end("a"));
     s = applyChannelEvent(s, { ...end("b", true), why: REFUSAL } as Ev);
     const [ran, refused] = lines(toolItemsLive(s.runs.r1?.work ?? []));
     expect(ran).toMatchObject({ kind: "runningCommand", state: "done", hint: null, input: "npx jest a.test.ts" });
