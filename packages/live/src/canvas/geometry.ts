@@ -237,6 +237,7 @@ export function routeArrow(
   line: Segment,
   route: Route = "straight",
   trim: { start?: number; end?: number } = {},
+  labelT?: number,
 ): RoutedArrow {
   const s = { x: line.x1, y: line.y1 };
   const e = { x: line.x2, y: line.y2 };
@@ -245,6 +246,7 @@ export function routeArrow(
   const len = Math.hypot(dx, dy);
   const ts = trim.start ?? 0;
   const te = trim.end ?? 0;
+  const t = labelT ?? 0.5;
   const along = (p: Point, dir: Point, by: number): Point => ({ x: p.x + dir.x * by, y: p.y + dir.y * by });
   if (route === "curve" && len > 1e-9) {
     const c = { x: (s.x + e.x) / 2 + dy * CURVE_BOW, y: (s.y + e.y) / 2 - dx * CURVE_BOW };
@@ -252,9 +254,10 @@ export function routeArrow(
     const endDir = unit(e.x - c.x, e.y - c.y);
     const a = along(s, startDir, ts);
     const b = along(e, endDir, -te);
+    const q = 1 - t;
     return {
       d: `M${pt(a)} Q${pt(c)} ${pt(b)}`,
-      mid: { x: 0.25 * s.x + 0.5 * c.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * e.y },
+      mid: { x: q * q * s.x + 2 * q * t * c.x + t * t * e.x, y: q * q * s.y + 2 * q * t * c.y + t * t * e.y },
       startDir,
       endDir,
       start: s,
@@ -284,7 +287,7 @@ export function routeArrow(
   const b = along(e, dir, -Math.min(te, room / 2));
   return {
     d: `M${pt(a)} L${pt(b)}`,
-    mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 },
+    mid: { x: s.x + dx * t, y: s.y + dy * t },
     startDir: dir,
     endDir: dir,
     start: s,

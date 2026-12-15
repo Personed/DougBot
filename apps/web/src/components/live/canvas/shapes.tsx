@@ -336,6 +336,7 @@ export interface ArrowLine {
   n2?: Point;
   loop?: boolean;
   bulge?: number;
+  labelT?: number;
 }
 
 /** Room around an arrow's line inside its own drawing (its head and its stroke). */
@@ -394,10 +395,15 @@ export const ArrowShape = memo(function ArrowShape({
         { ...local, n1: line.n1 as Point, n2: line.n2 as Point, bulge },
         { end: atEnd ? head * 0.8 : 0 },
       )
-    : routeArrow(local, look?.route ?? "straight", {
-        start: atStart ? head * 0.8 : 0,
-        end: atEnd ? head * 0.8 : 0,
-      });
+    : routeArrow(
+        local,
+        look?.route ?? "straight",
+        {
+          start: atStart ? head * 0.8 : 0,
+          end: atEnd ? head * 0.8 : 0,
+        },
+        line.labelT,
+      );
   const backwards = { x: -routed.startDir.x, y: -routed.startDir.y };
   return (
     <div

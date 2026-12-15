@@ -23,6 +23,8 @@ export interface ArrowLineInfo {
   loop?: boolean;
   /** How far the loop bulges out, in world units. */
   bulge?: number;
+  /** Where along the path its label sits (0 to 1); fanned arrows stagger theirs so the plates never stack. */
+  labelT?: number;
 }
 
 function unit(dx: number, dy: number): Point {
@@ -151,5 +153,6 @@ export function resolveArrowLine(
     y2: endRes.point.y,
     n1: startRes.normal,
     n2: endRes.normal,
+    labelT: count > 1 ? Math.min(0.75, Math.max(0.25, 0.5 + (index - (count - 1) / 2) * 0.18)) : undefined,
   };
 }
