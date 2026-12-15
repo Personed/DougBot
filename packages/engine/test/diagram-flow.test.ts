@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { diagramFlowReview, simulateDiagramFlow } from "../src/diagram-flow";
+import { diagramFlowReview, executeDiagramFlow, simulateDiagramFlow } from "../src/diagram-flow";
 
 const plan = {
   nodes: [
@@ -56,4 +56,28 @@ test("rejects missing branches, reachable cycles, unknown operations and large s
     ),
   ).toThrow("Unknown operation");
   expect(() => simulateDiagramFlow(plan, { ...input, quantity: 100_001 })).toThrow("synthetic SKU");
+});
+
+test("a stock read failing after a draft does not return a partial result", () => {
+  const fault = new Error("Stock read failed");
+  let reads = 0;
+  class FailingStock extends Map<string, number> {
+    override get(sku: string) {
+      if (++reads === 2) throw fault;
+      return super.get(sku);
+    }
+  }
+  const graph = {
+    nodes: [...plan.nodes, { id: "second_read", op: "read_stock" }],
+    edges: [
+      ...plan.edges.filter(({ from }) => from !== "draft"),
+      { from: "draft", to: "second_read" },
+      { from: "second_read", to: "stop" },
+    ],
+  };
+  const order = { orderId: "one", sku: "test", quantity: 3 };
+  const stock = new Map([["test", 5]]);
+  expect(executeDiagramFlow(graph, order, stock).drafts).toEqual([{ sku: "test", requested: 3, available: 5 }]);
+  expect(() => executeDiagramFlow(graph, order, new FailingStock(stock))).toThrow(fault);
+  expect(reads).toBe(2);
 });

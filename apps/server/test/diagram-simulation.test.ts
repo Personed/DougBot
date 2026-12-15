@@ -276,6 +276,26 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
     expect(replacementRoutine.routineId).not.toBe(routineId);
     expect(await current(1)).toEqual({ proposal: { ...replacement, ...replacementRoutine } });
     expect(await runs()).toHaveLength(2);
+
+    const replacementHook = (await (await api(`/routines/${replacementRoutine.routineId}/hook`)).json()) as {
+      url: string;
+    };
+    await t.db.update(schema.agents).set({ monthlyBudgetNanoUsd: 0 }).where(eq(schema.agents.id, agentId));
+    expect(
+      (
+        await t.app.request(new URL(replacementHook.url).pathname, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ orderId: "over-budget", sku: "ABC", quantity: 2 }),
+        })
+      ).status,
+    ).toBe(202);
+    await t.drain();
+    const [blocked] = await t.db
+      .select()
+      .from(schema.routineRuns)
+      .where(eq(schema.routineRuns.routineId, replacementRoutine.routineId));
+    expect(blocked).toMatchObject({ status: "skipped", code: "budget_exceeded", agentRunId: null, summary: "" });
   } finally {
     await t.close();
   }
