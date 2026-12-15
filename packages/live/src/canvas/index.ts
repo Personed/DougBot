@@ -1,6 +1,7 @@
 /** Canvases (ADR 0196 §2, ADR 0197): shapes, frames, arrows, placement, edits, preview and text. */
-export { canvasPreview, canvasText, replaceCanvas, validateCanvas } from "./content";
+
 export { type ArrowLineInfo, parallelArrows, resolveArrowLine } from "./arrows";
+export { canvasPreview, canvasText, replaceCanvas, validateCanvas } from "./content";
 export {
   arrowHeadPoints,
   arrowPath,
@@ -9,10 +10,10 @@ export {
   containsPoint,
   type Guide,
   hitTest,
-  type LoopLine,
   isBox,
   isBoxEnd,
   isPoint,
+  type LoopLine,
   type Point,
   pointsBounds,
   type RoutedArrow,

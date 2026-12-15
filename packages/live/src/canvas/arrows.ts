@@ -115,7 +115,16 @@ export function resolveArrowLine(
     const start = anchorPoint(box, anchorFrom ?? LOOP_START);
     const end = anchorPoint(box, anchorTo ?? LOOP_END);
     const bulge = Math.min(144, Math.max(48, Math.min(box.w, box.h) * 0.75));
-    return { x1: start.point.x, y1: start.point.y, x2: end.point.x, y2: end.point.y, n1: start.normal, n2: end.normal, loop: true, bulge };
+    return {
+      x1: start.point.x,
+      y1: start.point.y,
+      x2: end.point.x,
+      y2: end.point.y,
+      n1: start.normal,
+      n2: end.normal,
+      loop: true,
+      bulge,
+    };
   }
 
   const fan = shapes ? parallelArrows(arrow, shapes) : [arrow];

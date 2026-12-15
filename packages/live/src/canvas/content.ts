@@ -3,8 +3,8 @@ import { LIVE_LIMITS } from "../limits";
 import { overwriteMap } from "../restore";
 import { richLength, richText } from "../rich/text";
 import { readRich } from "../rich/yjs";
-import { union } from "./geometry";
 import { resolveArrowLine } from "./arrows";
+import { union } from "./geometry";
 import {
   canvasBackground,
   canvasMapOf,

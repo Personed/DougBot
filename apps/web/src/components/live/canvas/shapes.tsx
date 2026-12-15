@@ -376,8 +376,12 @@ export const ArrowShape = memo(function ArrowShape({
     p,
     ...(n ? [{ x: p.x + n.x * bulge, y: p.y + n.y * bulge }] : []),
   ];
-  const xs = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map((p) => p.x);
-  const ys = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map((p) => p.y);
+  const xs = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map(
+    (p) => p.x,
+  );
+  const ys = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map(
+    (p) => p.y,
+  );
   const x = Math.min(...xs) - ARROW_PAD;
   const y = Math.min(...ys) - ARROW_PAD;
   const w = Math.max(...xs) - Math.min(...xs) + 2 * ARROW_PAD;
@@ -391,10 +395,7 @@ export const ArrowShape = memo(function ArrowShape({
   const atEnd = (look?.heads?.end ?? "arrow") === "arrow" && (len > 1 || isLoop);
   // The line stops at a head's base, so a thick stroke doesn't poke through its tip.
   const routed = isLoop
-    ? routeLoop(
-        { ...local, n1: line.n1 as Point, n2: line.n2 as Point, bulge },
-        { end: atEnd ? head * 0.8 : 0 },
-      )
+    ? routeLoop({ ...local, n1: line.n1 as Point, n2: line.n2 as Point, bulge }, { end: atEnd ? head * 0.8 : 0 })
     : routeArrow(
         local,
         look?.route ?? "straight",
