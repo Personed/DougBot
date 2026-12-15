@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { containerServerUrl, createKiriSandboxLauncher } from "../src/kiri-launcher";
@@ -128,6 +128,33 @@ describe("Kiri agent computer launcher", () => {
     expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
     expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/json")).toBe(true);
     expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/stop?t=2")).toBe(true);
+  });
+
+  test("purges the container, its volume and its enrollment state", async () => {
+    const raw: string[][] = [];
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      return reply("", 204);
+    };
+    const state = root();
+    const machineState = path.join(state, "machine-1");
+    mkdirSync(machineState, { recursive: true });
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: state,
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.purge?.("org-1", "machine-1");
+
+    const calls = parseCalls(raw);
+    expect(calls.map((call) => [call.method, call.url])).toEqual([
+      ["DELETE", "/containers/talos-computer-machine-1?force=true"],
+      ["DELETE", "/volumes/talos-computer-machine-1"],
+    ]);
+    expect(existsSync(machineState)).toBe(false);
   });
 
   test("translates only loopback server URLs to the host gateway", () => {

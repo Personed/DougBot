@@ -43,6 +43,7 @@ import {
   listMachineRequests,
   listMemberships,
   listRoutines,
+  MACHINE_COMPUTER_PURGE_JOB,
   MACHINE_CONTROL_TOPIC,
   type MachineHub,
   ORG_DELETE_JOB,
@@ -570,6 +571,26 @@ describe("deleting a workspace", () => {
     expect(await f.db.select().from(schema.outbox)).toEqual(outbox);
     expect(await auditOf("organization.deletion_scheduled")).toHaveLength(1);
     expect(events).toEqual([]);
+  });
+
+  test("the final purge leaves an org-less durable cleanup job for each managed computer only", async () => {
+    f = await setup();
+    const managed = await issueManagedMachine({ db: f.db }, f.org.id);
+    if (!managed) throw new Error("no managed machine");
+    await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name: "MacBook" });
+    await scheduleDeletion(deletionDeps(), f.owner.id, f.org.id, "owner");
+    await pastItsDate();
+
+    expect(await purgeWorkspace({ db: f.db, pubsub: f.pubsub }, f.org.id)).toBe(true);
+
+    expect(await jobs(MACHINE_COMPUTER_PURGE_JOB)).toMatchObject([
+      {
+        orgId: null,
+        status: "pending",
+        payload: { orgId: f.org.id, machineId: managed.machineId },
+        dedupeKey: `${MACHINE_COMPUTER_PURGE_JOB}:${managed.machineId}`,
+      },
+    ]);
   });
 
   test("holds refuse no deletion: a trust hold and the operator's deletion hold make the purge wait, billing holds don't; a suspension refuses its owners", async () => {

@@ -305,6 +305,15 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
         return false;
       }
     },
+    async purge(_orgId, machineId) {
+      if (!machineId) return;
+      const container = encodeURIComponent(containerName(machineId));
+      const volume = encodeURIComponent(volumeName(machineId));
+      // 404 is already gone: the purge job must be idempotent before it is retried.
+      await api("DELETE", `/containers/${container}?force=true`, [204, 404]);
+      await api("DELETE", `/volumes/${volume}`, [204, 404]);
+      rmSync(join(opts.root, safePart(machineId)), { recursive: true, force: true });
+    },
     stopAll() {
       try {
         const listed = runSync(

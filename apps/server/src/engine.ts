@@ -13,6 +13,7 @@ import {
   createWhisperCppEngine,
   type ErrorReporter,
   type S3Fetch,
+  type SandboxLauncher,
   type SpeechFetch,
   STREAM_CLOSE,
   type StorageHost,
@@ -200,6 +201,8 @@ export interface EngineOptions {
   };
   /** Error reports (ADR 0104) for failures nothing logs: learning's (`reportLearnFailure`). */
   errors?: ErrorReporter;
+  /** Managed computers this server launches (server-hosted runners or Kiri containers), for their purge jobs. */
+  machineComputers?: SandboxLauncher | null;
   /** The Doug's browser on this server (docs/adr/doug-0062-doug-server-browser.md); absent: none. */
   serverBrowser?: ServerBrowser | null;
   /** Firecrawl Local on this server (docs/adr/doug-0113-firecrawl-local.md); absent: none. */
@@ -1699,6 +1702,7 @@ export function buildEngine(o: EngineOptions) {
   };
   const jobDeps: JobDeps = {
     agentWorkspacesDir,
+    ...(o.machineComputers ? { machineComputers: o.machineComputers } : {}),
     marketplaceFeed: marketplaceFeedSourceOf(config, o.http),
     feedbackBlobs: adapters.platformBlobs,
     feedbackFetch: o.http,

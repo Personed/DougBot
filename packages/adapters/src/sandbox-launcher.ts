@@ -17,6 +17,8 @@ export interface SandboxLauncher {
   stop(orgId: string, machineId?: string): void;
   /** Whether the workspace's runner is running now (started and not exited, nor asked to stop) or being paired. */
   running(orgId: string, machineId?: string): boolean;
+  /** Removes one computer's runtime and persistent files after its workspace is deleted, when the launcher owns them. */
+  purge?(orgId: string, machineId?: string): Promise<void> | void;
   /** Stops every runner it started (the server is stopping). */
   stopAll(): void;
 }
