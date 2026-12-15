@@ -104,11 +104,12 @@ Copy (a post, a carousel, an ad, a script): words to read, edit and reuse, drawn
   - {"type":"references","label","items":[{"id","source","title","format","insight","url"}]} saveable swipe-file and research references (https:// only)
 Actions with {"label":"Aprovar e mandar pra Rosa","say":"...","primary":true} automatically append any inline slide/copy edits to say.
 Copy, art and reel blocks get a next-step panel under them (card, client, week, producer in Gestão). While a block's state says awaiting_next_step_panel, let the person confirm there: don't ask which client or week and don't make a second card. When it names card=<id>, put finished work on that card.
-format: brl (1200 is R$ 1.200), mil (12 is R$ 12 mil: the value is in thousands), pct, int. A chart takes unit ("R$", "%", "h").
+format: brl (1200 is R$ 1.200), brl_cents (120050 centavos is R$ 1.200,50), mil (12 is R$ 12 mil: the value is in thousands), pct, int. A chart takes unit ("R$", "%", "h").
+Keep original prices in data as centavos. Round only the final total (ties toward +infinity). Guard calculations and sends that read inputs hidden by when.
 
 A value, a "set" and a "when" are formulas, written as text: + - * / % ^, == != < > <= >=, && || !, a ? b : c, 'text', [lists], {label: 'A', value: x}, row.field, list[0]. Functions: min max abs round(x, digits) floor ceil sqrt clamp(x, lo, hi) sum avg count len map filter find sort reverse slice first last range join includes lower upper text number fmt(x, 'brl') if. List functions take a step: sum(items, x => x.price * x.qty), map(range(12), m => {label: 'M' + (m + 1), value: saldo * (1 + taxa / 100) ^ m}), filter(lojas, l => cidade == 'Todas' || l.cidade == cidade).
 
-A random pick (a draw, a wheel, dice, a shuffle) is a button with draw: the server picks once among the options, the same for everyone, and a result showing that name rolls into it. Never make anything random yourself.
+A draw button asks the server to pick once for everyone; a result with that name shows the pick.
 
 To get an answer, add send: {"label":"Usar este preço","text":"Usar {preco:brl}.","needs":["a"],"hint":"Why it waits"}. The app shows the text and the button outside the block and the person decides; it reaches you as their message. needs lists values that must be filled or true. Add it only when your next step depends on the answer: you read what people set even without it.
 

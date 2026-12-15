@@ -238,6 +238,44 @@ describe("a block's spec", () => {
     expect(formatBlockValue(null, undefined, undefined, words)).toBe("–");
   });
 
+  test("rounds only the final scenario total in centavos without altering the original price", () => {
+    const spec = compileBlock(
+      parseBlockSpec({
+        data: { quantity: 20, unit: 5000, preciseUnit: 5003 },
+        compute: {
+          base: "quantity * (precise ? preciseUnit : unit)",
+          total: "round(base * (100 - discount) / 100, 0)",
+          unitEstimate: "total / installments",
+        },
+        parts: [
+          { type: "switch", name: "precise", label: "Use precise unit price" },
+          { type: "slider", name: "discount", label: "Discount", min: 0, max: 10, value: 5 },
+          { type: "field", name: "installments", input: "number", label: "Installments", when: "precise" },
+          { type: "stat", label: "Total", value: "total", format: "brl_cents" },
+          { type: "stat", label: "Per installment", value: "unitEstimate", format: "brl_cents", when: "precise" },
+        ],
+        send: { label: "Use estimate", text: "Total {total:brl_cents}" },
+      }),
+    );
+    for (const [discount, total] of [
+      [0, "1.000,00"],
+      [5, "950,00"],
+      [10, "900,00"],
+    ] as const) {
+      const view = viewBlock(spec, { discount, installments: "invalid" }, words);
+      expect(view.errors).toEqual([]);
+      expect(view.parts.some((part) => part.kind === "field")).toBe(false);
+      expect(view.send?.text).toBe(`Total R$ ${total}`);
+      expect(view.values.unit).toBe(5000);
+    }
+    const precise = viewBlock(spec, { precise: true, discount: 5 }, words);
+    expect(precise.send?.text).toBe("Total R$ 950,57");
+    expect(precise.parts.at(-1)).toMatchObject({ kind: "stats", items: [{ text: "–" }] });
+    const field = precise.parts.find((part) => part.kind === "field");
+    if (!field) throw new Error("Conditional installment field missing");
+    expect(inputValue(field, "1,5")).toBe(1.5);
+  });
+
   test("its words are what search finds", () => {
     expect(blockSpecText(SIMULATOR)).toContain("Preço");
     expect(blockSpecText(SIMULATOR)).toContain("Usar este preço");

@@ -49,7 +49,7 @@ export {
 } from "./pipeline";
 
 /** How a number is written: `brl` 1200 → "R$ 1.200", `mil` 12 → "R$ 12 mil", `pct` 12.5 → "12,5%", `int` 1200 → "1.200". */
-export const BLOCK_FORMATS = ["brl", "mil", "pct", "int", "number"] as const;
+export const BLOCK_FORMATS = ["brl", "brl_cents", "mil", "pct", "int", "number"] as const;
 export type BlockFormat = (typeof BLOCK_FORMATS)[number];
 
 export const BLOCK_LIMITS = {
@@ -2310,6 +2310,8 @@ export function formatBlockValue(
   const numeric = typeof v === "number" || (format && format !== "number" && Number.isFinite(asNumber));
   if (numeric && format && format !== "number") {
     if (format === "brl") return `R$ ${num(asNumber, 0)}`;
+    if (format === "brl_cents")
+      return `R$ ${new Intl.NumberFormat(words.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(asNumber / 100)}`;
     if (format === "mil") return `R$ ${num(asNumber, 1)}${words.thousand === "k" ? "k" : ` ${words.thousand}`}`;
     if (format === "pct") return `${num(asNumber, 1)}%`;
     if (format === "int") return num(asNumber, 0);
