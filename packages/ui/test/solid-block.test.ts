@@ -39,3 +39,8 @@ test("rejects external resources, shaders and geometry beyond the catalog", () =
   expect(() => spec({ ...solid, dimensions: solid.dimensions.map((d) => ({ ...d, max: 101 })) })).toThrow("0.1 to 100");
   expect(() => spec({ ...solid, camera: { ...solid.camera, pitch: 80 } })).toThrow("camera");
 });
+
+test("rejects an off-step starting dimension", () => {
+  const dimensions = solid.dimensions.map((d) => (d.name === "width" ? { ...d, value: 2.5 } : d));
+  expect(() => spec({ ...solid, dimensions })).toThrow("parameter step");
+});

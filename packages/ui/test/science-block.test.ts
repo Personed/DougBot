@@ -68,6 +68,14 @@ describe("science notes in declarative blocks", () => {
     expect(sampleScience(p.science).map(({ y }) => y)).toEqual([-1, null, 1]);
   });
 
+  test("rejects an off-step starting value and accepts a fractional step on the grid", () => {
+    const [a, b] = linear.parameters;
+    expect(() => parse({ ...linear, parameters: [{ ...a, value: 2.5 }, b] })).toThrow("parameter step");
+    expect(() =>
+      parse({ ...linear, parameters: [{ ...a, min: 0.1, max: 1, step: 0.1, value: 0.3 }, b] }),
+    ).not.toThrow();
+  });
+
   test.each([
     [{ ...linear, formula: "fetch(x)" }, "science"],
     [{ ...linear, formula: "x + secret" }, "unknown variable"],

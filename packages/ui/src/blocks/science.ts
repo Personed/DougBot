@@ -71,6 +71,10 @@ export function parseScienceParameter(value: unknown): ScienceParameter {
   const r = range(raw);
   const initial = finite(raw.value);
   if (initial < r.min || initial > r.max) fail("parameter starts outside its range");
+  const {
+    integers: [start = 0n, stride = 1n, current = 0n],
+  } = decimalGrid([r.min, r.step, initial]);
+  if ((current - start) % stride !== 0n) fail("starting value must land on the parameter step");
   return { name, label: scienceText(raw.label), unit: unit(raw.unit), ...r, value: initial };
 }
 
