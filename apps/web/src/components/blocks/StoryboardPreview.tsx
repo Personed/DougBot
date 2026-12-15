@@ -6,6 +6,7 @@ import {
   type StoryboardReview,
 } from "@talos/client";
 import { errorCode } from "@talos/client/lib/errors";
+import type { en } from "@talos/i18n";
 import { Button, Dialog, DialogBody, DialogFooter, Segmented } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -15,6 +16,9 @@ import { ArtifactCard } from "../artifacts/ArtifactCard";
 
 const pending = (job: StoryboardJob | null | undefined) => job?.status === "queued" || job?.status === "running";
 
+type PreviewKey = `blocks.storyboard.${keyof typeof en.blocks.storyboard}` | "common.cancel" | "common.close";
+type PreviewTranslate = (key: PreviewKey, values?: { count: number; seconds: number }) => string;
+
 type Source = { orgId: string; id: string; version: number; part: string };
 
 export function StoryboardPreview(source: Source) {
@@ -23,7 +27,7 @@ export function StoryboardPreview(source: Source) {
 }
 
 function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardApi }) {
-  const { t } = useTranslation();
+  const t = useTranslation().t as unknown as PreviewTranslate;
   const cache = useQueryClient();
   const key = ["storyboard", orgId, id, version, part];
   const selection = { version, part };
