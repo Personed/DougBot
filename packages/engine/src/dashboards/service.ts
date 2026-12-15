@@ -1198,6 +1198,9 @@ export async function updateWidget(
   patch: UpdateWidgetInput,
 ): Promise<WidgetView> {
   const { widget, board, membership, viewer } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  if (widget.blockSource && patch.alert?.enabled) {
+    throw new ValidationError("Block results do not support alerts", "widget.block_alert");
+  }
   if (
     widget.blockSource &&
     (patch.prompt !== undefined ||

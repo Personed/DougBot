@@ -230,6 +230,14 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
     201,
   );
   const detail = async () => read<Detail>(await s.api(s.owner, `/widgets/${widget.id}`));
+  expect(
+    await codeOf(
+      await s.api(s.owner, `/widgets/${widget.id}`, {
+        method: "PATCH",
+        json: { alert: { enabled: true, condition: "Total changed" } },
+      }),
+    ),
+  ).toBe("widget.block_alert");
   const refresh = async () => {
     await read<Widget>(await s.api(s.owner, `/widgets/${widget.id}/refresh`, { json: {} }));
     await t.drain();
