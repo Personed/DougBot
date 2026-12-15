@@ -138,6 +138,7 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
     const { calls } = run();
     expect(calls).toContain("compose pull --quiet backup");
+    expect(calls).toContain("compose up --detach --no-deps backup");
     expect(calls).not.toContain("migrate");
   });
 
@@ -146,6 +147,7 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "backup_pull_fails"), "1\n");
     const { calls, out } = run();
     expect(out).toContain("couldn't reach ghcr.io/personed/backup:edge");
+    expect(calls).not.toContain("compose up --detach --no-deps backup");
     expect(calls).toContain("compose run --rm --no-deps -T talos migrate");
   });
 

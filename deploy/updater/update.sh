@@ -267,8 +267,14 @@ check() {
     fi
   fi
   # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
+  # A pull that only succeeds after the app is current still recreates backup here: the check below would otherwise return first.
   if docker compose config --services | grep -qx backup && ! held_ref "$BACKUP_REF"; then
-    docker compose pull --quiet backup >/dev/null 2>&1 || say "couldn't reach $BACKUP_REF; the app update goes on and backup tries again later"
+    if docker compose pull --quiet backup >/dev/null 2>&1; then
+      docker compose up --detach --no-deps backup >/dev/null 2>&1 ||
+        say "backup didn't restart on the new image; the app update goes on: docker compose logs backup"
+    else
+      say "couldn't reach $BACKUP_REF; the app update goes on and backup tries again later"
+    fi
   fi
   new=$(docker image inspect --format '{{.Id}}' "$REF") || return
   if [ "$new" = "$running" ]; then return; fi
