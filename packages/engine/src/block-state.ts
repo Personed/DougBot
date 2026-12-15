@@ -600,7 +600,8 @@ function drawCanvasDiagram(doc: ReturnType<typeof newLiveDoc>, diagram: ReturnTy
       const a = diagram.nodes.find((n) => n.id === edge.from);
       const b = diagram.nodes.find((n) => n.id === edge.to);
       const horizontal = a && b ? Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) : true;
-      const at = Math.min(0.85, Math.max(0.15, 0.5 + (index - (count - 1) / 2) * 0.24));
+      const step = count > 1 ? Math.min(0.24, 0.7 / (count - 1)) : 0;
+      const at = Math.min(0.85, Math.max(0.15, 0.5 + (index - (count - 1) / 2) * step));
       const dirA = a && b ? (horizontal ? (b.x >= a.x ? 1 : 0) : b.y >= a.y ? 1 : 0) : 1;
       anchorFrom = horizontal ? { x: dirA, y: at } : { x: at, y: dirA };
       anchorTo = horizontal ? { x: dirA === 1 ? 0 : 1, y: at } : { x: at, y: dirA === 1 ? 0 : 1 };
