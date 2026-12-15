@@ -12,7 +12,12 @@ afterEach(() => {
   cleanup();
 });
 
-async function renderSpecBlock(title: string, spec: Record<string, unknown>, storyboard?: StoryboardApi) {
+async function renderSpecBlock(
+  title: string,
+  spec: Record<string, unknown>,
+  storyboard?: StoryboardApi,
+  currentVersion = 1,
+) {
   const state = seedState();
   const api = createFakeApi(state);
   if (storyboard) api.storyboard = storyboard;
@@ -44,7 +49,7 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>, sto
   api.artifacts.get = async (orgId, id, version) => {
     const artifact = await getArtifact(orgId, id, version);
     return id === created.id
-      ? { ...artifact, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
+      ? { ...artifact, version: currentVersion, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
       : artifact;
   };
   state.messages.push({
@@ -157,14 +162,26 @@ test("a blocked DM explains why it cannot generate a preview and offers no retry
 
 test("the chat pins a visible result by revision and path, not by client-calculated data", async () => {
   const { block, api, artifactId } = await renderSpecBlock("Orçamento", {
-    parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+    parts: [
+      {
+        type: "card",
+        label: "Cenário",
+        name: "scenario",
+        value: "estimate",
+        parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+      },
+    ],
   });
   const requests: unknown[] = [];
   api.dashboards.pinWidget = async (_orgId, _dashboardId, input) => {
     requests.push(input);
     throw new Error("stop after verifying the request");
   };
-  fireEvent.click(within(block).getByRole("button", { name: /Total do cenário/ }));
+  const card = within(block).getByRole("button", { name: /Cenário/, pressed: false });
+  const pin = within(card).getByRole("button", { name: /Total do cenário/ });
+  expect(fireEvent.keyDown(pin, { key: "Enter" })).toBe(true);
+  fireEvent.click(pin);
+  expect(card.getAttribute("aria-pressed")).toBe("false");
   const dialog = within(await within(document.body).findByRole("dialog"));
   expect(dialog.getByText("R$ 950,57")).toBeTruthy();
   const keep = dialog.getByRole("switch");
@@ -180,7 +197,7 @@ test("the chat pins a visible result by revision and path, not by client-calcula
     {
       artifactId,
       version: 1,
-      partPath: "parts.0",
+      partPath: "parts.0.0",
       rev: 0,
       mode: "snapshot",
       schedule: "manual",
@@ -189,6 +206,17 @@ test("the chat pins a visible result by revision and path, not by client-calcula
       size: expect.any(String),
     },
   ]);
+});
+
+test("an older block version shows its result without offering to pin it", async () => {
+  const { block } = await renderSpecBlock(
+    "Orçamento",
+    { parts: [{ type: "result", label: "Total antigo", value: "'R$ 950,57'" }] },
+    undefined,
+    2,
+  );
+  expect(within(block).getByText("R$ 950,57")).toBeTruthy();
+  expect(within(block).queryByRole("button", { name: /Total antigo/ })).toBeNull();
 });
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
