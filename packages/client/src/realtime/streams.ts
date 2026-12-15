@@ -955,6 +955,7 @@ export function reconcileRuns(
   }
   for (const a of active) {
     if (!known.has(a.runId) || a.channelId !== channelId || s.terminal?.[a.runId]) continue;
+    if (s.runs[a.runId]?.status === "failed") continue;
     // Heard to stop, yet listed by a read asked since: it stopped to wait, and went on while we weren't listening.
     const stopped = s.finished[a.runId];
     if (stopped) {
