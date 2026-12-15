@@ -395,6 +395,7 @@ describe("drawn slides", () => {
               h: 560,
               chart: {
                 type: "pie",
+                title: "",
                 labels: ["Norte", "Sul", "Leste", "Oeste"],
                 series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
               },
