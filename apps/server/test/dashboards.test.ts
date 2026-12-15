@@ -291,7 +291,12 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
   await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
   expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
   await refresh();
-  expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] }, failureCode: null });
+  expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] } });
+  const [recovered] = await t.db
+    .select()
+    .from(schema.dashboardWidgets)
+    .where(eq(schema.dashboardWidgets.id, widget.id));
+  expect(recovered?.failureCode).toBeNull();
 });
 
 test("a snapshot of a private conversation cannot be pinned or published to a wider board", async () => {
