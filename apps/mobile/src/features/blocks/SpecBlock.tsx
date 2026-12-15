@@ -2222,13 +2222,13 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, drawn like a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, drawn like a message's chart, with a table fallback. */
 function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "chart" }>; accent: AgentColorName }) {
   const copy = useContext(Copy);
   const { t } = useTranslation();
   const c = useColors();
   const [table, setTable] = useState(false);
-  const values = part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values;
+  const values = part.values;
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,

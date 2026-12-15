@@ -149,6 +149,28 @@ test("a scenario updates its comparison and chart table without sending a reply 
   expect(replies).toEqual([]);
 });
 
+test("a block pie's table shows the signed values and the shares drawn in the pie", async () => {
+  const { block } = await renderSpecBlock("Movimentações", {
+    parts: [
+      {
+        type: "chart",
+        chart: "pie",
+        label: "Movimentações",
+        items: [
+          { label: "Entrada A", value: 30 },
+          { label: "Entrada B", value: 10 },
+          { label: "Saída", value: -20 },
+        ],
+      },
+    ],
+  });
+  const chart = within(within(block).getByRole("figure"));
+  expect(chart.getByText("40", { selector: ".chart-pie__total" })).toBeTruthy();
+  fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
+  expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
+  expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
+});
+
 describe("CHESS creative studio UI in Web SpecBlock", () => {
   test("IdeasDeck filters by format, toggles card selection and dispatches selected handoff", async () => {
     const { block, replies } = await renderSpecBlock("Mesa de Pautas", {

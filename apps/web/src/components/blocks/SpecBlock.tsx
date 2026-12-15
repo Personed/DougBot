@@ -1412,7 +1412,7 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, in the style of a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, in the style of a message's chart, with a table fallback. */
 function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> }) {
   const { t } = useTranslation();
   const [table, setTable] = useState(false);
@@ -1428,8 +1428,6 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
       ? part.values.length >= 1
       : part.values.length >= 2 && (part.chart !== "pie" || part.values.some((v) => v > 0));
   if (!part.values.length) return null;
-  const data =
-    part.chart === "pie" ? { ...spec, series: [{ name: "", values: part.values.map((v) => Math.max(0, v)) }] } : spec;
   return (
     <figure className="spec-block__chart">
       <figcaption className="ac-actline">
@@ -1440,7 +1438,7 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
           </Button>
         )}
       </figcaption>
-      {table || !enough ? <ChartTable spec={data} /> : <ChartView spec={data} />}
+      {table || !enough ? <ChartTable spec={spec} /> : <ChartView spec={spec} />}
     </figure>
   );
 }
