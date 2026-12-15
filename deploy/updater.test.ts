@@ -39,9 +39,13 @@ case "$*" in
 "inspect --format {{.Image}} app1") val running ;;
 "inspect --format {{.Image}} wa1") val whatsapp_running ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
+"image inspect --format {{.Id}} ghcr.io/personed/backup:edge") val backup_latest ;;
 "image inspect --format {{.Id}} "*) val latest ;;
 "compose pull --quiet whatsapp") exit "$(val whatsapp_pull_fails || echo 0)" ;;
-"compose pull --quiet backup") exit "$(val backup_pull_fails || echo 0)" ;;
+"compose pull --quiet backup")
+  if [[ -n $(val backup_pull_fails) ]]; then exit 1; fi
+  if [[ -f $state/backup_pull_updates ]]; then cat "$state/backup_pull_updates" >"$state/backup_latest"; fi
+  ;;
 "compose run --rm --no-deps -T talos migrate") exit "$(val migrate_fails || echo 0)" ;;
 "compose up --detach --remove-orphans --wait"*) [[ -n \${TALOS_IMAGE:-} ]] && exit 0; exit "$(val up_fails || echo 0)" ;;
 esac
@@ -68,6 +72,8 @@ esac
 const OLD = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const NEW = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
 const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const OLD_BACKUP = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const NEW_BACKUP = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
 const OLD_COMPOSE = "services:\n  talos: {}\n";
 const NEW_COMPOSE =
   "services:\n  talos:\n    environment:\n      DATABASE_URL: sqlite:////app/data/talos.db\n  updater: {}\n";
@@ -86,6 +92,7 @@ beforeEach(() => {
   writeFileSync(join(state, "running"), `${OLD}\n`);
   writeFileSync(join(state, "latest"), `${NEW}\n`);
   writeFileSync(join(state, "served"), NEW_COMPOSE);
+  writeFileSync(join(state, "backup_latest"), `${OLD_BACKUP}\n`);
 });
 
 function run(env: Record<string, string> = {}) {
@@ -136,9 +143,19 @@ describe("deploy/updater/update.sh", () => {
   test("the backup profile's moving image is pulled even when the app is already current", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    writeFileSync(join(state, "backup_pull_updates"), `${NEW_BACKUP}\n`);
     const { calls } = run();
     expect(calls).toContain("compose pull --quiet backup");
     expect(calls).toContain("compose up --detach --no-deps backup");
+    expect(calls).not.toContain("migrate");
+  });
+
+  test("a backup pull without a new image doesn't recreate one stopped by hand", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    const { calls } = run();
+    expect(calls).toContain("compose pull --quiet backup");
+    expect(calls).not.toContain("compose up --detach --no-deps backup");
     expect(calls).not.toContain("migrate");
   });
 
