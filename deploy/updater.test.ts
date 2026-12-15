@@ -35,6 +35,11 @@ case "$*" in
 *'.Mounts'*) echo /var/run/docker.sock ;;
 "compose config --services") val services || printf 'postgres\\nupdater\\ntalos\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
+"compose up --force-recreate --detach --no-deps --wait"*)
+  attempts=$(($(val kiri_up_attempts || echo 0)+1))
+  echo "$attempts" >"$state/kiri_up_attempts"
+  if [[ -n $(val kiri_up_fails) && $attempts -eq 1 ]]; then exit 1; fi
+  ;;
 "compose config --images backup") printf '%s\n' "$backup_ref" ;;
 "compose ps --quiet talos") echo app1 ;;
 "compose ps --quiet postgres") val postgres_container ;;
@@ -190,7 +195,7 @@ describe("deploy/updater/update.sh", () => {
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
     expect(calls).not.toContain("talos migrate");
     // The server is recreated once for the overlay's new environment, and the updater at once for its Kiri socket mount.
-    expect(calls).toContain("docker compose up --detach --no-deps --wait --wait-timeout 150 talos");
+    expect(calls).toContain("docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos");
     expect(calls).toContain("docker run --detach --rm");
   });
 
@@ -200,6 +205,17 @@ describe("deploy/updater/update.sh", () => {
     const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
     const { calls } = run({ STUB_LABEL_FILES: files, AUTO_UPDATE_KIRI_COMPOSE_URL: "off" });
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(calls).not.toContain("docker run --detach --rm");
+  });
+
+  test("a failed server repair restores the old overlay and doesn't recreate the updater", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "kiri_up_fails"), "1");
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(calls.match(/compose up --force-recreate/g)).toHaveLength(2);
     expect(calls).not.toContain("docker run --detach --rm");
   });
 

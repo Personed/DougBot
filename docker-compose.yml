@@ -726,8 +726,19 @@ configs:
       restart_talos_for_kiri_overlay() {
         container=$$1
         hold_for_restart "$$container"
-        docker compose up --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1 ||
-          say "the repaired Kiri overlay didn't recreate the server: docker compose up -d applies it"
+        # Force the one-time recreation even when only the updater half of the overlay changed: the restart hold above
+        # must end in a restarted server, never in a server left holding new work until its timeout.
+        if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
+          return 0
+        fi
+        cp "$$STATE/kiri-compose.previous" "$$kiri_file" 2>/dev/null
+        rm -f "$$STATE/kiri-compose.changed"
+        if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
+          say "the repaired Kiri overlay didn't keep the server healthy; the overlay before it is back"
+        else
+          say "the repaired Kiri overlay didn't keep the server healthy and the overlay before it didn't either: docker compose logs talos"
+        fi
+        return 1
       }
 
       # This service runs the old script until it is recreated, which it can't do to itself: a container of the same
@@ -890,10 +901,7 @@ configs:
             save_compose
             rm -f "$$STATE/kiri-compose.changed"
             fresh_kiri_compose || true
-            if [ -f "$$STATE/kiri-compose.changed" ]; then
-              restart_talos_for_kiri_overlay "$$container"
-              swap_self
-            fi
+            if [ -f "$$STATE/kiri-compose.changed" ] && restart_talos_for_kiri_overlay "$$container"; then swap_self; fi
           fi
           return
         fi
