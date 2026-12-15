@@ -22,7 +22,9 @@ describe("arrow anchors, loops and fans (ADR 0281)", () => {
     const one = arrow("e1", { shape: "a" }, { shape: "b" });
     const line = resolveArrowLine(one, byId, [one]);
     // centers (190,148) and (590,148): the line leaves a's right side at x=280 and reaches b's left at x=500
-    expect(line && near(line.x1, 280, 1) && near(line.x2, 500, 1) && near(line.y1, 148, 1) && near(line.y2, 148, 1)).toBe(true);
+    expect(
+      line && near(line.x1, 280, 1) && near(line.x2, 500, 1) && near(line.y1, 148, 1) && near(line.y2, 148, 1),
+    ).toBe(true);
     expect(line?.loop).toBeUndefined();
   });
 
