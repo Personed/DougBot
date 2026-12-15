@@ -5,6 +5,7 @@ import {
   type Query,
   type QueryClient,
   queryOptions,
+  replaceEqualDeep,
   useInfiniteQuery,
   useIsMutating,
   useMutation,
@@ -4849,6 +4850,8 @@ export function useSharedBlock(orgId: string, id: string, version: number) {
   const query = useQuery({
     queryKey: keys.blockState(orgId, id, version),
     queryFn: () => api.artifacts.blockState(orgId, id, version),
+    structuralSharing: (old, next) =>
+      replaceEqualDeep(old, newerBlockState(old as BlockState | undefined, next as BlockState)),
   });
   /** Changed in the page and not sent yet, and sent with no answer yet. */
   const queued = useRef<Record<string, unknown>>({});
