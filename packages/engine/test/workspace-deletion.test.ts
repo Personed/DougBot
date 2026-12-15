@@ -573,24 +573,47 @@ describe("deleting a workspace", () => {
     expect(events).toEqual([]);
   });
 
-  test("the final purge leaves an org-less durable cleanup job for each managed computer only", async () => {
+  test("the final purge leaves an org-less durable cleanup job for each dedicated computer only", async () => {
     f = await setup();
     const managed = await issueManagedMachine({ db: f.db }, f.org.id);
     if (!managed) throw new Error("no managed machine");
+    const [dedicated] = await f.db
+      .insert(schema.machines)
+      .values({ orgId: f.org.id, kind: "managed", dedicatedAgentId: f.agent.id, name: "Dedicated" })
+      .returning();
+    if (!dedicated) throw new Error("no dedicated machine");
     await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name: "MacBook" });
     await scheduleDeletion(deletionDeps(), f.owner.id, f.org.id, "owner");
     await pastItsDate();
 
     expect(await purgeWorkspace({ db: f.db, pubsub: f.pubsub }, f.org.id)).toBe(true);
 
-    expect(await jobs(MACHINE_COMPUTER_PURGE_JOB)).toMatchObject([
-      {
-        orgId: null,
-        status: "pending",
-        payload: { orgId: f.org.id, machineId: managed.machineId },
-        dedupeKey: `${MACHINE_COMPUTER_PURGE_JOB}:${managed.machineId}`,
+    const [job] = await jobs(MACHINE_COMPUTER_PURGE_JOB);
+    expect(job).toMatchObject({
+      orgId: null,
+      status: "pending",
+      payload: { orgId: f.org.id, machineId: dedicated.id },
+      dedupeKey: `${MACHINE_COMPUTER_PURGE_JOB}:${dedicated.id}`,
+    });
+    expect((await jobs(MACHINE_COMPUTER_PURGE_JOB)).length).toBe(1);
+    if (!job) throw new Error("no cleanup job");
+
+    const purged: [string, string | undefined][] = [];
+    const handlers = createJobHandlers({
+      ...f.jobDeps,
+      machineComputers: {
+        launch: async () => {},
+        start: async () => {},
+        stop: () => {},
+        running: () => false,
+        purge: async (orgId, machineId) => {
+          purged.push([orgId, machineId]);
+        },
+        stopAll: () => {},
       },
-    ]);
+    });
+    await handlers[MACHINE_COMPUTER_PURGE_JOB]?.(job, { finalAttempt: false });
+    expect(purged).toEqual([[f.org.id, dedicated.id]]);
   });
 
   test("holds refuse no deletion: a trust hold and the operator's deletion hold make the purge wait, billing holds don't; a suspension refuses its owners", async () => {

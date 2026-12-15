@@ -780,29 +780,34 @@ async function boot(
   const loopbackSandboxUrl = ["0.0.0.0", "::", "127.0.0.1", "localhost"].includes(config.HOST)
     ? `http://127.0.0.1:${config.PORT}`
     : config.PUBLIC_URL;
-  const sandboxes =
-    config.MACHINE_PROVISIONING === "server"
+  const createKiriComputers = () =>
+    createKiriSandboxLauncher({
+      root: config.KIRI_STATE_DIR,
+      image: config.KIRI_AGENT_IMAGE,
+      serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
+      socket: config.KIRI_SOCKET,
+      log: (line) => log.info(line),
+    });
+  const kiriActive = config.MACHINE_PROVISIONING === "kiri";
+  const sandboxes = kiriActive
+    ? createKiriComputers()
+    : config.MACHINE_PROVISIONING === "server"
       ? createProcessSandboxLauncher({
           root: config.SERVER_SANDBOX_DIR,
           serverUrl: loopbackSandboxUrl,
           command: config.SERVER_SANDBOX_RUNNER.split(/\s+/).filter(Boolean),
           log: (line) => log.info(line),
         })
-      : config.MACHINE_PROVISIONING === "kiri"
-        ? createKiriSandboxLauncher({
-            root: config.KIRI_STATE_DIR,
-            image: config.KIRI_AGENT_IMAGE,
-            serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
-            socket: config.KIRI_SOCKET,
-            log: (line) => log.info(line),
-          })
-        : undefined;
+      : undefined;
+  // A dedicated computer stays Kiri's even when provisioning is later turned off: deletion still has to remove its
+  // container and volume. Creating the launcher only builds its configuration; it touches Kiri when a purge runs.
+  const machineComputerPurger = kiriActive && sandboxes ? sandboxes : createKiriComputers();
   const engine = buildEngine({
     db: database.db,
     config,
     adapters,
     modelProviders,
-    machineComputers: sandboxes ?? null,
+    machineComputers: machineComputerPurger,
     serverBrowser,
     firecrawlLocal,
     onTiming: (name, ms, attrs) => log.info("latency", { metric: name, ms, ...attrs }),

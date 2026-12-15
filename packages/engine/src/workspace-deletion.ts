@@ -574,17 +574,17 @@ export async function purgeWorkspace(deps: PurgeDeps, orgId: string, options: { 
     });
     await queueOrgFilesPurge(tx, orgId);
     const computers = await tx
-      .select({ id: machines.id, kind: machines.kind })
+      .select({ id: machines.id, kind: machines.kind, dedicatedAgentId: machines.dedicatedAgentId })
       .from(machines)
       .where(and(eq(machines.orgId, orgId), isNull(machines.deletedAt)));
     const installs = await tx
       .select({ id: githubAppInstallations.installationId })
       .from(githubAppInstallations)
       .where(eq(githubAppInstallations.orgId, orgId));
-    // Externally hosted computers (Kiri containers and volumes) can't cascade with the rows. Their purge jobs are
+    // Dedicated Kiri computers (containers and volumes) can't cascade with the rows. Their purge jobs are
     // org-less on purpose: an org-owned outbox row would be cascaded away with the workspace before it could run.
     for (const computer of computers) {
-      if (computer.kind !== "managed") continue;
+      if (computer.kind !== "managed" || computer.dedicatedAgentId === null) continue;
       await enqueue(tx, {
         orgId: null,
         kind: MACHINE_COMPUTER_PURGE_JOB,
