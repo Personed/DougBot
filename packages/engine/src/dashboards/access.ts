@@ -136,6 +136,7 @@ export async function requireWidget(
   orgId: string,
   widgetId: string,
   need: DashboardNeed,
+  options?: { removing?: boolean },
 ): Promise<{ widget: WidgetRow; board: DashboardRow; viewer: DashboardViewer; membership: Membership }> {
   const membership = await requireActiveMembership(db, actorId, orgId);
   const viewer = viewerOf(membership, actorId);
@@ -162,8 +163,8 @@ export async function requireWidget(
     !row ||
     !rights.see ||
     (row.widget.blockSource &&
-      (row.widget.failureCode === "source_revoked" ||
-        !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId))))
+      !(options?.removing && rights.manage) &&
+      !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId)))
   ) {
     throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
   }

@@ -308,38 +308,40 @@ function HowItUpdates({
             ) : null
           }
         />
-        <PanelRow
-          icon="bell"
-          title={
-            alert.enabled
-              ? alert.condition
-                ? t("widgets.alert.line", { condition: alert.condition })
-                : t("widgets.alert.lineAny")
-              : t("widgets.alert.none")
-          }
-          sub={alert.enabled ? t("widgets.alert.where") : null}
-          action={
-            widget.canEdit && !alerting ? (
-              <Button variant="link" onClick={() => setAlerting(true)}>
-                {t("widgets.panel.changeAlert")}
-              </Button>
-            ) : null
-          }
-        >
-          {alerting && (
-            <AlertEdit
-              initial={alert}
-              saving={update.isPending}
-              onCancel={() => setAlerting(false)}
-              onSave={(next) =>
-                update.mutate(
-                  { widgetId: widget.id, alert: next },
-                  { onSuccess: () => setAlerting(false), onError: say },
-                )
-              }
-            />
-          )}
-        </PanelRow>
+        {!widget.blockSource && (
+          <PanelRow
+            icon="bell"
+            title={
+              alert.enabled
+                ? alert.condition
+                  ? t("widgets.alert.line", { condition: alert.condition })
+                  : t("widgets.alert.lineAny")
+                : t("widgets.alert.none")
+            }
+            sub={alert.enabled ? t("widgets.alert.where") : null}
+            action={
+              widget.canEdit && !alerting ? (
+                <Button variant="link" onClick={() => setAlerting(true)}>
+                  {t("widgets.panel.changeAlert")}
+                </Button>
+              ) : null
+            }
+          >
+            {alerting && (
+              <AlertEdit
+                initial={alert}
+                saving={update.isPending}
+                onCancel={() => setAlerting(false)}
+                onSave={(next) =>
+                  update.mutate(
+                    { widgetId: widget.id, alert: next },
+                    { onSuccess: () => setAlerting(false), onError: say },
+                  )
+                }
+              />
+            )}
+          </PanelRow>
+        )}
         {widget.sources.length > 0 && (
           <PanelRow icon="plug" title={widget.sources.join(" · ")} sub={t("widgets.panel.reads", { name })} />
         )}

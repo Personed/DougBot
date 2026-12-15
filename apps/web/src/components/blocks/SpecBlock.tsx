@@ -107,7 +107,11 @@ function PinPart({ path }: { path: string }) {
       size="sm"
       icon="pin"
       aria-label={`${t("widgets.pin.label")} — ${preview.title}`}
-      onClick={() => pin.open(path)}
+      onClick={(e) => {
+        e.stopPropagation();
+        pin.open(path);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
     >
       {t("widgets.pin.action")}
     </Button>
@@ -140,6 +144,7 @@ const keptOf = (key: string) => {
 export function SpecBlock({
   id,
   version,
+  currentVersion,
   spec: raw,
   agentId,
   title,
@@ -147,6 +152,7 @@ export function SpecBlock({
 }: {
   id: string;
   version: number;
+  currentVersion: number;
   spec: Record<string, unknown>;
   agentId: string;
   /** The block's title, which tells a reel's script from a carousel's copy as the server reads it. */
@@ -182,7 +188,8 @@ export function SpecBlock({
     preview: NonNullable<ReturnType<typeof blockWidgetAt>>;
   } | null>(null);
   const previewPin = (path: string) => {
-    if (!view || view.errors.length || !values.loaded || values.saving || !agent) return null;
+    if (version !== currentVersion || !view || view.errors.length || !values.loaded || values.saving || !agent)
+      return null;
     const preview = blockWidgetAt(view.parts, path);
     return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
   };
