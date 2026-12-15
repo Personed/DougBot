@@ -164,8 +164,7 @@ export async function requireWidget(
     !rights.see ||
     (row.widget.blockSource &&
       !(options?.removing && rights.manage) &&
-      (row.widget.failureCode === "source_revoked" ||
-        !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId))))
+      !(await canReadWidgetBlock(db, actorId, orgId, row.widget.blockSource.artifactId)))
   ) {
     throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
   }

@@ -343,9 +343,7 @@ async function visibleWidgetRows(
     await Promise.all(
       rows.map(async (row) =>
         !row.blockSource ||
-        (row.failureCode !== "source_revoked" &&
-          viewer?.userId &&
-          (await canReadWidgetBlock(db, viewer.userId, row.orgId, row.blockSource.artifactId)))
+        (viewer?.userId && (await canReadWidgetBlock(db, viewer.userId, row.orgId, row.blockSource.artifactId)))
           ? row
           : null,
       ),

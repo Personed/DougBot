@@ -8,6 +8,7 @@ import {
   insertMessage,
   notify,
   proposeDashboardAudience,
+  restoreArtifact,
   setBlockState,
 } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
@@ -287,6 +288,10 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
     .from(schema.routines)
     .where(eq(schema.routines.id, widget.routineId ?? ""));
   expect(routine).toMatchObject({ active: false, nextRunAt: null });
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
+  await refresh();
+  expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] }, failureCode: null });
 });
 
 test("a snapshot of a private conversation cannot be pinned or published to a wider board", async () => {
