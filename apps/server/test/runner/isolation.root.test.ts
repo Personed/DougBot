@@ -858,7 +858,10 @@ describe.if(ROOT)("the agents' isolation on this computer, as root", () => {
         );
         writeFileSync(path.join(dir, "src/main/kotlin/Main.kt"), 'fun main() = println("hi")\n');
         must("chown", ["-R", `${u.uid}:${agentGid(u.user)}`, dir]);
-        const c = launch(u, ["/bin/sh", "-c", `cd ${dir} && ${GRADLE} build --console=plain 2>&1`]);
+        // The plugin and its BOM download from Maven Central as the build runs, and Central answers a shared CI
+        // egress with a 429 at times; the build is tried again, the rate limit settles in seconds.
+        const retry = `cd ${dir} && ok=; for try in 1 2 3; do if ${GRADLE} build --console=plain 2>&1; then ok=1; break; fi; echo "gradle build try $try failed, trying again in 25s"; sleep 25; done; [ -n "$ok" ]`;
+        const c = launch(u, ["/bin/sh", "-c", retry]);
         return new Promise<{ code: number | null; out: string }>((resolve) => {
           const child = spawn(c.argv[0] as string, c.argv.slice(1), {
             cwd: "/",
