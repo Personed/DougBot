@@ -77,8 +77,8 @@ services:
     restart: unless-stopped
     # What the app may take from the machine it shares with its optional services. Over it, the kernel
     # stops this container alone and it restarts, instead of the machine swapping until something else is killed.
-    mem_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-1g}}"
-    memswap_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-1g}}"
+    mem_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-768m}}"
+    memswap_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-768m}}"
     # Above the 20 s that runs in progress get to finish on SIGTERM (RUN_DRAIN_MS, apps/server/src/start.ts).
     stop_grace_period: 40s
     init: true
@@ -107,6 +107,7 @@ services:
       UPDATER_IMAGE: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}"
       UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
       UPDATER_BACKUP_IMAGE: "${TALOS_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}}"
+      UPDATER_COMPUTER_IMAGE: "${KIRI_AGENT_IMAGE:-}"
     configs:
       - source: updater-script
         target: /updater/update.sh
@@ -207,9 +208,9 @@ services:
       MEETING_WORKER_ID: "${MEETING_WORKER_ID:-meeting-bot-1}"
     networks: [meeting-media]
     shm_size: 512m
-    cpus: "${MEETING_BOT_CPUS:-2}"
-    mem_limit: "${MEETING_BOT_MEMORY:-2g}"
-    memswap_limit: "${MEETING_BOT_MEMORY:-2g}"
+    cpus: "${MEETING_BOT_CPUS:-1}"
+    mem_limit: "${MEETING_BOT_MEMORY:-1g}"
+    memswap_limit: "${MEETING_BOT_MEMORY:-1g}"
     restart: unless-stopped
     init: true
     security_opt:
@@ -518,6 +519,7 @@ configs:
       REF=$${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
       WHATSAPP_REF=$${UPDATER_WHATSAPP_IMAGE:-ghcr.io/personed/whatsapp:edge}
       BACKUP_REF=$${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
+      COMPUTER_REF=$${UPDATER_COMPUTER_IMAGE:-}
       STATE=$${UPDATER_STATE:-/state}
       MOUNT=$${UPDATER_PROJECT:-/project}
       APP=$${UPDATER_APP_URL:-http://talos:3000}
@@ -767,6 +769,18 @@ configs:
             say "couldn't reach $$WHATSAPP_REF, trying again in $$EVERY minutes"
             return
           fi
+        fi
+        # Kiri computers created after the update need the runner/runtime image that goes with this core. Kiri keeps
+        # its own image store, so this pull goes to its socket, never to Docker's. Existing computers keep their volumes
+        # and pairing; their containers move onto the image when they are next asleep.
+        if [ -n "$$COMPUTER_REF" ] && ! held_ref "$$COMPUTER_REF"; then
+          if ! docker -H unix://"$${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" pull --quiet "$$COMPUTER_REF" >/dev/null; then
+            say "couldn't reach $$COMPUTER_REF in Kiri, trying again in $$EVERY minutes"
+            return
+          fi
+          # Containers still using an older computer image keep it until they are asleep and recreated; prune drops it
+          # only once none does, so low-disk installations do not collect one desktop runtime per update.
+          docker -H unix://"$${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" image prune --force       --filter label=org.opencontainers.image.title=talos-computer >/dev/null 2>&1 || true
         fi
         # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
         # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back

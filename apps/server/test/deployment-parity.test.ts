@@ -465,13 +465,18 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
   test("the Kiri override turns on dedicated agent computers and exposes only Kiri's socket", () => {
     const override = compose("deploy/kiri/docker-compose.yml").services.talos;
     expect(environmentOf(override).MACHINE_PROVISIONING).toBe("${MACHINE_PROVISIONING:-kiri}");
-    expect(environmentOf(override).KIRI_AGENT_IMAGE).toBe(
-      "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}}",
-    );
+    expect(environmentOf(override).KIRI_AGENT_IMAGE).toBe("${KIRI_AGENT_IMAGE:-ghcr.io/personed/talos-computer:edge}");
+    expect(environmentOf(override).KIRI_COMPUTER_MEMORY_MB).toBe("${KIRI_COMPUTER_MEMORY_MB:-512}");
+    expect(environmentOf(override).KIRI_COMPUTER_CPU).toBe("${KIRI_COMPUTER_CPU:-0.75}");
     expect(environmentOf(override).KIRI_SOCKET).toBe("/run/kiri/docker.sock");
     expect(text(".dockerignore")).toContain("!deploy/kiri/docker-compose.yml");
     expect(override?.volumes).toEqual(["${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"]);
     expect(override?.group_add).toHaveLength(1);
+    const updater = compose("deploy/kiri/docker-compose.yml").services.updater;
+    expect(environmentOf(updater).UPDATER_COMPUTER_IMAGE).toBe(
+      "${KIRI_AGENT_IMAGE:-ghcr.io/personed/talos-computer:edge}",
+    );
+    expect(updater?.volumes).toEqual(["${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"]);
     expect(text("Dockerfile")).toContain("tigervnc-standalone-server");
     expect(text("Dockerfile")).toContain("xfce4-session");
     for (const pkg of ["python3-gi", "python3-xlib", "xdotool", "scrot", "at-spi2-core"]) {
@@ -485,6 +490,8 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     });
     expect(config.MACHINE_PROVISIONING).toBe("kiri");
     expect(config.KIRI_SOCKET).toBe("/run/kiri/docker.sock");
+    expect(config.KIRI_COMPUTER_MEMORY_MB).toBe(512);
+    expect(config.KIRI_COMPUTER_CPU).toBe(0.75);
   });
 
   test("neither the installer nor the setup turns a relay, Firecrawl Local or production off", () => {

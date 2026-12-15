@@ -43,6 +43,8 @@ case "$*" in
 "inspect --format {{.Image}} app1") val running ;;
 "inspect --format {{.Image}} wa1") val whatsapp_running ;;
 "inspect --format {{.Image}} backup1") val backup_running ;;
+-H*"pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
+-H*"image prune --force "*) exit 0 ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} $backup_ref") val backup_latest ;;
 "image inspect --format {{.Id}} "*) val latest ;;
@@ -145,6 +147,20 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);
+  });
+
+  test("a Kiri computer image is pulled only when the overlay names it", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const without = run();
+    expect(without.calls).not.toContain("ghcr.io/personed/talos-computer:edge");
+
+    const computer = "ghcr.io/personed/talos-computer:edge";
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const withComputer = run({ UPDATER_COMPUTER_IMAGE: computer });
+    expect(withComputer.calls).toContain(`docker -H unix:///run/kiri/docker.sock pull --quiet ${computer}`);
+    expect(withComputer.calls).toContain(
+      "image prune --force --filter label=org.opencontainers.image.title=talos-computer",
+    );
   });
 
   test("the backup profile's moving image is pulled even when the app is already current", () => {

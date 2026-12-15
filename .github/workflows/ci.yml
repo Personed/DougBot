@@ -38,6 +38,7 @@ permissions:
 
 env:
   APP_IMAGE: ghcr.io/personed/talos
+  COMPUTER_IMAGE: ghcr.io/personed/talos-computer
   BACKUP_IMAGE: ghcr.io/personed/backup
   WHATSAPP_IMAGE: ghcr.io/personed/whatsapp
   MEETING_EGRESS_IMAGE: ghcr.io/personed/meeting-egress
@@ -497,6 +498,7 @@ jobs:
     env:
       # The names docker-compose.yml reads, so compose runs the images built here, not the published ones.
       TALOS_IMAGE: talos:ci
+      TALOS_COMPUTER_IMAGE: talos-computer:ci
       TALOS_BACKUP_IMAGE: talos-backup:ci
       # The commit's sidecars publish only after a green run, so the boot test uses their public upstream images.
       WHATSAPP_GATEWAY_IMAGE: ghcr.io/dougbotapp/whatsapp:latest
@@ -526,6 +528,17 @@ jobs:
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=app-amd64,mode=max' || '' }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          context: .
+          target: computer
+          build-args: |
+            DOUG_COMMIT=${{ steps.source.outputs.commit }}
+            DOUG_BUILT_AT=${{ steps.source.outputs.built_at }}
+          load: true
+          tags: ${{ env.TALOS_COMPUTER_IMAGE }}
+          cache-from: type=gha,scope=computer-amd64
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=computer-amd64,mode=max' || '' }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
           context: deploy/backup
           load: true
           tags: ${{ env.TALOS_BACKUP_IMAGE }}
@@ -534,6 +547,10 @@ jobs:
       - name: Boot and use it
         run: |
           docker image ls "$TALOS_IMAGE"
+          docker image ls "$TALOS_COMPUTER_IMAGE"
+          # The computer is the minimal image: no Chrome/Chromium, with Obscura, agent-browser and the runner.
+          docker run --rm --entrypoint sh "$TALOS_COMPUTER_IMAGE" -c \
+            'test ! -e /usr/bin/chromium && test ! -e /usr/bin/google-chrome && test ! -e /usr/bin/node && test ! -e /usr/local/bin/obscura-worker && test -x /usr/bin/Xvnc && test -x /usr/local/bin/obscura && test -x /usr/local/bin/agent-browser && test -s /app/apps/web/dist/runner/agentes-runner.mjs'
           # WALLET_RELAY_URL=off: this is the production image, which would otherwise register itself at
           # TALOS's wallet relay on every run.
           printf 'TALOS_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
@@ -698,6 +715,21 @@ jobs:
           cache-from: type=gha,scope=app-${{ matrix.slug }}
           cache-to: type=gha,scope=app-${{ matrix.slug }},mode=max
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: computer
+        with:
+          context: .
+          target: computer
+          build-args: |
+            DOUG_COMMIT=${{ steps.source.outputs.commit }}
+            DOUG_BUILT_AT=${{ steps.source.outputs.built_at }}
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          outputs: type=image,name=${{ env.COMPUTER_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=computer-${{ matrix.slug }}
+          cache-to: type=gha,scope=computer-${{ matrix.slug }},mode=max
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: backup
         with:
           context: deploy/backup
@@ -745,14 +777,16 @@ jobs:
       - name: Export the digests
         env:
           DIGEST: ${{ steps.app.outputs.digest }}
+          COMPUTER_DIGEST: ${{ steps.computer.outputs.digest }}
           BACKUP_DIGEST: ${{ steps.backup.outputs.digest }}
           WHATSAPP_DIGEST: ${{ steps.whatsapp.outputs.digest }}
           MEETING_EGRESS_DIGEST: ${{ steps.meeting_egress.outputs.digest }}
           MEETING_BOT_DIGEST: ${{ steps.meeting_bot.outputs.digest }}
         run: |
-          mkdir -p /tmp/digests/{app,backup,whatsapp,meeting-egress,meeting-bot}
+          mkdir -p /tmp/digests/{app,computer,backup,whatsapp,meeting-egress,meeting-bot}
           touch \
             "/tmp/digests/app/${DIGEST#sha256:}" \
+            "/tmp/digests/computer/${COMPUTER_DIGEST#sha256:}" \
             "/tmp/digests/backup/${BACKUP_DIGEST#sha256:}" \
             "/tmp/digests/whatsapp/${WHATSAPP_DIGEST#sha256:}" \
             "/tmp/digests/meeting-egress/${MEETING_EGRESS_DIGEST#sha256:}" \
@@ -813,6 +847,7 @@ jobs:
             docker buildx imagetools create "${refs[@]}"
           }
           manifest app "$APP_IMAGE"
+          manifest computer "$COMPUTER_IMAGE"
           manifest backup "$BACKUP_IMAGE"
           manifest whatsapp "$WHATSAPP_IMAGE"
           manifest meeting-egress "$MEETING_EGRESS_IMAGE"

@@ -33,9 +33,13 @@ never sent to browsers.
   Docker).
 - Nothing else: the installer fetches the Bun it runs the setup on. The same setup also runs from the
   app's image.
-- A small team can start with 1 vCPU, 1 GB of RAM and 20 GB of disk. The app itself settles below
-  200 MB of RSS after startup without optional services; the image is large (about 2 GB of
-  dependencies), and the `/app/data` volume grows with use.
+- A small team can start with 1 vCPU, 3 GB of RAM and 30 GB of disk. The app's container is capped
+  at 768 MB by default (a booted server measured about 141 MiB after startup); each active Kiri agent
+  computer is capped at 512 MB and 0.75 CPU (a desktop with Obscura measured about 98 MiB), while a
+  stopped computer uses no memory or CPU. Optional services (especially meetings and embeddings)
+  need more. Docker reports the two core images as about 1.5 GB and 1.0 GB (about 716 MB compressed
+  to download), the optional services add their own images, and `/app/data` grows with use, so keep
+  several GB free.
 - To reach it from your phone and your team, a Tailscale account (signing up is free): private HTTPS,
   no domain and no open port. Or, for a public instance, a domain whose DNS points at the server, and
   ports 80 and 443 open. With neither, the setup's default keeps TALOS on this machine only, opened
@@ -77,8 +81,8 @@ later lets your phone and your team in.
    checks Docker, writes `.env` with generated secrets (readable by you only), downloads
    `docker-compose.yml`, starts Tailscale, writes `PUBLIC_URL` from the address Tailscale gives the
    server, starts the app, waits for the certificate and `/api/health`, and sets up the agents'
-   computer. The first time, it downloads about 2 GB, and the agents' computer takes a few minutes
-   more.
+   computer. The first download is the app image plus, when Kiri computers are enabled, their smaller
+   computer image; the agents' computer takes a few minutes more.
 3. **HTTPS in your tailnet.** A new tailnet has it off. The setup says so, with the link, and waits:
    open https://console.tailscale.com/admin/dns, click **Enable MagicDNS** if you see it, then,
    under **HTTPS Certificates**, **Enable HTTPS** and confirm. The server's name and your tailnet's
@@ -208,7 +212,7 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-The server looks for a newer published image (`UPDATE_IMAGE`, TALOS's `ghcr.io/talosapp/talos:latest` by
+The server looks for a newer published image (`UPDATE_IMAGE`, this fork's `ghcr.io/personed/talos:edge` by
 default) at most every 3 hours while the owner has the app open. When there is one, the installation's owner sees an arrow at the foot of the sidebar: it
 opens what changed and **Update now**. The server can't replace its own container, so a small updater on the machine
 does it, run every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
@@ -838,10 +842,10 @@ ones a self-hosted instance usually touches:
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://talos.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
 | `TALOS_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the TALOS name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
-| `TALOS_IMAGE` | `ghcr.io/talosapp/talos:latest` | The image to run. A version tag or a digest holds a version. |
+| `TALOS_IMAGE` | `ghcr.io/personed/talos:edge` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE`, `AUTO_UPDATE_EVERY` | `on`, `5` | The updater service brings each new version on its own, looking every so many minutes (Upgrades). `off` turns it off. |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
-| `TALOS_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. On a machine with less than 10 GiB of memory, the setup writes three quarters of it here instead: a limit above the machine's memory never fires. Optional services have their own limits where they run. |
+| `TALOS_MEMORY` | `768m` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. On a machine close to or below that size, the setup writes three quarters of the machine's memory here instead. Optional services have their own limits where they run. |
 | `COMPOSE_PROFILES` | | How people reach it: `tailscale`, `https` (Caddy for `DOMAIN`), or neither (this machine only, the setup's default). Comma-separated, with other optional services: `backup` (Backups and restore), `embeddings` (Search across languages), `whatsapp` (WhatsApp numbers). |
 | `DOMAIN` | | The public domain Caddy gets a certificate for. |
 | `TS_AUTHKEY` | | The auth key or OAuth client secret the server joins your tailnet with, read only until it has joined. The setup empties it then. |
@@ -1192,10 +1196,14 @@ shared runner for the workspace. Install Kiri on the host first (`curl -fsSL htt
 then download `/install/docker-compose.kiri.yml` beside it, set `KIRI_GID` to the numeric group of the socket (`stat -c %g /run/kiri/docker.sock`), and run compose with both files (`-f docker-compose.yml -f docker-compose.kiri.yml`); that mounts
 `/run/kiri/docker.sock` and turns the mode on. The container is stopped when its agent has been idle, so it consumes
 no CPU or memory, and the next message or screen view starts the same container with its files and desktop state.
-The agent computers use TALOS's own image, so there is no second image build or tag to keep in step; Kiri pulls it
-once when its own image store does not have it yet. `KIRI_SERVER_URL` is the address those containers use to reach
-the server; it is required when the derived loopback address cannot reach it from a container (for a local compose
-install, use a public URL or publish the server with `BIND_ADDRESS=0.0.0.0`).
+The agent computers use the minimal `ghcr.io/personed/talos-computer:edge` image: runner, XFCE/TigerVNC,
+agent-browser and Obscura, without the API server or Chrome. Kiri pulls it once when its own image store does not
+have it yet, and the updater pulls later versions with the app through Kiri's socket. A sleeping computer with an
+older image is recreated on its next use, keeping its volume; unused old computer images are pruned. One active computer is capped by
+`KIRI_COMPUTER_MEMORY_MB` (512 MiB, swap included) and `KIRI_COMPUTER_CPU` (0.75 CPU) by default; stopped computers
+use no CPU or memory. `KIRI_SERVER_URL` is the address those containers use to reach the server; it is required when
+the derived loopback address cannot reach it from a container (for a local compose install, use a public URL or
+publish the server with `BIND_ADDRESS=0.0.0.0`).
 
 **Stall-and-noise report (optional).** With `OPS_REPORT_EMAIL` set (one address, or several separated by
 commas) and email set up, the server emails the previous UTC day's report every day at about 01:00 UTC: for
@@ -1533,8 +1541,8 @@ installs it where apt has it.
 
 `talos-runner desktop-check --agent <handle>` starts that agent's desktop, logs in to it and opens a
 terminal, then stops what it started (stop the runner first). Agents use their desktop with the
-**Use its desktop** permission, which new agents have. A desktop takes about 0.2 GB of memory, 0.8 GB
-with the agent's browser on it. It starts the first time the agent, or someone watching, needs it, and
+**Use its desktop** permission, which new agents have. A desktop takes about 0.2 GB of memory on a full computer,
+0.8 GB with a Chromium browser on it; a minimal Kiri computer uses Obscura, which measures in tens of MB. It starts the first time the agent, or someone watching, needs it, and
 then stays on, so what a person left open there is still there later. Only when the computer runs short
 of memory (under 1.5 GB free) or of displays (50) does it close the desktops nobody touched for an hour,
 least used first; each starts again at its next use. An agent's desktop stops when the agent leaves the
@@ -1911,15 +1919,15 @@ Anything a variable can't set goes in a `docker-compose.override.yml` beside it,
 on its own.
 
 Migrations run when the new version starts, so that is the whole upgrade for a small instance. The
-compose file runs `ghcr.io/talosapp/talos:latest`, the latest release, for amd64 and arm64;
+compose file runs `ghcr.io/personed/talos:edge`, built from every green `main`, for amd64 and arm64;
 `:1.2.3` and `:1.2` tags exist alongside it, and `:edge` is built from every push to `main` that
 passes CI. To hold a version, set `TALOS_IMAGE` in `.env` to a version tag or a digest
-(`ghcr.io/talosapp/talos@sha256:…`), and keep that version's compose file. To get new versions again,
+(`ghcr.io/personed/talos@sha256:…`), and keep that version's compose file. To get new versions again,
 remove the `TALOS_IMAGE` line and run `docker compose pull && docker compose up -d` (the app's notice of a
 newer server gives that command). This prints the digest you have:
 
 ```sh
-docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/talosapp/talos:latest
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/personed/talos:edge
 ```
 
 For a big jump, migrate first from a throwaway container. If a migration fails, the running version

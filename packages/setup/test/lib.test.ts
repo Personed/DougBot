@@ -653,11 +653,12 @@ describe(".env", () => {
     expect(secretEntries("TALOS_SECRET=kept\nSERVICES_SECRET=kept\n")).toEqual({});
   });
 
-  test("the app's memory limit fits a machine with less than Compose's 1g, and is never replaced", () => {
+  test("the app's memory limit fits a small machine and is never replaced", () => {
     const GiB = 1024 ** 3;
-    // 8 GB of RAM: Compose's 1g default already fits.
+    // 1 GB of RAM or more: Compose's 768m default already fires.
     expect(memoryEntries(null, 7 * GiB)).toEqual({});
-    expect(memoryEntries(null, 1 * GiB)).toEqual({ TALOS_MEMORY: "1024m" });
+    expect(memoryEntries(null, 1 * GiB)).toEqual({});
+    expect(memoryEntries(null, 768 * 1024 ** 2)).toEqual({ TALOS_MEMORY: "576m" });
     expect(memoryEntries("TALOS_MEMORY=3g\n", 4 * GiB)).toEqual({});
     expect(memoryEntries(null, 16 * GiB)).toEqual({});
     expect(memoryEntries("AGENTES_MEMORY=3g\n", 4 * GiB)).toEqual({});

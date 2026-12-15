@@ -16,6 +16,7 @@ COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Persone
 REF=${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
 WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/personed/whatsapp:edge}
 BACKUP_REF=${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
+COMPUTER_REF=${UPDATER_COMPUTER_IMAGE:-}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
 APP=${UPDATER_APP_URL:-http://talos:3000}
@@ -265,6 +266,18 @@ check() {
       say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
       return
     fi
+  fi
+  # Kiri computers created after the update need the runner/runtime image that goes with this core. Kiri keeps
+  # its own image store, so this pull goes to its socket, never to Docker's. Existing computers keep their volumes
+  # and pairing; their containers move onto the image when they are next asleep.
+  if [ -n "$COMPUTER_REF" ] && ! held_ref "$COMPUTER_REF"; then
+    if ! docker -H unix://"${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" pull --quiet "$COMPUTER_REF" >/dev/null; then
+      say "couldn't reach $COMPUTER_REF in Kiri, trying again in $EVERY minutes"
+      return
+    fi
+    # Containers still using an older computer image keep it until they are asleep and recreated; prune drops it
+    # only once none does, so low-disk installations do not collect one desktop runtime per update.
+    docker -H unix://"${UPDATER_KIRI_SOCKET:-/run/kiri/docker.sock}" image prune --force       --filter label=org.opencontainers.image.title=talos-computer >/dev/null 2>&1 || true
   fi
   # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
   # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back

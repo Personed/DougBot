@@ -29,6 +29,32 @@ RUN bun packages/engine/scripts/doug-team-image.ts .doug-texts /doug-texts
 # would run this machine's binaries against the other platform's, and nothing the server runs needs one.
 RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
  && bun install --frozen-lockfile --production --ignore-scripts --os=linux --cpu="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "${TARGETARCH:-x64}")"
+# The two packages loaded by name at run time (their WebAssembly files live beside their code), dereferenced out of
+# Bun's isolated store. Everything else is inside the compiled server or the bundled web app.
+RUN mkdir -p /runtime-node-modules/@resvg /runtime-node-modules/@pgsql \
+ && cp -aL node_modules/.bun/node_modules/libpg-query /runtime-node-modules/libpg-query \
+ && cp -aL node_modules/.bun/node_modules/@resvg/resvg-wasm /runtime-node-modules/@resvg/resvg-wasm \
+ && cp -aL node_modules/.bun/node_modules/@pgsql/types /runtime-node-modules/@pgsql/types
+# The pinned agent-browser release and Obscura for the image's own architecture, both checked before they ship.
+# agent-browser's hashes stay in step with AGENT_BROWSER_SHA256 (packages/adapters/src/machine-protocol.ts).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /sidecars \
+ && case "$TARGETARCH" in \
+      amd64) target=linux-x64; sha=b69e0f5ea76dcb51f8f75da6bcb87c7f4d81f79b5738f1f08bd121b51cb3dc57; obscura_arch=x86_64; obscura_sha=c96b3997f6a9993b113d3f680d4c0799583dace51bc6329803b34d9ec9c71b25 ;; \
+      arm64) target=linux-arm64; sha=a219b10251ecd85e5787d1126dc969d926ac8d2dea325f9d94413907a8856f40; obscura_arch=aarch64; obscura_sha=ef709abd0ebe8f1c777c8bf6b143420a9469a4982e3426f3eb626adcf029a527 ;; \
+      *) echo "no agent-browser or Obscura for this architecture" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSL -o /sidecars/agent-browser \
+      "https://github.com/vercel-labs/agent-browser/releases/download/v0.42.0/agent-browser-${target}" \
+ && echo "${sha}  /sidecars/agent-browser" | sha256sum -c - \
+ && curl -fsSL -o /tmp/obscura.tar.gz \
+      "https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.9/obscura-${obscura_arch}-linux.tar.gz" \
+ && echo "${obscura_sha}  /tmp/obscura.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/obscura.tar.gz -C /sidecars \
+ && rm /tmp/obscura.tar.gz \
+ && chmod 755 /sidecars/agent-browser /sidecars/obscura
 
 # Firecrawl Local (docs/adr/doug-0113-firecrawl-local.md): the pinned release, compiled from its source. Like Bun above,
 # the compiler runs on the machine that builds: for the other platform it cross-compiles, so an amd64 server doesn't
@@ -65,40 +91,57 @@ COPY .source-offer/ in/
 ARG DOUG_COMMIT=""
 RUN bun tool/source-offer.ts --in in --out out --commit "$DOUG_COMMIT"
 
-FROM oven/bun:1.4.4
-# TALOS: the published image belongs to the official repository, so whoever can read the repository can pull it
-# (docs/adr/doug-0044-talos-official-repo.md).
+# The Kiri agent computer (ADR 0279, as amended): deliberately separate from the server image so it carries no API
+# server, web app, Chromium, Firecrawl or ffmpeg. It has only the runner, the XFCE/TigerVNC desktop, the development
+# tools agents expect, agent-browser and Obscura. Obscura is headless; it replaces Chrome for browser automation, it
+# is not an X11 browser window on the desktop.
+FROM oven/bun:1.4.4 AS computer
 LABEL org.opencontainers.image.source="https://github.com/TALOSAPP/talos"
+LABEL org.opencontainers.image.title="talos-computer"
 WORKDIR /app
-# ffmpeg makes the light copy of a video in review for phones (docs/adr/doug-0007-video-review.md); without it the
-# apps play the original.
-RUN apt-get update  && apt-get install -y --no-install-recommends ffmpeg  && rm -rf /var/lib/apt/lists/*
-# The Doug's browser on the server (docs/adr/doug-0062-doug-server-browser.md): Debian's Chromium and the pinned
-# agent-browser release, checked against its SHA-256 (AGENT_BROWSER_VERSION and AGENT_BROWSER_SHA256 in
-# packages/adapters/src/machine-protocol.ts; a test holds them equal). SERVER_BROWSER=off leaves them unused.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji ca-certificates curl \
- && rm -rf /var/lib/apt/lists/* \
- && case "$(dpkg --print-architecture)" in \
-      amd64) target=linux-x64; sha=b69e0f5ea76dcb51f8f75da6bcb87c7f4d81f79b5738f1f08bd121b51cb3dc57 ;; \
-      arm64) target=linux-arm64; sha=a219b10251ecd85e5787d1126dc969d926ac8d2dea325f9d94413907a8856f40 ;; \
-      *) echo "no agent-browser for this architecture" >&2; exit 1 ;; \
-    esac \
- && curl -fsSL -o /usr/local/bin/agent-browser \
-      "https://github.com/vercel-labs/agent-browser/releases/download/v0.42.0/agent-browser-${target}" \
- && echo "${sha}  /usr/local/bin/agent-browser" | sha256sum -c - \
- && chmod 755 /usr/local/bin/agent-browser
-# An agent computer in Kiri runs this same image (ADR 0279): its runner, XFCE screen and TigerVNC, and the basic
-# development tools agents expect. They are small beside Chromium, so the server image doubles as the
-# agent-computer image: no second image build or tag to keep in step, and Kiri pulls this same image once if needed.
+# Xvnc is a virtual framebuffer, so no hardware Mesa driver or LLVM shader compiler is ever useful in this image;
+# imlib2's PostScript/PDF loader is likewise unused for the JPEG/PNG screenshots the desktop helper takes, and the
+# C preprocessor x11-xserver-utils drags in for xrdb has no compiler or runtime use here. Debian can't remove those
+# pieces without removing Xvnc or scrot, whose direct dependencies stay intact.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
     tigervnc-standalone-server xauth dbus-x11 \
     xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar xfce4-terminal \
-    adwaita-icon-theme elementary-xfce-icon-theme fonts-noto-core \
-    python3 python3-pip python3-gi python3-xlib xdotool scrot at-spi2-core \
-    git nodejs npm util-linux bubblewrap \
- && rm -rf /var/lib/apt/lists/*
+    adwaita-icon-theme fonts-dejavu-core \
+    python3 python3-gi python3-xlib xdotool scrot at-spi2-core \
+    git util-linux bubblewrap ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/locale \
+ && rm -f /usr/lib/*-linux-gnu/libLLVM.so.* /usr/lib/*-linux-gnu/libgallium-*.so \
+    /usr/lib/*-linux-gnu/libz3.so.* /usr/lib/*-linux-gnu/libgs.so.* /usr/lib/*-linux-gnu/libspectre.so.* \
+ && rm -rf /usr/share/poppler /usr/share/ghostscript /usr/share/fonts/type1/urw-base35 /usr/share/fonts/opentype/urw-base35 \
+    /usr/libexec/gcc
+COPY --from=build /app/apps/web/dist/runner/agentes-runner.mjs /app/apps/web/dist/runner/agentes-runner.mjs
+COPY --from=build /app/apps/web/dist/runner/talos-runner.mjs /app/apps/web/dist/runner/talos-runner.mjs
+COPY --from=build /sidecars/agent-browser /usr/local/bin/agent-browser
+COPY --from=build /sidecars/obscura /usr/local/bin/obscura
+ENV NODE_ENV=production \
+    BUN_JSC_useJIT=0 \
+    AGENT_BROWSER_EXECUTABLE_PATH=/usr/local/bin/obscura \
+    AGENT_BROWSER_NO_VERSION_CHECK=1
+USER bun
+
+FROM oven/bun:1.4.4 AS server
+# TALOS: the published image belongs to the official repository, so whoever can read the repository can pull it
+# (docs/adr/doug-0044-talos-official-repo.md).
+LABEL org.opencontainers.image.source="https://github.com/TALOSAPP/talos"
+WORKDIR /app
+# The Doug's browser on the server (docs/adr/doug-0062-doug-server-browser.md): Debian's Chromium and the pinned
+# agent-browser release, checked against its SHA-256 (AGENT_BROWSER_VERSION and AGENT_BROWSER_SHA256 in
+# packages/adapters/src/machine-protocol.ts; a test holds them equal). SERVER_BROWSER=off leaves them unused.
+# Chromium runs headless in this container, so Debian's hardware Mesa/LLVM stack, Vulkan validation layer,
+# documentation and icon theme are dead bytes here; the headless smoke test runs without them.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man /usr/share/locale /usr/share/icons/Adwaita \
+    /usr/share/poppler /usr/share/ghostscript /usr/share/fonts/type1/urw-base35 /usr/share/fonts/opentype/urw-base35 \
+ && rm -f /usr/lib/*-linux-gnu/libLLVM.so.* /usr/lib/*-linux-gnu/libgallium-*.so \
+    /usr/lib/*-linux-gnu/libz3.so.* /usr/lib/chromium/libVkLayer_khronos_validation.so
+COPY --from=build /sidecars/agent-browser /usr/local/bin/agent-browser
 ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
 # Firecrawl Local and the Chromium it renders JavaScript pages with: no sandbox of Chrome's own, which needs the
 # capabilities the container drops. FIRECRAWL_LOCAL=off leaves it unused.
@@ -108,7 +151,14 @@ RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' > /usr/local/
 ENV FIRECRAWL_CHROME_PATH=/usr/local/bin/firecrawl-chromium
 # The Doug team's texts, outside /app and the web app: the server reads them at boot, no route serves them.
 COPY --from=build /doug-texts/ /usr/local/share/talos/
-COPY --from=build /app /app
+COPY --from=build /app/talos-server /app/talos-server
+COPY --from=build /app/apps/web/dist /app/apps/web/dist
+COPY --from=build /app/packages/db/migrations-sqlite /app/packages/db/migrations-sqlite
+COPY --from=build /app/packages/engine/assets /app/packages/engine/assets
+COPY --from=build /runtime-node-modules /app/node_modules
+COPY --from=build /app/package.json /app/package.json
+COPY --from=build /app/apps/server/package.json /app/apps/server/package.json
+COPY --from=build /app/LICENSE /app/NOTICE /app/
 # A named volume mounted on an empty image directory takes its owner: DATABASE_URL and FILES_DIR both live under it.
 RUN install -d -o bun -g bun /app/data /app/data/files /app/data/workspaces
 VOLUME ["/app/data"]

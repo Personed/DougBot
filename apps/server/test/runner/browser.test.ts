@@ -60,6 +60,7 @@ import {
   defaultMaxSessions,
   domainAllowed,
   dragDelay,
+  findBrowserExecutable,
   findChrome,
   forgetTabs,
   type InputState,
@@ -67,10 +68,12 @@ import {
   jpegSize,
   launchChrome,
   launchChromeBehind,
+  launchObscura,
   macAppOf,
   mouseScript,
   NAME_CONTROLS,
   type OwnChrome,
+  obscuraLaunchArgs,
   readableDisplay,
   relayCommands,
   SAVED_TABS,
@@ -1381,6 +1384,44 @@ test("a normal Chrome user agent for the platform, and the whole launch line per
   expect(chromeLaunchArgs(null, "/p", "linux", null).some((a) => a.startsWith("--user-agent"))).toBe(false);
 });
 
+test.if(posix)("Obscura is the browser engine where configured, with its own small launch line", async () => {
+  const dir = tempDir("obscura-");
+  dirs.push(dir);
+  const exe = path.join(dir, "obscura");
+  writeFileSync(exe, "", { mode: 0o755 });
+  expect(findBrowserExecutable(dir, "linux", { AGENT_BROWSER_EXECUTABLE_PATH: exe }, "x64")).toEqual({
+    exe,
+    engine: "obscura",
+  });
+  const profile = path.join(dir, "profile");
+  const args = obscuraLaunchArgs(profile, 0, ["--proxy-server=http://proxy.example:8080"]);
+  expect(args[0]).toBe("serve");
+  expect(args).toContain(`--storage-dir=${profile}`);
+  expect(args).toContain("--workers=1");
+  expect(args).toContain("--allow-file-access");
+  expect(args).toContain("--proxy=http://proxy.example:8080");
+  expect(args.some((a) => a.startsWith("--user-data-dir") || a.startsWith("--headless"))).toBe(false);
+
+  writeFileSync(
+    exe,
+    [
+      "#!/bin/sh",
+      'ready=""',
+      'for a in "$@"; do case "$a" in --ready-file=*) ready="${a#*=}";; esac; done',
+      'mkdir -p "$(dirname "$ready")"',
+      'printf \'{"pid":%s,"port":43123,"websocket_path":"/devtools/browser"}\' "$$" > "$ready"',
+      "exec sleep 1000",
+    ].join("\n"),
+    { mode: 0o755 },
+  );
+  const launched = await launchObscura(exe, args, profile);
+  expect(launched.engine).toBe("obscura");
+  expect(launched.port).toBe(43123);
+  expect(launched.wsPath).toBe("/devtools/browser");
+  launched.kill();
+  await launched.exited;
+});
+
 /** Starts a fake Chrome that runs `body` (sh) and exits; what `launchChrome` threw. */
 async function failedStart(body: string): Promise<ChromeStartError> {
   const dir = tempDir("chrome-");
@@ -1927,6 +1968,44 @@ test.if(posix)(
     }
   },
 );
+
+test("an Obscura computer starts its browser headless, without Chrome's profile or flags", async () => {
+  const t = setup({ chrome: () => "/usr/local/bin/obscura" });
+  expect(await t.act("open", ["https://shop.example/"])).toMatchObject({ success: true });
+  const obscura = t.chromes[0];
+  expect(obscura?.exe).toBe("/usr/local/bin/obscura");
+  expect(obscura?.args[0]).toBe("serve");
+  expect(obscura?.args).toContain("--workers=1");
+  expect(obscura?.args.some((a) => a.startsWith("--storage-dir="))).toBe(true);
+  expect(obscura?.args.some((a) => a.startsWith("--user-data-dir") || a.startsWith("--headless"))).toBe(false);
+  expect(obscura?.args.some((a) => a.startsWith("--user-agent"))).toBe(false);
+  expect(existsSync(path.join(obscura?.profile ?? "", "Default", "Preferences"))).toBe(false);
+  // The start page Chrome receives as a launch argument is opened through agent-browser after Obscura is up.
+  const opened = t.logged().filter((c) => c.args.includes("open"));
+  expect(opened.length).toBeGreaterThanOrEqual(2);
+  expect(opened.some((c) => c.args.some((a) => a.startsWith("file:///")))).toBe(true);
+  expect(opened.some((c) => c.args.includes("https://shop.example/"))).toBe(true);
+});
+
+test("Obscura answers Browser on the desktop as windowless, and viewport emulation goes through agent-browser", async () => {
+  const t = setup({ chrome: () => "/usr/local/bin/obscura" });
+  await expect(t.manager.show(dev, await t.folder(), () => {})).rejects.toMatchObject({ code: "browser_headless" });
+  expect(t.chromes).toHaveLength(0);
+
+  expect(await t.act("agentes:viewport", ["phone"])).toMatchObject({
+    success: true,
+    data: { device: "phone", width: 390, height: 844 },
+  });
+  const set = t.logged().find((c) => c.args.includes("set") && c.args.includes("viewport"));
+  expect(set?.args).toEqual(expect.arrayContaining(["set", "viewport", "390", "844", "3"]));
+
+  expect(await t.act("agentes:viewport", ["desktop", "800", "600"])).toMatchObject({
+    success: true,
+    data: { device: "desktop", width: 800, height: 600 },
+  });
+  const desktop = t.logged().find((c) => c.args.includes("viewport") && c.args.includes("800"));
+  expect(desktop?.args.slice(-4)).toEqual(["set", "viewport", "800", "600"]);
+});
 
 test.if(posix)("flags that reach outside the agent's browser, and unknown commands, are refused", async () => {
   const t = setup();
