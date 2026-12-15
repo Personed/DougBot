@@ -1382,6 +1382,7 @@ function ApprovalDetails({
   return (
     <DetailsDialog
       open
+      focusDialogOnOpen
       onOpenChange={(o) => !o && onClose()}
       // Esc while a reason is being typed backs out of refusing first.
       onEscapeKeyDown={(e) => {

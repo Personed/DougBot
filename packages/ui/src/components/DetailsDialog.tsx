@@ -1,6 +1,7 @@
 import { Dialog as RDialog } from "radix-ui";
 import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
 import { cx } from "../cx";
+import { lastTabbable } from "../device";
 import { Icon } from "../icons/Icon";
 import { Button } from "./Button";
 import { CountChip } from "./Chip";
@@ -50,6 +51,7 @@ export interface DetailsDialogProps {
    * stays the dialog's name, hidden from sight, and the header keeps only its bar.
    */
   titleHidden?: boolean;
+  focusDialogOnOpen?: boolean;
   /** A fixed bar at the bottom (primary actions). */
   footer?: ReactNode;
   /**
@@ -93,6 +95,7 @@ export function DetailsDialog({
   size = "md",
   fill = false,
   titleHidden = false,
+  focusDialogOnOpen = false,
   footer,
   side,
   children,
@@ -230,6 +233,21 @@ export function DetailsDialog({
             className,
           )}
           aria-describedby={undefined}
+          onOpenAutoFocus={
+            focusDialogOnOpen
+              ? (e) => {
+                  e.preventDefault();
+                  (e.target as HTMLElement).focus();
+                }
+              : undefined
+          }
+          onKeyDown={(e) => {
+            if (!focusDialogOnOpen || e.key !== "Tab" || !e.shiftKey || e.target !== e.currentTarget) return;
+            const last = lastTabbable(e.currentTarget);
+            if (!last) return;
+            e.preventDefault();
+            last.focus();
+          }}
           onEscapeKeyDown={(e) => {
             onEscapeKeyDown?.(e);
             if (keep()) e.preventDefault();

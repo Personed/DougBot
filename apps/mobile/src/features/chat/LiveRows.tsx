@@ -104,7 +104,7 @@ export function WorkingLine({
   onOpenBrowser,
   onSeeConsult,
   stop,
-  rest = null,
+  rest: idle = null,
   onIdea,
   plans,
   inline = false,
@@ -190,6 +190,14 @@ export function WorkingLine({
         />
       ) : null}
     </>
+  );
+  const rest = approvalWaits?.length ? (
+    <>
+      {idle}
+      {waitingDetails}
+    </>
+  ) : (
+    idle
   );
   // Calm chat's collapsible live reasoning + steps disclosure (docs/adr/doug-0046, addendum 2026-12-13).
   const [calmOpen, setCalmOpen] = useState(false);
@@ -305,13 +313,7 @@ export function WorkingLine({
       </View>
     );
   }
-  if (entries.length === 0)
-    return (
-      <>
-        {rest}
-        {waitingDetails}
-      </>
-    );
+  if (entries.length === 0) return rest;
   // The one agent it speaks for; a question it asks keeps its own phrase.
   const away = awayRun(entries, runs);
   // What the run says it is doing (`WorkingRun.label`, the server's lay words) first, else its current step.
