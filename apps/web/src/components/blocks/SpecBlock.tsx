@@ -31,7 +31,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ChartAccent, ChartView } from "@/components/ChartBlock";
+import { ChartAccent, ChartTable, ChartView } from "@/components/ChartBlock";
 import { useOrg } from "@/components/org-context";
 import { chartColorOf } from "@/components/Sky";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -1408,6 +1408,8 @@ function Result({ label, text, change }: { label: string; text: string; change: 
 
 /** A chart in the block, in the style of a message's chart. Too few points to draw shows nothing. */
 function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> }) {
+  const { t } = useTranslation();
+  const [table, setTable] = useState(false);
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -1419,17 +1421,20 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
     part.chart === "bar"
       ? part.values.length >= 1
       : part.values.length >= 2 && (part.chart !== "pie" || part.values.some((v) => v > 0));
-  if (!enough) return null;
+  if (!part.values.length) return null;
+  const data =
+    part.chart === "pie" ? { ...spec, series: [{ name: "", values: part.values.map((v) => Math.max(0, v)) }] } : spec;
   return (
     <figure className="spec-block__chart">
-      {part.label && <figcaption className="spec-block__title">{part.label}</figcaption>}
-      <ChartView
-        spec={
-          part.chart === "pie"
-            ? { ...spec, series: [{ name: "", values: part.values.map((v) => Math.max(0, v)) }] }
-            : spec
-        }
-      />
+      <figcaption className="ac-actline">
+        <span className="spec-block__title">{part.label}</span>
+        {enough && (
+          <Button variant="ghost" size="sm" aria-pressed={table} onClick={() => setTable((show) => !show)}>
+            {t("common.table")}
+          </Button>
+        )}
+      </figcaption>
+      {table || !enough ? <ChartTable spec={data} /> : <ChartView spec={data} />}
     </figure>
   );
 }
