@@ -53,6 +53,17 @@ export const WHATSAPP_PAGE = 50;
 export const WHATSAPP_PAGE_MAX = 100;
 /** WhatsApp's own limit for a text. */
 export const WHATSAPP_TEXT_MAX = 4096;
+
+/** The inbound message a reviewed draft must still answer. */
+export function latestWhatsAppInboundId(db: WhatsAppDeps["db"], accountId: string, chatId: string) {
+  const m = schema.whatsappMessages;
+  return db
+    .select({ id: m.id })
+    .from(m)
+    .where(and(eq(m.accountId, accountId), eq(m.chatId, chatId), eq(m.fromMe, false)))
+    .orderBy(desc(m.at), desc(m.createdAt), desc(m.id))
+    .limit(1);
+}
 /** Read receipts sent when a chat is opened: the latest ones are what the other side's ticks follow. */
 const READ_BATCH = 50;
 
@@ -1807,6 +1818,10 @@ export async function sendWhatsAppSuggestion(
   } = {},
 ): Promise<{ chatId: string; sentCount: number; messageIds: string[]; failed?: boolean; error?: string }> {
   const { account, chat } = await sendingFrom(deps, userId, orgId, accountId, chatId);
+  const previous = chat.suggestion;
+  const reviewed = previous?.reviewed === true;
+  const stale = () => new ConflictError("This suggestion was already sent or changed", "whatsapp.suggestion_stale");
+  if (reviewed && (!input.suggestionId || input.messages || input.asVoice)) throw stale();
   if (input.suggestionId && chat.suggestion?.id !== input.suggestionId) {
     throw new ConflictError("This suggestion was already sent or changed", "whatsapp.suggestion_stale");
   }
@@ -1817,6 +1832,7 @@ export async function sendWhatsAppSuggestion(
     .map((t) => t.trim())
     .filter(Boolean)
     .slice(0, 3);
+  if (reviewed && texts.length !== 1) throw stale();
   if (texts.length === 0) throw new ValidationError("Write a message");
   for (const t of texts) {
     if (t.length > WHATSAPP_TEXT_MAX) {
@@ -1831,12 +1847,19 @@ export async function sendWhatsAppSuggestion(
     }
     if (input.voice && !isVoiceOutId(input.voice)) throw new ValidationError("Not a voice");
   }
-  const previous = chat.suggestion;
   if (previous) {
+    const source = reviewed ? latestWhatsAppInboundId(deps.db, account.id, chatId) : undefined;
     const claimed = await deps.db
       .update(schema.whatsappChats)
       .set({ suggestion: null })
-      .where(and(eq(schema.whatsappChats.id, chatId), sql`${schema.whatsappChats.suggestion}->>'id' = ${previous.id}`))
+      .where(
+        and(
+          eq(schema.whatsappChats.id, chatId),
+          eq(schema.whatsappChats.accountId, account.id),
+          sql`${schema.whatsappChats.suggestion}->>'id' = ${previous.id}`,
+          source ? sql`(${source}) = ${previous.forMessageId}::uuid` : undefined,
+        ),
+      )
       .returning({ id: schema.whatsappChats.id });
     if (claimed.length === 0) {
       throw new ConflictError("This suggestion was already sent or changed", "whatsapp.suggestion_stale");
@@ -1878,6 +1901,10 @@ export async function sendWhatsAppSuggestion(
     }
   } catch (error) {
     if (messageIds.length === 0) {
+      if (reviewed && (!(error instanceof WhatsAppGatewayError) || error.status === 0 || error.status >= 500)) {
+        await publishWhatsAppChanged(deps, account, { chatId });
+        throw error;
+      }
       if (input.keepFailed && error instanceof WhatsAppGatewayError) {
         const failed = await keepFailedText(
           deps,

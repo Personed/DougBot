@@ -21,6 +21,7 @@ import {
   parseInstructionsDraft,
   postPersonMessage,
   runBlockAct,
+  sendWhatsAppSuggestion,
   setWhatsAppBrain,
   setWhatsAppContact,
   skillsForChat,
@@ -325,6 +326,50 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     const listed = await listTool?.execute({}, bgCtx);
     expect(listed?.content).toContain("you suggest replies for a person to send");
     expect(listed?.content).toContain(", has pending suggestion");
+  });
+
+  test("a reviewed draft is bound to its source and confirmed once, without sending its note", async () => {
+    f = await setup({ reply });
+    const { deps, gateway, account, hears } = await number();
+    const first = await hears("quanto custa?");
+    const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, f.agent.id);
+    const trigger = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: dm.id,
+      author: { type: "person", userId: f.owner.id },
+      body: "Salve a sugestão revisada",
+    });
+    const ctx = ctxFor({ channelId: dm.id, triggerMessageId: trigger.id, runId: Bun.randomUUIDv7() });
+    const tools = await toolsFor(deps, ctx);
+    const read = tools.find((tool) => tool.name === "whatsapp_read");
+    const suggest = tools.find((tool) => tool.name === "whatsapp_suggest");
+    if (!read || !suggest) throw new Error("WhatsApp tools missing");
+    const source = (await read.execute({ conversation: first.chatId }, ctx)).data;
+    expect(source).toMatchObject({
+      accountId: account.id,
+      conversation: first.chatId,
+      inboundMessageId: first.messageId,
+    });
+    const draft = { ...source, text: "O total estimado é R$ 950.", note: "conferir margem" };
+    expect((await suggest.execute(draft, { ...ctx, channelId: f.general.id })).isError).toBe(true);
+    expect((await suggest.execute({ ...draft, accountId: Bun.randomUUIDv7() }, ctx)).isError).toBe(true);
+    const saved = await suggest.execute(draft, ctx);
+    const id = String(saved.data?.suggestionId);
+    expect(saved.isError).toBeFalsy();
+    const send = (suggestionId?: string, messages?: string[]) =>
+      sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, first.chatId, { suggestionId, messages });
+    await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    await expect(send(id, ["outro texto"])).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    const second = await hears("e com desconto?");
+    expect(second.chatId).toBe(first.chatId);
+    await expect(send(id)).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    expect((await suggest.execute(draft, ctx)).isError).toBe(true);
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+    const updated = await suggest.execute({ ...draft, inboundMessageId: second.messageId }, ctx);
+    const updatedId = String(updated.data?.suggestionId);
+    const attempts = await Promise.allSettled([send(updatedId), send(updatedId)]);
+    expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(1);
+    expect(gateway.calls.filter((c) => c.op === "send").map((c) => c.text)).toEqual([draft.text]);
   });
 
   test("the person behind the run gives a conversation back to the agent after someone wrote on the phone", async () => {

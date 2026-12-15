@@ -51,6 +51,7 @@ export interface WhatsAppChatSuggestion {
   action: "reply" | "handoff";
   note: string;
   voice?: boolean;
+  reviewed?: boolean;
   createdAt: string;
 }
 
