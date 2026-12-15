@@ -71,22 +71,19 @@ COMPOSE_FILE=$files
 COMPOSE_PATH_SEPARATOR=,
 export COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PATH_SEPARATOR
 main_file=${files%%,*}
-# The Kiri overlay is a second compose file beside the main one. Only a file whose name says Kiri and whose content is
-# the overlay is refreshed: a docker-compose.override.yml with an operator's own settings is never overwritten.
+# The Kiri overlay is a second compose file beside the main one. Only the overlay's own leading comment marks it:
+# variables alone, or Kiri in a file's name, can be an operator's own Compose file, which is never overwritten.
 kiri_file=
 rest=$files
 while [ -n "$rest" ]; do
   one=${rest%%,*}
   if [ "$one" = "$rest" ]; then rest=; else rest=${rest#*,}; fi
   [ "$one" = "$main_file" ] && continue
-  case ${one##*/} in
-  *kiri*)
-    if grep -q MACHINE_PROVISIONING "$one" 2>/dev/null && grep -q KIRI_AGENT_IMAGE "$one" 2>/dev/null; then
-      kiri_file=$one
-      break
-    fi
-    ;;
-  esac
+  if grep -q '^# Agent computers in Kiri (ADR 0279), over the install' "$one" 2>/dev/null \
+    && grep -q MACHINE_PROVISIONING "$one" 2>/dev/null && grep -q KIRI_AGENT_IMAGE "$one" 2>/dev/null; then
+    kiri_file=$one
+    break
+  fi
 done
 mkdir -p "$STATE"
 

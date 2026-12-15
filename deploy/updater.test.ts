@@ -83,13 +83,15 @@ const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 const OLD_BACKUP = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const NEW_BACKUP = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
 const OLD_COMPOSE = "services:\n  talos: {}\n";
-const OLD_KIRI = `services:
+const OLD_KIRI = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
   talos:
     environment:
       MACHINE_PROVISIONING: kiri
       KIRI_AGENT_IMAGE: ghcr.io/personed/talos:edge
 `;
-const NEW_KIRI = `services:
+const NEW_KIRI = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
   talos:
     environment:
       MACHINE_PROVISIONING: kiri
@@ -213,10 +215,10 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const override =
       "services:\n  talos:\n    environment:\n      KIRI_AGENT_IMAGE: example/custom:1\n      MACHINE_PROVISIONING: kiri\n";
-    writeFileSync(join(work, "docker-compose.override.yml"), override);
-    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.override.yml")}`;
+    writeFileSync(join(work, "docker-compose.kiri.local.yml"), override);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.local.yml")}`;
     run({ STUB_LABEL_FILES: files });
-    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(override);
+    expect(readFileSync(join(work, "docker-compose.kiri.local.yml"), "utf8")).toBe(override);
   });
 
   test("the backup profile's moving image is pulled even when the app is already current", () => {
