@@ -178,13 +178,28 @@ export function strokePoints(s: Pick<ShapeView, "x" | "y" | "points">): Point[] 
 /** Points a curve is drawn through, to take and outline it (`routeArrow`'s path, which every app draws). */
 const CURVE_STEPS = 16;
 
-/** The points along an arrow's route: its two ends, the corners of an elbow, or a curve's points. */
+/** The points along an arrow's route: its two ends, the corners of an elbow, a curve's points — or a loop's cubic (ADR 0281). */
 export function routePoints(
-  line: { x1: number; y1: number; x2: number; y2: number },
+  line: { x1: number; y1: number; x2: number; y2: number; n1?: Point; n2?: Point; loop?: boolean; bulge?: number },
   route: ArrowRoute | undefined,
 ): Point[] {
   const a = { x: line.x1, y: line.y1 };
   const b = { x: line.x2, y: line.y2 };
+  if (line.loop && line.n1 && line.n2) {
+    const bulge = line.bulge ?? 0;
+    const c1 = { x: a.x + line.n1.x * bulge, y: a.y + line.n1.y * bulge };
+    const c2 = { x: b.x + line.n2.x * bulge, y: b.y + line.n2.y * bulge };
+    const out: Point[] = [];
+    for (let i = 0; i <= CURVE_STEPS; i++) {
+      const t = i / CURVE_STEPS;
+      const u = 1 - t;
+      out.push({
+        x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+        y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y,
+      });
+    }
+    return out;
+  }
   if (!route || route === "straight") return [a, b];
   const d = routeArrow(line, route).d;
   const n = (d.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []).map(Number);
