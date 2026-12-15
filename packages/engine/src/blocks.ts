@@ -482,7 +482,7 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
     name: SHOW_BLOCK_TOOL,
     // The manual comes on first use (a call without html), not in every request (token-trim B2).
     description:
-      "Show a live block: a draft for review, a comparison, a simulator, a filter or a short form. Use it on your own whenever using something beats reading about it. Showing a block does not authorize an external action. If access or a compatible interface is missing, explain the limit and provide a safe text alternative; never use guesses or private data. Plain numbers stay a table or a chart, reports and documents stay files, and a question with plain choices is ask_choices. For an unfamiliar spec, call with only `title` for the supported parts and formulas. Then send `spec` as a JSON object (not a string); use block_id only to change a block you already showed.",
+      "Show a live block: an email/WhatsApp/post draft with `channel_draft`, a comparison, a simulator, a filter or a short form. Use it on your own whenever using something beats reading about it. Showing a block does not authorize an external action. If access or a compatible interface is missing, explain the limit and provide a safe text alternative; never use guesses or private data. Plain numbers stay a table or a chart, reports and documents stay files, and a question with plain choices is ask_choices. For an unfamiliar spec, call with only `title` for the supported parts and formulas. Then send `spec` as a JSON object (not a string); use block_id only to change a block you already showed.",
     scope: "",
     inputSchema: {
       type: "object",
