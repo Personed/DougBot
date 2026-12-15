@@ -1,5 +1,5 @@
 import type { PubSub, SandboxLauncher } from "@talos/adapters";
-import { and, asc, type Database, eq, isNotNull, isNull, or, schema, sql } from "@talos/db";
+import { and, asc, type Database, eq, gt, isNotNull, isNull, or, schema, sql } from "@talos/db";
 import { caches } from "./cache";
 import { publishOrgEvent } from "./events";
 import { issueDedicatedMachine, issueManagedMachine, listMachineRequests } from "./machine-provisioning";
@@ -159,86 +159,94 @@ export async function reconcileServerSandboxes(
 ): Promise<{ slept: string[]; waking: string[]; errors: string[] }> {
   const at = deps.now?.() ?? new Date();
   const idleMs = deps.idleMs ?? SERVER_SANDBOX_IDLE_MS;
-  const rows = await deps.db
-    .select({
-      id: schema.machines.id,
-      orgId: schema.machines.orgId,
-      standbyAt: schema.machines.standbyAt,
-      dedicatedAgentId: schema.machines.dedicatedAgentId,
-      disconnects: schema.machines.disconnects,
-      lastSeenAt: schema.machines.lastSeenAt,
-      createdAt: schema.machines.createdAt,
-    })
-    .from(schema.machines)
-    .where(
-      and(
-        eq(schema.machines.kind, "managed"),
-        isNull(schema.machines.deletedAt),
-        deps.dedicated === true ? isNotNull(schema.machines.dedicatedAgentId) : undefined,
-        deps.dedicated === false ? isNull(schema.machines.dedicatedAgentId) : undefined,
-      ),
-    )
-    .limit(limit);
   const slept: string[] = [];
   const waking: string[] = [];
   const errors: string[] = [];
   const activityOf = (machine: { id: string; orgId: string }) =>
     machineActivity(deps.db, machine, at, { includeVisits: false });
-  for (const row of rows) {
-    const machine = { id: row.id, orgId: row.orgId };
-    try {
-      const activity = await activityOf(machine);
-      const running = deps.launcher.running(row.orgId, row.id);
-      if (row.standbyAt) {
-        if (activity.busy && !running) {
-          if (await startRunner(deps.launcher, row, at)) waking.push(row.orgId);
-        } else if (!activity.busy && running) {
-          deps.launcher.stop(row.orgId, row.id);
+  let after: string | null = null;
+  for (;;) {
+    const rows = await deps.db
+      .select({
+        id: schema.machines.id,
+        orgId: schema.machines.orgId,
+        standbyAt: schema.machines.standbyAt,
+        dedicatedAgentId: schema.machines.dedicatedAgentId,
+        disconnects: schema.machines.disconnects,
+        lastSeenAt: schema.machines.lastSeenAt,
+        createdAt: schema.machines.createdAt,
+      })
+      .from(schema.machines)
+      .where(
+        and(
+          eq(schema.machines.kind, "managed"),
+          isNull(schema.machines.deletedAt),
+          deps.dedicated === true ? isNotNull(schema.machines.dedicatedAgentId) : undefined,
+          deps.dedicated === false ? isNull(schema.machines.dedicatedAgentId) : undefined,
+          after ? gt(schema.machines.id, after) : undefined,
+        ),
+      )
+      .orderBy(asc(schema.machines.id))
+      .limit(limit);
+    if (rows.length === 0) break;
+    for (const row of rows) {
+      const machine = { id: row.id, orgId: row.orgId };
+      try {
+        const activity = await activityOf(machine);
+        const running = deps.launcher.running(row.orgId, row.id);
+        if (row.standbyAt) {
+          if (activity.busy && !running) {
+            if (await startRunner(deps.launcher, row, at)) waking.push(row.orgId);
+          } else if (!activity.busy && running) {
+            deps.launcher.stop(row.orgId, row.id);
+          }
+          continue;
         }
-        continue;
-      }
 
-      // Never helloed: still being set up, never put back to sleep before the agents receive the computer. Once it
-      // has, no recorded computer use at all is already idle (a never-used computer does not need five warm minutes).
-      const idleFor = activity.lastUsedAt
-        ? at.getTime() - activity.lastUsedAt.getTime()
-        : row.lastSeenAt
-          ? Number.POSITIVE_INFINITY
-          : 0;
-      if (!activity.busy && idleFor >= idleMs) {
-        await setMachineStandby(
-          { db: deps.db, ...(deps.pubsub ? { pubsub: deps.pubsub } : {}) },
-          row.orgId,
-          row.id,
-          true,
-        );
-        // A run or view may have arrived while the standby write was in flight: never stop the runner out from under it.
-        const again = await activityOf(machine);
-        if (again.busy) {
+        // Never helloed: still being set up, never put back to sleep before the agents receive the computer. Once it
+        // has, no recorded computer use at all is already idle (a never-used computer does not need five warm minutes).
+        const idleFor = activity.lastUsedAt
+          ? at.getTime() - activity.lastUsedAt.getTime()
+          : row.lastSeenAt
+            ? Number.POSITIVE_INFINITY
+            : 0;
+        if (!activity.busy && idleFor >= idleMs) {
           await setMachineStandby(
             { db: deps.db, ...(deps.pubsub ? { pubsub: deps.pubsub } : {}) },
             row.orgId,
             row.id,
-            false,
+            true,
           );
+          // A run or view may have arrived while the standby write was in flight: never stop the runner out from under it.
+          const again = await activityOf(machine);
+          if (again.busy) {
+            await setMachineStandby(
+              { db: deps.db, ...(deps.pubsub ? { pubsub: deps.pubsub } : {}) },
+              row.orgId,
+              row.id,
+              false,
+            );
+            continue;
+          }
+          deps.launcher.stop(row.orgId, row.id);
+          slept.push(row.orgId);
           continue;
         }
-        deps.launcher.stop(row.orgId, row.id);
-        slept.push(row.orgId);
-        continue;
-      }
 
-      // Not in standby means the computer is supposed to be awake. A runner missing from the launcher (this server
-      // restarted, or the runner crashed) starts again while the computer still has idle time left; one idle past its
-      // time was put in standby above instead. A close in the last few seconds gets a short backoff, not a tight loop.
-      const lastClose = row.disconnects[0] ? Date.parse(row.disconnects[0].at) : null;
-      const backoff = lastClose !== null && at.getTime() - lastClose < SERVER_SANDBOX_RESTART_MS;
-      if (!running && !backoff && (await startRunner(deps.launcher, row, at))) {
-        waking.push(row.orgId);
+        // Not in standby means the computer is supposed to be awake. A runner missing from the launcher (this server
+        // restarted, or the runner crashed) starts again while the computer still has idle time left; one idle past its
+        // time was put in standby above instead. A close in the last few seconds gets a short backoff, not a tight loop.
+        const lastClose = row.disconnects[0] ? Date.parse(row.disconnects[0].at) : null;
+        const backoff = lastClose !== null && at.getTime() - lastClose < SERVER_SANDBOX_RESTART_MS;
+        if (!running && !backoff && (await startRunner(deps.launcher, row, at))) {
+          waking.push(row.orgId);
+        }
+      } catch (error) {
+        errors.push(`${row.orgId}: ${error instanceof Error ? error.message : String(error)}`);
       }
-    } catch (error) {
-      errors.push(`${row.orgId}: ${error instanceof Error ? error.message : String(error)}`);
     }
+    after = rows.at(-1)?.id ?? after;
+    if (rows.length < limit) break;
   }
   return { slept, waking, errors };
 }

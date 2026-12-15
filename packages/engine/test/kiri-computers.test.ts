@@ -249,3 +249,28 @@ test("a dedicated computer is never the shared workspace home a new agent adopts
   if (!shared) throw new Error("no shared machine");
   expect(await workspaceHomeId(f.db, f.org.id)).toBe(shared.id);
 });
+
+test("reconciliation advances through every batch of dedicated computers", async () => {
+  f = await setup();
+  const ids: string[] = [];
+  for (let index = 0; index < 3; index++) {
+    const [machine] = await f.db
+      .insert(schema.machines)
+      .values({
+        orgId: f.org.id,
+        kind: "managed",
+        dedicatedAgentId: crypto.randomUUID(),
+        name: `Dedicated ${index}`,
+        lastSeenAt: new Date(),
+      })
+      .returning();
+    if (!machine) throw new Error("no machine");
+    ids.push(machine.id);
+  }
+  const { launcher, stopped } = fakeLauncher();
+  launcher.running = () => true;
+
+  const result = await reconcileServerSandboxes({ db: f.db, launcher, idleMs: 0 }, 2);
+  expect(result.errors).toEqual([]);
+  expect(stopped.sort()).toEqual(ids.sort());
+});
