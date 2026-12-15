@@ -25,13 +25,14 @@ import {
   type Value,
   viewBlock,
 } from "@talos/ui/blocks/spec";
-import { type ArtifactDeps, getArtifact } from "./artifacts";
+import { type ArtifactDeps, excerptOf, getArtifact } from "./artifacts";
 import { requireChannelAccess } from "./channels";
 import { simulateDiagramFlow } from "./diagram-flow";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishListChanged } from "./events";
 import { createLiveFile } from "./live/create";
 import { can } from "./organizations";
+import { enqueueIndex } from "./search";
 import { neutralizeUntrusted, untrustedBlock } from "./untrusted";
 
 const { artifacts, blockStateRequests, blockStates, users } = schema;
@@ -367,7 +368,7 @@ async function changeDiagram(
     const { membership } = await requireChannelAccess(db, userId, orgId, a.channelId);
     if (!can(membership, "post")) throw new ForbiddenError();
     const [head] = await tx
-      .select({ version: artifacts.currentVersion })
+      .select({ version: artifacts.currentVersion, excerpt: artifacts.excerpt, inDrive: artifacts.inDrive })
       .from(artifacts)
       .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId), isNull(artifacts.deletedAt)))
       .for("update");
@@ -501,6 +502,16 @@ async function changeDiagram(
       .where(filter)
       .returning();
     if (!row) throw new NotFoundError("Block not found");
+    if (change) {
+      const excerpt = excerptOf(a.content, state);
+      if (excerpt !== head.excerpt) {
+        await tx
+          .update(artifacts)
+          .set({ excerpt })
+          .where(and(eq(artifacts.id, artifactId), eq(artifacts.orgId, orgId)));
+        if (head.inDrive) await enqueueIndex(tx, { orgId, kind: "file", sourceId: artifactId });
+      }
+    }
     return { channelId: a.channelId, row, canvasId, created, changed: true };
   });
   const block = await viewOf(deps.db, artifactId, version, outcome.row);

@@ -16,8 +16,10 @@ import {
   fairIndex,
   getArtifact,
   getBlockState,
+  keepBlock,
   listRoles,
   postPersonMessage,
+  searchForUser,
   setBlockState,
   simulateBlockDiagram,
   updateArtifact,
@@ -98,8 +100,9 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
     );
     const edit = (userId: string, change: Parameters<typeof editBlockDiagram>[6]) =>
       editBlockDiagram(artifactDeps, userId, org.id, block.id, 1, "flow", change);
+    await keepBlock(artifactDeps, owner.id, org.id, block.id);
     await Promise.all([
-      edit(owner.id, { type: "node", id: "a", expected: 0, label: "Início" }),
+      edit(owner.id, { type: "node", id: "a", expected: 0, label: "Início cartográfico" }),
       edit(bia.id, { type: "node", id: "b", expected: 0, x: 30 }),
     ]);
     await expect(edit(bia.id, { type: "node", id: "a", expected: 0, x: 40 })).rejects.toMatchObject({
@@ -118,7 +121,10 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
     const original = findDiagram(spec, "flow");
     if (!original) throw new Error("missing diagram");
     const edited = currentDiagram(original, state);
-    expect(edited.nodes[0]).toMatchObject({ label: "Início" });
+    expect(edited.nodes[0]).toMatchObject({ label: "Início cartográfico" });
+    await drainOutbox(f.db, f.handlers);
+    const matches = await searchForUser(f.context, owner.id, org.id, { text: "cartográfico", kinds: ["file"] });
+    expect(matches.map(({ sourceId }) => sourceId)).toContain(block.id);
     expect(edited.nodes[1]).toMatchObject({ x: 30 });
     const removed = currentDiagram(
       original,

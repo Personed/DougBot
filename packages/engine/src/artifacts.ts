@@ -770,13 +770,13 @@ const storedFileContent = (
  * Plain text for search: what a person would look for in the file (a `file`: its name only). A live file's comes from
  * its whole document (`liveExcerpt`), never its preview: written when it is made, compacted or checkpointed.
  */
-function excerptOf(content: ArtifactContent): string {
+export function excerptOf(content: ArtifactContent, blockState?: Record<string, unknown>): string {
   if (isLiveContent(content)) return "";
   const s =
     content.kind === "file"
       ? content.name
       : content.kind === "block" && content.spec
-        ? blockSpecText(content.spec)
+        ? blockSpecText(content.spec, blockState)
         : content.kind === "block" && content.app
           ? [content.app.title, content.app.server, ...content.app.result.content.map((c) => c.text)].join("\n")
           : content.kind === "html" || content.kind === "block"
