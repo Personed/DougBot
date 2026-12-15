@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
-import { type BlockSpec, compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
+import { type BlockSpec, compileBlock, dryRunBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
 import {
   addChannelMember,
   BLOCK_MANUAL,
@@ -139,6 +139,8 @@ describe("the prompt", () => {
     expect(BLOCK_MANUAL).toContain("“what is the total?” in text");
     expect(BLOCK_MANUAL).toContain("show_sector_card for a sector summary when available");
     expect(BLOCK_MANUAL).toContain("its block_id for “change it to 8%”");
+    expect(BLOCK_MANUAL).toContain("Declare each name once across data, state, compute and inputs.");
+    expect(BLOCK_MANUAL).toContain("offer an alternative using permitted data");
     expect(BLOCK_MANUAL).toContain("Correct a validation error once, then use text.");
     expect(BLOCK_MANUAL.length).toBeLessThan(9500);
   });
@@ -165,6 +167,14 @@ describe("the prompt", () => {
     }
   });
 
+  test("the manual's examples are accepted by the parser and evaluator", () => {
+    const examples = BLOCK_MANUAL.split("\n").filter(
+      (line) => line.startsWith('{"data":') || line.startsWith('{"parts":'),
+    );
+    expect(examples).toHaveLength(2);
+    for (const example of examples) expect(dryRunBlock(parseBlockSpec(JSON.parse(example)))).toEqual([]);
+  });
+
   test("show_block is short and says to show one unprompted; the manual comes with a call without html", async () => {
     f = await setup();
     const tools = await createBlockToolSource(f.artifactDeps).tools({} as ToolContext);
@@ -172,6 +182,8 @@ describe("the prompt", () => {
     if (!show) throw new Error("no show_block");
     expect(show.description.length).toBeLessThan(800);
     expect(show.description).toContain("Use it on your own whenever using something beats reading about it");
+    expect(show.description).toContain("Showing a block does not authorize an external action.");
+    expect(show.description).toContain("explain the limit and provide a safe text alternative");
     expect(show.description).not.toContain("<ac-slider");
     const manual = await show.execute({ title: "Planos" }, {} as ToolContext);
     expect(manual.content).toBe(BLOCK_MANUAL);
