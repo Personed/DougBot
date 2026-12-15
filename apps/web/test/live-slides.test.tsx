@@ -431,6 +431,56 @@ describe("drawn slides", () => {
     }
   });
 
+  test("pie legends keep the complete label and share in compact slide charts", async () => {
+    const cases = [2, 8].flatMap((count) =>
+      [true, false].map((long) =>
+        Array.from({ length: count }, (_, i) =>
+          long ? `Categoria ${i + 1} com um nome bastante comprido` : `C${i + 1}`,
+        ),
+      ),
+    );
+    const deck = deckViewOf({
+      w: 1920,
+      h: 1080,
+      slides: [
+        {
+          elements: cases.map((labels, i) => ({
+            type: "chart" as const,
+            x: 20 + i * 440,
+            y: 894,
+            w: 240,
+            h: 166,
+            chart: {
+              type: "pie" as const,
+              title: "",
+              labels,
+              series: [{ name: "Vendas", values: labels.map(() => 1) }],
+            },
+          })),
+        },
+      ],
+      media: {},
+    });
+    const [slide] = deck.slides;
+    if (!slide) throw new Error("no slide");
+    await renderPage(
+      <Scaled scale={0.16}>
+        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode="edit" />
+      </Scaled>,
+      { api: createFakeApi(seedState()), org: true },
+    );
+    const legends = screen().getAllByRole("list");
+    expect(legends).toHaveLength(cases.length);
+    for (const [i, labels] of cases.entries()) {
+      const legend = legends[i];
+      if (!legend) throw new Error("no legend");
+      const items = within(legend).getAllByRole("listitem");
+      const share = labels.length === 2 ? "50%" : "13%";
+      expect(items.map((item) => item.textContent)).toEqual(labels.map((label) => `${label}${share}`));
+      expect(items.map((item) => item.querySelector("span")?.title)).toEqual(labels);
+    }
+  });
+
   test("a thumbnail draws the slide small, without editing hints", async () => {
     const api = createFakeApi(seedState());
     const live = fakeLiveOf.get(api);

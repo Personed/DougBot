@@ -144,10 +144,11 @@
   font-size: min(11px, 5cqw, 13cqh);
 }
 .sl-chart .chart-pie__legend {
+  --sl-pie-row: calc(100cqh / var(--chart-pie-label-count));
   flex: 1 0 min(53%, 96px);
-  gap: min(6px, 4cqw);
-  font-size: min(12.5px, 8cqw);
-  line-height: min(22px, 14cqw);
+  gap: min(6px, 4cqw, var(--sl-pie-row) * 0.2);
+  font-size: min(12.5px, 8cqw, var(--sl-pie-row) * 0.65);
+  line-height: min(22px, 14cqw, var(--sl-pie-row) * 0.8);
 }
 .sl-chart .chart-pie__legend li {
   display: grid;
@@ -155,12 +156,11 @@
   gap: min(8px, 2cqw);
 }
 .sl-chart .chart-pie__legend i {
-  width: min(9px, 5cqw);
-  height: min(9px, 5cqw);
+  width: min(9px, 5cqw, var(--sl-pie-row) * 0.6);
+  height: min(9px, 5cqw, var(--sl-pie-row) * 0.6);
 }
-.sl-chart .chart-pie__legend span {
-  white-space: normal;
-  overflow-wrap: anywhere;
+.sl-chart .chart-pie__legend b {
+  white-space: nowrap;
 }
 .sl-table {
   width: 100%;
