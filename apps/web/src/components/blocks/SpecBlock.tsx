@@ -15,6 +15,7 @@ import {
   type BlockOpen,
   type BlockViewPart,
   type BlockWords,
+  blockWidgetAt,
   compileBlock,
   copyStudioWords,
   inputValue,
@@ -25,7 +26,6 @@ import {
   type SlideEdit,
   viewBlock,
 } from "@talos/ui/blocks/spec";
-import { blockWidgetAt } from "@talos/ui/widgets/spec";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,

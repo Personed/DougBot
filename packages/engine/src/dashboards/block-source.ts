@@ -1,7 +1,6 @@
 import type { PubSub } from "@talos/adapters";
 import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
-import { compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
-import { blockWidgetAt } from "@talos/ui/widgets/spec";
+import { blockWidgetAt, compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
 import { getAgent } from "../agents";
 import { type ArtifactDeps, getArtifact } from "../artifacts";
 import { canTalkTo, speakerOf } from "../audience";
