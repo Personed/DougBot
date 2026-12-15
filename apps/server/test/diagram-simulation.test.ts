@@ -166,6 +166,12 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
     expect(await review.json()).toMatchObject({
       params: {
         flowSteps: [
+          "order: Receber pedido / Receive order (stock)",
+          "stock: Ler estoque / Read stock (draft)",
+          "draft: Preparar rascunho interno / Record internal draft (end)",
+          "end: Finalizar / Finish",
+        ],
+        flowPlan: [
           { id: "order", op: "order_received", outputs: [{ to: "stock" }] },
           { id: "stock", op: "read_stock", outputs: [{ to: "draft" }] },
           { id: "draft", op: "draft_reply", outputs: [{ to: "end" }] },

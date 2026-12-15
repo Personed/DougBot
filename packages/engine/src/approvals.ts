@@ -39,7 +39,7 @@ import { exposedToolName } from "./connectors/mcp";
 import { auditLabel } from "./connectors/personal";
 import { learnFromRefusal } from "./context/feedback";
 import type { MemoryJudging } from "./context/items";
-import { diagramFlowReview } from "./diagram-flow";
+import { diagramFlowReview, legacyDiagramFlowReview } from "./diagram-flow";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishUserEvent } from "./events";
 import { cutMarked } from "./format";
@@ -530,7 +530,8 @@ async function viewsOf(
     const graph = graphs.get(r.id);
     if (graph) {
       view.why = "";
-      view.params = { ...view.params, flowSteps: diagramFlowReview(graph) };
+      const flowPlan = diagramFlowReview(graph);
+      view.params = { ...view.params, flowSteps: legacyDiagramFlowReview(flowPlan), flowPlan };
     }
     const threadId = cardThreads.has(r.id) ? (cardThreads.get(r.id) ?? null) : view.threadId;
     if (own && own.userId === viewer) {

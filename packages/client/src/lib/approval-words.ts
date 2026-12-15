@@ -507,8 +507,8 @@ export function approvalValues(
       if (!code && typeof v === "string" && isCodeKey(k)) continue;
       if (letter && (k === "subject" || k === "to" || (BODY_KEYS as readonly string[]).includes(k))) continue;
       const name = label?.(k) ?? humanize(k);
-      if (k === "flowSteps" && translate && Array.isArray(v)) {
-        const text = diagramFlowSteps(translate, v).join("; ");
+      if (k === "flowSteps" && translate && Array.isArray(obj.flowPlan)) {
+        const text = diagramFlowSteps(translate, obj.flowPlan).join("; ");
         if (text && long) out.push([name, text]);
       } else if (plain(v)) {
         const text = typeof v === "number" && formatNumber ? formatNumber(v) : String(v).trim();

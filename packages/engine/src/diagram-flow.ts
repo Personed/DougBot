@@ -28,6 +28,23 @@ export function diagramFlowReview(raw: unknown) {
   }));
 }
 
+const legacyOperation: Record<Step["op"], string> = {
+  order_received: "Receber pedido / Receive order",
+  read_stock: "Ler estoque / Read stock",
+  stock_at_least: "Comparar estoque / Compare stock",
+  draft_reply: "Preparar rascunho interno / Record internal draft",
+  finish: "Finalizar / Finish",
+};
+
+export function legacyDiagramFlowReview(steps: ReturnType<typeof diagramFlowReview>) {
+  return steps.map(({ id, op, outputs, ...step }) => {
+    const destinations = outputs.map(
+      ({ to, branch }) => `${branch === undefined ? "" : branch ? "Sim/Yes → " : "Não/No → "}${to}`,
+    );
+    return `${id}: ${legacyOperation[op]}${"minimum" in step ? ` ≥ ${step.minimum}` : ""}${destinations.length ? ` (${destinations.join("; ")})` : ""}`;
+  });
+}
+
 const idPattern = /^[a-z][a-z0-9_]{0,23}$/;
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
