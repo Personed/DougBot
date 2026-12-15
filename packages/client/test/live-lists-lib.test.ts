@@ -16,12 +16,16 @@ test("artifacts.changed: the Drive's lists and its trash read again, a file's ow
   const trash = [...keys.artifacts("o1"), "trash"];
   const one = keys.artifact("o1", "f1", 2);
   const other = keys.artifactList("o2", {});
-  const qc = filled([list, trash, one, other]);
+  const widget = keys.widget("o1", "w1");
+  const otherWidget = keys.widget("o2", "w1");
+  const qc = filled([list, trash, one, other, widget, otherWidget]);
   expect(applyWorkspaceEvent(qc, "o1", { type: "artifacts.changed" })).toBe(true);
   expect(stale(qc, list)).toBe(true);
   expect(stale(qc, trash)).toBe(true);
   expect(stale(qc, one)).toBe(false);
   expect(stale(qc, other)).toBe(false);
+  expect(stale(qc, widget)).toBe(true);
+  expect(stale(qc, otherWidget)).toBe(false);
 });
 
 test("wiki.page.updated: the open wiki (tree, page, trash) reads again", () => {

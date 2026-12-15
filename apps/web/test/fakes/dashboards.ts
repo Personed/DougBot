@@ -390,6 +390,8 @@ export function createFakeDashboards(
       },
       pinWidget: async (orgId, dashboardId, input) => {
         log("dashboards.pinWidget", orgId, dashboardId, input);
+        if (!("messageId" in input))
+          throw new ApiError(404, "widget.block_not_found", "That block isn't in the message");
         const d = board(dashboardId);
         const block = fake.pinnable.find((b) => b.messageId === input.messageId && b.block === input.block);
         const read = chartBlockToWidgetSpec(input.block);

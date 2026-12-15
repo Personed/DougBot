@@ -24,11 +24,13 @@ import { closedRefusal, orgStanding } from "../standing";
 import {
   type AudienceMember,
   audienceMembers,
+  canReadWidgetBlock,
   countViewers,
   type DashboardViewer,
   dashboardRights,
   dashboardSeerSql,
   dashboardViewerCount,
+  requireBlockAudience,
   requireDashboard,
   requireWidget,
   viewerOf,
@@ -278,6 +280,7 @@ function toWidgetView(
   lastCostNano: number | null,
   wait: WidgetWaitView | null,
   lastFailureCode: string | null = null,
+  timezone?: string | null,
 ): WidgetView {
   const schedule: WidgetSchedule = isWidgetSchedule(row.schedule) ? row.schedule : "manual";
   const status: WidgetStatus = isStatus(row.status) ? row.status : "building";
@@ -308,6 +311,8 @@ function toWidgetView(
     nextRunAt: schedule !== "manual" && nextRunAt ? nextRunAt.toISOString() : null,
     routineId: row.routineId,
     sourceMessageId: row.sourceMessageId,
+    ...(row.blockSource ? { blockSource: row.blockSource } : {}),
+    ...(row.blockSource?.mode === "linked" && timezone ? { timezone } : {}),
     // An agent's `create_widget` keeps the person it made it for too: its author is still the agent.
     createdBy: row.createdByRunId
       ? { kind: "agent", id: row.agentId }
@@ -315,7 +320,8 @@ function toWidgetView(
         ? { kind: "person", id: row.createdByUserId }
         : null,
     draft: row.draft,
-    lastCostUsd: lastCostNano && lastCostNano > 0 ? lastCostNano / 1e9 : null,
+    lastCostUsd:
+      lastCostNano !== null && (lastCostNano > 0 || row.blockSource?.mode === "linked") ? lastCostNano / 1e9 : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -327,23 +333,53 @@ function toWidgetView(
  * them, so a pause says whether they may continue it (none: nobody may). In a workspace closed to work (being
  * deleted) none has a next run: its routines' slots pass.
  */
+async function visibleWidgetRows(
+  db: Executor,
+  rows: readonly WidgetRow[],
+  viewer?: DashboardViewer | null,
+): Promise<WidgetRow[]> {
+  return (
+    await Promise.all(
+      rows.map(async (row) =>
+        !row.blockSource ||
+        (row.failureCode !== "source_revoked" &&
+          viewer?.userId &&
+          (await canReadWidgetBlock(db, viewer.userId, row.orgId, row.blockSource.artifactId)))
+          ? row
+          : null,
+      ),
+    )
+  ).filter((row) => row !== null);
+}
+
 export async function widgetViews(
   db: Executor,
   rows: readonly WidgetRow[],
   viewer?: DashboardViewer | null,
 ): Promise<WidgetView[]> {
+  return renderWidgetViews(db, await visibleWidgetRows(db, rows, viewer), viewer);
+}
+
+async function renderWidgetViews(db: Executor, rows: readonly WidgetRow[], viewer?: DashboardViewer | null) {
   const first = rows[0];
   const closed = first ? closedRefusal(await orgStanding(db, first.orgId)) !== null : false;
   const routineIds = closed
     ? []
-    : [...new Set(rows.flatMap((r) => (r.routineId && r.schedule !== "manual" ? [r.routineId] : [])))];
+    : [
+        ...new Set(
+          rows.flatMap((r) => (r.routineId && (r.schedule !== "manual" || r.blockSource) ? [r.routineId] : [])),
+        ),
+      ];
   const next = new Map<string, Date | null>();
+  const zones = new Map<string, string | null>();
   if (routineIds.length > 0) {
     for (const r of await db
-      .select({ id: routines.id, nextRunAt: routines.nextRunAt })
+      .select({ id: routines.id, nextRunAt: routines.nextRunAt, active: routines.active, timezone: routines.timezone })
       .from(routines)
-      .where(and(inArray(routines.id, routineIds), isNull(routines.deletedAt), eq(routines.active, true))))
-      next.set(r.id, r.nextRunAt);
+      .where(and(inArray(routines.id, routineIds), isNull(routines.deletedAt)))) {
+      if (r.active) next.set(r.id, r.nextRunAt);
+      zones.set(r.id, r.timezone);
+    }
   }
   const cost = new Map<string, number>();
   const lastFailure = new Map<string, string | null>();
@@ -414,6 +450,7 @@ export async function widgetViews(
         cost.get(r.id) ?? null,
         wait,
         lastFailure.get(r.id) ?? null,
+        r.routineId ? zones.get(r.routineId) : null,
       );
     }),
   );
@@ -422,7 +459,7 @@ export async function widgetViews(
 /** A widget row as the apps see it (its routine's next run read with it), for `viewer` (`widgetViews`). */
 export async function widgetView(db: Executor, row: WidgetRow, viewer?: DashboardViewer | null): Promise<WidgetView> {
   const [view] = await widgetViews(db, [row], viewer);
-  if (!view) throw new Error("widget view missing");
+  if (!view) throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
   return view;
 }
 
@@ -447,6 +484,7 @@ async function summarize(
   boards: readonly DashboardRow[],
   viewer: DashboardViewer | null,
   widgets: Map<string, WidgetRow[]>,
+  widgetsAreVisible = false,
 ): Promise<DashboardSummaryView[]> {
   if (boards.length === 0) return [];
   const orgId = boards[0]?.orgId ?? "";
@@ -476,7 +514,8 @@ async function summarize(
     : [];
   const out: DashboardSummaryView[] = [];
   for (const b of boards) {
-    const list = widgets.get(b.id) ?? [];
+    const rows = widgets.get(b.id) ?? [];
+    const list = widgetsAreVisible ? rows : await visibleWidgetRows(db, rows, viewer);
     const rights = viewer ? dashboardRights(b, viewer) : { see: true, edit: false, manage: false };
     const viewerCount = ownOnly(b)
       ? b.ownerUserId
@@ -565,11 +604,12 @@ export async function dashboardView(
   viewer: DashboardViewer | null,
 ): Promise<DashboardView> {
   const widgets = await widgetsOf(db, [board.id]);
-  const [summary] = await summarize(db, [board], viewer, widgets);
+  const visible = await visibleWidgetRows(db, widgets.get(board.id) ?? [], viewer);
+  const [summary] = await summarize(db, [board], viewer, new Map([[board.id, visible]]), true);
   if (!summary) throw new Error("dashboard view missing");
   return {
     ...summary,
-    widgets: await widgetViews(db, widgets.get(board.id) ?? [], viewer),
+    widgets: await renderWidgetViews(db, visible, viewer),
     tiles: board.kind === "home" ? tilesOf(board.homeTiles) : [],
   };
 }
@@ -785,6 +825,12 @@ export async function updateDashboard(
  * Who sees and who edits (managers; never a home board). Who edits never needs `post`: editing isn't seeing (ADR
  * 0135 §8). A pending agent request is dropped (and its notice).
  */
+async function requireDashboardBlockAudience(db: Database, board: DashboardRow) {
+  const widgets = (await widgetsOf(db, [board.id])).get(board.id) ?? [];
+  const sources = new Set(widgets.flatMap((row) => (row.blockSource ? [row.blockSource.artifactId] : [])));
+  for (const source of sources) await requireBlockAudience(db, board, source);
+}
+
 export async function shareDashboard(
   deps: DashboardDeps,
   actorId: string,
@@ -798,17 +844,22 @@ export async function shareDashboard(
   const editPolicy = editPolicyOf(input.editPolicy);
   const roleIds = await dashboardRoleIds(deps.db, orgId, audience, input.roleIds);
   const editRoleIds = await dashboardEditRoleIds(deps.db, orgId, editPolicy, input.editRoleIds);
-  if (
-    widensDashboardAudience({ audience: board.audience, roleIds: board.audienceRoleIds }, { audience, roleIds }) &&
-    !viewer.mayPublish
-  ) {
-    throw publishForbidden();
-  }
-  const [updated] = await deps.db
-    .update(dashboards)
-    .set({ audience, audienceRoleIds: roleIds, editPolicy, editRoleIds, proposal: null, updatedAt: nowOf(deps) })
-    .where(eq(dashboards.id, board.id))
-    .returning();
+  const updated = await deps.db.transaction(async (tx) => {
+    const [current] = await tx.select().from(dashboards).where(eq(dashboards.id, board.id)).for("update");
+    if (!current || current.deletedAt) throw new NotFoundError("Dashboard not found", DASHBOARD_ERRORS.notFound);
+    if (
+      widensDashboardAudience({ audience: current.audience, roleIds: current.audienceRoleIds }, { audience, roleIds })
+    ) {
+      if (!viewer.mayPublish) throw publishForbidden();
+      await requireDashboardBlockAudience(tx, { ...current, audience, audienceRoleIds: roleIds });
+    }
+    const [next] = await tx
+      .update(dashboards)
+      .set({ audience, audienceRoleIds: roleIds, editPolicy, editRoleIds, proposal: null, updatedAt: nowOf(deps) })
+      .where(eq(dashboards.id, board.id))
+      .returning();
+    return next;
+  });
   const next = updated ?? board;
   if (board.proposal) {
     await resolveDashboardProposal({ db: deps.db, pubsub: deps.pubsub, now: deps.now }, orgId, board.id);
@@ -1027,6 +1078,12 @@ export async function insertWidget(
     routineCreatorUserId?: string | null;
     titleSetByUser?: boolean;
     draft?: boolean;
+    blockPin?: {
+      source: NonNullable<WidgetRow["blockSource"]>;
+      requestId: string;
+      digest: string;
+      check: (tx: Database, board: DashboardRow) => Promise<void>;
+    };
   },
 ): Promise<WidgetRow> {
   const { orgId } = input;
@@ -1044,10 +1101,32 @@ export async function insertWidget(
   const at = nowOf(deps);
   // Never the ask itself: its agent names it on its first build (ADR 0135 §17).
   const title = widgetTitle(input.title);
-  const row = await deps.db.transaction(async (tx) => {
+  const { row, created } = await deps.db.transaction(async (tx) => {
     // One insert at a time per board, so two can't both take its last place.
-    await tx.execute(sql`select id from dashboards where id = ${board.id}::uuid for update`);
-    const fill = await boardFill(tx, board);
+    const [current] = await tx.select().from(dashboards).where(eq(dashboards.id, board.id)).for("update");
+    if (!current || current.deletedAt) throw new NotFoundError("Dashboard not found", DASHBOARD_ERRORS.notFound);
+    const pin = input.blockPin;
+    const replay = async () => {
+      if (!pin || !input.createdByUserId) return null;
+      const [prior] = await tx
+        .select()
+        .from(dashboardWidgets)
+        .where(
+          and(
+            eq(dashboardWidgets.orgId, orgId),
+            eq(dashboardWidgets.createdByUserId, input.createdByUserId),
+            eq(dashboardWidgets.blockRequestId, pin.requestId),
+          ),
+        );
+      if (prior && prior.blockRequestDigest !== pin.digest) {
+        throw new ConflictError("This request ID was already used", "widget.block_request_conflict");
+      }
+      return prior ?? null;
+    };
+    const prior = await replay();
+    if (prior) return { row: prior, created: false };
+    if (pin) await pin.check(tx, current);
+    const fill = await boardFill(tx, current);
     if (!draft && fill.count >= WIDGETS_PER_DASHBOARD_MAX) throw tooManyWidgets();
     if (schedule !== "manual") await assertScheduledRoom(tx, orgId);
     const [made] = await tx
@@ -1073,17 +1152,24 @@ export async function insertWidget(
         alertUserId: input.alert?.enabled ? (input.alert.userId ?? null) : null,
         status: spec ? "ok" : "building",
         sourceMessageId: input.sourceMessageId ?? null,
+        ...(pin ? { blockSource: pin.source, blockRequestId: pin.requestId, blockRequestDigest: pin.digest } : {}),
         createdByUserId: input.createdByUserId,
         createdByRunId: input.createdByRunId ?? null,
         refreshedAt: spec ? at : null,
         createdAt: at,
         updatedAt: at,
       })
+      .onConflictDoNothing()
       .returning();
-    if (!made) throw new Error("widget insert failed");
+    if (!made) {
+      const same = await replay();
+      if (same) return { row: same, created: false };
+      throw new Error("widget insert failed");
+    }
     if (!draft) await tx.update(dashboards).set({ updatedAt: at }).where(eq(dashboards.id, board.id));
-    return made;
+    return { row: made, created: true };
   });
+  if (!created) return row;
   await publishWidgetChanged(deps.pubsub, board, widgetEvent(row, row.status as WidgetStatus));
   if (!draft) await publishDashboardChanged(deps.pubsub, board);
   const creator = input.routineCreatorUserId ?? input.createdByUserId ?? board.ownerUserId;
@@ -1112,6 +1198,14 @@ export async function updateWidget(
   patch: UpdateWidgetInput,
 ): Promise<WidgetView> {
   const { widget, board, membership, viewer } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  if (
+    widget.blockSource &&
+    (patch.prompt !== undefined ||
+      (widget.blockSource.mode === "snapshot" && patch.schedule !== undefined && patch.schedule !== "manual") ||
+      (patch.dashboardId !== undefined && patch.dashboardId !== widget.dashboardId))
+  ) {
+    throw new ValidationError("This fixed result cannot be moved or regenerated", "widget.block_snapshot");
+  }
   // A draft changes only by being tested again or confirmed (ADR 0135 §16).
   if (widget.draft) throw new NotFoundError("Widget not found", DASHBOARD_ERRORS.widgetNotFound);
   const set: Partial<typeof dashboardWidgets.$inferInsert> = {};
@@ -1393,7 +1487,7 @@ export async function getWidget(
   const { widget, board, viewer } = await requireWidget(deps.db, actorId, orgId, widgetId, "see");
   const [view, history, step] = await Promise.all([
     widgetView(deps.db, widget, viewer),
-    widgetHistory(deps.db, orgId, widget.id),
+    widgetHistory(deps.db, orgId, widget.id, WIDGET_HISTORY_KEPT, widget.blockSource?.mode === "linked"),
     widget.status === "building" || widget.status === "updating" ? widgetStep(deps.db, orgId, widget, actorId) : null,
   ]);
   return {
@@ -1453,6 +1547,7 @@ export async function widgetHistory(
   orgId: string,
   widgetId: string,
   limit = WIDGET_HISTORY_KEPT,
+  deterministic = false,
 ): Promise<WidgetUpdateView[]> {
   const rows = await db
     .select()
@@ -1469,7 +1564,7 @@ export async function widgetHistory(
       alert: r.alert,
       failureCode: r.failureCode,
       change: r.change,
-      costUsd: r.costNanoUsd > 0 ? r.costNanoUsd / 1e9 : null,
+      costUsd: r.costNanoUsd > 0 || deterministic ? r.costNanoUsd / 1e9 : null,
     }),
   );
 }
@@ -1543,16 +1638,26 @@ export async function setDashboardAudience(
   audience: DashboardAudience,
   roleIds: string[],
 ): Promise<DashboardRow> {
-  const [updated] = await deps.db
-    .update(dashboards)
-    .set({
-      audience,
-      audienceRoleIds: audience === "roles" ? [...new Set(roleIds)] : [],
-      updatedAt: nowOf(deps),
-    })
-    .where(eq(dashboards.id, board.id))
-    .returning();
-  const next = updated ?? board;
+  const audienceRoleIds = audience === "roles" ? [...new Set(roleIds)] : [];
+  const next = await deps.db.transaction(async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(dashboards)
+      .where(and(eq(dashboards.id, board.id), eq(dashboards.orgId, board.orgId)))
+      .for("update");
+    if (!current || current.deletedAt) throw new NotFoundError("Dashboard not found", DASHBOARD_ERRORS.notFound);
+    if (
+      widensDashboardAudience({ audience: current.audience, roleIds: current.audienceRoleIds }, { audience, roleIds })
+    ) {
+      await requireDashboardBlockAudience(tx, { ...current, audience, audienceRoleIds });
+    }
+    const [updated] = await tx
+      .update(dashboards)
+      .set({ audience, audienceRoleIds, updatedAt: nowOf(deps) })
+      .where(eq(dashboards.id, current.id))
+      .returning();
+    return updated ?? current;
+  });
   await publishDashboardChanged(deps.pubsub, next, { wide: true });
   return next;
 }

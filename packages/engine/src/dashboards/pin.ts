@@ -9,13 +9,15 @@ import {
 import { getAgent } from "../agents";
 import { canTalkTo, speakerOf } from "../audience";
 import { requireChannelAccess } from "../channels";
-import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { requireActiveMembership } from "../organizations";
-import { requireDashboard } from "./access";
+import { requireBlockAudience, requireDashboard, requireWidget } from "./access";
+import { resolveBlockWidget } from "./block-source";
 import { insertWidget, widgetView } from "./service";
 import {
   DASHBOARD_ERRORS,
   type DashboardDeps,
+  type PinBlockWidgetInput,
   type PinnableBlockView,
   type PinWidgetInput,
   WIDGET_PROMPT_MAX,
@@ -23,7 +25,7 @@ import {
   type WidgetView,
 } from "./types";
 
-const { messages, channels, channelMembers } = schema;
+const { artifacts, blockStates, dashboardWidgets, messages, channels, channelMembers } = schema;
 
 /** "Pin" a chart an agent sent in chat (ADR 0135 §3). */
 
@@ -36,6 +38,96 @@ const PINNABLE_SCAN = 200;
 const CONTEXT_MAX = 600;
 
 const blockNotFound = () => new NotFoundError("That chart isn't in the message", DASHBOARD_ERRORS.blockNotFound);
+
+const sourceChanged = () => new ConflictError("The block changed. Reload and try again.", "widget.block_changed");
+
+export async function pinBlockAsWidget(
+  deps: DashboardDeps,
+  actorId: string,
+  orgId: string,
+  dashboardId: string,
+  input: PinBlockWidgetInput,
+): Promise<WidgetView> {
+  const { viewer, membership } = await requireDashboard(deps.db, actorId, orgId, dashboardId, "edit");
+  const { artifacts: files } = deps;
+  if (!files || !UUID.test(input.artifactId) || !UUID.test(input.clientRequestId)) {
+    throw new NotFoundError("Block not found");
+  }
+  const { artifactId, version, partPath, rev, mode, locale, size, title, clientRequestId } = input;
+  const schedule = input.schedule ?? "manual";
+  if (mode === "snapshot" && schedule !== "manual") {
+    throw new ValidationError("This fixed result cannot be regenerated", "widget.block_snapshot");
+  }
+  const source = { artifactId, version, partPath, rev, mode, locale };
+  const digest = new Bun.CryptoHasher("sha256")
+    .update(JSON.stringify([dashboardId, source, size, title, schedule]))
+    .digest("hex");
+  const [previous] = await deps.db
+    .select()
+    .from(dashboardWidgets)
+    .where(
+      and(
+        eq(dashboardWidgets.orgId, orgId),
+        eq(dashboardWidgets.createdByUserId, actorId),
+        eq(dashboardWidgets.blockRequestId, clientRequestId),
+      ),
+    );
+  if (previous) {
+    if (previous.blockRequestDigest !== digest) {
+      throw new ConflictError("This request ID was already used", "widget.block_request_conflict");
+    }
+    const { widget } = await requireWidget(deps.db, actorId, orgId, previous.id, "see");
+    return widgetView(deps.db, widget, viewer);
+  }
+  const { artifact, agentId, channelId, result, stateRev } = await resolveBlockWidget(files, actorId, orgId, source);
+  if (stateRev !== rev) throw sourceChanged();
+  if (!result) throw new ValidationError("This block part cannot be pinned", "widget.block_part");
+  if (mode === "linked") {
+    const agent = await getAgent(deps.db, orgId, agentId);
+    if (!agent || agent.archivedAt || !canTalkTo(agent, actorId, speakerOf(membership))) {
+      throw new ForbiddenError("The source agent is unavailable", DASHBOARD_ERRORS.agentUnreachable);
+    }
+  }
+  const key = and(
+    eq(blockStates.orgId, orgId),
+    eq(blockStates.artifactId, artifactId),
+    eq(blockStates.version, version),
+  );
+  const row = await insertWidget(deps, {
+    orgId,
+    dashboardId,
+    agentId,
+    title: title ?? (result.title || artifact.title),
+    titleSetByUser: Boolean(title),
+    prompt: "",
+    schedule,
+    format: result.spec.kind,
+    spec: result.spec,
+    sources: [artifact.title],
+    size,
+    createdByUserId: actorId,
+    blockPin: {
+      source,
+      requestId: clientRequestId,
+      digest,
+      check: async (tx, board) => {
+        await requireDashboard(tx, actorId, orgId, board.id, "edit");
+        const [current] = await tx
+          .select()
+          .from(artifacts)
+          .where(and(eq(artifacts.orgId, orgId), eq(artifacts.id, artifactId), isNull(artifacts.deletedAt)))
+          .for("update");
+        if (!current || current.currentVersion !== version || current.channelId !== channelId) throw sourceChanged();
+        await requireChannelAccess(tx, actorId, orgId, channelId);
+        await requireBlockAudience(tx, board, artifactId);
+        await tx.insert(blockStates).values({ orgId, artifactId, version }).onConflictDoNothing();
+        const [latest] = await tx.select({ rev: blockStates.rev }).from(blockStates).where(key).for("update");
+        if (!latest || latest.rev !== rev) throw sourceChanged();
+      },
+    },
+  });
+  return widgetView(deps.db, row, viewer);
+}
 
 /** A message's words without its chart blocks, on one line. */
 const textAround = (body: string) =>

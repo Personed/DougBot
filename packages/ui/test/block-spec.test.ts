@@ -14,11 +14,43 @@ import {
   specActs,
   viewBlock,
 } from "../src/blocks/spec";
+import { blockWidgetAt } from "../src/widgets/spec";
 
 const run = (src: string, values: Record<string, Value> = {}) =>
   evalExpr(parseExpr(src), (n) => (Object.hasOwn(values, n) ? values[n] : undefined));
 
 const words = { locale: "pt-BR", thousand: "mil" };
+
+test("widget sources resolve stable nested paths without clipping data or resolving hidden parts", () => {
+  const compiled = compileBlock(
+    parseBlockSpec({
+      data: { shown: true },
+      parts: [
+        { type: "stat", label: "Oculto", value: 12, when: "!shown" },
+        {
+          type: "row",
+          parts: [
+            { type: "result", label: "Total", value: "'R$ 950,57'" },
+            { type: "chart", label: "Gráfico", chart: "bar", unit: "R$", items: [{ label: "Cenário", value: 950.57 }] },
+            { type: "chart", chart: "pie", items: [{ label: "Cenário", value: 20 }] },
+            { type: "chart", chart: "bar", items: [{ label: "x".repeat(41), value: 950.57 }] },
+          ],
+        },
+      ],
+    }),
+  );
+  const { parts, errors } = viewBlock(compiled, {}, words);
+  expect(errors).toEqual([]);
+  expect(blockWidgetAt(parts, "parts.0")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.0")).toEqual({ title: "Total", spec: { kind: "text", items: ["R$ 950,57"] } });
+  expect(blockWidgetAt(parts, "parts.1.1")).toEqual({
+    title: "Gráfico",
+    spec: { kind: "bars", labels: ["Cenário"], values: [950.57], unit: "R$" },
+  });
+  expect(blockWidgetAt(parts, "parts.1.2")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.3")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.4")).toBeNull();
+});
 
 describe("formulas (ADR 0113)", () => {
   test("arithmetic, power, comparisons and the ternary, as a spreadsheet reads them", () => {

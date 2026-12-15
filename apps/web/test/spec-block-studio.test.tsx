@@ -3,7 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -38,6 +38,13 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
     channelId: ENG_ID,
     content: { kind: "block", spec },
   });
+  const getArtifact = api.artifacts.get;
+  api.artifacts.get = async (orgId, id, version) => {
+    const artifact = await getArtifact(orgId, id, version);
+    return id === created.id
+      ? { ...artifact, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
+      : artifact;
+  };
   state.messages.push({
     id: `m-${created.id}`,
     channelId: ENG_ID,
@@ -54,8 +61,44 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies };
+  return { block, replies, api, artifactId: created.id };
 }
+
+test("the chat pins a visible result by revision and path, not by client-calculated data", async () => {
+  const { block, api, artifactId } = await renderSpecBlock("Orçamento", {
+    parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+  });
+  const requests: unknown[] = [];
+  api.dashboards.pinWidget = async (_orgId, _dashboardId, input) => {
+    requests.push(input);
+    throw new Error("stop after verifying the request");
+  };
+  fireEvent.click(within(block).getByRole("button", { name: /Total do cenário/ }));
+  const dialog = within(await within(document.body).findByRole("dialog"));
+  expect(dialog.getByText("R$ 950,57")).toBeTruthy();
+  const keep = dialog.getByRole("switch");
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(2);
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(1);
+  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: /^(fixar|pin)$/i });
+  await waitFor(() => expect(submit.disabled).toBe(false));
+  fireEvent.click(submit);
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests).toEqual([
+    {
+      artifactId,
+      version: 1,
+      partPath: "parts.0",
+      rev: 0,
+      mode: "snapshot",
+      schedule: "manual",
+      locale: expect.stringMatching(/^(en|pt-BR)$/),
+      clientRequestId: expect.any(String),
+      size: expect.any(String),
+    },
+  ]);
+});
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
   const { block, replies } = await renderSpecBlock("Orçamento de cadernos", {
