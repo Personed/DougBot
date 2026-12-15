@@ -403,7 +403,10 @@ describe("share_dashboard and list_dashboards", () => {
       f.artifactDeps,
       { type: "agent", agentId: f.agent.id, channelId: f.general.id },
       f.org.id,
-      { title: "Private source name", content: { kind: "block", spec: { parts: [{ type: "result", value: "7" }] } } },
+      {
+        title: "Private source",
+        content: { kind: "block", spec: { parts: [{ type: "result", label: "Private metric", value: "7" }] } },
+      },
     );
     const widget = await pinBlockAsWidget({ ...dash(), artifacts: f.artifactDeps }, f.owner.id, f.org.id, board.id, {
       artifactId: file.id,
@@ -415,15 +418,15 @@ describe("share_dashboard and list_dashboards", () => {
       schedule: "hour",
       clientRequestId: crypto.randomUUID(),
     });
-    expect(widget.title).toBe(file.title);
+    expect(widget.title).toBe("Private metric");
     const view = async () => (await listRoutines(f.db, f.owner.id, f.org.id)).find((r) => r.id === widget.routineId);
-    expect((await view())?.widget?.title).toBe(file.title);
+    expect((await view())?.widget?.title).toBe(widget.title);
     expect((await view())?.name).toBe("Linked indicator");
     await deleteArtifact(f.artifactDeps, f.owner.id, f.org.id, file.id);
     expect((await view())?.widget).toBeNull();
     await ask("quais painéis eu tenho?");
     expect(results.at(-1)).toContain(board.id);
-    expect(results.at(-1)).not.toContain(file.title);
+    expect(results.at(-1)).not.toContain(widget.title);
   });
 
   test("narrower applies at once; wider waits on the person; list_dashboards shows who sees each", async () => {
