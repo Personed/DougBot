@@ -8,6 +8,8 @@ services:
     environment:
       MACHINE_PROVISIONING: "${MACHINE_PROVISIONING:-kiri}"
       KIRI_AGENT_IMAGE: "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}}"
+      # Inside this container the socket always lives at this fixed target, even when KIRI_SOCKET names another host path.
+      KIRI_SOCKET: /run/kiri/docker.sock
     volumes:
       - "${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"
     group_add:

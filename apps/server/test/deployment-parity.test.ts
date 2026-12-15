@@ -468,6 +468,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     expect(environmentOf(override).KIRI_AGENT_IMAGE).toBe(
       "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}}",
     );
+    expect(environmentOf(override).KIRI_SOCKET).toBe("/run/kiri/docker.sock");
     expect(override?.volumes).toEqual(["${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"]);
     expect(override?.group_add).toHaveLength(1);
     expect(text("Dockerfile")).toContain("tigervnc-standalone-server");
