@@ -1,0 +1,114 @@
+{
+  "data": {
+    "quantidade": 20,
+    "unitario": 50
+  },
+  "compute": {
+    "base": "quantidade * unitario",
+    "total": "base * (100 - desconto) / 100"
+  },
+  "parts": [
+    {
+      "type": "choice",
+      "name": "contato",
+      "label": "Conversas",
+      "options": ["Marina", "Caio", "Júlia"],
+      "value": "Marina"
+    },
+    {
+      "type": "text",
+      "when": "contato == 'Marina'",
+      "text": "“Quanto fica o pedido de 20 cadernos? Tem desconto?”"
+    },
+    {
+      "type": "slider",
+      "when": "contato == 'Marina'",
+      "name": "desconto",
+      "label": "Desconto",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "value": 5,
+      "format": "pct"
+    },
+    {
+      "type": "stat",
+      "when": "contato == 'Marina'",
+      "label": "Total estimado",
+      "value": "total",
+      "format": "brl"
+    },
+    {
+      "type": "more",
+      "when": "contato == 'Marina'",
+      "label": "Como foi calculado",
+      "parts": [
+        {
+          "type": "text",
+          "text": "{quantidade} cadernos a {unitario:brl} cada somam {base:brl}. Aplicando {desconto:pct} de desconto, o total estimado é de {total:brl}."
+        }
+      ]
+    },
+    {
+      "type": "channel_draft",
+      "when": "contato == 'Marina'",
+      "name": "orcamento",
+      "channel": "whatsapp",
+      "to": "Marina",
+      "text": "Oi, Marina! O pedido de {quantidade} cadernos fica em {total:brl}. Quer que eu prepare o orçamento detalhado?",
+      "editable": false,
+      "approveLabel": "Pedir revisão ao TALOS",
+      "approveSay": "Revise o rascunho fictício para Marina sem enviar nem salvar no WhatsApp"
+    },
+    {
+      "type": "text",
+      "when": "contato == 'Caio'",
+      "text": "“Podemos remarcar a reunião para amanhã à tarde?”"
+    },
+    {
+      "type": "choice",
+      "when": "contato == 'Caio'",
+      "name": "horario",
+      "label": "Horário a sugerir",
+      "options": ["14h", "15h30", "17h"],
+      "value": "15h30"
+    },
+    {
+      "type": "channel_draft",
+      "when": "contato == 'Caio'",
+      "name": "reuniao",
+      "channel": "whatsapp",
+      "to": "Caio",
+      "text": "Oi, Caio! Amanhã às {horario} funciona para você? Se estiver de acordo, confirmo na agenda.",
+      "editable": false,
+      "approveLabel": "Pedir revisão ao TALOS",
+      "approveSay": "Revise o rascunho fictício para Caio sem agendar, enviar ou salvar no WhatsApp"
+    },
+    {
+      "type": "text",
+      "when": "contato == 'Júlia'",
+      "text": "“Meu pedido ainda não chegou. Consegue ver o que aconteceu?”"
+    },
+    {
+      "type": "channel_draft",
+      "when": "contato == 'Júlia'",
+      "name": "entrega",
+      "channel": "whatsapp",
+      "to": "Júlia",
+      "text": "Oi, Júlia! Sinto muito pela demora. Pode me passar o número do pedido para eu verificar a entrega?",
+      "tones": [
+        {
+          "label": "Acolhedor",
+          "text": "Oi, Júlia! Sinto muito pela demora. Pode me passar o número do pedido para eu verificar a entrega?"
+        },
+        {
+          "label": "Direto",
+          "text": "Júlia, pode me enviar o número do pedido? Vou conferir o status da entrega."
+        }
+      ],
+      "editable": true,
+      "approveLabel": "Pedir revisão ao TALOS",
+      "approveSay": "Revise o rascunho fictício para Júlia sem enviar nem salvar no WhatsApp"
+    }
+  ]
+}
