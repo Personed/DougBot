@@ -535,6 +535,7 @@ configs:
       say() { printf '%s updater: %s\n' "$$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$$*"; }
       short() { id=$${1#sha256:}; printf '%.12s' "$$id"; }
       lower() { printf '%s' "$$1" | tr '[:upper:]' '[:lower:]'; }
+      file_sum() { cksum "$$1" 2>/dev/null | awk '{print $$1 ":" $$2}'; }
 
       # Compose as the person runs it: their project, files and directory, read from this container's own labels. The
       # directory is mounted at MOUNT and reached by its path on the host, so the paths Compose hands Docker are the host's.
@@ -719,6 +720,14 @@ configs:
           say "couldn't download the Kiri compose file from $$KIRI_COMPOSE_URL, keeping this one"
           return 1
         fi
+        # A repair whose server rollback already ran is not tried again in the same bytes; the next upstream overlay has
+        # another checksum. Otherwise a persistent incompatibility would restart the server on every updater tick.
+        fresh_sum=$$(file_sum "$$fresh")
+        failed_sum=$$(cat "$$STATE/kiri-compose.failed" 2>/dev/null || true)
+        if [ -n "$$fresh_sum" ] && [ -n "$$failed_sum" ] && [ "$$fresh_sum" = "$$failed_sum" ]; then
+          rm -f "$$fresh"
+          return 1
+        fi
         if cmp -s "$$fresh" "$$kiri_file"; then
           rm -f "$$fresh"
           return 0
@@ -745,12 +754,15 @@ configs:
         # Force the one-time recreation even when only the updater half of the overlay changed: the restart hold above
         # must end in a restarted server, never in a server left holding new work until its timeout.
         if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
+          rm -f "$$STATE/kiri-compose.failed"
           return 0
         fi
+        failed_sum=$$(file_sum "$$kiri_file")
+        if [ -n "$$failed_sum" ]; then printf '%s\n' "$$failed_sum" >"$$STATE/kiri-compose.failed"; fi
         cp "$$STATE/kiri-compose.previous" "$$kiri_file" 2>/dev/null
         rm -f "$$STATE/kiri-compose.changed"
         if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
-          say "the repaired Kiri overlay didn't keep the server healthy; the overlay before it is back"
+          say "the repaired Kiri overlay didn't keep the server healthy; the overlay before it is back, and this one won't be tried again"
         else
           say "the repaired Kiri overlay didn't keep the server healthy and the overlay before it didn't either: docker compose logs talos"
         fi

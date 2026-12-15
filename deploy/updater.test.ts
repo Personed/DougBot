@@ -240,6 +240,22 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("docker run --detach --rm");
   });
 
+  test("the same failed Kiri repair is not retried on the next tick", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "kiri_up_fails"), "1");
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+
+    rmSync(join(state, "kiri_up_fails"), { force: true });
+    const callsBefore = readFileSync(join(state, "calls"), "utf8").length;
+    run({ STUB_LABEL_FILES: files });
+    const secondCalls = readFileSync(join(state, "calls"), "utf8").slice(callsBefore);
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(secondCalls).not.toContain("compose up --force-recreate");
+  });
+
   test("an overlay already wiring the updater as a YAML list is not overwritten", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const current = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
