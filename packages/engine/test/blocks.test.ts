@@ -136,6 +136,10 @@ describe("the prompt", () => {
       expect(BLOCK_MANUAL).toContain(part);
     expect(BLOCK_MANUAL).toContain("you write no HTML, CSS or colors");
     expect(BLOCK_MANUAL).toContain("runs only when a person presses it");
+    expect(BLOCK_MANUAL).toContain("“what is the total?” in text");
+    expect(BLOCK_MANUAL).toContain("show_sector_card for a sector summary when available");
+    expect(BLOCK_MANUAL).toContain("its block_id for “change it to 8%”");
+    expect(BLOCK_MANUAL).toContain("Correct a validation error once, then use text.");
     expect(BLOCK_MANUAL.length).toBeLessThan(9500);
   });
 

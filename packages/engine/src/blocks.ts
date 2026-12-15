@@ -56,7 +56,9 @@ export const BLOCK_REPLY_CHARS = 2000;
  * `expr`, which the apps draw with their own components. The agent's own page (`html`, over the kit in
  * `packages/client/src/lib/block-kit.ts`) is the way out for what no part shows, and runs only when a person asks.
  */
-export const BLOCK_MANUAL = `A live block is a small interactive thing inside your reply: something the person uses now (a simulator, a filterable view, options to see side by side, a short form). Reports and documents are files, not blocks; a question with plain choices is ask_choices.
+export const BLOCK_MANUAL = `A live block is for using now: a simulator, filter, comparison or short form. Reports are files; use ask_choices for plain choices.
+
+Answer “what is the total?” in text. Use show_sector_card for a sector summary when available. Simulate a variable discount in a block; reuse its block_id for “change it to 8%”. Missing data, access or rich UI? Use text, no guessing. Correct a validation error once, then use text.
 
 Describe it in spec, as JSON. The app draws it with its own parts, in its look and in both themes: you write no HTML, CSS or colors. There is no network: put the data in the block. Everyone in the conversation sees what is typed in a block, so never ask for passwords, keys or card numbers in one: use request_secret. Every word on it is in the person's language.
 
