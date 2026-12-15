@@ -19,6 +19,8 @@ import {
   type Value,
 } from "./expr";
 import { PIPELINE_STATE } from "./pipeline";
+import { parseScience, type ScienceSpec, scienceFallback } from "./science";
+import { parseSolid, type SolidSpec, solidFallback } from "./solid";
 
 export type { Value } from "./expr";
 // A content block's next step (its kind, its stage, what approving it leads to), read the same way everywhere.
@@ -47,6 +49,17 @@ export {
   pipelineWords,
   readPipelineState,
 } from "./pipeline";
+export type { ScienceSpec } from "./science";
+export { SCIENCE_PLOT, sampleScience, scienceAxis, scienceParameterValue, sciencePlot } from "./science";
+export {
+  SOLID_VIEWS,
+  type SolidDimensions,
+  type SolidSpec,
+  type SolidView,
+  solidDefaults,
+  solidFace,
+  solidVolume,
+} from "./solid";
 
 /** How a number is written: `brl` 1200 → "R$ 1.200", `mil` 12 → "R$ 12 mil", `pct` 12.5 → "12,5%", `int` 1200 → "1.200". */
 export const BLOCK_FORMATS = ["brl", "brl_cents", "mil", "pct", "int", "number"] as const;
@@ -111,7 +124,8 @@ interface PartBase {
 
 export type BlockPart = PartBase &
   (
-    | { type: "heading" | "text" | "note"; text: string }
+    | { type: "heading" | "text"; text: string }
+    | { type: "note"; text: string; science?: ScienceSpec; solid?: SolidSpec }
     | { type: "list"; items: string[] }
     | {
         type: "slider";
@@ -1036,6 +1050,8 @@ class Checker {
   /** Whether a button holds a server action: its block keeps `ACTED_STATE`. */
   acts = false;
   private inputs = new Map<string, string>();
+  private science = false;
+  private solid = false;
   private implicit = new Set<string>();
   private formulas: { at: string; expr: Expr; extra?: ReadonlySet<string> }[] = [];
 
@@ -1206,8 +1222,29 @@ class Checker {
     switch (type) {
       case "heading":
       case "text":
-      case "note":
         return { ...base, type, text: this.filled(raw.text, `${at}.text`, L.text) };
+      case "note": {
+        if (raw.solid !== undefined) {
+          if (this.solid || raw.science !== undefined)
+            throw new BlockSpecError(`${at}: only one solid per block and one extension per note`);
+          this.solid = true;
+          try {
+            const solid = parseSolid(raw.solid);
+            return { ...base, type, text: solidFallback(solid), solid };
+          } catch (error) {
+            throw new BlockSpecError(`${at}.solid: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }
+        if (raw.science === undefined) return { ...base, type, text: this.filled(raw.text, `${at}.text`, L.text) };
+        if (this.science) throw new BlockSpecError(`${at}: only one science note per block`);
+        this.science = true;
+        try {
+          const science = parseScience(raw.science);
+          return { ...base, type, text: scienceFallback(science).slice(0, L.text), science };
+        } catch (error) {
+          throw new BlockSpecError(`${at}.science: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       case "list": {
         if (!Array.isArray(raw.items) || raw.items.length === 0 || raw.items.length > L.items)
           throw new BlockSpecError(`${at}.items must list 1 to ${L.items} lines`);
@@ -2322,7 +2359,8 @@ export function formatBlockValue(
 }
 
 export type BlockViewPart = { key: string } & (
-  | { kind: "heading" | "text" | "note"; text: string }
+  | { kind: "heading" | "text"; text: string }
+  | { kind: "note"; text: string; science?: ScienceSpec; solid?: SolidSpec }
   | { kind: "list"; items: string[] }
   | {
       kind: "slider";
@@ -2995,8 +3033,10 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
     switch (p.type) {
       case "heading":
       case "text":
-      case "note":
         return { key, kind: p.type, text: fill(p.text) };
+      case "note":
+        if (p.science || p.solid) return { key, kind: "note", text: p.text, science: p.science, solid: p.solid };
+        return { key, kind: "note", text: fill(p.text) };
       case "list":
         return { key, kind: "list", items: p.items.map(fill) };
       case "slider": {
@@ -4052,6 +4092,23 @@ export function specActs(spec: BlockSpec): string[] {
   return out;
 }
 
+export type BlockCapability = "science" | "solid";
+
+export function blockCapabilities(spec: BlockSpec): Set<BlockCapability> {
+  const found = new Set<BlockCapability>();
+  const walk = (parts: BlockPart[]) => {
+    for (const p of parts) {
+      if (p.type === "note") {
+        if (p.science) found.add("science");
+        if (p.solid) found.add("solid");
+      }
+      if ("parts" in p && p.parts) walk(p.parts);
+    }
+  };
+  walk(spec.parts);
+  return found;
+}
+
 /** The words a block shows, as plain text: what search finds when a person keeps it in the Drive. */
 export function blockSpecText(spec: BlockSpec): string {
   const out: string[] = [];
@@ -4059,6 +4116,7 @@ export function blockSpecText(spec: BlockSpec): string {
     for (const p of parts) {
       if ("label" in p && typeof p.label === "string") out.push(p.label);
       if ("text" in p && typeof p.text === "string") out.push(p.text);
+      if (p.type === "note" && p.science) out.push(...p.science.steps);
       if (p.type === "list") out.push(...p.items);
       if (p.type === "choice") out.push(...p.options);
       if (p.type === "card" && p.sub) out.push(p.sub);
