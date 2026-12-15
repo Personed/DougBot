@@ -268,6 +268,53 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
       code: "conflict",
     });
   });
+
+  test("expansion writes anchors for loops and parallel edges (ADR 0281)", async () => {
+    await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const spec: BlockSpec = {
+      parts: [
+        {
+          type: "diagram",
+          name: "flow",
+          label: "Fluxo",
+          description: "Com laço e paralelas.",
+          nodes: [
+            { id: "a", label: "A", role: "start", x: 10, y: 50 },
+            { id: "b", label: "B", role: "step", x: 90, y: 50 },
+          ],
+          edges: [
+            { id: "loop", from: "a", to: "a", label: "Repetir" },
+            { id: "p1", from: "a", to: "b", label: "Um" },
+            { id: "p2", from: "a", to: "b", label: "Dois" },
+            { id: "p3", from: "b", to: "a", label: "Voltar" },
+          ],
+        },
+      ],
+    };
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      { title: "Fluxo", content: { kind: "block", spec } },
+    );
+    const { canvasId } = await expandBlockDiagram(artifactDeps, owner.id, org.id, block.id, 1, "flow");
+    if (!canvasId) throw new Error("no canvas");
+    const file = await getArtifact(artifactDeps, { type: "person", userId: owner.id }, org.id, canvasId);
+    if (file.content.kind !== "canvas") throw new Error("not a canvas");
+    const preview = file.content.preview;
+    const arrows = preview.shapes.filter((s) => s.type === "arrow" && s.line);
+    expect(arrows.length).toBe(4);
+    // the loop's ends are distinct points of the same shape, never one zero-length point
+    const loop = arrows.find((s) => s.text === "Repetir");
+    expect(loop?.line && (loop.line.x1 !== loop.line.x2 || loop.line.y1 !== loop.line.y2)).toBe(true);
+    // the two parallels a→b leave a's side at different heights, and the reverse one takes its own lane
+    const one = arrows.find((s) => s.text === "Um")?.line;
+    const two = arrows.find((s) => s.text === "Dois")?.line;
+    const back = arrows.find((s) => s.text === "Voltar")?.line;
+    expect(one && two && Math.abs(one.y1 - two.y1) > 5).toBe(true);
+    expect(back && one && Math.abs(back.y2 - one.y1) > 5).toBe(true);
+  });
   test("a draw is made once on the server: everyone reads the same pick, and hears it", async () => {
     const { bia, block } = await wheel();
     const events = f.listen(f.general.id);

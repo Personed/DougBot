@@ -574,15 +574,48 @@ function drawCanvasDiagram(doc: ReturnType<typeof newLiveDoc>, diagram: ReturnTy
     ]),
   );
   addShape(doc, { type: "text", x: 0, y: -140, w: 680, h: 120, text: diagram.description, style: { size: 32 } }, null);
+  // Loops and parallel edges get explicit anchors (ADR 0281), so their lanes are stable whatever the fan
+  // heuristics do later; a single edge between two shapes stays anchorless, as documents always were.
+  const pairKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+  const groups = new Map<string, number>();
+  for (const edge of diagram.edges) {
+    const key = pairKey(edge.from, edge.to);
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  const seen = new Map<string, number>();
   for (const edge of diagram.edges) {
     const from = nodes.get(edge.from);
     const to = nodes.get(edge.to);
-    if (from && to)
-      addShape(
-        doc,
-        { type: "arrow", from: { shape: from }, to: { shape: to }, route: "curve", label: edge.label },
-        null,
-      );
+    if (!from || !to) continue;
+    const key = pairKey(edge.from, edge.to);
+    const count = groups.get(key) ?? 1;
+    const index = seen.get(key) ?? 0;
+    seen.set(key, index + 1);
+    let anchorFrom: { x: number; y: number } | undefined;
+    let anchorTo: { x: number; y: number } | undefined;
+    if (edge.from === edge.to) {
+      anchorFrom = { x: 1, y: 0.5 };
+      anchorTo = { x: 0.5, y: 1 };
+    } else if (count > 1) {
+      const a = diagram.nodes.find((n) => n.id === edge.from);
+      const b = diagram.nodes.find((n) => n.id === edge.to);
+      const horizontal = a && b ? Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) : true;
+      const at = Math.min(0.85, Math.max(0.15, 0.5 + (index - (count - 1) / 2) * 0.24));
+      const dirA = a && b ? (horizontal ? (b.x >= a.x ? 1 : 0) : b.y >= a.y ? 1 : 0) : 1;
+      anchorFrom = horizontal ? { x: dirA, y: at } : { x: at, y: dirA };
+      anchorTo = horizontal ? { x: dirA === 1 ? 0 : 1, y: at } : { x: at, y: dirA === 1 ? 0 : 1 };
+    }
+    addShape(
+      doc,
+      {
+        type: "arrow",
+        from: anchorFrom ? { shape: from, anchor: anchorFrom } : { shape: from },
+        to: anchorTo ? { shape: to, anchor: anchorTo } : { shape: to },
+        route: "curve",
+        label: edge.label,
+      },
+      null,
+    );
   }
 }
 
