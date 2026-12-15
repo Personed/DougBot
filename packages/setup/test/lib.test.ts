@@ -870,6 +870,24 @@ describe("Tailscale", () => {
     expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
       AGENTES_IMAGE: IMAGE,
     });
+    // A reused compose file whose sidecar fallbacks are upstream gets overrides in the keys that file reads, even when
+    // the .env does not name those keys yet.
+    const upstreamSidecars =
+      "services:\n" +
+      '  whatsapp:\n    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"\n' +
+      '  meeting-egress:\n    image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}"\n' +
+      '  meeting-bot:\n    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}"\n';
+    expect(composeImageEntries(upstreamSidecars, null)).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+      TALOS_MEETING_EGRESS_IMAGE: "ghcr.io/personed/meeting-egress:edge",
+      DOUGBOT_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
+    });
+    expect(
+      composeImageEntries(upstreamSidecars, "DOUGBOT_MEETING_EGRESS_IMAGE=my-registry/meeting-egress:1\n"),
+    ).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+      DOUGBOT_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
+    });
     expect(composeImageEntries("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toEqual({});
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
