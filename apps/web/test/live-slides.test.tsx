@@ -380,27 +380,34 @@ describe("slides", () => {
 });
 
 describe("drawn slides", () => {
-  test("a narrow pie chart near the foot of a slide draws its categories and shares", async () => {
+  test.each([
+    { boxes: [[620, 560]], mode: "show" as const },
+    {
+      boxes: [
+        [240, 217],
+        [120, 108],
+      ],
+      mode: "edit" as const,
+    },
+  ])("pie charts near the foot of a slide draw their categories and shares in $mode mode", async ({ boxes, mode }) => {
     const deck = deckViewOf({
       w: 1920,
       h: 1080,
       slides: [
         {
-          elements: [
-            {
-              type: "chart",
-              x: 420,
-              y: 500,
-              w: 620,
-              h: 560,
-              chart: {
-                type: "pie",
-                title: "",
-                labels: ["Norte", "Sul", "Leste", "Oeste"],
-                series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
-              },
+          elements: boxes.map(([width = 0, height = 0], i) => ({
+            type: "chart" as const,
+            x: 420 + i * 320,
+            y: 1060 - height,
+            w: width,
+            h: height,
+            chart: {
+              type: "pie",
+              title: "",
+              labels: ["Norte", "Sul", "Leste", "Oeste"],
+              series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
             },
-          ],
+          })),
         },
       ],
       media: {},
@@ -408,18 +415,70 @@ describe("drawn slides", () => {
     const [slide] = deck.slides;
     if (!slide) throw new Error("no slide");
     await renderPage(
-      <Scaled scale={0.475}>
-        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode="show" />
+      <Scaled scale={0.16}>
+        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode={mode} />
       </Scaled>,
       { api: createFakeApi(seedState()), org: true },
     );
-    const chart = within(screen().getByRole("list"));
-    expect(chart.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Norte40%",
-      "Sul30%",
-      "Leste20%",
-      "Oeste10%",
-    ]);
+    const charts = screen().getAllByRole("list");
+    expect(charts).toHaveLength(boxes.length);
+    for (const chart of charts) {
+      expect(
+        within(chart)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toEqual(["Norte40%", "Sul30%", "Leste20%", "Oeste10%"]);
+    }
+  });
+
+  test("pie legends keep the complete label and share in compact slide charts", async () => {
+    const cases = [2, 8].flatMap((count) =>
+      [true, false].map((long) =>
+        Array.from({ length: count }, (_, i) =>
+          long ? `Categoria ${i + 1} com um nome bastante comprido` : `C${i + 1}`,
+        ),
+      ),
+    );
+    const deck = deckViewOf({
+      w: 1920,
+      h: 1080,
+      slides: [
+        {
+          elements: cases.map((labels, i) => ({
+            type: "chart" as const,
+            x: 20 + i * 440,
+            y: 894,
+            w: 240,
+            h: 166,
+            chart: {
+              type: "pie" as const,
+              title: "",
+              labels,
+              series: [{ name: "Vendas", values: labels.map(() => 1) }],
+            },
+          })),
+        },
+      ],
+      media: {},
+    });
+    const [slide] = deck.slides;
+    if (!slide) throw new Error("no slide");
+    await renderPage(
+      <Scaled scale={0.16}>
+        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode="edit" />
+      </Scaled>,
+      { api: createFakeApi(seedState()), org: true },
+    );
+    const legends = screen().getAllByRole("list");
+    expect(legends).toHaveLength(cases.length);
+    for (const [i, labels] of cases.entries()) {
+      const legend = legends[i];
+      if (!legend) throw new Error("no legend");
+      const items = within(legend).getAllByRole("listitem");
+      const share = labels.length === 2 ? "50%" : "13%";
+      expect(items.map((item) => item.textContent)).toEqual(labels.map((label) => `${label}${share}`));
+      expect(items.map((item) => item.querySelector("span")?.title)).toEqual(labels);
+    }
   });
 
   test("a thumbnail draws the slide small, without editing hints", async () => {
