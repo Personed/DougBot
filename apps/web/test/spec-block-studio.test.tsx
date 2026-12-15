@@ -3,7 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -125,6 +125,73 @@ test("solid keeps dimensions when the lazily loaded projection closes and opens"
   expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
   expect(scope.getByText(/Volume: 60 cm³/)).toBeTruthy();
   expect(replies).toEqual([]);
+});
+
+test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
+  const { block, replies } = await renderSpecBlock("Orçamento de cadernos", {
+    data: { quantity: 20, unitCents: 5000 },
+    compute: {
+      base: "quantity * unitCents",
+      total: "round(base*(10000-round(discount*100,0))/10000,0)",
+      baseText: "fmt(floor(base/100),'brl')+','+slice('0'+text(base%100),-2)",
+      totalText: "fmt(floor(total/100),'brl')+','+slice('0'+text(total%100),-2)",
+    },
+    parts: [
+      { type: "slider", name: "discount", label: "Desconto", min: 0, max: 10, value: 0, format: "pct" },
+      {
+        type: "compare",
+        left: { title: "Original", metrics: [{ label: "Total", value: "baseText" }] },
+        right: { title: "Estimativa", metrics: [{ label: "Total", value: "totalText" }] },
+      },
+      {
+        type: "chart",
+        chart: "bar",
+        label: "Totais comparados",
+        unit: "R$",
+        items: [
+          { label: "Original", value: "base / 100" },
+          { label: "Estimativa", value: "total / 100" },
+        ],
+      },
+    ],
+  });
+  const scope = within(block);
+  const chart = within(scope.getByRole("figure"));
+  const toggle = chart.getByRole("button", { name: /tabela|table/i });
+  const slider = scope.getByRole("slider");
+  expect(chart.queryByRole("table")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  const table = within(chart.getByRole("table"));
+  act(() => slider.focus());
+  fireEvent.change(slider, { target: { value: "10" } });
+  await settle(5);
+  expect(document.activeElement).toBe(slider);
+  expect(scope.getByText(/R\$ 1[.,]000[.,]00/)).toBeTruthy();
+  expect(scope.getByText(/R\$ 900[.,]00/)).toBeTruthy();
+  expect(table.getByRole("cell", { name: "R$ 900" })).toBeTruthy();
+  expect(replies).toEqual([]);
+});
+
+test("a block pie's table shows the signed values and the shares drawn in the pie", async () => {
+  const { block } = await renderSpecBlock("Movimentações", {
+    parts: [
+      {
+        type: "chart",
+        chart: "pie",
+        label: "Movimentações",
+        items: [
+          { label: "Entrada A", value: 30 },
+          { label: "Entrada B", value: 10 },
+          { label: "Saída", value: -20 },
+        ],
+      },
+    ],
+  });
+  const chart = within(within(block).getByRole("figure"));
+  fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
+  expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
+  expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
 });
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {

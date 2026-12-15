@@ -83,7 +83,7 @@ import { router } from "@/ui/navigation";
 import { accentInk } from "@/ui/palette";
 import { CARD_PAD } from "@/ui/rhythm";
 import { useTheme } from "@/ui/theme";
-import { ChartView } from "../chat/ChartCard";
+import { ChartTable, ChartView } from "../chat/ChartCard";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
@@ -2379,11 +2379,14 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, drawn like a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, drawn like a message's chart, with a table fallback. */
 function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "chart" }>; accent: AgentColorName }) {
   const copy = useContext(Copy);
-  const values = part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values;
-  const spec: ChartSpec = {
+  const { t } = useTranslation();
+  const c = useColors();
+  const [table, setTable] = useState(false);
+  const values = part.values;
+  const tableSpec: ChartSpec = {
     type: part.chart,
     title: part.label,
     labels: part.labels,
@@ -2394,11 +2397,36 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
     part.chart === "bar"
       ? values.length >= 1
       : values.length >= 2 && (part.chart !== "pie" || values.some((v) => v > 0));
-  if (!enough) return null;
+  if (!values.length) return null;
+  const spec =
+    part.chart === "pie"
+      ? { ...tableSpec, series: [{ name: "", values: values.map((v) => Math.max(0, v)) }] }
+      : tableSpec;
   return (
     <View>
       {part.label ? <Label text={part.label} /> : null}
-      <ChartView spec={spec} accent={copy.accent || accent} still />
+      {enough ? (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={t("mobile.chart.table")}
+          accessibilityState={{ checked: table }}
+          onPress={() => {
+            haptics.selection();
+            setTable((show) => !show);
+          }}
+          style={styles.switch}
+        >
+          <Text variant="subhead" tone="ink2" style={[styles.flex, styles.semi]}>
+            {t("mobile.chart.table")}
+          </Text>
+          <ToggleSwitch value={table} />
+        </Pressable>
+      ) : null}
+      {table || !enough ? (
+        <ChartTable spec={tableSpec} surface={c.sunken} bare />
+      ) : (
+        <ChartView spec={spec} accent={copy.accent || accent} still />
+      )}
     </View>
   );
 }

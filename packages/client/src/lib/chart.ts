@@ -82,15 +82,21 @@ const PREFIX = new Set(["R$", "US$", "$", "€", "£"]);
 
 /** 15 → "15%", 1200 → "R$ 1.200", 6.7 → "6,7%" (pt-BR), 120 with "ms" → "120 ms". */
 export function formatChartValue(value: number, unit: string | undefined, locale: string): string {
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 1 }).format(value);
+  return withUnit(
+    new Intl.NumberFormat(locale, { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 1 }).format(value),
+    unit,
+  );
+}
+
+function withUnit(n: string, unit: string | undefined): string {
   if (!unit) return n;
   if (unit === "%") return `${n}%`;
   return PREFIX.has(unit) ? `${unit} ${n}` : `${n} ${unit}`;
 }
 
-/** The pie's shares, 0..1, in order. */
+/** The pie's shares, 0..1, in order. Negative values have no slice. */
 export function chartShares(spec: ChartSpec): number[] {
-  const values = spec.series[0]?.values ?? [];
+  const values = (spec.series[0]?.values ?? []).map((v) => Math.max(0, v));
   const total = values.reduce((a, b) => a + b, 0);
   return values.map((v) => (total > 0 ? v / total : 0));
 }
@@ -104,8 +110,9 @@ export function chartTable(
   const header = [words.item, ...spec.series.map((s) => s.name || words.item)];
   const shares = spec.type === "pie" ? chartShares(spec) : null;
   if (shares) header.push(words.share);
+  const exact = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
   const rows = spec.labels.map((label, i) => {
-    const row = [label, ...spec.series.map((s) => formatChartValue(s.values[i] ?? 0, spec.unit, locale))];
+    const row = [label, ...spec.series.map((s) => withUnit(exact.format(s.values[i] ?? 0), spec.unit))];
     if (shares) row.push(formatChartValue(Math.round((shares[i] ?? 0) * 1000) / 10, "%", locale));
     return row;
   });

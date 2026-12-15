@@ -186,7 +186,7 @@ export function ChartView({ spec, big = false }: { spec: ChartSpec; big?: boolea
   }
 }
 
-function ChartTable({ spec }: { spec: ChartSpec }) {
+export function ChartTable({ spec }: { spec: ChartSpec }) {
   const { t, i18n } = useTranslation();
   const { header, rows } = chartTable(spec, i18n.language, {
     item: t("common.chartItem"),

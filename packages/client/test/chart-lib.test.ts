@@ -78,4 +78,26 @@ describe("formatting and the table", () => {
       ],
     });
   });
+
+  test("a chart table preserves the series precision in the reader's locale", () => {
+    const chart = parseChart(
+      JSON.stringify({
+        ...BAR,
+        unit: "R$",
+        series: [{ name: "Total", values: [950.57, -1200.53, 0.00125] }],
+      }),
+    );
+    if (!chart) throw new Error("expected a chart");
+    const words = { item: "Item", share: "Share" };
+    expect(chartTable(chart, "pt-BR", words).rows.map((row) => row[1])).toEqual([
+      "R$ 950,57",
+      "R$ -1.200,53",
+      "R$ 0,00125",
+    ]);
+    expect(chartTable(chart, "en", words).rows.map((row) => row[1])).toEqual([
+      "R$ 950.57",
+      "R$ -1,200.53",
+      "R$ 0.00125",
+    ]);
+  });
 });

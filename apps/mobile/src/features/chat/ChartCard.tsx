@@ -192,7 +192,7 @@ export function ChartView({
   }
 }
 
-function ChartTable({ spec, surface, bare = false }: { spec: ChartSpec; surface: string; bare?: boolean }) {
+export function ChartTable({ spec, surface, bare = false }: { spec: ChartSpec; surface: string; bare?: boolean }) {
   const { t, i18n } = useTranslation();
   const { header, rows } = chartTable(spec, i18n.language, {
     item: t("mobile.chart.item"),
