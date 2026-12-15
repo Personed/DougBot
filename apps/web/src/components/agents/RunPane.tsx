@@ -171,7 +171,7 @@ export function RunPane({
                         {duration ? ` · ${duration}` : null}
                       </small>
                       {approval ? (
-                        <DetailsLink item={{ kind: "approval", id: approval.id }}>
+                        <DetailsLink item={{ kind: "approval", id: approval.id }} className="ac-link ac-link--action">
                           {t("approval.seeRequest")}
                         </DetailsLink>
                       ) : null}
