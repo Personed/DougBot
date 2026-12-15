@@ -602,6 +602,15 @@ export function createMockArtifacts(
     diagram: async () => {
       throw new ApiError(404, "not_found", "Diagram not found");
     },
+    simulateDiagram: async () => {
+      throw new ApiError(404, "not_found", "Diagram not found");
+    },
+    proposeDiagram: async () => {
+      throw new ApiError(404, "not_found", "Diagram not found");
+    },
+    activateDiagram: async () => {
+      throw new ApiError(404, "not_found", "Diagram not found");
+    },
     blockState: async (_orgId, id, version) => {
       const b = blockOf(id, version);
       return { id, version, state: { ...b.state }, changes: {}, rev: b.rev };

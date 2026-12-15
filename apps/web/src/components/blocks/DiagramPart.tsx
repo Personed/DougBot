@@ -9,6 +9,7 @@ import { useOrg } from "@/components/org-context";
 
 const Drawing = lazy(() => import("./DiagramDrawing"));
 const CanvasMini = lazy(() => import("../live/canvas/CanvasMini").then(({ CanvasMini }) => ({ default: CanvasMini })));
+const FlowReview = lazy(() => import("./DiagramFlowReview"));
 const nothing = () => null;
 
 export function DiagramPart({
@@ -29,6 +30,7 @@ export function DiagramPart({
   const [selected, select] = useState<string | null>(null);
   const [error, showError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [review, setReview] = useState(false);
   const working = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const nodeButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -63,6 +65,24 @@ export function DiagramPart({
       <p className="spec-block__text">{part.diagram.description}</p>
       {oldVersion && (
         <p className="spec-block__note">{say("Versão anterior · somente leitura", "Older version · read-only")}</p>
+      )}
+      {mayEdit && (
+        <Button size="sm" variant="ghost" aria-expanded={review} onClick={() => setReview(!review)}>
+          {say("Revisar fluxo", "Review flow")}
+        </Button>
+      )}
+      {mayEdit && review && (
+        <Suspense fallback={null}>
+          <FlowReview
+            key={values.rev}
+            orgId={org.id}
+            artifactId={values.artifactId}
+            version={values.version}
+            rev={values.rev}
+            diagram={part.diagram}
+            pt={pt}
+          />
+        </Suspense>
       )}
       {canvasId ? (
         preview ? (

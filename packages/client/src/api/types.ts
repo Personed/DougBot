@@ -5233,6 +5233,27 @@ export interface MessageCards {
   approvals?: Approval[];
 }
 
+export interface DiagramSimulationInput {
+  version: number;
+  rev: number;
+  name: string;
+  nodes: { id: string; op: string; minimum?: number }[];
+  branches: Record<string, boolean>;
+  sample: { sku: string; quantity: number; stock: Record<string, number> };
+}
+
+export interface DiagramSimulationResult {
+  steps: { node: string; operation: string; cost: number; branch?: boolean }[];
+  drafts: { sku: string; requested: number; available: number }[];
+  cost: number;
+}
+
+export interface DiagramProposal {
+  id: string;
+  approvalId: string;
+  graphHash: string;
+}
+
 export interface ArtifactFilters {
   /** Words in the title, the text or the conversation's name. */
   q?: string;

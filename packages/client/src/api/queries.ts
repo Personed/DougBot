@@ -4944,6 +4944,8 @@ export function useBlockValues(orgId: string, id: string, version: number) {
     changes: block?.changes ?? {},
     rev: block?.rev ?? 0,
     loaded: shared.loaded,
+    artifactId: id,
+    version,
     diagram: async (name: string, change?: import("./types").DiagramChange) => {
       const queryKey = keys.blockState(orgId, id, version);
       try {

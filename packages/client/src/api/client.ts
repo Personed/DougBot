@@ -3057,6 +3057,17 @@ export interface ApiClient {
       id: string,
       input: { version: number; name: string; change?: import("./types").DiagramChange },
     ): Promise<{ block: BlockState; canvasId?: string }>;
+    simulateDiagram(
+      orgId: string,
+      id: string,
+      input: import("./types").DiagramSimulationInput,
+    ): Promise<import("./types").DiagramSimulationResult>;
+    proposeDiagram(
+      orgId: string,
+      id: string,
+      input: import("./types").DiagramSimulationInput & { stockArtifactId: string },
+    ): Promise<import("./types").DiagramProposal>;
+    activateDiagram(orgId: string, id: string, proposalId: string): Promise<{ routineId: string }>;
     /** Sets values in a block for everyone. */
     setBlockState(
       orgId: string,

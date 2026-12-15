@@ -88,6 +88,43 @@ test("a historical diagram is readable but does not offer edits or canvas expans
   expect(within(diagram).queryAllByRole("button")).toEqual([]);
 });
 
+test("diagram review simulates with synthetic data without proposing or activating", async () => {
+  const { block, api } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [
+          { id: "order", label: "Pedido", role: "start", x: 10, y: 10 },
+          { id: "end", label: "Fim", role: "end", x: 90, y: 90 },
+        ],
+        edges: [{ id: "next", from: "order", to: "end", label: "Finalizar" }],
+      },
+    ],
+  });
+  let writes = 0;
+  api.artifacts.proposeDiagram = async () => {
+    writes++;
+    throw new Error("unexpected proposal");
+  };
+  api.artifacts.activateDiagram = async () => {
+    writes++;
+    throw new Error("unexpected activation");
+  };
+  api.artifacts.simulateDiagram = async (_org, _id, input) => {
+    expect(input).toMatchObject({ version: 1, rev: 0, sample: { sku: "DEMO", quantity: 3 } });
+    return { cost: 2, steps: [], drafts: [] };
+  };
+  fireEvent.click(await within(block).findByRole("button", { name: "Revisar fluxo" }));
+  const simulate = await within(block).findByRole("button", { name: "Simular" });
+  await act(async () => fireEvent.click(simulate));
+  expect(await within(block).findByText("Custo da simulação: 2")).toBeTruthy();
+  expect(within(block).queryByRole("button", { name: "Ativar rotina" })).toBeNull();
+  expect(writes).toBe(0);
+});
+
 test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
   const { block, api, created, client } = await renderSpecBlock("Processo", {
     parts: [

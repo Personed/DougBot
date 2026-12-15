@@ -2392,6 +2392,12 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
           { method: "POST" },
         ),
       diagram: (orgId, id, input) => request(`${org(orgId)}/blocks/${enc(id)}/diagram`, { json: input }),
+      simulateDiagram: (orgId, id, input) =>
+        request(`${org(orgId)}/blocks/${enc(id)}/diagram/simulation`, { json: input }),
+      proposeDiagram: (orgId, id, input) =>
+        request(`${org(orgId)}/blocks/${enc(id)}/diagram/proposals`, { json: input }),
+      activateDiagram: (orgId, id, proposalId) =>
+        request(`${org(orgId)}/blocks/${enc(id)}/diagram/proposals/${enc(proposalId)}/activate`, { method: "POST" }),
       setBlockState: (orgId, id, version, values, options) =>
         request<BlockState>(`${org(orgId)}/blocks/${enc(id)}/state`, {
           method: "PUT",
