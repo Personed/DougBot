@@ -71,6 +71,7 @@ while [[ $# -gt 1 ]]; do
 done
 case $1 in
 */api/health) printf '{"status":"ok","restart":"ready"}' ;;
+*deploy/kiri/docker-compose.yml) [[ -f $STUB_STATE/served_kiri ]] || exit 1; cp "$STUB_STATE/served_kiri" "$out" ;;
 *) [[ -f $STUB_STATE/served ]] || exit 1; cp "$STUB_STATE/served" "$out" ;;
 esac
 `,
@@ -82,6 +83,21 @@ const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 const OLD_BACKUP = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const NEW_BACKUP = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
 const OLD_COMPOSE = "services:\n  talos: {}\n";
+const OLD_KIRI = `services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos:edge
+`;
+const NEW_KIRI = `services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge
+`;
 const NEW_COMPOSE =
   "services:\n  talos:\n    environment:\n      DATABASE_URL: sqlite:////app/data/talos.db\n  updater: {}\n";
 
@@ -99,6 +115,7 @@ beforeEach(() => {
   writeFileSync(join(state, "running"), `${OLD}\n`);
   writeFileSync(join(state, "latest"), `${NEW}\n`);
   writeFileSync(join(state, "served"), NEW_COMPOSE);
+  writeFileSync(join(state, "served_kiri"), NEW_KIRI);
   writeFileSync(join(state, "backup_latest"), `${OLD_BACKUP}\n`);
   writeFileSync(join(state, "backup_running"), `${OLD_BACKUP}\n`);
   writeFileSync(join(state, "backup_container"), "backup1\n");
@@ -161,6 +178,45 @@ describe("deploy/updater/update.sh", () => {
     expect(withComputer.calls).toContain(
       "image prune --force --filter label=org.opencontainers.image.title=talos-computer",
     );
+  });
+
+  test("an old Kiri overlay is repaired even when the app is already current", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+    expect(calls).not.toContain("talos migrate");
+    // Recreated at once, so this updater gains the overlay's Kiri socket mount instead of waiting for another app update.
+    expect(calls).toContain("docker run --detach --rm");
+  });
+
+  test("a current Kiri overlay is not downloaded over again when no app update is pending", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `${NEW_KIRI}# operator's note stays here\n`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+  });
+
+  test("an unhealthy update rolls the Kiri overlay back with the compose file", () => {
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    writeFileSync(join(state, "up_fails"), "1");
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { out } = run({ STUB_LABEL_FILES: files });
+    expect(out).toContain("going back");
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+  });
+
+  test("an operator's override that mentions Kiri but isn't the overlay is left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const override =
+      "services:\n  talos:\n    environment:\n      KIRI_AGENT_IMAGE: example/custom:1\n      MACHINE_PROVISIONING: kiri\n";
+    writeFileSync(join(work, "docker-compose.override.yml"), override);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.override.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(override);
   });
 
   test("the backup profile's moving image is pulled even when the app is already current", () => {
