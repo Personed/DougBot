@@ -56,6 +56,13 @@ test.skipIf(!renderer)(
   30_000,
 );
 
+test.skipIf(!renderer)("a one-second GIF keeps its frame on screen for the whole second", async () => {
+  const bytes = await ffmpeg.render(composition(1, 1), "gif", new AbortController().signal);
+  const control = bytes.findIndex((byte, i) => byte === 0x21 && bytes[i + 1] === 0xf9 && bytes[i + 2] === 0x04);
+  expect(control).toBeGreaterThan(0);
+  expect((bytes[control + 4] ?? 0) | ((bytes[control + 5] ?? 0) << 8)).toBe(100);
+});
+
 test.skipIf(!renderer)("a composition past the scene or time limit is refused before FFmpeg starts", async () => {
   for (const input of [composition(300), composition(1, 2000)]) {
     await expect(ffmpeg.render(input, "mp4", new AbortController().signal)).rejects.toThrow("past its limits");

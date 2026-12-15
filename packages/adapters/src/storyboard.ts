@@ -138,7 +138,9 @@ export function ffmpegStoryboardRenderer(): StoryboardRenderer | null {
             "1",
             "-frames:v",
             String(composition.seconds * fps),
-            ...(gif ? ["-loop", "-1"] : ["-c:v", "libx264", "-preset", "veryfast", "-movflags", "+faststart"]),
+            ...(gif
+              ? ["-loop", "-1", "-final_delay", String(100 / fps)]
+              : ["-c:v", "libx264", "-preset", "veryfast", "-movflags", "+faststart"]),
             output,
           ],
           {
