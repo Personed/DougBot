@@ -807,14 +807,17 @@ describe("live agent runs: their words show whole, once posted", () => {
   });
 
   test("the approval card posted after its call is held does not discard the paused steps", () => {
-    const card = {
+    const card: Message = {
       id: "request-card",
       agentRunId: base.runId,
       channelId: base.channelId,
       threadId: base.threadId,
       author: { type: "agent", id: base.agentId },
+      body: "",
+      mentionedAgentIds: [],
+      createdAt: new Date().toISOString(),
       meta: { approvalId: "request" },
-    } as Message;
+    };
     const state = play([
       tool("github_merge_pr", "t1"),
       { ...tool(null, "t1"), held: true } as Ev,

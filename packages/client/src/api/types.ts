@@ -2304,7 +2304,7 @@ export interface OpenConsult {
   agentId: string;
   consultedAgentId: string;
   channelId: string;
-  threadId: string;
+  threadId: string | null;
   /** When the question went out (ISO). */
   since: string;
   /** A question (`ask_agent`) or work handed off (`tell_agent`); older servers send questions only, with none. */

@@ -21,7 +21,7 @@ export interface LiveConsult {
   /** The agent it asked. */
   consultedAgentId: string;
   channelId: string;
-  threadId: string;
+  threadId: string | null;
   /** A question, or work handed off (none: a question). */
   kind?: "question" | "note";
   status: LiveConsultStatus;
