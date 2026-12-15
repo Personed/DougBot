@@ -173,14 +173,22 @@ function ChartPin(props: { messageId: string; agentId: string; block: string; on
 }
 
 /** The chart itself, with no card around it: a message's chart card, and a chart inside a live block (ADR 0113). */
-export function ChartView({ spec, big = false }: { spec: ChartSpec; big?: boolean }) {
+export function ChartView({
+  spec,
+  big = false,
+  pieLabelTitles = false,
+}: {
+  spec: ChartSpec;
+  big?: boolean;
+  pieLabelTitles?: boolean;
+}) {
   switch (spec.type) {
     case "bar":
       return <BarChart spec={spec} big={big} />;
     case "line":
       return <LineChart spec={spec} big={big} />;
     case "pie":
-      return <PieChart spec={spec} big={big} />;
+      return <PieChart spec={spec} big={big} labelTitles={pieLabelTitles} />;
     default:
       return <NumberChart spec={spec} big={big} />;
   }
@@ -539,7 +547,7 @@ export function Sparkline({
 
 /* ---------- pie ---------- */
 
-function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
+function PieChart({ spec, big, labelTitles }: { spec: ChartSpec; big: boolean; labelTitles: boolean }) {
   const { i18n } = useTranslation();
   const color = useContext(ChartAccent);
   const dark = useDarkTheme();
@@ -572,7 +580,7 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
 
   return (
     <div className="chart-pie">
-      <div className="chart-pie__ring" style={{ width: size, height: size }}>
+      <div className="chart-pie__ring" style={{ "--chart-pie-size": `${size}px` } as CSSProperties}>
         {PIXEL_ART ? (
           <canvas ref={canvas} className="chart-cells" />
         ) : (
@@ -583,7 +591,11 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
           <small>{spec.series[0]?.name}</small>
         </span>
       </div>
-      <ul className="chart-pie__legend" onPointerLeave={() => setTip(null)}>
+      <ul
+        className="chart-pie__legend"
+        style={{ "--chart-pie-label-count": Math.max(1, spec.labels.length) } as CSSProperties}
+        onPointerLeave={() => setTip(null)}
+      >
         {spec.labels.map((label, i) => (
           <li
             // biome-ignore lint/suspicious/noArrayIndexKey: the slices, in order
@@ -597,7 +609,7 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
             }
           >
             <i style={{ background: slices[i % slices.length] }} />
-            <span>{label}</span>
+            <span title={labelTitles ? label : undefined}>{label}</span>
             <b>{formatChartValue(Math.round((shares[i] ?? 0) * 100), "%", i18n.language)}</b>
           </li>
         ))}
