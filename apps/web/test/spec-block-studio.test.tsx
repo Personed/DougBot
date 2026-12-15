@@ -119,6 +119,7 @@ test("a block pie's table shows the signed values and the shares drawn in the pi
     ],
   });
   const chart = within(within(block).getByRole("figure"));
+  expect(chart.getByText("40", { selector: ".chart-pie__total" })).toBeTruthy();
   fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
   expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
   expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
