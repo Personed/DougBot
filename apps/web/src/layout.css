@@ -3275,6 +3275,8 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
 .chart-pie__ring {
   position: relative;
   flex: none;
+  width: var(--chart-pie-size);
+  height: var(--chart-pie-size);
 }
 .chart-pie__ring canvas {
   width: 100%;

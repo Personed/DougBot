@@ -572,7 +572,7 @@ function PieChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
 
   return (
     <div className="chart-pie">
-      <div className="chart-pie__ring" style={{ width: size, height: size }}>
+      <div className="chart-pie__ring" style={{ "--chart-pie-size": `${size}px` } as CSSProperties}>
         {PIXEL_ART ? (
           <canvas ref={canvas} className="chart-cells" />
         ) : (

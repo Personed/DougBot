@@ -14,7 +14,8 @@ import { useState } from "react";
 import type * as Y from "yjs";
 import type { LiveEditorSearch, LiveSelection } from "@/components/live/editor";
 import { richViewOf } from "@/components/live/rich";
-import { DeckView, Slides, SlideThumb } from "@/components/live/slides";
+import { DeckView, deckViewOf, Slides, SlideThumb } from "@/components/live/slides";
+import { Scaled, SlideBody, themeFrom } from "@/components/live/slides/render";
 import { useLiveRoomWeb } from "@/components/live/useLiveRoomWeb";
 import { useOrg } from "@/components/org-context";
 import { createFakeApi, fakeLiveOf, ORG_ID, seedState } from "./fake-api";
@@ -379,6 +380,47 @@ describe("slides", () => {
 });
 
 describe("drawn slides", () => {
+  test("a narrow pie chart near the foot of a slide draws its categories and shares", async () => {
+    const deck = deckViewOf({
+      w: 1920,
+      h: 1080,
+      slides: [
+        {
+          elements: [
+            {
+              type: "chart",
+              x: 420,
+              y: 500,
+              w: 620,
+              h: 560,
+              chart: {
+                type: "pie",
+                labels: ["Norte", "Sul", "Leste", "Oeste"],
+                series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
+              },
+            },
+          ],
+        },
+      ],
+      media: {},
+    });
+    const [slide] = deck.slides;
+    if (!slide) throw new Error("no slide");
+    await renderPage(
+      <Scaled scale={0.475}>
+        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode="show" />
+      </Scaled>,
+      { api: createFakeApi(seedState()), org: true },
+    );
+    const chart = within(screen().getByRole("list"));
+    expect(chart.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Norte40%",
+      "Sul30%",
+      "Leste20%",
+      "Oeste10%",
+    ]);
+  });
+
   test("a thumbnail draws the slide small, without editing hints", async () => {
     const api = createFakeApi(seedState());
     const live = fakeLiveOf.get(api);
