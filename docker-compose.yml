@@ -583,7 +583,7 @@ configs:
         if [ "$$one" = "$$rest" ]; then rest=; else rest=$${rest#*,}; fi
         [ "$$one" = "$$main_file" ] && continue
         if grep -q '^# Agent computers in Kiri (ADR 0279), over the install' "$$one" 2>/dev/null \
-          && grep -q MACHINE_PROVISIONING "$$one" 2>/dev/null && grep -q KIRI_AGENT_IMAGE "$$one" 2>/dev/null; then
+          && grep -q '^[[:space:]]*MACHINE_PROVISIONING:' "$$one" 2>/dev/null && grep -q '^[[:space:]]*KIRI_AGENT_IMAGE:' "$$one" 2>/dev/null; then
           kiri_file=$$one
           break
         fi
@@ -688,7 +688,7 @@ configs:
       # Kiri's socket. Only that shape is repaired when no app update is pending; otherwise this pass would download the
       # overlay again on every tick forever. A customized overlay that already wires the updater is left alone here.
       kiri_overlay_needs_repair() {
-        ! grep -q UPDATER_COMPUTER_IMAGE "$$kiri_file" 2>/dev/null
+        ! grep -q '^[[:space:]]*UPDATER_COMPUTER_IMAGE:' "$$kiri_file" 2>/dev/null
       }
 
       # The Kiri overlay in place of the old, kept only when Compose reads it. The first update to the minimal-computer
@@ -698,7 +698,7 @@ configs:
         if [ -z "$$kiri_file" ]; then return 0; fi
         if [ "$$(lower "$$KIRI_COMPOSE_URL")" = off ]; then return 0; fi
         fresh=$$STATE/kiri-compose.new
-        if ! wget -q -T 30 -O "$$fresh" "$$KIRI_COMPOSE_URL" || ! grep -q '^services:' "$$fresh" || ! grep -q KIRI_AGENT_IMAGE "$$fresh"; then
+        if ! wget -q -T 30 -O "$$fresh" "$$KIRI_COMPOSE_URL" || ! grep -q '^services:' "$$fresh" || ! grep -q '^[[:space:]]*KIRI_AGENT_IMAGE:' "$$fresh"; then
           rm -f "$$fresh"
           say "couldn't download the Kiri compose file from $$KIRI_COMPOSE_URL, keeping this one"
           return 1
