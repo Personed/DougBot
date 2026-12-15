@@ -1,4 +1,4 @@
-import { Button, Icon } from "@talos/ui";
+import { Button } from "@talos/ui";
 import type { SolidDimensions, SolidSpec, SolidView } from "@talos/ui/blocks/spec";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,7 +52,7 @@ export default function SolidScene({
   });
   const faces = FACES.map(({ ids, side }) => ({
     side,
-    depth: ids.reduce((sum, i) => sum + (points[i]?.z ?? 0), 0),
+    depth: ids.reduce<number>((sum, i) => sum + (points[i]?.z ?? 0), 0),
     svg: ids.map((i) => `${points[i]?.x},${points[i]?.y}`).join(" "),
   })).sort((a, b) => a.depth - b.depth);
   return (
@@ -72,53 +72,53 @@ export default function SolidScene({
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="chevronLeft"
           aria-label={pt ? "Girar à esquerda" : "Rotate left"}
           onClick={() => setAngles((old) => ({ ...old, yaw: (old.yaw - 15) % 360 }))}
-        >
-          <Icon name="chevronLeft" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="chevronRight"
           aria-label={pt ? "Girar à direita" : "Rotate right"}
           onClick={() => setAngles((old) => ({ ...old, yaw: (old.yaw + 15) % 360 }))}
-        >
-          <Icon name="chevronRight" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="chevronUp"
           aria-label={pt ? "Inclinar para cima" : "Tilt up"}
           onClick={() => setAngles((old) => ({ ...old, pitch: (old.pitch + 15) % 360 }))}
-        >
-          <Icon name="chevronUp" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="chevronDown"
           aria-label={pt ? "Inclinar para baixo" : "Tilt down"}
           onClick={() => setAngles((old) => ({ ...old, pitch: (old.pitch - 15) % 360 }))}
-        >
-          <Icon name="chevronDown" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="zoomIn"
           aria-label={pt ? "Aproximar" : "Zoom in"}
           disabled={zoom >= 1.25}
           onClick={() => setZoom((old) => old + 0.25)}
-        >
-          <Icon name="zoomIn" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
+          iconOnly
+          icon="zoomOut"
           aria-label={pt ? "Afastar" : "Zoom out"}
           disabled={zoom <= 0.5}
           onClick={() => setZoom((old) => old - 0.25)}
-        >
-          <Icon name="zoomOut" />
-        </Button>
+        />
         <Button
           variant="ghost"
           size="sm"
