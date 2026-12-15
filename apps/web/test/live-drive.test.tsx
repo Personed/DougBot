@@ -108,9 +108,9 @@ describe("live files in the Drive", () => {
       await api.artifacts.upload(ORG_ID, new File(["GIF89a"], "previa.gif", { type: "image/gif" }));
       await api.artifacts.upload(ORG_ID, new File(["PNG"], "estatica.png", { type: "image/png" }));
       await renderApp(`/org/${ORG_ID}/drive`, { api });
-      await waitFor(() => expect(card("estatica.png").querySelector(".drive-pv img")).not.toBeNull());
-      await waitFor(() => expect(card("previa.gif").querySelector(".drive-pv--loading")).toBeNull());
-      expect(card("previa.gif").querySelector(".drive-pv img")).toBeNull();
+      await waitFor(() => expect(cardOf("estatica.png").querySelector(".drive-pv img")).not.toBeNull());
+      await waitFor(() => expect(cardOf("previa.gif").querySelector(".drive-pv--loading")).toBeNull());
+      expect(cardOf("previa.gif").querySelector(".drive-pv img")).toBeNull();
     } finally {
       window.matchMedia = matchMedia;
     }
