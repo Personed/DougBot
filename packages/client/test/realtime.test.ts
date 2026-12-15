@@ -806,6 +806,24 @@ describe("live agent runs: their words show whole, once posted", () => {
     expect(approvalWaitsIn(play([{ ...waiting, status: "canceled" }], paused), base.channelId)).toEqual([]);
   });
 
+  test("the approval card posted after its call is held does not discard the paused steps", () => {
+    const card = {
+      id: "request-card",
+      agentRunId: base.runId,
+      channelId: base.channelId,
+      threadId: base.threadId,
+      author: { type: "agent", id: base.agentId },
+      meta: { approvalId: "request" },
+    } as Message;
+    const state = play([
+      tool("github_merge_pr", "t1"),
+      { ...tool(null, "t1"), held: true } as Ev,
+      { type: "message.created", channelId: base.channelId, messageId: card.id, message: card },
+      { type: "run.finished", ...base, status: "waiting_approval" },
+    ]);
+    expect(approvalWaitsIn(state, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
+  });
+
   test("parallel same-name calls settle only their own IDs, even with duplicates and reordered ends", () => {
     const start = tool("github_list_prs", "t1");
     const second = tool("github_list_prs", "t2");

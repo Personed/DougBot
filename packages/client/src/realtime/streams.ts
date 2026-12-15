@@ -899,6 +899,7 @@ function finish(state: StreamsState, runId: string, terminal = false): StreamsSt
 const postedOnTheWay = (state: StreamsState, m: Pick<Message, "agentRunId" | "meta">) =>
   Boolean(m.meta?.talker) ||
   Boolean(m.meta?.ack) ||
+  Boolean(m.meta?.approvalId) ||
   Boolean(m.agentRunId && state.runs[m.agentRunId]?.work?.some((w) => w.kind === "call" && w.running));
 
 /** No event for this long: the row says "sem notícias há 3 min · Atualizar". */
