@@ -2,8 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import type { StoryboardComposition, StoryboardRenderer } from "@talos/adapters/storyboard";
 import { and, eq, schema } from "@talos/db";
 import { compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
-import { createArtifact, getArtifact } from "../src/artifacts";
+import { createArtifact, deleteArtifact, getArtifact, listArtifacts } from "../src/artifacts";
 import { setBlockState } from "../src/block-state";
+import { openDm } from "../src/dms";
 import { createOrganization } from "../src/organizations";
 import { composeStoryboard, storyboardPart, storyboardTemplate } from "../src/storyboard-composition";
 import {
@@ -14,7 +15,7 @@ import {
   STORYBOARD_JOB,
   storyboardJob,
 } from "../src/storyboard-previews";
-import { type Fixture, setup } from "./fixtures";
+import { addMember, type Fixture, setup } from "./fixtures";
 
 const { storyboardPreviews, outbox, messages, channels, organizations, artifacts } = schema;
 const selection = { version: 1, part: "parts.0" };
@@ -43,9 +44,11 @@ afterEach(async () => {
   f = undefined;
 });
 
-async function source(renderer: StoryboardRenderer, { thread = false } = {}) {
+async function source(renderer: StoryboardRenderer, { thread = false, dm = false } = {}) {
   f = await setup();
-  const { db, org, owner, general, artifactDeps } = f;
+  const { db, org, owner, general, artifactDeps, platformBlobs } = f;
+  const recipient = dm ? await addMember(db, org.id, "member", "Recipient") : null;
+  const channel = recipient ? await openDm(db, owner.id, org.id, { userId: recipient.id }) : general;
   const actor = { type: "person" as const, userId: owner.id };
   const deps = { ...artifactDeps, storyboard: renderer };
   const [root] = thread
@@ -53,7 +56,7 @@ async function source(renderer: StoryboardRenderer, { thread = false } = {}) {
         .insert(messages)
         .values({
           orgId: org.id,
-          channelId: general.id,
+          channelId: channel.id,
           authorType: "person",
           authorUserId: owner.id,
           body: "Roteiro",
@@ -62,7 +65,7 @@ async function source(renderer: StoryboardRenderer, { thread = false } = {}) {
     : [];
   const artifact = await createArtifact(deps, actor, org.id, {
     title: "Story",
-    channelId: general.id,
+    channelId: channel.id,
     threadId: root?.id ?? null,
     content: { kind: "block", spec: specOf(["0–2", "2–4"]) },
   });
@@ -82,7 +85,24 @@ async function source(renderer: StoryboardRenderer, { thread = false } = {}) {
     if (!job) throw new Error("missing outbox job");
     await storyboardJob(deps)(job, { finalAttempt: false });
   };
-  return { deps, db, org, owner, general, actor, artifact, root, input, request, latest, change, run };
+  return {
+    deps,
+    db,
+    org,
+    owner,
+    general,
+    actor,
+    artifact,
+    root,
+    input,
+    request,
+    latest,
+    change,
+    run,
+    platformBlobs,
+    channel,
+    recipient,
+  };
 }
 
 test("preserves order and literal captions through 12 scenes and 60 seconds", () => {
@@ -217,6 +237,46 @@ test("recovers a staged render after the previous worker's lease expired", async
   await s.run();
   expect((await s.latest()).job).toMatchObject({ id: job.id, status: "succeeded" });
   expect(await s.db.select().from(artifacts).where(eq(artifacts.kind, "file"))).toHaveLength(1);
+});
+
+test("publishes in a private DM and lists the same file only for its participants", async () => {
+  const s = await source({ render: async () => fakeBytes }, { dm: true });
+  const outsider = await addMember(s.db, s.org.id, "member", "Outsider");
+  await s.request(await s.input());
+  await s.run();
+  const fileId = (await s.latest()).job?.artifactId;
+  if (!fileId || !s.recipient) throw new Error("missing DM publication");
+  const visible = (userId: string) => listArtifacts(s.db, { type: "person", userId }, s.org.id);
+  expect((await visible(s.recipient.id)).map((file) => file.id)).toContain(fileId);
+  expect((await visible(outsider.id)).map((file) => file.id)).not.toContain(fileId);
+  await expect(getArtifact(s.deps, { type: "person", userId: outsider.id }, s.org.id, fileId)).rejects.toThrow();
+  const [posted] = await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id));
+  expect(posted?.meta).toEqual({ artifacts: [{ id: fileId, version: 1 }] });
+});
+
+test("trashing the origin after blob write rolls back publication and removes the orphan", async () => {
+  const s = await source({ render: async () => fakeBytes });
+  const job = await s.request(await s.input());
+  const before = [...s.platformBlobs.objects.keys()];
+  const put = s.platformBlobs.put;
+  let writtenKey: string | undefined;
+  s.platformBlobs.put = async (key, body, options) => {
+    await put(key, body, options);
+    writtenKey = key;
+    await deleteArtifact(s.deps, s.owner.id, s.org.id, s.artifact.id);
+  };
+  await s.run();
+  expect(writtenKey).toBeDefined();
+  expect([...s.platformBlobs.objects.keys()]).toEqual(before);
+  const [row] = await s.db.select().from(storyboardPreviews).where(eq(storyboardPreviews.id, job.id));
+  expect(row).toMatchObject({
+    status: "failed",
+    error: "storyboard.origin_unavailable",
+    artifactId: null,
+    staged: null,
+  });
+  expect(await s.db.select().from(artifacts).where(eq(artifacts.kind, "file"))).toHaveLength(0);
+  expect(await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id))).toHaveLength(0);
 });
 
 test("cancel and loss of conversation access while rendering leave no artifact", async () => {
