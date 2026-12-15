@@ -52,6 +52,7 @@ export interface WhatsAppChatSuggestion {
   note: string;
   voice?: boolean;
   reviewed?: boolean;
+  sourceDigest?: string;
   createdAt: string;
 }
 

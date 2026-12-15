@@ -55,10 +55,14 @@ export const WHATSAPP_PAGE_MAX = 100;
 export const WHATSAPP_TEXT_MAX = 4096;
 
 /** The inbound message a reviewed draft must still answer. */
-export function latestWhatsAppInboundId(db: WhatsAppDeps["db"], accountId: string, chatId: string) {
+export function latestWhatsAppInboundSource(db: WhatsAppDeps["db"], accountId: string, chatId: string) {
   const m = schema.whatsappMessages;
   return db
-    .select({ id: m.id })
+    .select({
+      id: m.id,
+      digest: sql<string | null>`case when ${m.kind} <> 'deleted' then
+        encode(sha256(convert_to(${m.kind} || ':' || ${m.body}, 'UTF8')), 'hex') end`.as("source_digest"),
+    })
     .from(m)
     .where(and(eq(m.accountId, accountId), eq(m.chatId, chatId), eq(m.fromMe, false)))
     .orderBy(desc(m.at), desc(m.createdAt), desc(m.id))
@@ -1848,7 +1852,7 @@ export async function sendWhatsAppSuggestion(
     if (input.voice && !isVoiceOutId(input.voice)) throw new ValidationError("Not a voice");
   }
   if (previous) {
-    const source = reviewed ? latestWhatsAppInboundId(deps.db, account.id, chatId) : undefined;
+    const source = reviewed ? latestWhatsAppInboundSource(deps.db, account.id, chatId).as("source") : undefined;
     const claimed = await deps.db
       .update(schema.whatsappChats)
       .set({ suggestion: null })
@@ -1857,7 +1861,10 @@ export async function sendWhatsAppSuggestion(
           eq(schema.whatsappChats.id, chatId),
           eq(schema.whatsappChats.accountId, account.id),
           sql`${schema.whatsappChats.suggestion}->>'id' = ${previous.id}`,
-          source ? sql`(${source}) = ${previous.forMessageId}::uuid` : undefined,
+          source
+            ? sql`exists (select 1 from ${source} where ${source.id} = ${previous.forMessageId}::uuid
+                and ${source.digest} = ${previous.sourceDigest ?? null})`
+            : undefined,
         ),
       )
       .returning({ id: schema.whatsappChats.id });

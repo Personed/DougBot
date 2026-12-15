@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNotNull, lt, ne, or, schema, sql } from "@tal
 import { getAgent } from "../agents";
 import { type ArtifactDeps, createFileArtifact, fileForModel } from "../artifacts";
 import { runPerson } from "../authority";
+import { sha256 } from "../crypto";
 import { oneOffTaskOf } from "../once-tasks";
 import { can, getMembership, listMembers, requirePermission } from "../organizations";
 import { actingRoutineOfCall, typedPersonBehindCall } from "../requester";
@@ -21,7 +22,7 @@ import {
 } from "./accounts";
 import { setWhatsAppChatAgent, type WhatsAppAgentDeps, whatsappAgentState } from "./agent";
 import { setWhatsAppContact } from "./contacts";
-import { deliverWhatsAppText, latestWhatsAppInboundId, WHATSAPP_TEXT_MAX, whatsappJidOf } from "./conversations";
+import { deliverWhatsAppText, latestWhatsAppInboundSource, WHATSAPP_TEXT_MAX, whatsappJidOf } from "./conversations";
 import { fetchWhatsAppFile, sendWhatsAppArtifact, WHATSAPP_FILE_KINDS, whatsappFileName } from "./files";
 import { getWhatsAppGroupConfig, normalizeGroupSenderJid, readGroupInfo, setWhatsAppGroupConfig } from "./groups";
 import { storeWhatsAppMessage } from "./inbound";
@@ -320,18 +321,21 @@ function readTool(): ToolDefinition {
               before && !Number.isNaN(before.getTime()) ? lt(messages.at, before) : undefined,
             ),
           )
-          .orderBy(desc(messages.at), desc(messages.createdAt))
+          .orderBy(desc(messages.at), desc(messages.createdAt), desc(messages.id))
           .limit(int(input.limit, 40, READ_MAX));
         const names = await writers(ctx, rows);
         const person = before ? null : await typedPersonBehindCall(ctx);
-        const inboundMessageId =
+        const inbound =
           person && account.people.includes(person) && (await readsAlone(ctx.db, ctx.channelId, person, ctx.agentId))
-            ? (rows.find((r) => !r.fromMe)?.id ?? null)
+            ? rows.find((r) => !r.fromMe)
             : null;
+        const source = inbound && inbound.kind !== "deleted" ? inbound : null;
+        const inboundMessageId = source?.id ?? null;
+        const sourceDigest = source ? sha256(`${source.kind}:${source.body}`) : null;
         const head = [
           `Number "${account.label}". Conversation with ${chat.name || "(no name)"}${phoneOf(chat.jid) ? ` ${phoneOf(chat.jid)}` : ""}${chat.group ? " (a group)" : ""}.`,
           inboundMessageId
-            ? `Draft source: accountId=${account.id}, conversation=${chat.id}, inboundMessageId=${inboundMessageId}.`
+            ? `Draft source: accountId=${account.id}, conversation=${chat.id}, inboundMessageId=${inboundMessageId}, sourceDigest=${sourceDigest}.`
             : "",
           chatLine(account, chat, false).split("\n")[2]?.trim() ?? "",
           rows.length === 0 ? "No messages stored." : "",
@@ -353,6 +357,7 @@ function readTool(): ToolDefinition {
             accountId: account.id,
             conversation: chat.id,
             inboundMessageId,
+            ...(sourceDigest ? { sourceDigest } : {}),
           },
         };
       } catch (error) {
@@ -853,7 +858,7 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
   return {
     name: "whatsapp_suggest",
     description:
-      "Save a suggested reply inside an existing WhatsApp conversation so a person on the team can review and send. For a reviewed draft, only save on explicit request and pass both accountId and inboundMessageId from whatsapp_read. Never include internal notes in the reply. Sends nothing to WhatsApp.",
+      "Save a suggested reply inside an existing WhatsApp conversation so a person on the team can review and send. For a reviewed draft, only save on explicit request and pass accountId, inboundMessageId and sourceDigest from whatsapp_read. Never include internal notes in the reply. Sends nothing to WhatsApp.",
     scope: "",
     inputSchema: {
       type: "object",
@@ -865,6 +870,7 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
           type: "string",
           description: "The reviewed draft's inbound message ID from whatsapp_read.",
         },
+        sourceDigest: { type: "string", description: "The reviewed draft's source digest from whatsapp_read." },
         text: { type: "string", description: "The suggested reply text for the person to review and send." },
         note: { type: "string", description: "Optional short internal note for the team (never sent to the contact)." },
       },
@@ -882,8 +888,10 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
         }
         const note = str(input.note).slice(0, 300);
         const { chat, account } = found;
-        const reviewed = input.accountId !== undefined || input.inboundMessageId !== undefined;
+        const reviewed =
+          input.accountId !== undefined || input.inboundMessageId !== undefined || input.sourceDigest !== undefined;
         const sourceId = str(input.inboundMessageId);
+        const sourceDigest = str(input.sourceDigest);
         if (reviewed) {
           const person = await typedPersonBehindCall(ctx);
           if (
@@ -894,7 +902,10 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
             return { content: "A reviewed draft can only be saved in your private conversation.", isError: true };
           }
         }
-        if (reviewed && (str(input.accountId) !== account.id || !UUID.test(sourceId))) {
+        if (
+          reviewed &&
+          (str(input.accountId) !== account.id || !UUID.test(sourceId) || !/^[0-9a-f]{64}$/.test(sourceDigest))
+        ) {
           return { content: "This draft does not match the conversation. Read it again before saving.", isError: true };
         }
         const [latestIn] = await ctx.db
@@ -916,10 +927,10 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
           forMessageId: reviewed ? sourceId : (latestIn?.id ?? null),
           action: "reply",
           note,
-          ...(reviewed ? { reviewed: true } : {}),
+          ...(reviewed ? { reviewed: true, sourceDigest } : {}),
           createdAt: new Date().toISOString(),
         };
-        const source = reviewed ? latestWhatsAppInboundId(ctx.db, account.id, chat.id) : undefined;
+        const source = reviewed ? latestWhatsAppInboundSource(ctx.db, account.id, chat.id).as("source") : undefined;
         const [saved] = await ctx.db
           .update(schema.whatsappChats)
           .set({ suggestion })
@@ -927,7 +938,9 @@ function suggestTool(deps: WhatsAppToolDeps): ToolDefinition {
             and(
               eq(schema.whatsappChats.id, chat.id),
               eq(schema.whatsappChats.accountId, account.id),
-              source ? sql`(${source}) = ${sourceId}::uuid` : undefined,
+              source
+                ? sql`exists (select 1 from ${source} where ${source.id} = ${sourceId}::uuid and ${source.digest} = ${sourceDigest})`
+                : undefined,
             ),
           )
           .returning({ id: schema.whatsappChats.id });

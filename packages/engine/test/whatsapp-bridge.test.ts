@@ -290,6 +290,28 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
   });
 
+  test.each([0, 14])("reviewed draft checks the original after WhatsApp protocol change %i", async (type) => {
+    const { first, post, send, gateway, save } = await reviewedDraft();
+    await post({
+      event: "Message",
+      instanceId: "instance-1",
+      data: {
+        Message: {
+          protocolMessage: { key: { ID: "IN1" }, type, editedMessage: { conversation: "quanto custa para dois?" } },
+        },
+      },
+    });
+    const [source] = await f.db
+      .select()
+      .from(schema.whatsappMessages)
+      .where(eq(schema.whatsappMessages.id, first.messageId));
+    if (type === 0) expect(source?.kind).toBe("deleted");
+    else expect(source?.body).toBe("quanto custa para dois?");
+    await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    expect((await save()).isError).toBe(true);
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+  });
+
   const ctxFor = (over: Partial<ToolContext> = {}): ToolContext => ({
     db: f.db,
     orgId: f.org.id,
@@ -415,7 +437,9 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     await expect(send(id)).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
     expect((await suggest.execute(draft, ctx)).isError).toBe(true);
     expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
-    const updated = await suggest.execute({ ...draft, inboundMessageId: second.messageId }, ctx);
+    const nextSource = (await read.execute({ conversation: second.chatId }, ctx)).data;
+    const updated = await suggest.execute({ ...draft, ...nextSource }, ctx);
+    expect(updated.isError).toBeFalsy();
     const updatedId = String(updated.data?.suggestionId);
     const attempts = await Promise.allSettled([send(updatedId), send(updatedId)]);
     expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(1);
