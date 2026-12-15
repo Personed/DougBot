@@ -4,6 +4,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
+import { keys } from "@talos/client";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle, showIn } from "./render";
@@ -64,11 +65,11 @@ async function renderSpecBlock(
     createdAt: new Date().toISOString(),
   });
 
-  const { services } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+  const app = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies, services, api, artifactId: created.id };
+  return { block, replies, api, artifactId: created.id, ...app };
 }
 
 test("reviews the frozen scene and queues only after explicitly confirming a format", async () => {
@@ -285,6 +286,51 @@ test("a block pie's table shows the signed values and the shares drawn in the pi
   fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
   expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
   expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
+});
+
+test("a late block-state read cannot roll back a newer channel event", async () => {
+  const { api, artifactId, block, services, sockets } = await renderSpecBlock("Orçamento", {
+    parts: [
+      { type: "slider", label: "Desconto", name: "discount", min: 0, max: 10, value: 0 },
+      { type: "stat", label: "Desconto atual", value: "discount" },
+    ],
+  });
+  const socket = sockets.last();
+  await act(async () => socket.open());
+  const stateAt = (rev: number, discount: number) => ({
+    id: artifactId,
+    version: 1,
+    rev,
+    state: { discount },
+    changes: {},
+  });
+  const { promise, resolve } = Promise.withResolvers<ReturnType<typeof stateAt>>();
+  api.artifacts.blockState = () => promise;
+  let refetch: Promise<void> | undefined;
+  await act(async () => {
+    refetch = services.queryClient.refetchQueries({
+      queryKey: keys.blockState(ORG_ID, artifactId, 1),
+    });
+  });
+  const push = (rev: number, discount: number) =>
+    socket.push({
+      type: "event",
+      channelId: ENG_ID,
+      event: { type: "block.state", channelId: ENG_ID, block: stateAt(rev, discount) },
+    });
+  await act(async () => push(3, 8));
+  await settle();
+  const value = () => block.querySelector(".spec-block__stat b")?.textContent;
+  expect(value()).toBe("8");
+  await act(async () => push(2, 4));
+  await settle();
+  expect(value()).toBe("8");
+  await act(async () => {
+    resolve(stateAt(1, 2));
+    await refetch;
+  });
+  await settle();
+  expect(value()).toBe("8");
 });
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {
