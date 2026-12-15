@@ -17,7 +17,7 @@ import { canonicalJson } from "./tools/json-schema";
 import { toolPolicy } from "./tools/run-policy";
 import { freshGrantedKeys, toolAccess } from "./tools/scopes";
 
-const { approvals, artifacts, blockStates, diagramFlowProposals } = schema;
+const { approvals, artifacts, blockStates, diagramFlowProposals, routines } = schema;
 export const DIAGRAM_FLOW_APPROVAL = "activate_diagram_flow";
 type Proposal = typeof diagramFlowProposals.$inferSelect;
 
@@ -235,6 +235,10 @@ export async function currentDiagramFlowProposal(
     })
     .from(diagramFlowProposals)
     .innerJoin(approvals, and(eq(approvals.id, diagramFlowProposals.approvalId), eq(approvals.orgId, orgId)))
+    .leftJoin(
+      routines,
+      and(eq(routines.id, diagramFlowProposals.routineId), eq(routines.orgId, orgId), isNull(routines.deletedAt)),
+    )
     .where(
       and(
         eq(diagramFlowProposals.orgId, orgId),
@@ -244,8 +248,13 @@ export async function currentDiagramFlowProposal(
         eq(diagramFlowProposals.revision, input.rev),
         eq(diagramFlowProposals.name, input.name),
         or(
-          isNotNull(diagramFlowProposals.routineId),
-          and(inArray(approvals.status, ["pending", "approved"]), gt(approvals.expiresAt, new Date())),
+          isNotNull(routines.id),
+          and(
+            isNull(diagramFlowProposals.routineId),
+            isNull(approvals.executedAt),
+            inArray(approvals.status, ["pending", "approved"]),
+            gt(approvals.expiresAt, new Date()),
+          ),
         ),
       ),
     )
@@ -269,6 +278,15 @@ async function proposalOf(db: Database, orgId: string, artifactId: string, id: s
   return p;
 }
 
+async function requireLiveFlowRoutine(db: Database, orgId: string, routineId: string) {
+  const [routine] = await db
+    .select({ id: routines.id })
+    .from(routines)
+    .where(and(eq(routines.id, routineId), eq(routines.orgId, orgId), isNull(routines.deletedAt)));
+  if (!routine) throw new NotFoundError("Routine not found");
+  return routine.id;
+}
+
 export async function activateDiagramFlow(
   deps: ArtifactDeps & RoutineDeps,
   userId: string,
@@ -279,7 +297,7 @@ export async function activateDiagramFlow(
   const p = await proposalOf(deps.db, orgId, artifactId, id);
   if (p.requestedBy !== userId) throw new ForbiddenError();
   await requireRoutineManager(deps.db, userId, orgId, p.agentId);
-  if (p.routineId) return { routineId: p.routineId };
+  if (p.routineId) return { routineId: await requireLiveFlowRoutine(deps.db, orgId, p.routineId) };
   await getArtifact(deps, { type: "person", userId }, orgId, artifactId, p.version);
   await readFlowStock(deps, p, userId);
   const result = await deps.db.transaction(async (tx) => {
@@ -289,7 +307,9 @@ export async function activateDiagramFlow(
       .where(and(eq(approvals.orgId, orgId), eq(approvals.id, p.approvalId)))
       .for("update");
     const current = await proposalOf(tx, orgId, artifactId, id);
-    if (current.routineId) return { routineId: current.routineId, created: false };
+    if (current.routineId) {
+      return { routineId: await requireLiveFlowRoutine(tx, orgId, current.routineId), created: false };
+    }
     await assertFlowRevision(tx, p);
     const hash = actionHash({
       tool: DIAGRAM_FLOW_APPROVAL,
@@ -299,6 +319,7 @@ export async function activateDiagramFlow(
     });
     if (
       approval?.status !== "approved" ||
+      approval.executedAt ||
       approval.expiresAt <= new Date() ||
       !approval.decidedByUserId ||
       approval.actionHash !== hash ||

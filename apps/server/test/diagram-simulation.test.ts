@@ -250,6 +250,7 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
     });
     await t.db.update(schema.artifacts).set({ inDrive: true }).where(eq(schema.artifacts.id, table.id));
     expect((await api(path, { method: "PATCH", json: { active: false } })).status).toBe(200);
+    expect(await current(1)).toEqual({ proposal: { ...p, routineId } });
     expect((await send("paused")).status).toBe(404);
     expect((await api(path, { method: "PATCH", json: { active: true } })).status).toBe(200);
     await deny();
@@ -261,6 +262,20 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
     });
     expect((await api(path, { method: "DELETE" })).status).toBe(204);
     expect((await send("revoked")).status).toBe(404);
+    expect(await current(1)).toEqual({ proposal: null });
+    expect((await activate(p.id)).status).toBe(404);
+    await t.db.delete(schema.agentScopes).where(eq(schema.agentScopes.scope, toolDenyScope("read_artifact")));
+    const replacement = await propose(1);
+    expect(replacement.approvalId).not.toBe(p.approvalId);
+    expect(await current(1)).toEqual({ proposal: { ...replacement, routineId: null } });
+    expect((await activate(replacement.id)).status).toBe(409);
+    expect((await approve(replacement.approvalId)).status).toBe(200);
+    const activated = await activate(replacement.id);
+    expect(activated.status).toBe(200);
+    const replacementRoutine = (await activated.json()) as { routineId: string };
+    expect(replacementRoutine.routineId).not.toBe(routineId);
+    expect(await current(1)).toEqual({ proposal: { ...replacement, ...replacementRoutine } });
+    expect(await runs()).toHaveLength(2);
   } finally {
     await t.close();
   }
