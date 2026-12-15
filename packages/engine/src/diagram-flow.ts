@@ -20,6 +20,24 @@ type Edge = { from: string; to: string; branch?: boolean };
 type Node = { id: string } & Step;
 type Plan = { nodes: Node[]; edges: Edge[]; start: string };
 
+const reviewOperations: Record<Step["op"], string> = {
+  order_received: "Receber pedido / Receive order",
+  read_stock: "Ler estoque / Read stock",
+  stock_at_least: "Comparar estoque / Compare stock",
+  draft_reply: "Preparar rascunho interno / Record internal draft",
+  finish: "Finalizar / Finish",
+};
+
+export function diagramFlowReview(raw: unknown) {
+  const { nodes, edges } = planOf(raw);
+  return nodes.map((node) => {
+    const outputs = edges
+      .filter(({ from }) => from === node.id)
+      .map(({ to, branch }) => `${branch === undefined ? "" : branch ? "Sim/Yes → " : "Não/No → "}${to}`);
+    return `${node.id}: ${reviewOperations[node.op]}${node.op === "stock_at_least" ? ` ≥ ${node.minimum}` : ""}${outputs.length ? ` (${outputs.join("; ")})` : ""}`;
+  });
+}
+
 const idPattern = /^[a-z][a-z0-9_]{0,23}$/;
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);

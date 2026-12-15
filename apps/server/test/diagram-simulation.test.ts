@@ -155,6 +155,18 @@ test("a frozen diagram needs approval and runs typed orders once with current Dr
     ).toBe(400);
     const stale = await propose(0);
     expect(stale.graphHash).toMatch(/^[0-9a-f]{64}$/);
+    const review = await api(`/approvals/${stale.approvalId}`);
+    expect(review.status).toBe(200);
+    expect(await review.json()).toMatchObject({
+      params: {
+        flowSteps: [
+          "order: Receber pedido / Receive order (stock)",
+          "stock: Ler estoque / Read stock (draft)",
+          "draft: Preparar rascunho interno / Record internal draft (end)",
+          "end: Finalizar / Finish",
+        ],
+      },
+    });
     const activate = (id: string) => api(`${base}/proposals/${id}/activate`, { json: {} });
     const approve = (id: string) => api(`/approvals/${id}/approve`, { json: {} });
     expect((await activate(stale.id)).status).toBe(409);

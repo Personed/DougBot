@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { simulateDiagramFlow } from "../src/diagram-flow";
+import { diagramFlowReview, simulateDiagramFlow } from "../src/diagram-flow";
 
 const plan = {
   nodes: [
@@ -19,6 +19,9 @@ const plan = {
 };
 
 test("synthetic stock selects the branch and produces a draft summary without an effect adapter", () => {
+  expect(diagramFlowReview(plan)).toContain(
+    "check: Comparar estoque / Compare stock ≥ 3 (Sim/Yes → draft; Não/No → stop)",
+  );
   const input = { sku: "test", quantity: 3, stock: { test: 5 } };
   const available = simulateDiagramFlow(plan, input);
   expect(simulateDiagramFlow(plan, input)).toEqual(available);

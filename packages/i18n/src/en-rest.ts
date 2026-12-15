@@ -6941,6 +6941,7 @@ export const enRest = {
       caption: "Caption",
       date: "Date",
       channel: "Group",
+      flowSteps: "Flow steps",
     },
     summary_one: "{{count}} request waiting for you",
     summary_other: "{{count}} requests waiting for you",

@@ -419,6 +419,7 @@ export function publicationFacts(approval: Pick<Approval, "params">, locale: str
 }
 
 export function approvalFieldLabel(t: TFunction, key: string) {
+  if (key === "flowSteps") return t("approvals.fields.flowSteps");
   if (key === "account") return t("ux.approvalAccount");
   if (key === "publish_at") return t("ux.approvalPublishAt");
   const named = key.replace(/_id$/, "");

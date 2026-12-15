@@ -6824,6 +6824,7 @@ export const ptBRRest = {
       caption: "Legenda",
       date: "Data",
       channel: "Grupo",
+      flowSteps: "Etapas do fluxo",
     },
     summary_one: "{{count}} pedido esperando você",
     summary_other: "{{count}} pedidos esperando você",
