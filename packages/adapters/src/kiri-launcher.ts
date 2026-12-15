@@ -25,6 +25,10 @@ export interface KiriLauncherOptions {
   /** Where one-time enrollment files are written on the host. */
   root: string;
   socket?: string;
+  /** Memory one active agent computer may use, in MiB (stopped computers use none). */
+  memoryMb?: number;
+  /** CPUs one active agent computer may use, in Docker's fractional CPU units. */
+  cpus?: number;
   /** curl is the transport for Kiri's Unix socket; it is not a Docker client. */
   command?: string;
   log?: (line: string) => void;
@@ -181,24 +185,40 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
       "exec bun /app/apps/web/dist/runner/agentes-runner.mjs start --home /home/bun/runner",
     ].join("\n");
 
+  const imageId = async () => {
+    const out = await api("GET", `/images/${opts.image}/json`, [200]);
+    try {
+      const parsed = JSON.parse(out.body) as { Id?: unknown };
+      return typeof parsed.Id === "string" ? parsed.Id : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   const ensureImage = async () => {
     try {
-      await api("GET", `/images/${opts.image}/json`, [200]);
+      return await imageId();
     } catch (error) {
       if (!(error instanceof EngineError) || error.status !== 404) throw error;
       opts.log?.(`kiri: pulling ${opts.image}`);
       await api("POST", `/images/create?${imageQuery(opts.image)}`, [200, 201], {});
+      return imageId();
     }
   };
 
   const createAndStart = async (input: { orgId: string; machineId: string; enrollCode?: string }) => {
+    const currentImage = await ensureImage();
     const name = containerName(input.machineId);
     const server = containerServerUrl(opts.serverUrl);
     const mounts: Record<string, unknown>[] = [
       { Type: "volume", Source: volumeName(input.machineId), Target: "/home/bun" },
     ];
-    try {
-      await api("POST", `/containers/create?name=${encodeURIComponent(name)}`, [201], {
+    const limits = {
+      ...(opts.memoryMb ? { Memory: opts.memoryMb * 1024 * 1024, MemorySwap: opts.memoryMb * 1024 * 1024 } : {}),
+      ...(opts.cpus ? { NanoCpus: Math.round(opts.cpus * 1_000_000_000) } : {}),
+    };
+    const create = () =>
+      api("POST", `/containers/create?name=${encodeURIComponent(name)}`, [201], {
         Image: opts.image,
         Entrypoint: ["/bin/sh"],
         Cmd: ["-lc", shellCommand(server.url)],
@@ -212,12 +232,38 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
         HostConfig: {
           Mounts: mounts,
           ...(server.hostGateway ? { ExtraHosts: ["host.docker.internal:host-gateway"] } : {}),
+          ...limits,
           RestartPolicy: { Name: "no" },
         },
       });
+    let existed = false;
+    try {
+      await create();
     } catch (error) {
       // A stopped container is the computer asleep, not an error: start it again in place.
       if (!(error instanceof EngineError) || error.status !== 409) throw error;
+      existed = true;
+      if (currentImage) {
+        const existing = await api("GET", `/containers/${encodeURIComponent(name)}/json`, [200]);
+        try {
+          const parsed = JSON.parse(existing.body) as { Image?: unknown; State?: { Running?: unknown } };
+          // The computer's pairing, files and desktop state live in its volume. Once it is asleep its container is
+          // disposable, so an outdated one is replaced with the current image instead of pinning every old image.
+          if (parsed.State?.Running !== true && typeof parsed.Image === "string" && parsed.Image !== currentImage) {
+            await api("DELETE", `/containers/${encodeURIComponent(name)}?force=true`, [204, 404]);
+            await create();
+            existed = false;
+          }
+        } catch (parseError) {
+          if (parseError instanceof EngineError) throw parseError;
+          // An unreadable inspect answer is not a reason to lose the existing computer: start it as it is.
+        }
+      }
+    }
+    // Containers created before limits existed keep their volume and pairing, but their HostConfig is immutable;
+    // Docker's update endpoint applies the current limits to them without recreating the computer.
+    if (existed && Object.keys(limits).length > 0) {
+      await api("POST", `/containers/${encodeURIComponent(name)}/update`, [200], limits);
     }
     if (input.enrollCode) {
       // The Docker archive API copies the one-time code into the stopped container. Unlike a bind mount, this
@@ -246,12 +292,10 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
   return {
     async launch(input) {
       if (!input.machineId) throw new Error("Kiri agent computers need their machine id");
-      await ensureImage();
       await createAndStart({ orgId: input.orgId, machineId: input.machineId, enrollCode: input.enrollCode });
     },
     async start(orgId, machineId) {
       if (!machineId) throw new Error("Kiri agent computers need their machine id");
-      await ensureImage();
       await createAndStart({ orgId, machineId });
     },
     stop(orgId, machineId) {

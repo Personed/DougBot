@@ -48,9 +48,9 @@ describe("where the server reads the texts", () => {
     expect(BUNDLED_DOUG_TEAM_TEXTS.startsWith("/usr/local/share/")).toBe(true);
     const dockerfile = readFileSync(join(root, "Dockerfile"), "utf8");
     expect(dockerfile).toContain("COPY --from=build /doug-texts/ /usr/local/share/talos/");
-    // Taken out of /app before the image's stage copies it.
+    // Taken out of the build's code tree; the server image copies only named artifacts, never the tree whole.
     expect(dockerfile.indexOf("doug-team-image.ts .doug-texts /doug-texts")).toBeGreaterThan(0);
-    expect(dockerfile.indexOf("doug-team-image.ts")).toBeLessThan(dockerfile.indexOf("COPY --from=build /app /app"));
+    expect(dockerfile).not.toContain("COPY --from=build /app /app");
   });
 });
 

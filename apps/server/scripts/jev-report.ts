@@ -11,7 +11,10 @@
 import { parseArgs } from "node:util";
 import { loadConfig } from "@talos/config";
 import { createDatabase } from "@talos/db";
-import { jevReport, jevTable, tuningTable } from "@talos/engine";
+// Direct modules, not the package root: the production image bundles these scripts and the root's circular graph
+// leaves report constants unset in that bundle.
+import { jevReport, jevTable } from "@talos/engine/jev-outcomes";
+import { tuningTable } from "@talos/engine/jev-tuning";
 
 const { values } = parseArgs({ options: { days: { type: "string" }, org: { type: "string" } } });
 const days = Number(values.days ?? 7);

@@ -35,6 +35,25 @@ case "$*" in
 *'.Mounts'*) echo /var/run/docker.sock ;;
 "compose config --services") val services || printf 'postgres\\nupdater\\ntalos\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
+"compose config")
+  wired=
+  old_ifs=$IFS; IFS=,
+  uses_net=
+  declares_net=
+  for file in \${COMPOSE_FILE:-}; do
+    grep -Eq '^[[:space:]]*UPDATER_COMPUTER_IMAGE:|^[[:space:]]*-[[:space:]]*UPDATER_COMPUTER_IMAGE=' "$file" 2>/dev/null && wired=1
+    grep -q 'kiri-net' "$file" 2>/dev/null && uses_net=1
+    grep -Eq '^[[:space:]]+kiri-net:' "$file" 2>/dev/null && declares_net=1
+  done
+  IFS=$old_ifs
+  if [[ -n $uses_net && -z $declares_net ]]; then exit 1; fi
+  [[ -n $wired ]] && printf '  updater:\\n    environment:\\n      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge\\n'
+  ;;
+"compose up --force-recreate --detach --no-deps --wait"*)
+  attempts=$(($(val kiri_up_attempts || echo 0)+1))
+  echo "$attempts" >"$state/kiri_up_attempts"
+  if [[ -n $(val kiri_up_fails) && $attempts -eq 1 ]]; then exit 1; fi
+  ;;
 "compose config --images backup") printf '%s\n' "$backup_ref" ;;
 "compose ps --quiet talos") echo app1 ;;
 "compose ps --quiet postgres") val postgres_container ;;
@@ -43,6 +62,8 @@ case "$*" in
 "inspect --format {{.Image}} app1") val running ;;
 "inspect --format {{.Image}} wa1") val whatsapp_running ;;
 "inspect --format {{.Image}} backup1") val backup_running ;;
+-H*"pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
+-H*"image prune --force "*) exit 0 ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} $backup_ref") val backup_latest ;;
 "image inspect --format {{.Id}} "*) val latest ;;
@@ -69,6 +90,7 @@ while [[ $# -gt 1 ]]; do
 done
 case $1 in
 */api/health) printf '{"status":"ok","restart":"ready"}' ;;
+*deploy/kiri/docker-compose.yml) [[ -f $STUB_STATE/served_kiri ]] || exit 1; cp "$STUB_STATE/served_kiri" "$out" ;;
 *) [[ -f $STUB_STATE/served ]] || exit 1; cp "$STUB_STATE/served" "$out" ;;
 esac
 `,
@@ -80,6 +102,23 @@ const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 const OLD_BACKUP = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const NEW_BACKUP = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
 const OLD_COMPOSE = "services:\n  talos: {}\n";
+const OLD_KIRI = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos:edge
+`;
+const NEW_KIRI = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge
+`;
 const NEW_COMPOSE =
   "services:\n  talos:\n    environment:\n      DATABASE_URL: sqlite:////app/data/talos.db\n  updater: {}\n";
 
@@ -97,6 +136,7 @@ beforeEach(() => {
   writeFileSync(join(state, "running"), `${OLD}\n`);
   writeFileSync(join(state, "latest"), `${NEW}\n`);
   writeFileSync(join(state, "served"), NEW_COMPOSE);
+  writeFileSync(join(state, "served_kiri"), NEW_KIRI);
   writeFileSync(join(state, "backup_latest"), `${OLD_BACKUP}\n`);
   writeFileSync(join(state, "backup_running"), `${OLD_BACKUP}\n`);
   writeFileSync(join(state, "backup_container"), "backup1\n");
@@ -145,6 +185,171 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);
+  });
+
+  test("a Kiri computer image is pulled only when the overlay names it", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const without = run();
+    expect(without.calls).not.toContain("ghcr.io/personed/talos-computer:edge");
+
+    const computer = "ghcr.io/personed/talos-computer:edge";
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const withComputer = run({ UPDATER_COMPUTER_IMAGE: computer });
+    expect(withComputer.calls).toContain(`docker -H unix:///run/kiri/docker.sock pull --quiet ${computer}`);
+    expect(withComputer.calls).toContain(
+      "image prune --force --filter label=org.opencontainers.image.title=talos-computer",
+    );
+  });
+
+  test("an old Kiri overlay is repaired even when the app is already current", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+    expect(calls).not.toContain("talos migrate");
+    // The server is recreated once for the overlay's new environment, and the updater at once for its Kiri socket mount.
+    expect(calls).toContain("docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos");
+    expect(calls).toContain("docker run --detach --rm");
+  });
+
+  test("an updater-only override does not hide an old Kiri overlay", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const override =
+      "services:\n  updater:\n    environment:\n      - UPDATER_COMPUTER_IMAGE=ghcr.io/personed/talos-computer:edge\n";
+    writeFileSync(join(work, "docker-compose.override.yml"), override);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")},${join(work, "docker-compose.override.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(override);
+  });
+
+  test("AUTO_UPDATE_KIRI_COMPOSE_URL=off leaves an old Kiri overlay to the operator", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files, AUTO_UPDATE_KIRI_COMPOSE_URL: "off" });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(calls).not.toContain("docker run --detach --rm");
+  });
+
+  test("a failed server repair restores the old overlay and doesn't recreate the updater", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "kiri_up_fails"), "1");
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(calls.match(/compose up --force-recreate/g)).toHaveLength(2);
+    expect(calls).not.toContain("docker run --detach --rm");
+  });
+
+  test("the same failed Kiri repair is not retried on the next tick", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "kiri_up_fails"), "1");
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+
+    rmSync(join(state, "kiri_up_fails"), { force: true });
+    const callsBefore = readFileSync(join(state, "calls"), "utf8").length;
+    run({ STUB_LABEL_FILES: files });
+    const secondCalls = readFileSync(join(state, "calls"), "utf8").slice(callsBefore);
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+    expect(secondCalls).not.toContain("compose up --force-recreate");
+  });
+
+  test("a failed Kiri repair is tried again when the next app image arrives", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "kiri_up_fails"), "1");
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+
+    rmSync(join(state, "kiri_up_fails"), { force: true });
+    writeFileSync(join(state, "latest"), `${NEW}\n`);
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+  });
+
+  test("a current overlay using a network from an override is left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    networks: [kiri-net]
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge
+`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    writeFileSync(join(work, "docker-compose.override.yml"), "networks:\n  kiri-net: {}\n");
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")},${join(work, "docker-compose.override.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+    expect(calls).not.toContain("compose up --force-recreate");
+  });
+
+  test("an overlay already wiring the updater as a YAML list is not overwritten", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      - UPDATER_COMPUTER_IMAGE=ghcr.io/personed/talos-computer:edge
+# operator's note stays here
+`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+    expect(calls).not.toContain("compose up --force-recreate");
+  });
+
+  test("a current Kiri overlay is not downloaded over again when no app update is pending", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `${NEW_KIRI}# operator's note stays here\n`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+  });
+
+  test("an unhealthy update rolls the Kiri overlay back with the compose file", () => {
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    writeFileSync(join(state, "up_fails"), "1");
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")}`;
+    const { out } = run({ STUB_LABEL_FILES: files });
+    expect(out).toContain("going back");
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(OLD_KIRI);
+  });
+
+  test("an override copied from the official overlay is still left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.override.yml"), NEW_KIRI);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.override.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(NEW_KIRI);
+  });
+
+  test("an operator's override that mentions Kiri but isn't the overlay is left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const override =
+      "services:\n  talos:\n    environment:\n      KIRI_AGENT_IMAGE: example/custom:1\n      MACHINE_PROVISIONING: kiri\n";
+    writeFileSync(join(work, "docker-compose.kiri.local.yml"), override);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.local.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.local.yml"), "utf8")).toBe(override);
   });
 
   test("the backup profile's moving image is pulled even when the app is already current", () => {
