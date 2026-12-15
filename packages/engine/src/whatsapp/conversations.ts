@@ -1918,8 +1918,12 @@ export async function sendWhatsAppSuggestion(
         await restoreIfEmpty();
         throw error;
       }
-      if (reviewed && (!(error instanceof WhatsAppGatewayError) || error.status === 0 || error.status >= 500)) {
-        await publishWhatsAppChanged(deps, account, { chatId });
+      if (reviewed) {
+        if (error instanceof WhatsAppGatewayError && error.status >= 400 && error.status < 500) {
+          await restoreIfEmpty();
+        } else {
+          await publishWhatsAppChanged(deps, account, { chatId });
+        }
         throw error;
       }
       if (input.keepFailed && error instanceof WhatsAppGatewayError) {

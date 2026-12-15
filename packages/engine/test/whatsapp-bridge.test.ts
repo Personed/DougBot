@@ -312,6 +312,18 @@ describe("the bridge: the agent in the workspace reads and writes WhatsApp", () 
     expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
   });
 
+  test("reviewed draft rejected with 400 cannot become an unbound failed message", async () => {
+    const { fail, hears, pending, send, suggestionId, gateway } = await reviewedDraft();
+    fail(400, "invalid WhatsApp destination");
+    await expect(send()).rejects.toMatchObject({ status: 400 });
+    expect((await pending())?.id).toBe(suggestionId);
+    expect(
+      await f.db.select().from(schema.whatsappMessages).where(eq(schema.whatsappMessages.status, "failed")),
+    ).toEqual([]);
+    await hears("mudou o orçamento");
+    await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+  });
   const ctxFor = (over: Partial<ToolContext> = {}): ToolContext => ({
     db: f.db,
     orgId: f.org.id,
