@@ -60,6 +60,9 @@ export default function DiagramFlowReview({
         : node.role === "decision"
           ? "stock_at_least"
           : "");
+  const conditionEdges = diagram.edges.filter((edge) =>
+    diagram.nodes.some((node) => node.id === edge.from && opOf(node) === "stock_at_least"),
+  );
   const input: DiagramSimulationInput = {
     version,
     rev,
@@ -69,7 +72,7 @@ export default function DiagramFlowReview({
       op: opOf(node),
       ...(opOf(node) === "stock_at_least" ? { minimum: Number(mins[node.id] ?? 1) } : {}),
     })),
-    branches,
+    branches: Object.fromEntries(conditionEdges.flatMap(({ id }) => (id in branches ? [[id, branches[id]]] : []))),
     sample: { sku: "DEMO", quantity: Number(sampleOrder), stock: { DEMO: Number(sampleStock) } },
   };
   const work = async (fn: () => Promise<void>) => {
@@ -121,22 +124,20 @@ export default function DiagramFlowReview({
                 />
               </Field>
             ))}
-          {diagram.edges
-            .filter((edge) => input.nodes.some((node) => node.id === edge.from && node.op === "stock_at_least"))
-            .map((edge) => (
-              <Field key={edge.id} label={edge.label || `${edge.from} → ${edge.to}`}>
-                <Select
-                  value={edge.id in branches ? String(branches[edge.id]) : undefined}
-                  disabled={busy}
-                  placeholder={say("Escolher resultado", "Choose outcome")}
-                  options={[
-                    { value: "true", label: say("Verdadeiro", "True") },
-                    { value: "false", label: say("Falso", "False") },
-                  ]}
-                  onValueChange={(v) => update(() => setBranches({ ...branches, [edge.id]: v === "true" }))}
-                />
-              </Field>
-            ))}
+          {conditionEdges.map((edge) => (
+            <Field key={edge.id} label={edge.label || `${edge.from} → ${edge.to}`}>
+              <Select
+                value={edge.id in branches ? String(branches[edge.id]) : undefined}
+                disabled={busy}
+                placeholder={say("Escolher resultado", "Choose outcome")}
+                options={[
+                  { value: "true", label: say("Verdadeiro", "True") },
+                  { value: "false", label: say("Falso", "False") },
+                ]}
+                onValueChange={(v) => update(() => setBranches({ ...branches, [edge.id]: v === "true" }))}
+              />
+            </Field>
+          ))}
           <Field label={say("Quantidade pedida", "Quantity ordered")}>
             <Input
               type="number"

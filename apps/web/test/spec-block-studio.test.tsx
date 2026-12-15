@@ -129,6 +129,46 @@ test("diagram review simulates with synthetic data without proposing or activati
   expect(writes).toBe(0);
 });
 
+test("changing a condition to another operation omits its old outcome from simulation", async () => {
+  const { block, api } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [
+          { id: "order", label: "Pedido", role: "start", x: 0, y: 0 },
+          { id: "stock", label: "Estoque", role: "decision", x: 50, y: 50 },
+          { id: "end", label: "Fim", role: "end", x: 100, y: 100 },
+        ],
+        edges: [
+          { id: "next", from: "order", to: "stock", label: "Verificar" },
+          { id: "done", from: "stock", to: "end", label: "Concluir" },
+        ],
+      },
+    ],
+  });
+  api.artifacts.simulateDiagram = async (_org, _id, input) => {
+    expect(input.branches).toEqual({});
+    expect(input.nodes).toContainEqual({ id: "stock", op: "read_stock" });
+    return { cost: 3, steps: [], drafts: [] };
+  };
+  const card = within(block);
+  fireEvent.click(await card.findByRole("button", { name: "Revisar fluxo" }));
+  const pick = async (index: number, option: string) => {
+    const trigger = (await card.findAllByRole("combobox"))[index];
+    if (!trigger) throw new Error("missing operation field");
+    trigger.focus();
+    await act(async () => fireEvent.keyDown(trigger, { key: "Enter" }));
+    await act(async () => fireEvent.click(await screen().findByRole("option", { name: option })));
+  };
+  await pick(3, "Verdadeiro");
+  await pick(1, "Ler estoque");
+  await act(async () => fireEvent.click(card.getByRole("button", { name: "Simular" })));
+  expect(await card.findByText("Custo da simulação: 3")).toBeTruthy();
+});
+
 test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
   const { block, api, created, client } = await renderSpecBlock("Processo", {
     parts: [
