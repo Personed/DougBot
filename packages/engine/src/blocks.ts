@@ -58,14 +58,13 @@ export const BLOCK_REPLY_CHARS = 2000;
  */
 export const BLOCK_MANUAL = `A live block is for using now: a simulator, filter, comparison or short form. Reports are files; use ask_choices for plain choices.
 
-Answer “what is the total?” in text. Use show_sector_card for a sector summary when available. Simulate a variable discount in a block; reuse its block_id for “change it to 8%”. Missing data, access or rich UI? Use text, no guessing. Correct a validation error once, then use text.
+Answer “what is the total?” in text. Use show_sector_card for a sector summary when available. Simulate a variable discount in a block; reuse its block_id for “change it to 8%”. If data, access or rich UI is unavailable, explain the limit in text and offer an alternative using permitted data; do not imply checks or actions happened. Correct a validation error once, then use text.
 
 Describe it in spec, as JSON. The app draws it with its own parts, in its look and in both themes: you write no HTML, CSS or colors. There is no network: put the data in the block. Everyone in the conversation sees what is typed in a block, so never ask for passwords, keys or card numbers in one: use request_secret. Every word on it is in the person's language.
 
 spec: {data, state, compute, parts, send}, all but parts optional.
-- data: fixed values the formulas read (prices, lists of records).
-- state: starting values that no input holds (a step, a pick).
-- compute: name: formula, in order; each reads the values above it. What the block shows follows from these.
+- data: fixed values. state: starting values not owned by an input.
+- compute: named formula strings. Read values by name (price * quantity, not data.price or state.quantity). Declare each name once across data, state, compute and inputs.
 - parts: what it shows, top to bottom. Any part takes "when": a formula, to show it only then.
 
 Inputs (each has a name; its value is the same for everyone, and you read it):
@@ -78,7 +77,7 @@ Showing:
 - {"type":"stat","label","value","format","unit","sub","tone"} a big number; {"type":"stats","items":[stats]} a row of them; tone is a formula giving "up" or "down"
 - {"type":"result","label","value","format","unit"} the answer the block gives, large and centered
 - {"type":"progress","label","value","max","format"}
-- {"type":"chart","chart":"bar|line|pie","label","items":[{"label","value"}],"unit"}, or "data": a formula giving [{label, value}]
+- {"type":"chart","chart":"bar|line|pie","label","items":[{"label":"Estimate","value":"total"}],"unit"}, or "data": a formula giving [{label, value}]
 - {"type":"table","columns":[{"label","key","format"}],"rows"}: the records, or a formula giving them
 Layout: {"type":"row","parts"} side by side; {"type":"card","label","sub","parts"}, and with "name" and "value" a card is a choice (a click sets name to value); {"type":"more","label","parts"} details that open; {"type":"actions","buttons":[{"label","set":{"name":"formula"}} or {"label","draw":{"name","options":[...]}}]}.
 A button with "say" sends that message to you as the person's, at once: {"label":"Aprovar","say":"Aprovado: a copy do carrossel."}. A button with "open" opens a place in the app: {"label":"Ver tarefas","open":{"place":"tasks"}} (places: tasks, task with "id" its number, proposals, approvals, review, portal (Gestão de projetos), whatsapp, calendar, link with an https "href").
@@ -113,7 +112,7 @@ A draw button asks the server to pick once for everyone; a result with that name
 
 To get an answer, add send: {"label":"Usar este preço","text":"Usar {preco:brl}.","needs":["a"],"hint":"Why it waits"}. The app shows the text and the button outside the block and the person decides; it reaches you as their message. needs lists values that must be filled or true. Add it only when your next step depends on the answer: you read what people set even without it.
 
-When a number comes from your own formula, show how in a "more" part and call it an estimate. If the block is refused, the error says where (parts[2].value: ...): fix that and call again.
+Show estimates' calculations in "more". Follow validation errors.
 
 Example:
 {"data":{"custo":40},"compute":{"margem":"(preco - custo) / preco * 100"},"parts":[{"type":"slider","name":"preco","label":"Preço","min":50,"max":200,"step":10,"value":100,"format":"brl"},{"type":"stat","label":"Margem","value":"margem","format":"pct"}],"send":{"label":"Usar este preço","text":"Usar {preco:brl}."}}
@@ -483,14 +482,18 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
     name: SHOW_BLOCK_TOOL,
     // The manual comes on first use (a call without html), not in every request (token-trim B2).
     description:
-      "Show a live block in your reply: a small interactive thing the person uses now (an email/WhatsApp/post draft with `channel_draft`, `compare`, `checklist`, `meeting_actions`, a what-if simulator, options to see side by side, a filterable view, a short form); what they pick comes back to you. Use it on your own whenever using something beats reading about it; nobody needs to ask for one, and it needs no approval: the app draws it from your description and it can't reach anything. Plain numbers stay a table or a chart, reports and documents stay files, and a question with plain choices is ask_choices. Call it first with only `title` to get the manual (the parts and formulas a block is described with), then with `spec`. To change a block you showed, send its block_id.",
+      "Show a live block: a draft for review, a comparison, a simulator, a filter or a short form. Use it on your own whenever using something beats reading about it. Showing a block does not authorize an external action. If access or a compatible interface is missing, explain the limit and provide a safe text alternative; never use guesses or private data. Plain numbers stay a table or a chart, reports and documents stay files, and a question with plain choices is ask_choices. For an unfamiliar spec, call with only `title` for the supported parts and formulas. Then send `spec` as a JSON object (not a string); use block_id only to change a block you already showed.",
     scope: "",
     inputSchema: {
       type: "object",
       properties: {
         title: { type: "string", minLength: 1, maxLength: 200, description: "What it is, in the person's language" },
         subtitle: { type: "string", maxLength: 120, description: "A short line: where the data comes from and when" },
-        spec: { type: "object", description: "The block: data, state, compute, parts and send (see the manual)" },
+        spec: {
+          type: "object",
+          description:
+            "Declarative block object with a parts array; optional data, state, compute and send (see manual)",
+        },
         html: {
           type: "string",
           description: "Only when no part can show it: your own page, which runs only when a person presses it",
