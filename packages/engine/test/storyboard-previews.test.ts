@@ -6,6 +6,7 @@ import { createArtifact, deleteArtifact, getArtifact, listArtifacts } from "../s
 import { setBlockState } from "../src/block-state";
 import { openDm } from "../src/dms";
 import { createOrganization } from "../src/organizations";
+import { blockPerson } from "../src/safety";
 import { composeStoryboard, storyboardPart, storyboardTemplate } from "../src/storyboard-composition";
 import {
   changeStoryboard,
@@ -252,6 +253,26 @@ test("publishes in a private DM and lists the same file only for its participant
   await expect(getArtifact(s.deps, { type: "person", userId: outsider.id }, s.org.id, fileId)).rejects.toThrow();
   const [posted] = await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id));
   expect(posted?.meta).toEqual({ artifacts: [{ id: fileId, version: 1 }] });
+});
+
+test("a block created during rendering prevents the preview from reaching the DM", async () => {
+  const s = await source(
+    {
+      render: async () => {
+        if (!s.recipient) throw new Error("missing DM participant");
+        await blockPerson(s.db, s.recipient.id, s.org.id, s.owner.id);
+        return fakeBytes;
+      },
+    },
+    { dm: true },
+  );
+  const job = await s.request(await s.input());
+  const before = [...s.platformBlobs.objects.keys()];
+  await s.run();
+  const [row] = await s.db.select().from(storyboardPreviews).where(eq(storyboardPreviews.id, job.id));
+  expect(row).toMatchObject({ status: "failed", error: "storyboard.origin_unavailable", artifactId: null });
+  expect([...s.platformBlobs.objects.keys()]).toEqual(before);
+  expect(await s.db.select().from(messages).where(eq(messages.channelId, s.channel.id))).toHaveLength(0);
 });
 
 test("trashing the origin after blob write rolls back publication and removes the orphan", async () => {

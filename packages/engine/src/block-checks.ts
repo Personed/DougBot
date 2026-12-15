@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, or, schema } from "@talos/db";
+import { and, type Database, eq, type Executor, inArray, or, schema } from "@talos/db";
 import { ForbiddenError } from "./errors";
 
 const { userBlocks } = schema;
@@ -9,7 +9,7 @@ const { userBlocks } = schema;
  */
 
 /** Whether either of the two blocked the other here: no DM between them. */
-export async function blockedBetween(db: Database, orgId: string, a: string, b: string): Promise<boolean> {
+export async function blockedBetween(db: Executor, orgId: string, a: string, b: string): Promise<boolean> {
   const [row] = await db
     .select({ blocker: userBlocks.blockerUserId })
     .from(userBlocks)
@@ -53,7 +53,7 @@ export async function blockersOf(
  * own app; in a group, notifications are what the block holds back).
  */
 export async function assertNoBlockInDm(
-  db: Database,
+  db: Executor,
   orgId: string,
   actorId: string,
   dmKey: string | null,

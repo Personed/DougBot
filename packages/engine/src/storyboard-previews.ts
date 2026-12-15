@@ -3,6 +3,7 @@ import { type StoryboardComposition, type StoryboardFormat, storyboardLimits } f
 import { and, count, desc, type Executor, eq, gt, inArray, isNotNull, isNull, lt, or, schema } from "@talos/db";
 import { compileBlock, viewBlock } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createFileArtifact, getArtifact } from "./artifacts";
+import { assertNoBlockInDm } from "./block-checks";
 import { refuseAppView } from "./block-state";
 import { requireChannelAccess } from "./channels";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
@@ -39,6 +40,7 @@ async function checkOrigin(db: Executor, origin: Origin) {
   const { orgId, userId, channelId, sourceId, threadId } = origin;
   const { channel, membership } = await requireChannelAccess(db, userId, orgId, channelId);
   if (channel.deletedAt || !can(membership, "upload_files") || !can(membership, "post")) throw new ForbiddenError();
+  if (channel.kind === "dm") await assertNoBlockInDm(db, orgId, userId, channel.dmKey);
   const [source] = await db
     .select({
       version: artifacts.currentVersion,
