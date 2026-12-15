@@ -537,6 +537,7 @@ export function chatRoutes(deps: AppDeps) {
             consults: z
               .array(
                 z.object({
+                  consultationId: z.uuid(),
                   runId: z
                     .uuid()
                     .openapi({ description: "The asking run (it may have ended: the answer wakes the agent)." }),

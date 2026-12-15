@@ -179,6 +179,7 @@ export type ChannelEvent =
    */
   | {
       type: "agent.consulting";
+      consultationId: string;
       channelId: string;
       threadId: string | null;
       runId: string;
@@ -192,6 +193,7 @@ export type ChannelEvent =
    */
   | {
       type: "agent.consulted";
+      consultationId: string;
       channelId: string;
       threadId: string | null;
       runId: string;

@@ -653,7 +653,7 @@ export function lineStep(t: TFunction, line: AgentStatusLine | null | undefined)
  * the agent and the run the list names for it, unknown before the list has it), and its step while it works.
  */
 export function consultDetails(
-  c: Pick<LiveConsult, "runId" | "consultedAgentId" | "kind">,
+  c: Pick<LiveConsult, "runId" | "consultedAgentId" | "kind" | "consultationId">,
   list: readonly Pick<
     RunConsultation,
     "id" | "runId" | "consultedAgentId" | "consultedRunId" | "status" | "waiting" | "waitingSince"
@@ -661,10 +661,17 @@ export function consultDetails(
   yours: (agentId: string, runId: string | null) => "approval" | "answer" | null,
   step: (agentId: string) => string | null,
 ): Pick<EntryConsult, "kind" | "id" | "wait" | "waitSince" | "yours" | "toRun" | "step"> {
-  const row = list.find((r) => r.runId === c.runId && r.consultedAgentId === c.consultedAgentId && r.status === "open");
+  const matches = list.filter(
+    (r) =>
+      r.runId === c.runId &&
+      r.consultedAgentId === c.consultedAgentId &&
+      r.status === "open" &&
+      (!c.consultationId || r.id === c.consultationId),
+  );
+  const row = matches.length === 1 ? matches[0] : undefined;
   const since = row?.waitingSince ? Date.parse(row.waitingSince) : Number.NaN;
   const toRun = row?.consultedRunId ?? null;
-  const mine = yours(c.consultedAgentId, toRun);
+  const mine = toRun ? yours(c.consultedAgentId, toRun) : null;
   return {
     kind: c.kind ?? "question",
     ...(row ? { id: row.id } : {}),

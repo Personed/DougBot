@@ -459,7 +459,12 @@ describe("ask_agent", () => {
     expect(first.status).toBe("open");
     // The asking turn ended ("I'll tell you"): the question is still out, and the conversation says so.
     expect(await openConsultationsIn(f.db, f.org.id, f.general.id)).toEqual([
-      expect.objectContaining({ runId: first.askerRunId, agentId: f.agent.id, consultedAgentId: infra.id }),
+      expect.objectContaining({
+        consultationId: first.id,
+        runId: first.askerRunId,
+        agentId: f.agent.id,
+        consultedAgentId: infra.id,
+      }),
     ]);
     // Infra's run there now waits on an approval (from the person's earlier request).
     await f.db

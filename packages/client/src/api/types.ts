@@ -2298,6 +2298,7 @@ export type WaitMessageOutcome = "resolved" | "woke" | "held";
 /** A run the server still considers active in a channel (`GET …/channels/{id}/active-runs`). */
 /** A question an agent asked from a conversation, still out (`GET …/active-runs`): the working line's "asking…". */
 export interface OpenConsult {
+  consultationId?: string;
   /** The asking run (it may have ended: the answer wakes the agent). */
   runId: string;
   agentId: string;
@@ -2605,6 +2606,7 @@ export type ChannelEvent =
    */
   | {
       type: "agent.consulting";
+      consultationId?: string;
       channelId: string;
       threadId: string;
       runId: string;
@@ -2615,6 +2617,7 @@ export type ChannelEvent =
   /** That question, or that work (`note`), came back (answered, expired or failed). */
   | {
       type: "agent.consulted";
+      consultationId?: string;
       channelId: string;
       threadId: string;
       runId: string;

@@ -1548,8 +1548,8 @@ describe("tell_agent: what comes of work handed off comes back by itself (ADR 00
     expect(await runsOf(infra.id)).toHaveLength(1);
     await Bun.sleep(5);
     expect(events.filter((e) => e.type === "agent.consulting")).toEqual([
-      expect.objectContaining({ kind: "note", runId: dev.id, consultedAgentId: infra.id }),
-      expect.objectContaining({ kind: "note", runId: dev.id, consultedAgentId: infra.id }),
+      expect.objectContaining({ kind: "note", runId: dev.id, consultedAgentId: infra.id, consultationId: first?.id }),
+      expect.objectContaining({ kind: "note", runId: dev.id, consultedAgentId: infra.id, consultationId: second?.id }),
     ]);
   });
 

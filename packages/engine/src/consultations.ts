@@ -334,6 +334,7 @@ export function createAskAgentToolSource(
       if (!created) return refuse(`Could not reach @${handle}. Go on without it.`);
       await publishChannelEvent(deps.pubsub, {
         type: "agent.consulting",
+        consultationId: created.id,
         channelId: ctx.channelId,
         threadId: replyThreadOf(ctx),
         runId: ctx.runId,
@@ -626,6 +627,7 @@ function createTellAgentTool(deps: { pubsub?: PubSub; ai?: AiCheck; judge?: Judg
       }
       await publishChannelEvent(deps.pubsub, {
         type: "agent.consulting",
+        consultationId: sent.consultationId,
         channelId: ctx.channelId,
         threadId: replyThreadOf(ctx),
         runId: ctx.runId,
@@ -1384,6 +1386,7 @@ async function closeConsultation(
   }
   await publishChannelEvent(deps.pubsub, {
     type: "agent.consulted",
+    consultationId: closed.id,
     channelId: asker.channelId,
     threadId: replyThreadOf(asker),
     runId: closed.askerRunId,
@@ -1960,6 +1963,7 @@ export const noteReplyMatters = replyAddsSubstance;
  * asking another, or working on what another handed it).
  */
 export interface OpenConsultation {
+  consultationId: string;
   /** The asking run (it may have ended: `ask_agent` and `tell_agent` never wait; the answer wakes the agent). */
   runId: string;
   agentId: string;
@@ -1986,6 +1990,7 @@ export async function openConsultationsIn(
 ): Promise<OpenConsultation[]> {
   const rows = await db
     .select({
+      consultationId: agentConsultations.id,
       runId: agentConsultations.askerRunId,
       agentId: agentConsultations.askerAgentId,
       consultedAgentId: agentConsultations.targetAgentId,
@@ -2009,6 +2014,7 @@ export async function openConsultationsIn(
     .orderBy(agentConsultations.createdAt)
     .limit(20);
   return rows.map((r) => ({
+    consultationId: r.consultationId,
     runId: r.runId,
     agentId: r.agentId,
     consultedAgentId: r.consultedAgentId,

@@ -112,4 +112,15 @@ describe("questions still out, from the server (load, reconnect)", () => {
     const s = apply([asked("r1"), answered("r1")]);
     expect(reconcileConsults(s, "c1", [open("r1")], at + 1, at + 2).r1?.status).toBe("answered");
   });
+
+  test("a stale read cannot reopen a hand-off or settle the other request to the same agent", () => {
+    const first = { ...open("r1"), consultationId: "first", kind: "note" as const };
+    const second = { ...first, consultationId: "second", kind: "question" as const };
+    const seed = reconcileConsults({}, "c1", [first, second], at, at);
+    const returned = applyConsultEvent(seed, { ...first, type: "agent.consulted", status: "expired" }, at + 2);
+    const caughtUp = reconcileConsults(returned, "c1", [first, second], at + 1, at + 3);
+    expect(caughtUp.first).toMatchObject({ kind: "note", status: "expired" });
+    expect(caughtUp.second).toMatchObject({ kind: "question", status: "asking" });
+    expect(applyConsultEvent(caughtUp, { ...first, type: "agent.consulting" }, at + 4)).toBe(caughtUp);
+  });
 });

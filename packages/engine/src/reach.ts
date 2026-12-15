@@ -211,6 +211,7 @@ export async function settleReach(
       if (fresh && deps.pubsub && runId) {
         await publishChannelEvent(deps.pubsub, {
           type: "agent.consulting",
+          consultationId: fresh.consultationId,
           channelId: message.channelId,
           threadId: message.threadId,
           runId,

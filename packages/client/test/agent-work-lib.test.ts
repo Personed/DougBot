@@ -391,6 +391,18 @@ describe("the bar's hand-off (ADR 0095 addendum)", () => {
     expect(lineStep(t, { by: "auto", text: null, kind: "task", subject: "x", emoji: null, until: null })).toBeNull();
   });
 
+  test("only a verified consultation links to a decision when two requests share the same agents", () => {
+    const list = [consultation(), consultation({ id: "q2", consultedRunId: "run-atlas-2" })];
+    const decide = () => "approval" as const;
+    const step = () => null;
+    expect(consultDetails(live(), list, decide, step)).toMatchObject({ toRun: null, yours: null });
+    expect(consultDetails({ ...live(), consultationId: "q2" }, list, decide, step)).toMatchObject({
+      id: "q2",
+      toRun: "run-atlas-2",
+      yours: "approval",
+    });
+  });
+
   test("work handed off is on the line live, from its event to its answer", () => {
     let state: ConsultsState = {};
     state = applyConsultEvent(
