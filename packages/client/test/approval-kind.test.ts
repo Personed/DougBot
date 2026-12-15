@@ -237,7 +237,9 @@ describe("an approval's title", () => {
       approvalValues(flow, { long: true, label: (key) => approvalFieldLabel(t, key), translate: t });
     expect(fields(pt)).toEqual([["Etapas do fluxo", "check: Comparar estoque ≥ 3 (Sim → draft)"]]);
     expect(fields(en)).toEqual([["Flow steps", "check: Compare stock ≥ 3 (Yes → draft)"]]);
-    expect(approvalValues(flow, { long: true })).toEqual([["Flow steps", flow.params.flowSteps[0]]]);
+    expect(approvalValues(flow, { long: true })).toEqual([
+      ["Flow steps", "check: Comparar estoque / Compare stock ≥ 3 (Sim/Yes → draft)"],
+    ]);
   });
 
   test("a server title that is only the tool's name reads as the tool in words, bare or after the connector", () => {

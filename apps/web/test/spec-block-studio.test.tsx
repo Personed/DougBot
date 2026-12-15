@@ -4,7 +4,6 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { keys } from "@talos/client";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
