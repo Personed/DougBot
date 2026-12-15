@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ConversationSession } from "@talos/client";
+import { approvalWaitsIn, type ConversationSession, emptyStreams, reconcileRuns } from "@talos/client";
 import type { ToolItem, ToolLine } from "@talos/client/lib/work";
 import { bubbleGlass } from "../../src/features/chat/bubble-glass";
 import { liveVoiceReady } from "../../src/features/chat/live-voice";
 import {
+  approvalWaitsHere,
   BUBBLES_FACE,
   BUBBLES_GAP,
   BUBBLES_INSET,
@@ -32,6 +33,36 @@ import { planTimeline, stepsTimeline } from "../../src/features/chat/steps-timel
 import { contrast } from "../../src/features/portal/model";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
+
+test("reopening a channel puts a flat approval wait in the main conversation, not in its trigger's thread", () => {
+  const waits = approvalWaitsIn(
+    reconcileRuns(emptyStreams, "c", [
+      {
+        runId: "flat",
+        agentId: "a",
+        channelId: "c",
+        threadId: "root",
+        triggerMessageId: "root",
+        replyInThread: false,
+        status: "waiting_approval",
+      },
+      {
+        runId: "nested",
+        agentId: "a",
+        channelId: "c",
+        threadId: "root",
+        triggerMessageId: "reply",
+        replyInThread: false,
+        status: "waiting_approval",
+      },
+    ]),
+    "c",
+  );
+  const top = new Set(["root"]);
+  expect(approvalWaitsHere(waits, null, top, new Set()).map((r) => r.runId)).toEqual(["flat"]);
+  expect(approvalWaitsHere(waits, "root", top, new Set()).map((r) => r.runId)).toEqual(["nested"]);
+  expect(approvalWaitsHere(waits, null, top, new Set(["flat"]))).toEqual([]);
+});
 
 describe("Nova sessão (the redesign's pencil)", () => {
   const now = new Date("2026-11-21T10:00:00.000Z");

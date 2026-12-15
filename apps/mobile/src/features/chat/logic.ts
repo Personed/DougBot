@@ -1,15 +1,16 @@
-import type {
-  Agent,
-  AgentQuestion,
-  LiveConsult,
-  LiveRun,
-  Message,
-  MessageCard,
-  MessageConsultation,
-  MessagePin,
-  ReactionCount,
-  RunConsultation,
-  TypingWho,
+import {
+  type Agent,
+  type AgentQuestion,
+  inMainTimeline,
+  type LiveConsult,
+  type LiveRun,
+  type Message,
+  type MessageCard,
+  type MessageConsultation,
+  type MessagePin,
+  type ReactionCount,
+  type RunConsultation,
+  type TypingWho,
 } from "@talos/client";
 import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@talos/client/lib/action-cards";
 import {
@@ -60,6 +61,19 @@ import { continuesReply } from "./media";
  * group, what each message carries (cards from `meta`), the working line,
  * reactions, pins, the slash commands and a small Markdown reader.
  */
+
+export function approvalWaitsHere(
+  waits: readonly LiveRun[],
+  threadId: string | null,
+  topIds: ReadonlySet<string>,
+  keptBefore: ReadonlySet<string>,
+): LiveRun[] {
+  return waits.filter((run) => {
+    if (keptBefore.has(run.runId)) return false;
+    const flat = run.replyInThread === false && run.threadId === run.triggerMessageId;
+    return threadId ? !flat && run.threadId === threadId : flat || inMainTimeline(run, topIds);
+  });
+}
 
 // ── Layout ───────────────────────────────────────────────────────────────────
 

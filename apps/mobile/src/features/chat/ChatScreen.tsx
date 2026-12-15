@@ -251,6 +251,7 @@ import { browsingRuns, WorkingLine } from "./LiveRows";
 import { useChatLive } from "./live";
 import {
   approvalIdOf,
+  approvalWaitsHere,
   buildRows,
   byTime,
   type ChatRow,
@@ -2161,9 +2162,7 @@ function Chat({
   const workLine: ComponentProps<typeof WorkingLine> | null = member
     ? {
         runs,
-        approvalWaits: live.approvalWaits.filter(
-          (r) => (isThread ? r.threadId === threadId : inMainTimeline(r, topIds)) && !keptBefore.has(r.runId),
-        ),
+        approvalWaits: approvalWaitsHere(live.approvalWaits, threadId ?? null, topIds, keptBefore),
         busy: longBusy,
         busyAgentId: busyWork?.author.id ?? null,
         busyWork: busyWork?.longWork ?? null,
