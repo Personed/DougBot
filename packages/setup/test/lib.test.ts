@@ -817,9 +817,9 @@ describe("Tailscale", () => {
       TALOS_IMAGE: IMAGE,
     });
     // A TALOS_IMAGE already chosen wins over the alias and is never overwritten because of it.
-    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual(
-      {},
-    );
+    expect(
+      ownImageEntries("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n"),
+    ).toEqual({});
     expect(appImageOf("DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toBe("ghcr.io/example/fork:1");
     expect(appImageOf("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/example/other:2\n")).toBe(
       "ghcr.io/example/fork:1",
