@@ -209,6 +209,7 @@ kiri_overlay_needs_repair() {
 # runtime is made by the updater script already running, which doesn't know the overlay; once that update recreates
 # this service, this pass repairs the old overlay even though the app image itself is already current.
 fresh_kiri_compose() {
+  current_image=$1
   if [ -z "$kiri_file" ]; then return 0; fi
   if [ "$(lower "$KIRI_COMPOSE_URL")" = off ]; then return 0; fi
   fresh=$STATE/kiri-compose.new
@@ -221,7 +222,7 @@ fresh_kiri_compose() {
   # another checksum. Otherwise a persistent incompatibility would restart the server on every updater tick.
   fresh_sum=$(file_sum "$fresh")
   failed_sum=$(cat "$STATE/kiri-compose.failed" 2>/dev/null || true)
-  if [ -n "$fresh_sum" ] && [ -n "$failed_sum" ] && [ "$fresh_sum" = "$failed_sum" ]; then
+  if [ -n "$fresh_sum" ] && [ -n "$failed_sum" ] && [ "$fresh_sum:$current_image" = "$failed_sum" ]; then
     rm -f "$fresh"
     return 1
   fi
@@ -246,7 +247,7 @@ fresh_kiri_compose() {
 # A same-image repair still has to recreate the server once: Compose environment is read when a container is
 # created, so overwriting the overlay alone leaves the running server creating computers from its old reference.
 restart_talos_for_kiri_overlay() {
-  container=$1
+  container=$1 image=$2
   hold_for_restart "$container"
   # Force the one-time recreation even when only the updater half of the overlay changed: the restart hold above
   # must end in a restarted server, never in a server left holding new work until its timeout.
@@ -255,7 +256,7 @@ restart_talos_for_kiri_overlay() {
     return 0
   fi
   failed_sum=$(file_sum "$kiri_file")
-  if [ -n "$failed_sum" ]; then printf '%s\n' "$failed_sum" >"$STATE/kiri-compose.failed"; fi
+  if [ -n "$failed_sum" ]; then printf '%s:%s\n' "$failed_sum" "$image" >"$STATE/kiri-compose.failed"; fi
   cp "$STATE/kiri-compose.previous" "$kiri_file" 2>/dev/null
   rm -f "$STATE/kiri-compose.changed"
   if docker compose up --force-recreate --detach --no-deps --wait --wait-timeout 150 talos >/dev/null 2>&1; then
@@ -295,7 +296,7 @@ update() {
   save_compose
   rm -f "$STATE/kiri-compose.changed"
   fresh_compose
-  fresh_kiri_compose || true
+  fresh_kiri_compose "$new" || true
   # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
   # first; until then the updater keeps the version that still reads it.
   if [ -n "$postgres_live" ] && grep -q 'sqlite:///' "$main_file"; then
@@ -425,8 +426,8 @@ check() {
     if [ -n "$kiri_file" ] && kiri_overlay_needs_repair; then
       save_compose
       rm -f "$STATE/kiri-compose.changed"
-      fresh_kiri_compose || true
-      if [ -f "$STATE/kiri-compose.changed" ] && restart_talos_for_kiri_overlay "$container"; then swap_self; fi
+      fresh_kiri_compose "$running" || true
+      if [ -f "$STATE/kiri-compose.changed" ] && restart_talos_for_kiri_overlay "$container" "$running"; then swap_self; fi
     fi
     return
   fi
