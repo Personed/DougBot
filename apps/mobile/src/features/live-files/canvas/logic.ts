@@ -2,7 +2,6 @@ import type { Peer } from "@talos/live/awareness";
 import {
   type ArrowLineInfo,
   type ArrowRoute,
-  arrowPath,
   type Box,
   containsPoint,
   descendantsOf,
