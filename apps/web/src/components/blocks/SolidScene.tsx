@@ -68,7 +68,7 @@ export default function SolidScene({
           />
         ))}
       </svg>
-      <div className="spec-block__actions" data-align="start">
+      <div className="spec-solid__controls">
         <Button
           variant="ghost"
           size="sm"

@@ -83,6 +83,11 @@
   max-width: 24em;
   color: var(--ink);
 }
+.spec-solid__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .spec-block__slider input[type="range"] {
   --p: 50%;
   appearance: none;
