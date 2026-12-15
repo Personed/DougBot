@@ -30,6 +30,7 @@ import {
   androidApkOf,
   announced,
   appImageOf,
+  composeTakesUpstreamFallback,
   appOnThisMachine,
   appServiceOf,
   askableRequirements,
@@ -75,6 +76,7 @@ import {
   HOST_TOKEN_FILE,
   hostState,
   httpUrlProblem,
+  IMAGE,
   INSTALL_URL,
   ISSUES_URL,
   installedCommands,
@@ -859,6 +861,8 @@ async function run(opts: Options, ui: Ui, image: boolean): Promise<Result> {
   const legacy = composeFile !== null && appServiceOf(readOrNull(join(dir, composeFile))) === LEGACY_APP_SERVICE;
   Object.assign(entries, legacyEntries(content, legacy));
   Object.assign(entries, ownImageEntries(content));
+  const composeContent = composeFile ? readOrNull(join(dir, composeFile)) : null;
+  if (composeTakesUpstreamFallback(composeContent, content)) entries.TALOS_IMAGE = IMAGE;
   if (hostPort) entries.HOST_PORT = hostPort;
   const hostname = opts.hostname ?? tailnetHostname(content, legacy);
   const port = hostPort ?? (envValue(content, "HOST_PORT") || "3000");

@@ -14,6 +14,7 @@ import {
   askableRequirements,
   COMPOSE_FILES,
   certificateOutcome,
+  composeTakesUpstreamFallback,
   checkJevKey,
   checkRequirements,
   computerCommand,
@@ -841,6 +842,12 @@ describe("Tailscale", () => {
     expect(namesUpstreamImage(`image: \${AGENTES_IMAGE:-ghcr.io/agentes-chat/agentes:latest}`)).toBe(true);
     // The upstream TALOS image is replaced, but unlike the original project it is not a folder the setup refuses.
     expect(namesUpstreamImage('image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"')).toBe(false);
+    const upstreamCompose =
+      'services:\n  talos:\n    image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"\n';
+    expect(composeTakesUpstreamFallback(upstreamCompose, null)).toBe(true);
+    expect(composeTakesUpstreamFallback(upstreamCompose, "TALOS_IMAGE=ghcr.io/example/fork:1\n")).toBe(false);
+    expect(composeTakesUpstreamFallback(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toBe(false);
+    expect(composeTakesUpstreamFallback("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toBe(false);
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});

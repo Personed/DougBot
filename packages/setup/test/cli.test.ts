@@ -437,6 +437,18 @@ test("a folder the original project left is never changed: TALOS goes in a folde
   expect(run.calls.filter((call) => call.startsWith("compose"))).toEqual([]);
 }, 60_000);
 
+test("an upstream TALOS compose is reused with the fork's image written in .env", async () => {
+  const upstream = readFileSync(COMPOSE, "utf8").replaceAll(
+    "ghcr.io/personed/talos:edge",
+    "ghcr.io/talosapp/talos:latest",
+  );
+  const run = await runAgain("PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n", ["--network", "local"], {
+    first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
+  });
+  expect(run.code).toBe(0);
+  expect(run.env).toContain("TALOS_IMAGE=ghcr.io/personed/talos:edge");
+}, 60_000);
+
 test("another program on port 3000 (agentes.chat beside it): TALOS takes the next free port", async () => {
   // Port 3000 held in the setup's own process, as the original project's app holds it on the machine.
   const hold = `const held = require("node:net").createServer();

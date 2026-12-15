@@ -737,6 +737,16 @@ export const appImageOf = (content: string | null): string => {
 };
 
 /**
+ * Whether a compose file's app image falls back to upstream TALOS and no image is chosen in .env. In that case the
+ * setup writes the fork's image explicitly: reusing the file is safe, but its default is not this fork's server.
+ */
+export const composeTakesUpstreamFallback = (compose: string | null, content: string | null): boolean => {
+  const line = compose?.split("\n").find((entry) => entry.includes("image:") && entry.includes("talosapp/talos"));
+  if (!line || !/(?:TALOS|DOUGBOT|AGENTES)_IMAGE/.test(line)) return false;
+  return !["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].some((key) => envValue(content, key));
+};
+
+/**
  * The original project's backup and speech service images. This fork publishes backup itself; speech remains an
  * upstream image and exists here only so an older install's key can be carried forward.
  */
