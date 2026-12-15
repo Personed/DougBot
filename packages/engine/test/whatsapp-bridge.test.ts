@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { createFakeWhatsAppGateway, WhatsAppGatewayError } from "@talos/adapters";
 import { and, eq, schema } from "@talos/db";
 import {
   answerWhatsAppChat,
@@ -240,6 +240,56 @@ describe("what the agent knows, on WhatsApp", () => {
 });
 
 describe("the bridge: the agent in the workspace reads and writes WhatsApp", () => {
+  async function reviewedDraft() {
+    f = await setup({ reply });
+    const { deps, gateway, account, hears, post } = await number();
+    const first = await hears("quanto custa?");
+    const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, f.agent.id);
+    const trigger = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: dm.id,
+      author: { type: "person", userId: f.owner.id },
+      body: "Salve a sugestão revisada",
+    });
+    const ctx = ctxFor({ channelId: dm.id, triggerMessageId: trigger.id, runId: Bun.randomUUIDv7() });
+    const tools = await toolsFor(deps, ctx);
+    const read = tools.find((tool) => tool.name === "whatsapp_read");
+    const suggest = tools.find((tool) => tool.name === "whatsapp_suggest");
+    if (!read || !suggest) throw new Error("WhatsApp tools missing");
+    const source = (await read.execute({ conversation: first.chatId }, ctx)).data;
+    const draft = { ...source, text: "O total estimado é R$ 950." };
+    const save = () => suggest.execute(draft, ctx);
+    const saved = await save();
+    expect(saved.isError).toBeFalsy();
+    const suggestionId = String(saved.data?.suggestionId);
+    const send = () =>
+      sendWhatsAppSuggestion(deps, f.owner.id, f.org.id, account.id, first.chatId, { suggestionId, keepFailed: true });
+    const pending = async () => {
+      const [chat] = await f.db.select().from(schema.whatsappChats).where(eq(schema.whatsappChats.id, first.chatId));
+      return chat?.suggestion;
+    };
+    const fail = (status: number, message: string) => {
+      const original = gateway.sendText;
+      gateway.sendText = async () => {
+        gateway.sendText = original;
+        throw new WhatsAppGatewayError(status, message);
+      };
+    };
+    return { first, hears, post, gateway, suggestionId, send, pending, fail, save };
+  }
+
+  test("reviewed draft survives a disconnected whatsmeow session, but not an uncertain gateway failure", async () => {
+    const { fail, pending, send, suggestionId, gateway } = await reviewedDraft();
+    fail(503, "whatsapp session is not connected");
+    await expect(send()).rejects.toMatchObject({ status: 503 });
+    expect((await pending())?.id).toBe(suggestionId);
+    fail(503, "upstream unavailable");
+    await expect(send()).rejects.toMatchObject({ status: 503 });
+    expect(await pending()).toBeNull();
+    await expect(send()).rejects.toMatchObject({ code: "whatsapp.suggestion_stale" });
+    expect(gateway.calls.filter((c) => c.op === "send")).toHaveLength(0);
+  });
+
   const ctxFor = (over: Partial<ToolContext> = {}): ToolContext => ({
     db: f.db,
     orgId: f.org.id,

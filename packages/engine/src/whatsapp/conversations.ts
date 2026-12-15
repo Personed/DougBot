@@ -1901,6 +1901,16 @@ export async function sendWhatsAppSuggestion(
     }
   } catch (error) {
     if (messageIds.length === 0) {
+      if (
+        reviewed &&
+        account.provider === "evolution" &&
+        error instanceof WhatsAppGatewayError &&
+        error.status === 503 &&
+        error.message === "whatsapp session is not connected"
+      ) {
+        await restoreIfEmpty();
+        throw error;
+      }
       if (reviewed && (!(error instanceof WhatsAppGatewayError) || error.status === 0 || error.status >= 500)) {
         await publishWhatsAppChanged(deps, account, { chatId });
         throw error;
