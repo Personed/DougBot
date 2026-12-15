@@ -32,7 +32,10 @@ function unit(dx: number, dy: number): Point {
   return len > 1e-9 ? { x: dx / len, y: dy / len } : { x: 1, y: 0 };
 }
 
-/** Where the ray from a box's center through `through` leaves the box, and the way it points there. */
+/** A few units of air between a shape and an arrow's end, as the canvas always drew it. */
+const END_GAP = 6;
+
+/** Where the ray from a box's center through `through` leaves the box (a little outside it), and the way it points there. */
 function borderPoint(box: Box, through: Point): { point: Point; normal: Point } {
   const c = center(box);
   const dx = through.x - c.x;
@@ -41,7 +44,10 @@ function borderPoint(box: Box, through: Point): { point: Point; normal: Point } 
   const tx = dx === 0 ? Number.POSITIVE_INFINITY : Math.abs(box.w / 2 / dx);
   const ty = dy === 0 ? Number.POSITIVE_INFINITY : Math.abs(box.h / 2 / dy);
   const t = Math.min(tx, ty, 1);
-  return { point: { x: c.x + dx * t, y: c.y + dy * t }, normal: unit(dx, dy) };
+  const normal = unit(dx, dy);
+  // The air applies when the way out is real (the target outside or on the border), as it always was.
+  const gap = t < 1 || Math.min(tx, ty) === 1 ? END_GAP : 0;
+  return { point: { x: c.x + dx * t + normal.x * gap, y: c.y + dy * t + normal.y * gap }, normal };
 }
 
 /** The border point an anchor names: the box fraction ray-cast from the center onto the border. */

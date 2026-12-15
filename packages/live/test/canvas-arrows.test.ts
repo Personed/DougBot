@@ -21,9 +21,9 @@ describe("arrow anchors, loops and fans (ADR 0281)", () => {
   test("a single arrow between two shapes resolves as before: border to border along the centers", () => {
     const one = arrow("e1", { shape: "a" }, { shape: "b" });
     const line = resolveArrowLine(one, byId, [one]);
-    // centers (190,148) and (590,148): the line leaves a's right side at x=280 and reaches b's left at x=500
+    // centers (190,148) and (590,148): the line leaves a's right side at x=280 and reaches b's left at x=500, plus the few units of air
     expect(
-      line && near(line.x1, 280, 1) && near(line.x2, 500, 1) && near(line.y1, 148, 1) && near(line.y2, 148, 1),
+      line && near(line.x1, 286, 1) && near(line.x2, 494, 1) && near(line.y1, 148, 1) && near(line.y2, 148, 1),
     ).toBe(true);
     expect(line?.loop).toBeUndefined();
   });
@@ -34,9 +34,9 @@ describe("arrow anchors, loops and fans (ADR 0281)", () => {
     expect(line?.loop).toBe(true);
     expect(line && line.x1 !== line.x2).toBe(true);
     expect(line && (line.bulge ?? 0) >= 48).toBe(true);
-    // out the right side (x = 100 + 180 = 280), back in at the bottom (y = 100 + 96 = 196)
-    expect(line && near(line.x1, 280, 1)).toBe(true);
-    expect(line && near(line.y2, 196, 1)).toBe(true);
+    // out the right side (x = 100 + 180 = 280), back in at the bottom (y = 100 + 96 = 196), plus the air
+    expect(line && near(line.x1, 286, 1)).toBe(true);
+    expect(line && near(line.y2, 202, 1)).toBe(true);
   });
 
   test("two parallel arrows fan onto distinct lanes", () => {
@@ -78,7 +78,7 @@ describe("arrow anchors, loops and fans (ADR 0281)", () => {
     const e1 = arrow("e1", { shape: "a", anchor: { x: 1, y: 0.5 } }, { shape: "b" });
     const e2 = arrow("e2", { shape: "a" }, { shape: "b" });
     const line = resolveArrowLine(e1, byId, [e1, e2]);
-    expect(line && near(line.y1, 148, 1) && near(line.x1, 280, 1)).toBe(true);
+    expect(line && near(line.y1, 148, 1) && near(line.x1, 286, 1)).toBe(true);
   });
 
   test("the loop's path leaves along the start normal and arrives against the end normal", () => {
