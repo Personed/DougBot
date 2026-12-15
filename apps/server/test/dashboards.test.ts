@@ -2,11 +2,15 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { orgTopic, userTopic } from "@talos/adapters";
 import { eq, schema } from "@talos/db";
 import {
+  agentBudgetState,
+  claimJobs,
   createArtifact,
   deleteArtifact,
   fireDueRoutines,
   insertMessage,
+  monthStartUtc,
   notify,
+  processOutbox,
   proposeDashboardAudience,
   restoreArtifact,
   setBlockState,
@@ -297,6 +301,84 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
     .from(schema.dashboardWidgets)
     .where(eq(schema.dashboardWidgets.id, widget.id));
   expect(recovered?.failureCode).toBeNull();
+});
+
+test("a linked slot survives a worker restart without duplicating the manual or scheduled update", async () => {
+  const s = await start();
+  const board = await s.newBoard(s.owner, { title: "Indicators", audience: "private" });
+  const file = await createArtifact(
+    t.engine.artifacts,
+    { type: "agent", agentId: s.agentId, channelId: s.channelId },
+    s.orgId,
+    { title: "Total", content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "0" }] } } },
+  );
+  const widget = await read<Widget>(
+    await s.api(s.owner, `/dashboards/${board.id}/widgets/pin`, {
+      json: {
+        artifactId: file.id,
+        version: 1,
+        partPath: "parts.0",
+        rev: 0,
+        mode: "linked",
+        clientRequestId: crypto.randomUUID(),
+        locale: "en",
+        schedule: "hour",
+      },
+    }),
+    201,
+  );
+  const routineId = widget.routineId ?? "";
+  const routine = async () => (await t.db.select().from(schema.routines).where(eq(schema.routines.id, routineId)))[0];
+  expect(await routine()).toMatchObject({ timezone: "UTC" });
+  expect((await s.api(s.owner, "/settings", { method: "PATCH", json: { timezone: "Asia/Kolkata" } })).status).toBe(200);
+  const scheduled = await read<Widget>(
+    await s.api(s.owner, `/widgets/${widget.id}`, { method: "PATCH", json: { schedule: "day" } }),
+  );
+  expect(scheduled.routineId).toBe(routineId);
+  const daily = await routine();
+  expect(daily).toMatchObject({ timezone: "Asia/Kolkata", cron: "0 8 * * *" });
+  const at = daily?.nextRunAt;
+  if (!at) throw new Error("Expected a scheduled slot");
+  expect(at.toISOString().slice(11, 16)).toBe("02:30");
+  await t.drain();
+  await t.db.update(schema.agents).set({ monthlyBudgetNanoUsd: 1 }).where(eq(schema.agents.id, s.agentId));
+  await t.db
+    .insert(schema.agentBudgetPeriods)
+    .values({
+      orgId: s.orgId,
+      agentId: s.agentId,
+      periodStart: monthStartUtc(new Date()).toISOString().slice(0, 10),
+      spentNanoUsd: 1,
+    })
+    .onConflictDoUpdate({
+      target: [schema.agentBudgetPeriods.agentId, schema.agentBudgetPeriods.periodStart],
+      set: { spentNanoUsd: 1 },
+    });
+  const spent = await agentBudgetState(t.db, s.orgId, s.agentId);
+  expect(spent.spentNanoUsd).toBe(1);
+  const deps = { db: t.db, pubsub: t.adapters.pubsub };
+  const now = new Date(+at + 600_000);
+  const results = await Promise.all([fireDueRoutines(deps, now), fireDueRoutines(deps, now)]);
+  expect(results.sort()).toEqual([0, 1]);
+  const jobs = await claimJobs(t.db, { workerId: "before-restart", now, leaseMs: 1000 });
+  const interrupted = jobs.find((job) => job.kind === "routine.run");
+  if (!interrupted) throw new Error("Expected a leased routine job");
+  const runId = String(interrupted.payload.routineRunId);
+  await t.db.update(schema.routineRuns).set({ status: "starting" }).where(eq(schema.routineRuns.id, runId));
+  await read<Widget>(await s.api(s.owner, `/widgets/${widget.id}/refresh`, { json: {} }));
+  expect(await fireDueRoutines(deps, now)).toBe(0);
+  await processOutbox(t.db, t.engine.handlers, { workerId: "after-restart", now: new Date(+now + 1001) });
+  const runs = await t.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, routineId));
+  expect(runs).toMatchObject([{ id: runId, at, trigger: "schedule", status: "reported", agentRunId: null }]);
+  expect(runs[0]?.finishedAt).toBeInstanceOf(Date);
+  const detail = await read<Detail>(await s.api(s.owner, `/widgets/${widget.id}`));
+  expect(detail).toMatchObject({
+    timezone: "Asia/Kolkata",
+    status: "ok",
+    spec: { items: ["0"] },
+    history: [{ status: "ok", costUsd: 0 }],
+  });
+  expect(await agentBudgetState(t.db, s.orgId, s.agentId)).toEqual(spent);
 });
 
 test("a snapshot of a private conversation cannot be pinned or published to a wider board", async () => {
