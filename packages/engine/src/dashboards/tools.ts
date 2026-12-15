@@ -19,7 +19,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from ".
 import { getMembership } from "../organizations";
 import { routineBriefOf } from "../routine-brief";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
-import { dashboardRights, dashboardSeerSql, viewerOf } from "./access";
+import { canReadWidgetBlock, dashboardRights, dashboardSeerSql, viewerOf } from "./access";
 import { proposeDashboardAudience } from "./proposals";
 import { applyWidgetUpdate, UPDATE_WIDGET_TOOL } from "./refresh";
 import { WIDGET_KIND_MANUAL } from "./refresh-context";
@@ -260,6 +260,7 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
                 title: dashboardWidgets.title,
                 schedule: dashboardWidgets.schedule,
                 status: dashboardWidgets.status,
+                blockSource: dashboardWidgets.blockSource,
               })
               .from(dashboardWidgets)
               // A person's draft (a test not created yet) is on no board (ADR 0135 §16).
@@ -273,7 +274,13 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
               .orderBy(asc(dashboardWidgets.position));
       const lines: string[] = [];
       for (const b of editable) {
-        const own = widgets.filter((w) => w.dashboardId === b.id);
+        const own = [];
+        for (const w of widgets) {
+          if (w.dashboardId !== b.id) continue;
+          if (w.blockSource && !(await canReadWidgetBlock(ctx.db, person.userId, ctx.orgId, w.blockSource.artifactId)))
+            continue;
+          own.push(w);
+        }
         const name = b.kind === "home" ? `${person.name}'s Home` : `«${b.title}»`;
         const who = audienceWords(b, await roleNamesOf(ctx, b.audienceRoleIds), person.name);
         const edit = b.kind === "home" ? null : editPolicyIn(b.editPolicy);
