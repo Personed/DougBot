@@ -595,7 +595,7 @@ export function secretEntries(content: string | null): Record<string, string> {
 }
 
 /** Compose's limit for the app's container when `TALOS_MEMORY` is unset (docker-compose.yml), in bytes. */
-const APP_MEMORY_DEFAULT = 1024 ** 3;
+const APP_MEMORY_DEFAULT = 768 * 1024 ** 2;
 
 /**
  * `TALOS_MEMORY` for a machine without room for Compose's default: a limit above the machine's memory never fires, so
@@ -610,7 +610,7 @@ export function memoryEntries(content: string | null, memory: number): Record<st
     memory >= APP_MEMORY_DEFAULT * 1.25
   )
     return {};
-  return { TALOS_MEMORY: `${Math.max(1024, Math.floor((memory * 0.75) / 1024 ** 2))}m` };
+  return { TALOS_MEMORY: `${Math.max(512, Math.floor((memory * 0.75) / 1024 ** 2))}m` };
 }
 
 /**
@@ -759,7 +759,7 @@ function composeImageLineEntries(
   if (first === undefined) return {};
   const active = present
     .map((key) => {
-      const exported = Object.prototype.hasOwnProperty.call(environment, key);
+      const exported = Object.hasOwn(environment, key);
       return { key, exported, value: exported ? environment[key] : envValue(content, key) };
     })
     .find((entry) => entry.value);

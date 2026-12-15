@@ -7,7 +7,9 @@ services:
   talos:
     environment:
       MACHINE_PROVISIONING: "${MACHINE_PROVISIONING:-kiri}"
-      KIRI_AGENT_IMAGE: "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}}"
+      KIRI_AGENT_IMAGE: "${KIRI_AGENT_IMAGE:-ghcr.io/personed/talos-computer:edge}"
+      KIRI_COMPUTER_MEMORY_MB: "${KIRI_COMPUTER_MEMORY_MB:-512}"
+      KIRI_COMPUTER_CPU: "${KIRI_COMPUTER_CPU:-0.75}"
       # Inside this container the socket always lives at this fixed target, even when KIRI_SOCKET names another host path.
       KIRI_SOCKET: /run/kiri/docker.sock
     volumes:
@@ -15,3 +17,9 @@ services:
     group_add:
       # stat -c %g /run/kiri/docker.sock on the host (usually the kiri group).
       - "${KIRI_GID:?set KIRI_GID to the numeric group of /run/kiri/docker.sock}"
+  updater:
+    environment:
+      UPDATER_COMPUTER_IMAGE: "${KIRI_AGENT_IMAGE:-ghcr.io/personed/talos-computer:edge}"
+    volumes:
+      # Kiri has its own image store, so the computer image is pulled through this socket rather than Docker's.
+      - "${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"
