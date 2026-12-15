@@ -850,7 +850,9 @@ describe("Tailscale", () => {
     expect(composeImageEntries(upstreamCompose, "DOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
       DOUGBOT_IMAGE: IMAGE,
     });
-    expect(composeImageEntries(upstreamCompose, null, { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" })).toEqual({});
+    expect(composeImageEntries(upstreamCompose, null, { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" })).toEqual({
+      DOUGBOT_IMAGE: "ghcr.io/example/fork:1",
+    });
     const legacyKeyCompose = 'services:\n  talos:\n    image: "${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}"\n';
     expect(composeImageEntries(legacyKeyCompose, null)).toEqual({ AGENTES_IMAGE: IMAGE });
     expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});

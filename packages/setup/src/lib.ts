@@ -761,7 +761,11 @@ export function composeImageEntries(
     })
     .find((entry) => entry.value);
   if (!active) return { [first]: IMAGE };
-  if (!namesOutsideForkImage(active.value ?? null)) return {};
+  if (!namesOutsideForkImage(active.value ?? null)) {
+    // A custom image exported only around the setup is configuration too: write it, or --no-start's later
+    // `docker compose up` runs the compose file without it.
+    return active.exported ? { [active.key]: active.value as string } : {};
+  }
   // An exported custom image is left alone, but an upstream one is not a way around the fork's own server.
   if (active.exported) return active.key === first ? {} : { [first]: IMAGE };
   return { [active.key]: IMAGE };

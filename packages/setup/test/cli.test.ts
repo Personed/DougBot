@@ -474,12 +474,17 @@ test("an image exported around the setup stays chosen instead of being hidden be
     "ghcr.io/personed/talos:edge",
     "ghcr.io/talosapp/talos:latest",
   );
-  const run = await runAgain("PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n", ["--network", "local"], {
-    environment: { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" },
-    first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
-  });
+  const run = await runAgain(
+    "PUBLIC_URL=http://localhost:3000\nCOMPOSE_PROFILES=\n",
+    ["--network", "local", "--no-start"],
+    {
+      environment: { DOUGBOT_IMAGE: "ghcr.io/example/fork:1" },
+      first: `require("node:fs").writeFileSync("docker-compose.yml", ${JSON.stringify(upstream)});\n`,
+    },
+  );
   expect(run.code).toBe(0);
   expect(run.env).not.toContain("TALOS_IMAGE=ghcr.io/personed/talos:edge");
+  expect(run.env).toContain("DOUGBOT_IMAGE=ghcr.io/example/fork:1");
 }, 60_000);
 
 test("another program on port 3000 (agentes.chat beside it): TALOS takes the next free port", async () => {
