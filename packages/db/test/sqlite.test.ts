@@ -368,7 +368,9 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
 
 test("the packaged fallback embeds every committed SQLite migration", () => {
   const source = readFileSync(join(import.meta.dir, "../src/sqlite.ts"), "utf8");
-  const journal = JSON.parse(readFileSync(join(import.meta.dir, "../migrations-sqlite/meta/_journal.json"), "utf8")) as {
+  const journal = JSON.parse(
+    readFileSync(join(import.meta.dir, "../migrations-sqlite/meta/_journal.json"), "utf8"),
+  ) as {
     entries: { tag: string; when: number }[];
   };
   for (const entry of journal.entries) {

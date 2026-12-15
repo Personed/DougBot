@@ -397,9 +397,12 @@ describe("meeting bot routes (ADR doug-0126)", () => {
     const member = await joinByInvitation(t, owner, orgId, "member@example.com", { role: "member" });
     const base = `/api/app/organizations/${orgId}/meetings`;
     const [ownerRow] = await t.db.select().from(schema.users).where(eq(schema.users.email, "owner@example.com"));
-    const secret = await createChannel(t.db, ownerRow!.id, orgId, { name: "diretoria", visibility: "private" });
+    if (!ownerRow) throw new Error("no owner");
+    const secret = await createChannel(t.db, ownerRow.id, orgId, { name: "diretoria", visibility: "private" });
 
     const seed = async (channel: string, title: string, lines: [string, string][]) => {
+      const [first, second] = lines;
+      if (!first || !second) throw new Error("meeting seed needs two lines");
       const id = randomUUID();
       const ended = new Date(Date.now() - 86_400_000);
       await t.db.insert(schema.meetingSessions).values({
@@ -424,11 +427,11 @@ describe("meeting bot routes (ADR doug-0126)", () => {
           generatedAt: ended.toISOString(),
           overview: title,
           highlights: [],
-          decisions: [{ id: "d-1", text: lines[0]![1], quoteSeq: 1 }],
+          decisions: [{ id: "d-1", text: first[1], quoteSeq: 1 }],
           actionItems: [
             {
               id: "a-2",
-              title: lines[1]![1],
+              title: second[1],
               ownerHint: null,
               dueHint: null,
               quoteSeq: 2,
