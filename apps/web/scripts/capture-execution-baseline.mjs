@@ -57,11 +57,38 @@ function routeURL(path) {
 
 async function open(page, route) {
   await page.goto(routeURL(route.path), { waitUntil: "domcontentloaded" });
-  await page.locator(route.ready).first().waitFor();
+  const ready = Array.isArray(route.ready) ? route.ready : [route.ready];
+  assert(ready.length > 0 && ready.every(Boolean), `Supply readiness selectors for ${route.id}`);
+  if (route.expand) await page.locator(route.expand).first().click();
+  await Promise.all(ready.map((selector) => page.locator(selector).first().waitFor()));
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
+}
+
+async function measureLocalInput(page, route) {
+  const input = page.locator(route.localInput).first();
+  await input.focus();
+  await input.evaluate((element) => {
+    element.captureInputMs = null;
+    element.addEventListener(
+      "input",
+      () => {
+        const now = performance.now();
+        requestAnimationFrame(() => requestAnimationFrame(() => (element.captureInputMs = performance.now() - now)));
+      },
+      { once: true },
+    );
+  });
+  await input.press(route.localKey ?? "ArrowRight");
+  const handle = await input.elementHandle();
+  try {
+    await page.waitForFunction((element) => element.captureInputMs !== null, handle, { timeout: 5000 });
+    return await handle.evaluate((element) => element.captureInputMs);
+  } finally {
+    await handle.dispose();
+  }
 }
 
 try {
@@ -110,29 +137,11 @@ try {
           await page.evaluate(() =>
             performance
               .getEntriesByType("resource")
-              .filter((item) => item.name.startsWith(location.origin + "/assets/"))
+              .filter((item) => item.name.startsWith(`${location.origin}/assets/`))
               .reduce((sum, resource) => sum + resource.encodedBodySize, 0),
           ),
         );
-        if (selected.localInput) {
-          const input = page.locator(selected.localInput).first();
-          await input.focus();
-          const result = input.evaluate(
-            (element) =>
-              new Promise((done) => {
-                element.addEventListener(
-                  "input",
-                  () => {
-                    const now = performance.now();
-                    requestAnimationFrame(() => requestAnimationFrame(() => done(performance.now() - now)));
-                  },
-                  { once: true },
-                );
-              }),
-          );
-          await input.press(selected.localKey ?? "ArrowRight");
-          local.push(await result);
-        }
+        if (selected.localInput) local.push(await measureLocalInput(page, selected));
       } finally {
         await context.close();
       }
@@ -145,7 +154,7 @@ try {
       rounds: opening.length,
     };
   }
-  await writeFile(resolve(output, "manifest.json"), JSON.stringify(metadata, null, 2) + "\n");
+  await writeFile(resolve(output, "manifest.json"), `${JSON.stringify(metadata, null, 2)}\n`);
 } finally {
   await browser.close();
 }
