@@ -197,6 +197,27 @@ describe("segmented control", () => {
     ]);
     expect(group.querySelector(".ac-seg__pill")).toBeNull();
   });
+
+  test("an unrelated render does not synchronously measure the chosen option", () => {
+    const control = (caption: string) => (
+      <>
+        <p>{caption}</p>
+        <Harness />
+      </>
+    );
+    const { rerender } = render(control("Before"));
+    const radio = body().getByRole("radio", { name: "Disponível" });
+    let reads = 0;
+    Object.defineProperty(radio, "offsetLeft", {
+      get: () => {
+        reads++;
+        return 0;
+      },
+    });
+    rerender(control("After"));
+    expect(body().getByText("After")).toBeTruthy();
+    expect(reads).toBe(0);
+  });
 });
 
 describe("the count chip", () => {
