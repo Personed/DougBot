@@ -245,7 +245,7 @@ describe("deploy/updater/update.sh", () => {
     const { calls, out } = run();
     expect(calls).not.toContain("talos migrate");
     expect(calls).not.toContain("compose up --detach");
-    expect(out).toContain("couldn't reach ghcr.io/talosapp/whatsapp:latest");
+    expect(out).toContain("couldn't reach ghcr.io/personed/whatsapp:edge");
   });
 
   test("the compose file unchanged: no recreating the updater", () => {

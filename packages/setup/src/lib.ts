@@ -744,31 +744,50 @@ const APP_IMAGE_KEYS = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"];
  * image line reads, never always TALOS_IMAGE: an older file may interpolate only AGENTES_IMAGE. A value already chosen
  * in .env is kept when it is this fork's or a custom one; one explicitly exported around the setup is the person's choice.
  */
-export function composeImageEntries(
+function composeImageLineEntries(
   compose: string | null,
+  outsideImage: RegExp,
+  keys: readonly string[],
+  image: string,
   content: string | null,
-  environment: Record<string, string | undefined> = {},
+  environment: Record<string, string | undefined>,
 ): Record<string, string> {
-  const line = compose?.split("\n").find((entry) => entry.includes("image:") && entry.includes("talosapp/talos"));
+  const line = compose?.split("\n").find((entry) => entry.includes("image:") && outsideImage.test(entry));
   if (!line) return {};
-  const keys = APP_IMAGE_KEYS.filter((key) => line.includes(key)).sort((a, b) => line.indexOf(a) - line.indexOf(b));
-  const first = keys[0];
+  const present = keys.filter((key) => line.includes(key)).sort((a, b) => line.indexOf(a) - line.indexOf(b));
+  const first = present[0];
   if (first === undefined) return {};
-  const active = keys
+  const active = present
     .map((key) => {
       const exported = Object.prototype.hasOwnProperty.call(environment, key);
       return { key, exported, value: exported ? environment[key] : envValue(content, key) };
     })
     .find((entry) => entry.value);
-  if (!active) return { [first]: IMAGE };
-  if (!namesOutsideForkImage(active.value ?? null)) {
+  if (!active) return { [first]: image };
+  if (!outsideImage.test(active.value ?? "")) {
     // A custom image exported only around the setup is configuration too: write it, or --no-start's later
     // `docker compose up` runs the compose file without it.
     return active.exported ? { [active.key]: active.value as string } : {};
   }
   // An explicitly exported image is the person's choice, even when it names upstream; the file's upstream value is not.
   if (active.exported) return {};
-  return { [active.key]: IMAGE };
+  return { [active.key]: image };
+}
+
+export function composeImageEntries(
+  compose: string | null,
+  content: string | null,
+  environment: Record<string, string | undefined> = {},
+): Record<string, string> {
+  const entries: Record<string, string> = {};
+  Object.assign(
+    entries,
+    composeImageLineEntries(compose, OUTSIDE_FORK_APP_IMAGE, APP_IMAGE_KEYS, IMAGE, content, environment),
+  );
+  for (const spec of COMPOSE_SIDECAR_IMAGES) {
+    Object.assign(entries, composeImageLineEntries(compose, spec.outside, spec.keys, spec.image, content, environment));
+  }
+  return entries;
 }
 
 /**
@@ -784,11 +803,36 @@ export const SERVICE_IMAGES = {
 } as const;
 
 /**
- * The WhatsApp gateway's image, which TALOS publishes since its old instructions' hand-built one stopped receiving
+ * The WhatsApp gateway's image, which this fork publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
-export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/talosapp/whatsapp:latest";
+export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/personed/whatsapp:edge";
+export const MEETING_EGRESS_IMAGE = "ghcr.io/personed/meeting-egress:edge";
+export const MEETING_BOT_IMAGE = "ghcr.io/personed/meeting-bot:edge";
 const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
+const OUTSIDE_FORK_SIDECAR_IMAGE =
+  /(?:agentes-chat|talosapp|dougbotapp)\/(whatsapp|meeting-egress|meeting-bot)(?![\w/-])/;
+const SIDECAR_IMAGES = {
+  WHATSAPP_GATEWAY_IMAGE,
+  TALOS_MEETING_EGRESS_IMAGE: MEETING_EGRESS_IMAGE,
+  DOUGBOT_MEETING_EGRESS_IMAGE: MEETING_EGRESS_IMAGE,
+  TALOS_MEETING_BOT_IMAGE: MEETING_BOT_IMAGE,
+  DOUGBOT_MEETING_BOT_IMAGE: MEETING_BOT_IMAGE,
+} as const;
+const outsideSidecarImage = (name: string) => new RegExp(`(?:agentes-chat|talosapp|dougbotapp)/${name}(?![\\w/-])`);
+const COMPOSE_SIDECAR_IMAGES = [
+  { outside: outsideSidecarImage("whatsapp"), keys: ["WHATSAPP_GATEWAY_IMAGE"], image: WHATSAPP_GATEWAY_IMAGE },
+  {
+    outside: outsideSidecarImage("meeting-egress"),
+    keys: ["TALOS_MEETING_EGRESS_IMAGE", "DOUGBOT_MEETING_EGRESS_IMAGE"],
+    image: MEETING_EGRESS_IMAGE,
+  },
+  {
+    outside: outsideSidecarImage("meeting-bot"),
+    keys: ["TALOS_MEETING_BOT_IMAGE", "DOUGBOT_MEETING_BOT_IMAGE"],
+    image: MEETING_BOT_IMAGE,
+  },
+] as const;
 
 /**
  * A .env that holds an image of the original project, the app's or a service's, gets TALOS's instead; so does one
@@ -801,8 +845,11 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
   for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
     if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
   }
-  if (envValue(content, "WHATSAPP_GATEWAY_IMAGE") === HAND_BUILT_WHATSAPP_IMAGE) {
-    entries.WHATSAPP_GATEWAY_IMAGE = WHATSAPP_GATEWAY_IMAGE;
+  for (const [key, image] of Object.entries(SIDECAR_IMAGES)) {
+    const selected = envValue(content, key);
+    if (selected === HAND_BUILT_WHATSAPP_IMAGE || (selected !== null && OUTSIDE_FORK_SIDECAR_IMAGE.test(selected))) {
+      entries[key] = image;
+    }
   }
   return entries;
 };

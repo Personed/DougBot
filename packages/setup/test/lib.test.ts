@@ -827,11 +827,21 @@ describe("Tailscale", () => {
     );
     // Optional-service images of the original project are never carried over.
     expect(ownImageEntries("TALOS_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
-    // The WhatsApp gateway built by hand from the old instructions becomes TALOS's image; any other one stays.
+    // The WhatsApp gateway built by hand from the old instructions becomes the fork's image; any other custom one stays.
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=evolution-go:local\n")).toEqual({
       WHATSAPP_GATEWAY_IMAGE,
     });
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=my-registry/evolution-go:0.7.3\n")).toEqual({});
+    // Sidecar images outside this fork, including the public DougBot ones, are replaced in the key the install chose.
+    expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=ghcr.io/talosapp/whatsapp:latest\n")).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+    });
+    expect(ownImageEntries("DOUGBOT_MEETING_EGRESS_IMAGE=ghcr.io/dougbotapp/meeting-egress:latest\n")).toEqual({
+      DOUGBOT_MEETING_EGRESS_IMAGE: "ghcr.io/personed/meeting-egress:edge",
+    });
+    expect(ownImageEntries("TALOS_MEETING_BOT_IMAGE=ghcr.io/talosapp/meeting-bot:latest\n")).toEqual({
+      TALOS_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
+    });
     expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({});
     // The compose file pulls TALOS's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
@@ -859,6 +869,24 @@ describe("Tailscale", () => {
     expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/example/fork:1\n")).toEqual({});
     expect(composeImageEntries(legacyKeyCompose, "AGENTES_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
       AGENTES_IMAGE: IMAGE,
+    });
+    // A reused compose file whose sidecar fallbacks are upstream gets overrides in the keys that file reads, even when
+    // the .env does not name those keys yet.
+    const upstreamSidecars =
+      "services:\n" +
+      '  whatsapp:\n    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"\n' +
+      '  meeting-egress:\n    image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}"\n' +
+      '  meeting-bot:\n    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}"\n';
+    expect(composeImageEntries(upstreamSidecars, null)).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+      TALOS_MEETING_EGRESS_IMAGE: "ghcr.io/personed/meeting-egress:edge",
+      DOUGBOT_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
+    });
+    expect(
+      composeImageEntries(upstreamSidecars, "DOUGBOT_MEETING_EGRESS_IMAGE=my-registry/meeting-egress:1\n"),
+    ).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+      DOUGBOT_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
     });
     expect(composeImageEntries("services:\n  talos:\n    image: ghcr.io/example/fork:1\n", null)).toEqual({});
     // A new install, or one the current compose file made: nothing.

@@ -39,6 +39,9 @@ permissions:
 env:
   APP_IMAGE: ghcr.io/personed/talos
   BACKUP_IMAGE: ghcr.io/personed/backup
+  WHATSAPP_IMAGE: ghcr.io/personed/whatsapp
+  MEETING_EGRESS_IMAGE: ghcr.io/personed/meeting-egress
+  MEETING_BOT_IMAGE: ghcr.io/personed/meeting-bot
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -116,6 +119,9 @@ jobs:
               - "docker-compose*.yml"
               - "deploy/backup/**"
               - "deploy/updater/**"
+              - "deploy/meeting-egress/**"
+              - "deploy/meeting-bot/**"
+              - "gateway/whatsmeow/**"
       # A group counts only when code changed, not just docs or READMEs. The image holds the server
       # and the web app.
       - name: What runs
@@ -492,7 +498,7 @@ jobs:
       # The names docker-compose.yml reads, so compose runs the images built here, not the published ones.
       TALOS_IMAGE: talos:ci
       TALOS_BACKUP_IMAGE: talos-backup:ci
-      # The fork does not publish talosapp's sidecars; the boot test uses the public upstream images for them.
+      # The commit's sidecars publish only after a green run, so the boot test uses their public upstream images.
       WHATSAPP_GATEWAY_IMAGE: ghcr.io/dougbotapp/whatsapp:latest
       TALOS_MEETING_EGRESS_IMAGE: ghcr.io/dougbotapp/meeting-egress:latest
       TALOS_MEETING_BOT_IMAGE: ghcr.io/dougbotapp/meeting-bot:latest
@@ -620,7 +626,8 @@ jobs:
   # (moving head); version tags → :1.2.3, :1.2 and :latest (metadata-action adds :latest to semver
   # tags by itself). A private copy of the repository publishes tags only (an edge image costs about
   # 10 runner minutes there; public repositories run them free). The backup service's image
-  # ships on the same tags, so the standalone compose file needs no build context.
+  # ships on the same tags, as do the WhatsApp and meeting sidecars, so the standalone compose file needs no build
+  # context.
   #
   # Each platform builds on its own native runner (Bun under QEMU emulation is slow and fragile) and
   # pushes by digest only; publish then stitches the digests into one tag per image.
@@ -701,13 +708,55 @@ jobs:
           outputs: type=image,name=${{ env.BACKUP_IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=backup-${{ matrix.slug }}
           cache-to: type=gha,scope=backup-${{ matrix.slug }},mode=max
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: whatsapp
+        with:
+          context: .
+          file: gateway/whatsmeow/Dockerfile
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          outputs: type=image,name=${{ env.WHATSAPP_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=whatsapp-${{ matrix.slug }}
+          cache-to: type=gha,scope=whatsapp-${{ matrix.slug }},mode=max
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: meeting_egress
+        with:
+          context: deploy/meeting-egress
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          outputs: type=image,name=${{ env.MEETING_EGRESS_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=meeting-egress-${{ matrix.slug }}
+          cache-to: type=gha,scope=meeting-egress-${{ matrix.slug }},mode=max
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: meeting_bot
+        with:
+          context: deploy/meeting-bot
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          outputs: type=image,name=${{ env.MEETING_BOT_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=meeting-bot-${{ matrix.slug }}
+          cache-to: type=gha,scope=meeting-bot-${{ matrix.slug }},mode=max
       - name: Export the digests
         env:
           DIGEST: ${{ steps.app.outputs.digest }}
           BACKUP_DIGEST: ${{ steps.backup.outputs.digest }}
+          WHATSAPP_DIGEST: ${{ steps.whatsapp.outputs.digest }}
+          MEETING_EGRESS_DIGEST: ${{ steps.meeting_egress.outputs.digest }}
+          MEETING_BOT_DIGEST: ${{ steps.meeting_bot.outputs.digest }}
         run: |
-          mkdir -p /tmp/digests/app /tmp/digests/backup
-          touch "/tmp/digests/app/${DIGEST#sha256:}" "/tmp/digests/backup/${BACKUP_DIGEST#sha256:}"
+          mkdir -p /tmp/digests/{app,backup,whatsapp,meeting-egress,meeting-bot}
+          touch \
+            "/tmp/digests/app/${DIGEST#sha256:}" \
+            "/tmp/digests/backup/${BACKUP_DIGEST#sha256:}" \
+            "/tmp/digests/whatsapp/${WHATSAPP_DIGEST#sha256:}" \
+            "/tmp/digests/meeting-egress/${MEETING_EGRESS_DIGEST#sha256:}" \
+            "/tmp/digests/meeting-bot/${MEETING_BOT_DIGEST#sha256:}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digests-${{ matrix.slug }}
@@ -751,17 +800,23 @@ jobs:
         env:
           META: ${{ steps.meta.outputs.json }}
         run: |
-          app=() backup=()
-          for tag in $(jq -r '.tags[]' <<<"$META"); do
-            app+=(-t "$tag")
-            backup+=(-t "$BACKUP_IMAGE:${tag##*:}")
-          done
           shopt -s nullglob
-          apps=(app/*)
-          for digest in "${apps[@]}"; do app+=("$APP_IMAGE@sha256:${digest#app/}"); done
-          for digest in backup/*; do backup+=("$BACKUP_IMAGE@sha256:${digest#backup/}"); done
-          docker buildx imagetools create "${app[@]}"
-          docker buildx imagetools create "${backup[@]}"
+          manifest() {
+            local name=$1 image=$2 tag digest
+            local refs=()
+            for tag in $(jq -r '.tags[]' <<<"$META"); do
+              refs+=(-t "$image:${tag##*:}")
+            done
+            for digest in "$name"/*; do
+              refs+=("$image@sha256:${digest#$name/}")
+            done
+            docker buildx imagetools create "${refs[@]}"
+          }
+          manifest app "$APP_IMAGE"
+          manifest backup "$BACKUP_IMAGE"
+          manifest whatsapp "$WHATSAPP_IMAGE"
+          manifest meeting-egress "$MEETING_EGRESS_IMAGE"
+          manifest meeting-bot "$MEETING_BOT_IMAGE"
           docker buildx imagetools inspect "$(jq -r '.tags[0]' <<<"$META")"
 
   # A version tag's GitHub release carries that version's install.sh, from a green run only, so
