@@ -25,6 +25,8 @@ state=$STUB_STATE
 printf '%s\\n' "\${TALOS_IMAGE:+TALOS_IMAGE=$TALOS_IMAGE }\${WHATSAPP_GATEWAY_IMAGE:+WHATSAPP_GATEWAY_IMAGE=$WHATSAPP_GATEWAY_IMAGE }docker $*" >>"$state/calls"
 printf '%s %s\\n' "$PWD" "\${COMPOSE_FILE:-}" >"$state/where"
 val() { cat "$state/$1" 2>/dev/null; }
+backup_ref=$(val backup_ref)
+backup_ref=\${backup_ref:-ghcr.io/personed/backup:edge}
 case "$*" in
 *'"com.docker.compose.project"'*) echo talos ;;
 *'"com.docker.compose.project.working_dir"'*) echo "\${STUB_LABEL_DIR:-$STUB_WORK}" ;;
@@ -33,13 +35,16 @@ case "$*" in
 *'.Mounts'*) echo /var/run/docker.sock ;;
 "compose config --services") val services || printf 'postgres\\nupdater\\ntalos\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
+"compose config --images backup") printf '%s\n' "$backup_ref" ;;
 "compose ps --quiet talos") echo app1 ;;
 "compose ps --quiet postgres") val postgres_container ;;
 "compose ps --quiet whatsapp") val whatsapp_container ;;
+"compose ps --all --quiet backup") val backup_container ;;
 "inspect --format {{.Image}} app1") val running ;;
 "inspect --format {{.Image}} wa1") val whatsapp_running ;;
+"inspect --format {{.Image}} backup1") val backup_running ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
-"image inspect --format {{.Id}} ghcr.io/personed/backup:edge") val backup_latest ;;
+"image inspect --format {{.Id}} $backup_ref") val backup_latest ;;
 "image inspect --format {{.Id}} "*) val latest ;;
 "compose pull --quiet whatsapp") exit "$(val whatsapp_pull_fails || echo 0)" ;;
 "compose pull --quiet backup")
@@ -93,6 +98,8 @@ beforeEach(() => {
   writeFileSync(join(state, "latest"), `${NEW}\n`);
   writeFileSync(join(state, "served"), NEW_COMPOSE);
   writeFileSync(join(state, "backup_latest"), `${OLD_BACKUP}\n`);
+  writeFileSync(join(state, "backup_running"), `${OLD_BACKUP}\n`);
+  writeFileSync(join(state, "backup_container"), "backup1\n");
 });
 
 function run(env: Record<string, string> = {}) {
@@ -156,6 +163,17 @@ describe("deploy/updater/update.sh", () => {
     const { calls } = run();
     expect(calls).toContain("compose pull --quiet backup");
     expect(calls).not.toContain("compose up --detach --no-deps backup");
+    expect(calls).not.toContain("migrate");
+  });
+
+  test("a backup image overridden in compose is the one compared after its pull", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(state, "services"), "updater\ntalos\nbackup\n");
+    writeFileSync(join(state, "backup_ref"), "ghcr.io/example/custom-backup:2\n");
+    writeFileSync(join(state, "backup_pull_updates"), `${NEW_BACKUP}\n`);
+    const { calls } = run();
+    expect(calls).toContain("image inspect --format {{.Id}} ghcr.io/example/custom-backup:2");
+    expect(calls).toContain("compose up --detach --no-deps backup");
     expect(calls).not.toContain("migrate");
   });
 

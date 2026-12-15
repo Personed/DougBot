@@ -267,12 +267,19 @@ check() {
     fi
   fi
   # Backup is optional and independent, so an unreachable backup image doesn't hold the app back; the next check retries it.
-  # Only a pull that changed the image recreates it: a backup stopped by hand is not switched back on every tick.
+  # The reference is the service's after overrides, compared with its container's: a stopped backup isn't switched back
+  # on every tick, but a pulled image it doesn't run yet recreates it even when the app itself is already current.
   if docker compose config --services | grep -qx backup && ! held_ref "$BACKUP_REF"; then
-    backup_before=$(docker image inspect --format '{{.Id}}' "$BACKUP_REF" 2>/dev/null || true)
+    backup_ref=$(docker compose config --images backup 2>/dev/null | sed -n '1p')
+    backup_ref=${backup_ref:-$BACKUP_REF}
+    backup_container=$(docker compose ps --all --quiet backup 2>/dev/null | sed -n '1p')
+    backup_running=
+    if [ -n "$backup_container" ]; then
+      backup_running=$(docker inspect --format '{{.Image}}' "$backup_container" 2>/dev/null || true)
+    fi
     if docker compose pull --quiet backup >/dev/null 2>&1; then
-      backup_after=$(docker image inspect --format '{{.Id}}' "$BACKUP_REF" 2>/dev/null || true)
-      if [ -n "$backup_after" ] && [ "$backup_after" != "$backup_before" ]; then
+      backup_new=$(docker image inspect --format '{{.Id}}' "$backup_ref" 2>/dev/null || true)
+      if [ -n "$backup_new" ] && [ "$backup_new" != "$backup_running" ]; then
         docker compose up --detach --no-deps backup >/dev/null 2>&1 ||
           say "backup didn't restart on the new image; the app update goes on: docker compose logs backup"
       fi
