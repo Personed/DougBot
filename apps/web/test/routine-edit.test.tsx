@@ -195,6 +195,25 @@ describe("Rotinas: editar, duplicar, apagar", () => {
     expect(screen().getByText("Tarefa que se repete apagada.")).toBeTruthy();
   });
 
+  test("a widget routine with a hidden source cannot be edited or duplicated in Routines", async () => {
+    await open(async (api) => {
+      const list = api.routines.list;
+      api.routines.list = async (...args) =>
+        (await list(...args)).map((r) =>
+          r.name === "Resumo da semana"
+            ? { ...r, target: { type: "widget", widgetId: "widget", dashboardId: "board" }, widget: null }
+            : r,
+        );
+    });
+    const trigger = within(card("Resumo da semana")).getByRole("button", { name: "Mais ações: Resumo da semana" });
+    trigger.focus();
+    await key(trigger, "Enter");
+    const actions = within(screen().getByRole("menu"));
+    expect(actions.getByRole("menuitem", { name: "Ver execuções" })).toBeTruthy();
+    expect(actions.queryByRole("menuitem", { name: "Duplicar" })).toBeNull();
+    expect(actions.queryByRole("menuitem", { name: "Editar" })).toBeNull();
+  });
+
   test("the card's agent is the living symbol with its look", async () => {
     const state = seedState();
     // "Resumo da semana" belongs to the 4th agent of the seed, round-robin.

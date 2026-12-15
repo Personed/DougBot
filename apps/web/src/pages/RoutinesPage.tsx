@@ -1230,7 +1230,8 @@ function RoutineRow({
   const openWidget = useOpenWidget();
   const nextText = useNextText();
   const agent = { type: "agent" as const, id: r.agentId };
-  const widget = isWidgetRoutine(r) ? r.widget : null;
+  const widgetRoutine = isWidgetRoutine(r);
+  const widget = widgetRoutine ? r.widget : null;
   // A widget's routine reads as its widget (ADR 0135 §4). Its agent's name in capitals ("MARK · radar") in display case
   // (docs/adr/doug-0055-redesign-vidro.md).
   const title = widget?.title || shownNamesIn(routineTitle(r), agentNames);
@@ -1298,12 +1299,12 @@ function RoutineRow({
             run: () => openWidget(widget),
           },
         ] satisfies MenuEntry[])
-      : r.canManage
+      : r.canManage && !widgetRoutine
         ? ([{ kind: "item", id: "edit", label: t("routines.edit"), icon: "edit", run: onEdit }] satisfies MenuEntry[])
         : []),
     { kind: "item", id: "runs", label: t("routines.runs"), icon: "waiting", run: () => onRuns() },
     // A copy is a new routine of mine for its agent: the server's create check (`duplicateRoutine`), not its editor's.
-    ...(!widget && createsRoutinesFor(itsAgent)
+    ...(!widgetRoutine && createsRoutinesFor(itsAgent)
       ? ([
           {
             kind: "item",
