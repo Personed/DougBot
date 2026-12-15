@@ -14,6 +14,7 @@ import {
   getBlockState,
   postPersonMessage,
   setBlockState,
+  updateArtifact,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
@@ -91,6 +92,46 @@ describe("a live block's state is everyone's (ADR 0113)", () => {
     expect(next.changes.a?.by).toBe(f.owner.id);
     expect(next.changes.b?.by).toBe(bia.id);
     expect(next.rev).toBe(2);
+  });
+
+  test("concurrent changes preserve independent fields and converge on the last confirmed value", async () => {
+    const { bia, block } = await wheel();
+    const set = (userId: string, values: Record<string, unknown>) =>
+      setBlockState(f.artifactDeps, userId, f.org.id, block.id, { version: 1, values });
+    const writes = await Promise.all([
+      set(f.owner.id, { left: 8, shared: "Ana" }),
+      set(bia.id, { right: 5, shared: "Bia" }),
+    ]);
+    const [latest] = writes.sort((a, b) => b.rev - a.rev);
+    const reopened = await getBlockState(f.artifactDeps, bia.id, f.org.id, block.id, 1);
+    expect(reopened).toEqual(latest);
+    expect(reopened.state).toMatchObject({ left: 8, right: 5 });
+    expect(reopened.changes.left?.by).toBe(f.owner.id);
+    expect(reopened.changes.right?.by).toBe(bia.id);
+    expect(reopened.rev).toBe(2);
+  });
+
+  test("an older client's write stays on its own version and cannot cross a workspace", async () => {
+    const { block } = await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const revised = await updateArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      block.id,
+      { baseVersion: 1, content: { kind: "block", spec: PRICE } },
+    );
+    expect(revised.version).toBe(2);
+    const values = { nome: "Bento" };
+    await expect(
+      setBlockState(artifactDeps, owner.id, Bun.randomUUIDv7(), block.id, { version: 1, values }),
+    ).rejects.toThrow();
+    await setBlockState(artifactDeps, owner.id, org.id, block.id, { version: 1, values });
+    expect(await getBlockState(artifactDeps, owner.id, org.id, block.id, 1)).toMatchObject({
+      state: values,
+      rev: 1,
+    });
+    expect(await getBlockState(artifactDeps, owner.id, org.id, block.id, 2)).toMatchObject({ state: {}, rev: 0 });
   });
 
   test("refuses bad names, too much, draws without choices, and blocks that aren't there", async () => {
