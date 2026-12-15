@@ -4,6 +4,7 @@ import i18next, { type TFunction } from "i18next";
 import type { AgentStatus, AgentWork, PendingReturn, RunConsultation } from "../src/api/types";
 import {
   activitySentence,
+  barAsking,
   barConsultTime,
   barEntries,
   type ConsultWithDetails,
@@ -29,7 +30,7 @@ import {
 import { consultPair, pairItemOf } from "../src/lib/consult-group";
 import { formatTime } from "../src/lib/format";
 import { agentFaceWord, agentPresenceShown } from "../src/lib/presence";
-import { applyConsultEvent, type ConsultsState } from "../src/realtime/consults";
+import { applyConsultEvent, type ConsultsState, consultsIn } from "../src/realtime/consults";
 
 const NOW = Date.parse("2026-10-14T13:44:00Z");
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
@@ -322,6 +323,35 @@ describe("the bar's hand-off (ADR 0095 addendum)", () => {
       t,
       barEntries([], [], name, () => undefined, [{ ...live(), ...details }]),
     );
+
+  test("when the first hand-off returns, the bar links to the second hand-off still open in that run", () => {
+    const { runId, agentId, consultedAgentId, channelId, threadId, kind } = live();
+    const where = { runId, agentId, consultedAgentId, channelId, threadId, kind };
+    const first = applyConsultEvent({}, { type: "agent.consulting", ...where, consultationId: "first" }, NOW);
+    const both = applyConsultEvent(first, { type: "agent.consulting", ...where, consultationId: "second" }, NOW + 1);
+    const returned = applyConsultEvent(
+      both,
+      { type: "agent.consulted", ...where, consultationId: "first", status: "answered" },
+      NOW + 2,
+    );
+    const list = [consultation({ ...where, id: "second" })];
+    const entries = barEntries(
+      [],
+      [],
+      name,
+      () => undefined,
+      consultsIn(returned, channelId, NOW + 2).map((c) => ({
+        ...c,
+        ...consultDetails(
+          c,
+          list,
+          () => null,
+          () => null,
+        ),
+      })),
+    );
+    expect(barAsking(entries)?.id).toBe("second");
+  });
 
   test("the other agent's step, its wait, or what waits on you, with the lists' clock", () => {
     expect(sentence({ step: "lendo o Drive" })).toBe("Atlas lendo o Drive…");
