@@ -38,10 +38,15 @@ case "$*" in
 "compose config")
   wired=
   old_ifs=$IFS; IFS=,
+  uses_net=
+  declares_net=
   for file in \${COMPOSE_FILE:-}; do
     grep -Eq '^[[:space:]]*UPDATER_COMPUTER_IMAGE:|^[[:space:]]*-[[:space:]]*UPDATER_COMPUTER_IMAGE=' "$file" 2>/dev/null && wired=1
+    grep -q 'kiri-net' "$file" 2>/dev/null && uses_net=1
+    grep -Eq '^[[:space:]]+kiri-net:' "$file" 2>/dev/null && declares_net=1
   done
   IFS=$old_ifs
+  if [[ -n $uses_net && -z $declares_net ]]; then exit 1; fi
   [[ -n $wired ]] && printf '  updater:\\n    environment:\\n      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge\\n'
   ;;
 "compose up --force-recreate --detach --no-deps --wait"*)
@@ -268,6 +273,27 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "latest"), `${NEW}\n`);
     run({ STUB_LABEL_FILES: files });
     expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+  });
+
+  test("a current overlay using a network from an override is left alone", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    const current = `# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+services:
+  talos:
+    networks: [kiri-net]
+    environment:
+      MACHINE_PROVISIONING: kiri
+      KIRI_AGENT_IMAGE: ghcr.io/personed/talos-computer:edge
+  updater:
+    environment:
+      UPDATER_COMPUTER_IMAGE: ghcr.io/personed/talos-computer:edge
+`;
+    writeFileSync(join(work, "docker-compose.kiri.yml"), current);
+    writeFileSync(join(work, "docker-compose.override.yml"), "networks:\n  kiri-net: {}\n");
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")},${join(work, "docker-compose.override.yml")}`;
+    const { calls } = run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(current);
+    expect(calls).not.toContain("compose up --force-recreate");
   });
 
   test("an overlay already wiring the updater as a YAML list is not overwritten", () => {
