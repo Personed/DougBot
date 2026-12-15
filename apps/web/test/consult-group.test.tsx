@@ -3,7 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Message, RunConsultation } from "@talos/client";
+import { consultSeeds, type Message, type RunConsultation } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { askOf, type PendingAsk } from "@/components/RequestCard";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, LODI_ID, ORG_ID, seedState, withRightHand } from "./fake-api";
@@ -124,8 +124,7 @@ function talkAfter(state: ReturnType<typeof seedState>, count: number) {
   return state;
 }
 
-const open = async (state: ReturnType<typeof seedState>) => {
-  const api = createFakeApi(state);
+const open = async (state: ReturnType<typeof seedState>, api = createFakeApi(state)) => {
   const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(5);
   const socket = r.sockets.last();
@@ -674,6 +673,48 @@ describe("the working line while the row shows the questions", () => {
 });
 
 describe("the bar above the composer speaks for a hand-off (ADR 0095 addendum)", () => {
+  test("after reconnect, a hand-off that finished offline no longer hides the one still open", async () => {
+    const first = consultation({ kind: "note" });
+    const second = consultation({ id: "q2", kind: "note", question: "Confira as datas de vencimento." });
+    const state = withTalk(withAsk([first, second]), second);
+    const api = createFakeApi(state);
+    const read = api.agents.activeRuns;
+    api.agents.activeRuns = (orgId, channelId) => {
+      const askedAt = Date.now();
+      const open = (state.consultations?.[channelId] ?? []).filter((c) => c.status === "open");
+      consultSeeds.publish(
+        orgId,
+        channelId,
+        open.map((c) => ({
+          consultationId: c.id,
+          runId: c.runId,
+          agentId: c.agentId,
+          consultedAgentId: c.consultedAgentId,
+          channelId,
+          threadId: null,
+          kind: c.kind,
+          since: c.createdAt,
+        })),
+        askedAt,
+      );
+      return read(orgId, channelId);
+    };
+    const { socket, sockets } = await open(state, api);
+    await act(async () => socket.push({ type: "subscribed", channelId: ENG_ID }));
+    expect(bar()).toBe("Atlas está trabalhando…");
+    await act(async () => socket.drop());
+    first.status = "answered";
+    await act(() => Bun.sleep(650));
+    const next = sockets.last();
+    expect(next).not.toBe(socket);
+    await act(async () => next.open());
+    await act(async () => next.push({ type: "subscribed", channelId: ENG_ID }));
+    await settle(8);
+    await act(async () => fireEvent.click(within(typingBar()).getByRole("button", { name: "Ver" })));
+    await settle(3);
+    expect(panel()?.textContent).toContain(second.question);
+  });
+
   test("work handed off from here: the other agent at work with the hand-off's time, Ver opens their talk", async () => {
     const c = consultation({ kind: "note" });
     const { socket } = await open(withTalk(withAsk([c]), c));

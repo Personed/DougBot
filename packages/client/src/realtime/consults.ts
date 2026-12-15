@@ -223,21 +223,22 @@ export function reconcileConsults(
  * seeds its line from here with `reconcileConsults`.
  */
 type ConsultSeed = (channelId: string, open: OpenConsult[], askedAt: number) => void;
-const seeds = new Set<ConsultSeed>();
+const seeds = new Set<{ orgId: string; fn: ConsultSeed }>();
 export const consultSeeds = {
-  publish(channelId: string, open: OpenConsult[], askedAt: number) {
-    for (const fn of seeds) fn(channelId, open, askedAt);
+  publish(orgId: string, channelId: string, open: OpenConsult[], askedAt: number) {
+    for (const seed of seeds) if (seed.orgId === orgId) seed.fn(channelId, open, askedAt);
   },
-  subscribe(fn: ConsultSeed) {
-    seeds.add(fn);
+  subscribe(orgId: string, fn: ConsultSeed) {
+    const seed = { orgId, fn };
+    seeds.add(seed);
     return () => {
-      seeds.delete(fn);
+      seeds.delete(seed);
     };
   },
 };
 
 registerRealtimeSeedHooks({
-  publishConsults: (channelId, open, askedAt) => consultSeeds.publish(channelId, open, askedAt),
+  publishConsults: consultSeeds.publish,
 });
 
 /** The consultations to show in a channel now, oldest first (stale ones left out). */

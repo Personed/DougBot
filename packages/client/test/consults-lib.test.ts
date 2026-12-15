@@ -4,6 +4,7 @@ import {
   applyConsultEvent,
   CONSULT_ASKING_MAX_MS,
   type ConsultsState,
+  consultSeeds,
   consultsIn,
   reconcileConsults,
 } from "../src/realtime/consults";
@@ -32,6 +33,19 @@ const answered = (runId: string) =>
 const apply = (events: Ev[]) => events.reduce<ConsultsState>((s, e) => applyConsultEvent(s, e, at), {});
 
 describe("live consultations", () => {
+  test("an active-runs read arriving after switching workspaces cannot seed the new workspace", () => {
+    const received: string[] = [];
+    const leave = consultSeeds.subscribe("old-org", (channelId) => received.push(`old:${channelId}`));
+    leave();
+    const stop = consultSeeds.subscribe("new-org", (channelId) => received.push(`new:${channelId}`));
+    try {
+      consultSeeds.publish("old-org", "c1", [], at);
+      consultSeeds.publish("new-org", "c1", [], at + 1);
+      expect(received).toEqual(["new:c1"]);
+    } finally {
+      stop();
+    }
+  });
   test("the answer woke another run of the asker: that run writing ends the line", () => {
     const back = apply([asked("r1"), answered("r1")]);
     expect(consultsIn(back, "c1", at)).toHaveLength(1);

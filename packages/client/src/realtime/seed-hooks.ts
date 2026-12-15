@@ -3,7 +3,7 @@ import type { ActiveRun, Message, OpenConsult } from "../api/types";
 /** Optional realtime seed/reconciliation callbacks registered once realtime modules load. */
 export interface RealtimeSeedHooks {
   reconcileRuns?: (channelId: string, runs: ActiveRun[], askedAt: number) => void;
-  publishConsults?: (channelId: string, consults: OpenConsult[], askedAt: number) => void;
+  publishConsults?: (orgId: string, channelId: string, consults: OpenConsult[], askedAt: number) => void;
   seedMessages?: (channelId: string, messages: Message[]) => void;
 }
 

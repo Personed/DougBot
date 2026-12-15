@@ -417,7 +417,7 @@ function useRealtimeRuntime(orgId: string, createSocket: SocketFactory, streams:
   const toast = useToast();
   const { t, i18n } = useTranslation();
   // Questions agents asked that are still out, as the server lists them with the active runs.
-  useEffect(() => consultSeeds.subscribe(streams.reconcileConsults), [streams]);
+  useEffect(() => consultSeeds.subscribe(orgId, streams.reconcileConsults), [orgId, streams]);
   const [connection, setConnection] = useState<RealtimeConnection | null>(null);
   // Latest `t` without reconnecting when the language changes.
   const tRef = useRef(t);
@@ -838,7 +838,8 @@ export function RealtimeProvider({
 }) {
   const fromContext = useContext(SocketFactoryContext);
   const createSocket = explicit ?? fromContext;
-  const streams = useMemo(() => createStreamsStore(), []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each workspace gets its own live projection.
+  const streams = useMemo(() => createStreamsStore(), [orgId]);
   const connection = useRealtimeRuntime(orgId, createSocket, streams);
 
   // Stable across the layout's re-renders (every navigation): only a new socket changes it.
@@ -860,7 +861,8 @@ export function RealtimeRuntimeBridge({
 }) {
   const fromContext = useContext(SocketFactoryContext);
   const createSocket = explicit ?? fromContext;
-  const streams = useMemo(() => createStreamsStore(), []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each workspace gets its own live projection.
+  const streams = useMemo(() => createStreamsStore(), [orgId]);
   const connection = useRealtimeRuntime(orgId, createSocket, streams);
 
   useEffect(() => {
