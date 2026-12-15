@@ -114,12 +114,17 @@
   transform: scale(var(--chart-zoom));
   transform-origin: 0 0;
 }
+.sl-chart__zoom:has(> .chart-pie) {
+  container-type: size;
+}
 .sl-chart .chart-pie {
   flex-wrap: nowrap;
+  gap: min(18px, 7cqw);
 }
 .sl-chart .chart-pie__ring {
   flex-shrink: 1;
-  min-width: 0;
+  min-width: min(40%, 100cqh);
+  max-width: 100cqh;
   height: auto;
   aspect-ratio: 1;
 }
@@ -128,8 +133,34 @@
   width: 100%;
   height: 100%;
 }
+.sl-chart .chart-pie__total {
+  inset-inline: 20%;
+  font-size: min(20px, 10cqw, 23cqh);
+  line-height: min(22px, 11cqw, 25cqh);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sl-chart .chart-pie__total small {
+  font-size: min(11px, 5cqw, 13cqh);
+}
 .sl-chart .chart-pie__legend {
-  flex-shrink: 0;
+  flex: 1 0 min(53%, 96px);
+  gap: min(6px, 4cqw);
+  font-size: min(12.5px, 8cqw);
+  line-height: min(22px, 14cqw);
+}
+.sl-chart .chart-pie__legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: min(8px, 2cqw);
+}
+.sl-chart .chart-pie__legend i {
+  width: min(9px, 5cqw);
+  height: min(9px, 5cqw);
+}
+.sl-chart .chart-pie__legend span {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .sl-table {
   width: 100%;

@@ -380,27 +380,34 @@ describe("slides", () => {
 });
 
 describe("drawn slides", () => {
-  test("a narrow pie chart near the foot of a slide draws its categories and shares", async () => {
+  test.each([
+    { boxes: [[620, 560]], mode: "show" as const },
+    {
+      boxes: [
+        [240, 217],
+        [120, 108],
+      ],
+      mode: "edit" as const,
+    },
+  ])("pie charts near the foot of a slide draw their categories and shares in $mode mode", async ({ boxes, mode }) => {
     const deck = deckViewOf({
       w: 1920,
       h: 1080,
       slides: [
         {
-          elements: [
-            {
-              type: "chart",
-              x: 420,
-              y: 500,
-              w: 620,
-              h: 560,
-              chart: {
-                type: "pie",
-                title: "",
-                labels: ["Norte", "Sul", "Leste", "Oeste"],
-                series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
-              },
+          elements: boxes.map(([width = 0, height = 0], i) => ({
+            type: "chart" as const,
+            x: 420 + i * 320,
+            y: 1060 - height,
+            w: width,
+            h: height,
+            chart: {
+              type: "pie",
+              title: "",
+              labels: ["Norte", "Sul", "Leste", "Oeste"],
+              series: [{ name: "Vendas", values: [40, 30, 20, 10] }],
             },
-          ],
+          })),
         },
       ],
       media: {},
@@ -408,18 +415,20 @@ describe("drawn slides", () => {
     const [slide] = deck.slides;
     if (!slide) throw new Error("no slide");
     await renderPage(
-      <Scaled scale={0.475}>
-        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode="show" />
+      <Scaled scale={0.16}>
+        <SlideBody slide={slide} theme={themeFrom(deck.theme)} mode={mode} />
       </Scaled>,
       { api: createFakeApi(seedState()), org: true },
     );
-    const chart = within(screen().getByRole("list"));
-    expect(chart.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Norte40%",
-      "Sul30%",
-      "Leste20%",
-      "Oeste10%",
-    ]);
+    const charts = screen().getAllByRole("list");
+    expect(charts).toHaveLength(boxes.length);
+    for (const chart of charts) {
+      expect(
+        within(chart)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toEqual(["Norte40%", "Sul30%", "Leste20%", "Oeste10%"]);
+    }
   });
 
   test("a thumbnail draws the slide small, without editing hints", async () => {
