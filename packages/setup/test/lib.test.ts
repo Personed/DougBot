@@ -812,6 +812,18 @@ describe("Tailscale", () => {
     expect(ownImageEntries("TALOS_IMAGE=ghcr.io/talosapp/talos:1.2.0\n")).toEqual({
       TALOS_IMAGE: IMAGE,
     });
+    // The current compose file still reads the legacy alias when TALOS_IMAGE is absent, so an upstream image there is replaced too.
+    expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual({
+      TALOS_IMAGE: IMAGE,
+    });
+    // A TALOS_IMAGE already chosen wins over the alias and is never overwritten because of it.
+    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/talosapp/talos:latest\n")).toEqual(
+      {},
+    );
+    expect(appImageOf("DOUGBOT_IMAGE=ghcr.io/example/fork:1\n")).toBe("ghcr.io/example/fork:1");
+    expect(appImageOf("TALOS_IMAGE=ghcr.io/example/fork:1\nDOUGBOT_IMAGE=ghcr.io/example/other:2\n")).toBe(
+      "ghcr.io/example/fork:1",
+    );
     // Optional-service images of the original project are never carried over.
     expect(ownImageEntries("TALOS_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
     // The WhatsApp gateway built by hand from the old instructions becomes TALOS's image; any other one stays.
@@ -827,6 +839,8 @@ describe("Tailscale", () => {
     expect(appImageOf(env)).toBe(IMAGE);
     expect(namesUpstreamImage("image: ghcr.io/agentes-chat/backup:latest")).toBe(false);
     expect(namesUpstreamImage(`image: \${AGENTES_IMAGE:-ghcr.io/agentes-chat/agentes:latest}`)).toBe(true);
+    // The upstream TALOS image is replaced, but unlike the original project it is not a folder the setup refuses.
+    expect(namesUpstreamImage('image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"')).toBe(false);
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});

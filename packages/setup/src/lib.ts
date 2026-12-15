@@ -707,11 +707,18 @@ export const appServiceOf = (compose: string | null): string =>
     : APP_SERVICE;
 
 /**
- * An app image outside this fork (`ghcr.io/agentes-chat/agentes` or the upstream `ghcr.io/talosapp/talos`, any tag or
- * digest): running it does not run the fork's server or agent computers, so the setup replaces it with the fork's image.
+ * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest). A folder running it is left
+ * alone: its database is not this fork's to open.
  */
-const UPSTREAM_APP_IMAGE = /(?:agentes-chat\/agentes|talosapp\/talos)(?![\w/-])/;
+const UPSTREAM_APP_IMAGE = /agentes-chat\/agentes(?![\w/-])/;
 export const namesUpstreamImage = (text: string | null): boolean => text !== null && UPSTREAM_APP_IMAGE.test(text);
+
+/**
+ * An app image outside this fork, including the upstream TALOS one: not a folder to refuse, but never an image to
+ * keep, because it runs neither this fork's server nor its agent computers.
+ */
+const OUTSIDE_FORK_APP_IMAGE = /(?:agentes-chat\/agentes|talosapp\/talos)(?![\w/-])/;
+const namesOutsideForkImage = (text: string | null): boolean => text !== null && OUTSIDE_FORK_APP_IMAGE.test(text);
 
 /**
  * A folder the original project made (its compose file names that project's image): TALOS never opens its database,
@@ -723,11 +730,11 @@ export const upstreamFolderProblem = (dir: string): Problem => ({
   fix: t().app.upstreamFolderFix,
 });
 
-/** The app's image this .env holds, if it is TALOS's: an image of the original project counts as none. */
-export const appImageOf = (content: string | null): string =>
-  [envValue(content, "TALOS_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
-    (image) => image && !namesUpstreamImage(image),
-  ) ?? IMAGE;
+/** The app's image this .env selects, with the compose file's precedence; an image outside this fork counts as none. */
+export const appImageOf = (content: string | null): string => {
+  const selected = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].map((key) => envValue(content, key)).find(Boolean);
+  return selected && !namesOutsideForkImage(selected) ? selected : IMAGE;
+};
 
 /**
  * The original project's backup and speech service images. This fork publishes backup itself; speech remains an
@@ -754,7 +761,8 @@ const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
  */
 export const ownImageEntries = (content: string | null): Record<string, string> => {
   const entries: Record<string, string> = {};
-  if (namesUpstreamImage(envValue(content, "TALOS_IMAGE"))) entries.TALOS_IMAGE = IMAGE;
+  const selected = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"].map((key) => envValue(content, key)).find(Boolean);
+  if (namesOutsideForkImage(selected ?? null)) entries.TALOS_IMAGE = IMAGE;
   for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
     if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
   }
@@ -784,7 +792,7 @@ export function legacyEntries(content: string | null, legacy: boolean): Record<s
     if (
       value &&
       !envValue(content, now as string) &&
-      !(namesUpstreamImage(value) || namesUpstreamServiceImage(value))
+      !(namesOutsideForkImage(value) || namesUpstreamServiceImage(value))
     ) {
       entries[now as string] = value;
     }
