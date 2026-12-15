@@ -105,7 +105,7 @@ Copy (a post, a carousel, an ad, a script): words to read, edit and reuse, drawn
 Actions with {"label":"Aprovar e mandar pra Rosa","say":"...","primary":true} automatically append any inline slide/copy edits to say.
 Copy, art and reel blocks get a next-step panel under them (card, client, week, producer in Gestão). While a block's state says awaiting_next_step_panel, let the person confirm there: don't ask which client or week and don't make a second card. When it names card=<id>, put finished work on that card.
 format: brl (whole reais), mil (thousands of reais), pct, int. A chart takes unit ("R$", "%", "h").
-For centavos, use round(base*(10000-round(discount*100,0))/10000,0) (discount has up to 2 decimals). Display positive totals in pt-BR: fmt(floor(total/100),'brl')+','+slice('0'+text(total%100),-2). Guard hidden inputs.
+Centavos: round(base*(10000-round(discount*100,0))/10000,0) (2 decimal places in discount). Display nonnegative totals: fmt(floor(total/100),'brl')+slice(fmt(0.5,'number'),1,2)+slice('0'+text(total%100),-2). Guard hidden inputs.
 
 A value, a "set" and a "when" are formulas, written as text: + - * / % ^, == != < > <= >=, && || !, a ? b : c, 'text', [lists], {label: 'A', value: x}, row.field, list[0]. Functions: min max abs round(x, digits) floor ceil sqrt clamp(x, lo, hi) sum avg count len map filter find sort reverse slice first last range join includes lower upper text number fmt(x, 'brl') if. List functions take a step: sum(items, x => x.price * x.qty), map(range(12), m => {label: 'M' + (m + 1), value: saldo * (1 + taxa / 100) ^ m}), filter(lojas, l => cidade == 'Todas' || l.cidade == cidade).
 
