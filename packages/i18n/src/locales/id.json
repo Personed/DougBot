@@ -10187,6 +10187,7 @@
       "unapproved": "Tidak ada yang menyetujuinya sebelum waktunya, jadi tidak ada yang dilakukan."
     },
     "titles": {
+      "activate_diagram_flow": "Aktifkan alur pesanan",
       "run_code": "Jalankan tindakan di komputer",
       "execute_bash": "Jalankan tindakan di komputer",
       "run_as_admin": "Jalankan tindakan administrator di komputer",
@@ -10255,7 +10256,22 @@
       "client": "Klien",
       "caption": "Keterangan",
       "date": "Tanggal",
-      "channel": "Grup"
+      "channel": "Grup",
+      "flowSteps": "Langkah alur",
+      "diagram": "Bagan",
+      "version": "Versi",
+      "revision": "Revisi",
+      "graphHash": "Hash graf"
+    },
+    "diagramFlow": {
+      "reason": "Sebelum mengaktifkan alur, tinjau graf yang dibekukan dan tabel stoknya di Drive.",
+      "order_received": "Terima pesanan",
+      "read_stock": "Baca stok",
+      "stock_at_least": "Bandingkan stok",
+      "draft_reply": "Simpan draf internal",
+      "finish": "Selesai",
+      "yes": "Ya",
+      "no": "Tidak"
     },
     "summary_other": "{{count}} permintaan menunggumu",
     "nothing": "Tidak ada yang menunggumu saat ini.",
