@@ -12,7 +12,7 @@ afterEach(() => {
   cleanup();
 });
 
-async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
+async function renderSpecBlock(title: string, spec: Record<string, unknown>, old = false) {
   const state = seedState();
   const api = createFakeApi(state);
   const blockStates = new Map<string, { state: Record<string, unknown>; rev: number }>();
@@ -39,6 +39,13 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
     channelId: ENG_ID,
     content: { kind: "block", spec },
   });
+  if (old) {
+    const get = api.artifacts.get;
+    api.artifacts.get = async (orgId, id, version) => {
+      const artifact = await get(orgId, id, version);
+      return id === created.id ? { ...artifact, version: 2 } : artifact;
+    };
+  }
   state.messages.push({
     id: `m-${created.id}`,
     channelId: ENG_ID,
@@ -57,6 +64,29 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
   if (!block) throw new Error("SpecBlock card did not render");
   return { block, replies, api, created, client: services.queryClient };
 }
+
+test("a historical diagram is readable but does not offer edits or canvas expansion", async () => {
+  const { block } = await renderSpecBlock(
+    "Fluxo antigo",
+    {
+      parts: [
+        {
+          type: "diagram",
+          name: "fluxo",
+          label: "Fluxo",
+          description: "Uma etapa.",
+          nodes: [{ id: "inicio", label: "Etapa anterior", role: "start", x: 10, y: 10 }],
+          edges: [],
+        },
+      ],
+    },
+    true,
+  );
+  const diagram = within(block).getByRole("region", { name: "Fluxo" });
+  expect(within(diagram).getByText("Versão anterior · somente leitura")).toBeTruthy();
+  expect(within(diagram).getByText(/Etapa anterior/)).toBeTruthy();
+  expect(within(diagram).queryAllByRole("button")).toEqual([]);
+});
 
 test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
   const { block, api, created, client } = await renderSpecBlock("Processo", {

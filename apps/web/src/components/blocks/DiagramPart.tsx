@@ -14,9 +14,11 @@ const nothing = () => null;
 export function DiagramPart({
   part,
   values,
+  oldVersion,
 }: {
   part: Extract<BlockViewPart, { kind: "diagram" }>;
   values: ReturnType<typeof useBlockValues>;
+  oldVersion: boolean;
 }) {
   const label = useId();
   const org = useOrg().org;
@@ -30,10 +32,11 @@ export function DiagramPart({
   const working = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const nodeButtons = useRef(new Map<string, HTMLButtonElement>());
-  const canvas = useArtifact(org.id, part.canvasId ?? null);
+  const canvasId = !oldVersion ? part.canvasId : undefined;
+  const canvas = useArtifact(org.id, canvasId ?? null);
   const preview = !canvas.isError && canvas.data?.content.kind === "canvas" ? canvas.data.content.preview : null;
   const selectedNode = part.diagram.nodes.find(({ id }) => id === selected);
-  const mayEdit = values.loaded && org.permissions?.includes("post") && !part.canvasId;
+  const mayEdit = !oldVersion && values.loaded && org.permissions?.includes("post") && !part.canvasId;
   const focusNode = (id: string) => (nodeButtons.current.get(id) ?? heading.current)?.focus({ preventScroll: true });
   const commit = async (change?: DiagramChange) => {
     if (working.current) return;
@@ -58,13 +61,16 @@ export function DiagramPart({
         {part.diagram.label}
       </h3>
       <p className="spec-block__text">{part.diagram.description}</p>
-      {part.canvasId ? (
+      {oldVersion && (
+        <p className="spec-block__note">{say("Versão anterior · somente leitura", "Older version · read-only")}</p>
+      )}
+      {canvasId ? (
         preview ? (
           <>
             <ErrorBoundary fallback={nothing}>
               <Suspense fallback={null}>
                 <div className="spec-diagram__canvas">
-                  <CanvasMini preview={preview} fileId={part.canvasId} />
+                  <CanvasMini preview={preview} fileId={canvasId} />
                 </div>
               </Suspense>
             </ErrorBoundary>
@@ -220,7 +226,7 @@ export function DiagramPart({
           )}
         </p>
       )}
-      {((part.canvasId && !canvas.isError) || (mayEdit && org.permissions?.includes("upload_files"))) && (
+      {((canvasId && !canvas.isError) || (mayEdit && org.permissions?.includes("upload_files"))) && (
         <div className="ac-acts">
           <Button size="sm" disabled={busy} onClick={() => void commit()}>
             {say("Abrir no canvas", "Open in canvas")}

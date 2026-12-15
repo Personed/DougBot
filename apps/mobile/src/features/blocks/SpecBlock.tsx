@@ -171,7 +171,7 @@ const keptOf = (key: string) => {
   return k;
 };
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /**
  * A live block drawn by the app itself (ADR 0113): the parts the agent described, with the app's own controls, over
@@ -182,6 +182,7 @@ type Values = ReturnType<typeof useBlockValues>;
 export function SpecBlock({
   id,
   version,
+  oldVersion = false,
   spec: raw,
   agentId,
   title,
@@ -189,6 +190,7 @@ export function SpecBlock({
 }: {
   id: string;
   version: number;
+  oldVersion?: boolean;
   spec: Record<string, unknown>;
   agentId: string;
   /** The block's title, which tells a reel's script from a carousel's copy as the server reads it. */
@@ -221,7 +223,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(orgId, id, version);
+  const values = { ...useBlockValues(orgId, id, version), oldVersion };
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
   const thousand = t("mobile.blocks.thousand");
@@ -472,8 +474,9 @@ function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "d
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
   const canOpen =
-    Boolean(part.canvasId) ||
-    (values.loaded && org?.permissions?.includes("post") && org.permissions.includes("upload_files"));
+    !values.oldVersion &&
+    (Boolean(part.canvasId) ||
+      (values.loaded && org?.permissions?.includes("post") && org.permissions.includes("upload_files")));
   const open = async () => {
     if (working.current) return;
     working.current = true;
@@ -496,6 +499,11 @@ function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "d
       <Text variant="subhead" tone="ink2">
         {part.diagram.description}
       </Text>
+      {values.oldVersion && (
+        <Text variant="subhead" tone="ink2">
+          {pt ? "Versão anterior · somente leitura" : "Older version · read-only"}
+        </Text>
+      )}
       {part.reading.nodes.map(({ id, text }) => (
         <Text key={id} variant="subhead" tone="ink2">
           {text}

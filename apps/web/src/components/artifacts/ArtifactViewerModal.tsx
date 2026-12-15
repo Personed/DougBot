@@ -331,7 +331,7 @@ export function ArtifactViewer({
             key={a.id}
             content={a.content}
             title={a.title}
-            source={{ id: a.id, version: a.shownVersion, agentId: a.createdBy.id }}
+            source={{ id: a.id, version: a.shownVersion, latestVersion: a.version, agentId: a.createdBy.id }}
             onSwipe={many ? move : undefined}
             onPull={onClose}
           />
@@ -440,7 +440,7 @@ export function ArtifactViewer({
                 key={a.id}
                 content={a.content}
                 title={a.title}
-                source={{ id: a.id, version: a.shownVersion, agentId: a.createdBy.id }}
+                source={{ id: a.id, version: a.shownVersion, latestVersion: a.version, agentId: a.createdBy.id }}
                 onSwipe={many ? move : undefined}
                 onPull={onClose}
               />
