@@ -2222,13 +2222,13 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, drawn like a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, drawn like a message's chart, with a table fallback. */
 function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "chart" }>; accent: AgentColorName }) {
   const copy = useContext(Copy);
   const { t } = useTranslation();
   const c = useColors();
   const [table, setTable] = useState(false);
-  const values = part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values;
+  const values = part.values;
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -2241,6 +2241,8 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
       ? values.length >= 1
       : values.length >= 2 && (part.chart !== "pie" || values.some((v) => v > 0));
   if (!values.length) return null;
+  const data =
+    part.chart === "pie" ? { ...spec, series: [{ name: "", values: values.map((v) => Math.max(0, v)) }] } : spec;
   return (
     <View>
       {part.label ? <Label text={part.label} /> : null}
@@ -2264,7 +2266,7 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
       {table || !enough ? (
         <ChartTable spec={spec} surface={c.sunken} bare />
       ) : (
-        <ChartView spec={spec} accent={copy.accent || accent} still />
+        <ChartView spec={data} accent={copy.accent || accent} still />
       )}
     </View>
   );

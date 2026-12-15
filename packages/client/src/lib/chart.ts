@@ -88,9 +88,9 @@ export function formatChartValue(value: number, unit: string | undefined, locale
   return PREFIX.has(unit) ? `${unit} ${n}` : `${n} ${unit}`;
 }
 
-/** The pie's shares, 0..1, in order. */
+/** The pie's shares, 0..1, in order. Negative values have no slice. */
 export function chartShares(spec: ChartSpec): number[] {
-  const values = spec.series[0]?.values ?? [];
+  const values = (spec.series[0]?.values ?? []).map((v) => Math.max(0, v));
   const total = values.reduce((a, b) => a + b, 0);
   return values.map((v) => (total > 0 ? v / total : 0));
 }
