@@ -168,6 +168,15 @@ switch (command) {
     else if (args[0] === "attr") out({ success: true, data: { value: state.attrs?.[args[1]]?.[args[2]] ?? null } });
     else out({ success: false, error: "bad get" });
     break;
+  case "set":
+    if (args[0] === "viewport") {
+      state.viewport = [Number(args[1]), Number(args[2])];
+      out({
+        success: true,
+        data: { width: Number(args[1]), height: Number(args[2]), deviceScaleFactor: Number(args[3] ?? 1) },
+      });
+    } else out({ success: false, error: "bad set" });
+    break;
   case "snapshot":
     out({ success: true, data: { snapshot: '- button "Go" [ref=e1]' } });
     break;
