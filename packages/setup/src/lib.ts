@@ -742,7 +742,7 @@ const APP_IMAGE_KEYS = ["TALOS_IMAGE", "DOUGBOT_IMAGE", "AGENTES_IMAGE"];
 /**
  * The image entry a reused compose file needs when its fallback is upstream TALOS. The key is the first one that file's
  * image line reads, never always TALOS_IMAGE: an older file may interpolate only AGENTES_IMAGE. A value already chosen
- * in .env, or explicitly in the setup's own environment for one of the keys the file reads, is left alone.
+ * in .env is kept when it is this fork's or a custom one; one explicitly exported around the setup is the person's choice.
  */
 export function composeImageEntries(
   compose: string | null,
@@ -766,8 +766,8 @@ export function composeImageEntries(
     // `docker compose up` runs the compose file without it.
     return active.exported ? { [active.key]: active.value as string } : {};
   }
-  // An exported custom image is left alone, but an upstream one is not a way around the fork's own server.
-  if (active.exported) return active.key === first ? {} : { [first]: IMAGE };
+  // An explicitly exported image is the person's choice, even when it names upstream; the file's upstream value is not.
+  if (active.exported) return {};
   return { [active.key]: IMAGE };
 }
 
