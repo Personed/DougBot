@@ -105,6 +105,8 @@ const {
 export const WORKSPACE_DELETION_DAYS = 7;
 /** The job that deletes a workspace at its date (`purgeWorkspace`). */
 export const ORG_DELETE_JOB = "org.delete";
+/** The job that removes one managed computer's external runtime and volume after its workspace is gone. */
+export const MACHINE_COMPUTER_PURGE_JOB = "machine.computer.purge";
 /**
  * Tables holding a workspace's rows that nothing cascades to from it (no foreign key to it, or only through a nullable
  * column): the purge deletes them itself.
@@ -572,13 +574,24 @@ export async function purgeWorkspace(deps: PurgeDeps, orgId: string, options: { 
     });
     await queueOrgFilesPurge(tx, orgId);
     const computers = await tx
-      .select({ id: machines.id })
+      .select({ id: machines.id, kind: machines.kind, dedicatedAgentId: machines.dedicatedAgentId })
       .from(machines)
       .where(and(eq(machines.orgId, orgId), isNull(machines.deletedAt)));
     const installs = await tx
       .select({ id: githubAppInstallations.installationId })
       .from(githubAppInstallations)
       .where(eq(githubAppInstallations.orgId, orgId));
+    // Dedicated Kiri computers (containers and volumes) can't cascade with the rows. Their purge jobs are
+    // org-less on purpose: an org-owned outbox row would be cascaded away with the workspace before it could run.
+    for (const computer of computers) {
+      if (computer.kind !== "managed" || computer.dedicatedAgentId === null) continue;
+      await enqueue(tx, {
+        orgId: null,
+        kind: MACHINE_COMPUTER_PURGE_JOB,
+        payload: { orgId, machineId: computer.id },
+        dedupeKey: `${MACHINE_COMPUTER_PURGE_JOB}:${computer.id}`,
+      });
+    }
     // ponytail: one cascading delete; batch it by table if a workspace's delete ever outlives the job's renewed lease.
     // Its audit trail goes with it: the only deletion the append-only trigger lets through (docs/adr/doug-0152).
     await allowAuditPurge(tx, "workspace_deleted");

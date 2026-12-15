@@ -5273,6 +5273,7 @@
     },
     "title": "Computer di {{org}}",
     "titlePersonal": "Computer dei tuoi agenti",
+    "agentTitle": "{{agent}} · computer",
     "titleInSentence": "il computer di {{org}}",
     "titleInSentencePersonal": "il computer dei tuoi agenti",
     "users": "Un utente per agente: ognuno ha la sua cartella.",

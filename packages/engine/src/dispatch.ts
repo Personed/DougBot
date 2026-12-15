@@ -19,6 +19,7 @@ import { messageRoot, personOfMessage, routinePostRun, runAuthorityById } from "
 import { effectiveBusyMessageModeInTx } from "./busy-mode";
 import { agentLineRank, frontOfLine } from "./computer-queue";
 import { dmAgents, isAgentOnlyDm } from "./dms";
+import { wantMachine } from "./machine-wake";
 import { getMessage, type Message } from "./messages";
 import { enqueue } from "./outbox";
 import { quotedRunId } from "./parallel-work";
@@ -350,6 +351,14 @@ export async function startOrJoinRun(
     .onConflictDoNothing()
     .returning();
   if (!run) return null;
+  // Sending the message is itself a use of the agent's computer (ADR 0279): wake it even if the run later fails
+  // before its first model or computer turn (for example because no AI account is configured yet).
+  const [computer] = await tx
+    .select({ machineId: agents.machineId })
+    .from(agents)
+    .where(and(eq(agents.orgId, message.orgId), eq(agents.id, agentId)))
+    .limit(1);
+  if (computer?.machineId) await wantMachine(tx, computer.machineId, "run");
   await enqueue(tx, {
     orgId: message.orgId,
     kind: "agent_run.execute",

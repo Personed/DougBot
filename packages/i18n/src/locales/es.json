@@ -5241,6 +5241,7 @@
     },
     "title": "Computadora de {{org}}",
     "titlePersonal": "Computadora de tus agentes",
+    "agentTitle": "{{agent}} · computadora",
     "titleInSentence": "la computadora de {{org}}",
     "titleInSentencePersonal": "la computadora de tus agentes",
     "users": "Un usuario por agente: cada uno tiene su propia carpeta.",

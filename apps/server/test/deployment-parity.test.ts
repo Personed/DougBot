@@ -92,6 +92,8 @@ type Service = {
   cpus?: string | number;
   depends_on?: Record<string, { condition?: string }> | string[];
   profiles?: string[];
+  volumes?: Array<string | Record<string, unknown>>;
+  group_add?: Array<string | number>;
 };
 type Compose = {
   services: Record<string, Service>;
@@ -458,6 +460,31 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
           .join(""),
       ),
     ).toEqual({});
+  });
+
+  test("the Kiri override turns on dedicated agent computers and exposes only Kiri's socket", () => {
+    const override = compose("deploy/kiri/docker-compose.yml").services.talos;
+    expect(environmentOf(override).MACHINE_PROVISIONING).toBe("${MACHINE_PROVISIONING:-kiri}");
+    expect(environmentOf(override).KIRI_AGENT_IMAGE).toBe(
+      "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}}",
+    );
+    expect(environmentOf(override).KIRI_SOCKET).toBe("/run/kiri/docker.sock");
+    expect(text(".dockerignore")).toContain("!deploy/kiri/docker-compose.yml");
+    expect(override?.volumes).toEqual(["${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"]);
+    expect(override?.group_add).toHaveLength(1);
+    expect(text("Dockerfile")).toContain("tigervnc-standalone-server");
+    expect(text("Dockerfile")).toContain("xfce4-session");
+    for (const pkg of ["python3-gi", "python3-xlib", "xdotool", "scrot", "at-spi2-core"]) {
+      expect(text("Dockerfile")).toContain(pkg);
+    }
+    const config = loadConfig({
+      ...secretEntries(null),
+      DATABASE_URL: "sqlite:////tmp/talos.db",
+      MACHINE_PROVISIONING: "kiri",
+      PUBLIC_URL: "https://talos.example",
+    });
+    expect(config.MACHINE_PROVISIONING).toBe("kiri");
+    expect(config.KIRI_SOCKET).toBe("/run/kiri/docker.sock");
   });
 
   test("neither the installer nor the setup turns a relay, Firecrawl Local or production off", () => {

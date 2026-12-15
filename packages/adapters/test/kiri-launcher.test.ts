@@ -1,0 +1,167 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { containerServerUrl, createKiriSandboxLauncher } from "../src/kiri-launcher";
+
+const dirs: string[] = [];
+function root() {
+  const dir = mkdtempSync(path.join(tmpdir(), "kiri-launcher-"));
+  dirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
+});
+
+type Call = { argv: string[]; method: string; url: string; body?: unknown };
+function parseCalls(calls: string[][]): Call[] {
+  return calls.map((argv) => {
+    const url = argv.find((part) => part.startsWith("http://localhost/")) ?? "";
+    const bodyIndex = argv.indexOf("--data-binary");
+    return {
+      argv,
+      method: argv[argv.indexOf("-X") + 1] ?? "GET",
+      url: url.slice("http://localhost".length),
+      ...(bodyIndex >= 0 && !argv[bodyIndex + 1]!.startsWith("@")
+        ? { body: JSON.parse(argv[bodyIndex + 1]!) as unknown }
+        : {}),
+    };
+  });
+}
+const reply = (body: unknown, status: number) => ({
+  exitCode: 0,
+  stdout: `${typeof body === "string" ? body : JSON.stringify(body)}\n${status}`,
+  stderr: "",
+});
+
+describe("Kiri agent computer launcher", () => {
+  test("creates and starts one labeled container without putting the enrollment code in its command", async () => {
+    const raw: string[][] = [];
+    let archiveBytes = "";
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      const call = parseCalls([argv])[0]!;
+      if (call.url.startsWith("/images/talos:test/json")) return reply({ message: "missing" }, 404);
+      if (call.url.startsWith("/images/create")) return reply({}, 200);
+      if (call.url.startsWith("/containers/create")) return reply({ Id: "container-id" }, 201);
+      if (call.url.includes("/archive")) {
+        const file = argv.find((part) => part.startsWith("@"))?.slice(1);
+        archiveBytes = file ? readFileSync(file, "latin1") : "";
+        return reply({}, 200);
+      }
+      if (call.url.includes("/start")) return reply("", 204);
+      return reply({}, 200);
+    };
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "http://127.0.0.1:3000",
+      root: root(),
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.launch({ orgId: "org-1", machineId: "machine-1", enrollCode: "secret-enroll" });
+
+    const calls = parseCalls(raw);
+    const create = calls.find((call) => call.url.startsWith("/containers/create"));
+    expect(create).toBeTruthy();
+    expect(calls.some((call) => call.url.startsWith("/images/create"))).toBe(true);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
+    const body = create?.body as {
+      Labels: Record<string, string>;
+      HostConfig: {
+        Mounts: { Type: string; Source: string; Target: string; ReadOnly?: boolean }[];
+        ExtraHosts?: string[];
+      };
+      Cmd: string[];
+      User?: string;
+      Healthcheck?: { Test: string[] };
+    };
+    expect(decodeURIComponent(create!.url)).toContain("name=talos-computer-machine-1");
+    expect(body.Labels["talos.agent-computer.machine"]).toBe("machine-1");
+    expect(body.HostConfig.ExtraHosts).toEqual(["host.docker.internal:host-gateway"]);
+    expect(body.HostConfig.Mounts).toEqual([
+      { Type: "volume", Source: "talos-computer-machine-1", Target: "/home/bun" },
+    ]);
+    expect(JSON.stringify(body)).not.toContain("secret-enroll");
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/archive?path=/")).toBe(true);
+    expect(archiveBytes.slice(0, 100).replace(/\0.*$/, "")).toBe("home/bun/enroll");
+    expect(archiveBytes).toContain("secret-enroll");
+    expect(body.User).toBeUndefined();
+    expect(body.Healthcheck).toEqual({ Test: ["NONE"] });
+    expect(body.Cmd.join(" ")).toContain("http://host.docker.internal:3000");
+    expect(body.Cmd[1]).not.toContain("--system");
+    expect(body.Cmd[1]).toContain("tools enable $tool");
+    // A replacement enrollment code must pair even when the volume still has the revoked pairing's config.
+    expect(body.Cmd[1]).toContain("if [ -f /home/bun/enroll ]; then");
+    expect(body.Cmd[1]).not.toContain("/home/bun/enroll ] &&");
+    expect(body.Cmd[1]).not.toContain("then;");
+    expect(body.Cmd[1]).not.toContain("fi;");
+  });
+
+  test("starts, stops and inspects the same named container", async () => {
+    const raw: string[][] = [];
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      const call = parseCalls([argv])[0]!;
+      if (call.url.startsWith("/images/talos:test/json")) return reply({}, 200);
+      if (call.url.startsWith("/containers/create")) return reply({ Id: "container-id" }, 201);
+      if (call.url.endsWith("/json")) return reply({ State: { Running: true } }, 200);
+      return reply("", 204);
+    };
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: root(),
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.start("org-1", "machine-1");
+    expect(launcher.running("org-1", "machine-1")).toBe(true);
+    launcher.stop("org-1", "machine-1");
+
+    const calls = parseCalls(raw);
+    expect(calls.some((call) => decodeURIComponent(call.url).includes("name=talos-computer-machine-1"))).toBe(true);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/start")).toBe(true);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/json")).toBe(true);
+    expect(calls.some((call) => call.url === "/containers/talos-computer-machine-1/stop?t=2")).toBe(true);
+  });
+
+  test("purges the container, its volume and its enrollment state", async () => {
+    const raw: string[][] = [];
+    const run = (argv: string[]) => {
+      raw.push(argv);
+      return reply("", 204);
+    };
+    const state = root();
+    const machineState = path.join(state, "machine-1");
+    mkdirSync(machineState, { recursive: true });
+    const launcher = createKiriSandboxLauncher({
+      image: "talos:test",
+      serverUrl: "https://talos.example",
+      root: state,
+      run,
+      runSync: (argv) => run(argv),
+    });
+
+    await launcher.purge?.("org-1", "machine-1");
+
+    const calls = parseCalls(raw);
+    expect(calls.map((call) => [call.method, call.url])).toEqual([
+      ["DELETE", "/containers/talos-computer-machine-1?force=true"],
+      ["DELETE", "/volumes/talos-computer-machine-1"],
+    ]);
+    expect(existsSync(machineState)).toBe(false);
+  });
+
+  test("translates only loopback server URLs to the host gateway", () => {
+    expect(containerServerUrl("http://127.0.0.1:3000")).toEqual({
+      url: "http://host.docker.internal:3000",
+      hostGateway: true,
+    });
+    expect(containerServerUrl("https://talos.example")).toEqual({ url: "https://talos.example", hostGateway: false });
+  });
+});

@@ -4830,6 +4830,7 @@
     },
     "title": "{{org}}のコンピューター",
     "titlePersonal": "エージェントのコンピューター",
+    "agentTitle": "{{agent}} · コンピューター",
     "titleInSentence": "{{org}}のコンピューター",
     "titleInSentencePersonal": "エージェントのコンピューター",
     "users": "エージェントごとに1ユーザー。それぞれ専用のフォルダがあります。",

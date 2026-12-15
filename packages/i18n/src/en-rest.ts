@@ -481,6 +481,8 @@ export const enRest = {
      * computer", which is the person's own laptop.
      */
     titlePersonal: "Your agents' computer",
+    /** One agent's own managed computer, named by the server (Kiri, ADR 0279). */
+    agentTitle: "{{agent}} · computer",
     /** The same name inside a sentence ("Missions start once {{computer}} is ready"). */
     titleInSentence: "{{org}}'s computer",
     titleInSentencePersonal: "your agents' computer",

@@ -1,0 +1,17 @@
+# Agent computers in Kiri (ADR 0279), over the install's docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.kiri.yml up -d
+# Kiri itself runs on the host (`curl -fsSL https://runkiri.com/install.sh | bash`); this file only lets the
+# server reach its socket and turns the mode on. KIRI_SERVER_URL in .env is needed when the server is not
+# reachable from containers at the address the server derives (a public URL, or the host with BIND_ADDRESS=0.0.0.0).
+services:
+  talos:
+    environment:
+      MACHINE_PROVISIONING: "${MACHINE_PROVISIONING:-kiri}"
+      KIRI_AGENT_IMAGE: "${KIRI_AGENT_IMAGE:-${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}}"
+      # Inside this container the socket always lives at this fixed target, even when KIRI_SOCKET names another host path.
+      KIRI_SOCKET: /run/kiri/docker.sock
+    volumes:
+      - "${KIRI_SOCKET:-/run/kiri/docker.sock}:/run/kiri/docker.sock"
+    group_add:
+      # stat -c %g /run/kiri/docker.sock on the host (usually the kiri group).
+      - "${KIRI_GID:?set KIRI_GID to the numeric group of /run/kiri/docker.sock}"

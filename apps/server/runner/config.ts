@@ -59,6 +59,8 @@ export interface RunnerConfig {
   paused?: { until: string | null; by?: string };
   /** Protocol 10: folders and tools allowed on this machine (absent: derived from `exec`). */
   access?: RunnerAccess;
+  /** One agent's own managed computer (ADR 0279), from the device-code pairing. */
+  dedicated?: boolean;
   /** The organization this home belongs to (from the device-code pairing). */
   orgId?: string;
   orgName?: string;
@@ -267,6 +269,7 @@ export function normalizeStored(raw: Record<string, unknown>): StoredConfig {
     ...(raw.managedBy === "desktop" || raw.managedBy === "host" ? { managedBy: raw.managedBy } : {}),
     ...(paused ? { paused } : {}),
     ...(access ? { access } : {}),
+    ...(raw.dedicated === true ? { dedicated: true } : {}),
     ...(text(raw.orgId, 100) ? { orgId: text(raw.orgId, 100) } : {}),
     ...(text(raw.orgName, 200) ? { orgName: text(raw.orgName, 200) } : {}),
     ...(raw.mode === "system" || raw.mode === "user" ? { mode: raw.mode } : {}),

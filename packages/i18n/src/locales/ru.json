@@ -5497,6 +5497,7 @@
     },
     "title": "Компьютер {{org}}",
     "titlePersonal": "Компьютер ваших агентов",
+    "agentTitle": "{{agent}} · компьютер",
     "titleInSentence": "компьютер {{org}}",
     "titleInSentencePersonal": "компьютер ваших агентов",
     "users": "Один пользователь на агента: у каждого своя папка.",

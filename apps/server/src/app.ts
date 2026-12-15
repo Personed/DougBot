@@ -8,6 +8,7 @@ import { MisconfiguredError } from "@talos/engine/errors";
 import { isHelpSlug } from "@talos/i18n/help/slugs";
 import type { ClientOverrides, Edition, ModuleContext, TALOSModule } from "@talos/modules";
 import { requestId } from "hono/request-id";
+import kiriComposeFile from "../../../deploy/kiri/docker-compose.yml" with { type: "text" };
 import updaterScript from "../../../deploy/update/doug-update.sh" with { type: "text" };
 import composeFile from "../../../docker-compose.yml" with { type: "text" };
 import installScript from "../../../install.sh" with { type: "text" };
@@ -683,6 +684,10 @@ export function createApp(options: AppOptions) {
   // The setup downloads it into a folder that has none: this build's, from any instance.
   app.get("/install/docker-compose.yml", (c) =>
     c.body(composeFile, 200, { "content-type": "application/yaml; charset=utf-8", "cache-control": "no-store" }),
+  );
+  // Kiri agent computers (ADR 0279): the override people download beside it.
+  app.get("/install/docker-compose.kiri.yml", (c) =>
+    c.body(kiriComposeFile, 200, { "content-type": "application/yaml; charset=utf-8", "cache-control": "no-store" }),
   );
   // The machine updater (`deploy/update/doug-update.sh`, docs/adr/doug-0063-update-from-the-app.md): served by the
   // server itself so no GitHub repository access or invitation is needed.
