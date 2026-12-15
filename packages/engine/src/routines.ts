@@ -21,6 +21,7 @@ import { getAgent } from "./agents";
 import { type AiStatusDeps, rightHandWorkAi } from "./ai-status";
 import { decidesAgentApprovals, MAX_OWN_ACTIONS, OWN_ACTION_NAME } from "./approval-rules";
 import { cancelRoutineAhead, type RoutineAheadView, routinesAhead } from "./approvals";
+import type { ArtifactDeps } from "./artifacts";
 import {
   audienceError,
   audienceSql,
@@ -52,6 +53,7 @@ import {
 import { type ContextDeps, judgeOf, schedulesOf } from "./context/summaries";
 import { nextCronTime, zonedTimeForward } from "./cron";
 import { dashboardRights, viewerOf } from "./dashboards/access";
+import { refreshLinkedBlock } from "./dashboards/block-source";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
 import { openDm } from "./dms";
@@ -492,6 +494,7 @@ export type RoutineTriggerInput =
 export interface RoutineDeps {
   db: Database;
   pubsub: PubSub;
+  artifacts?: ArtifactDeps;
   /** Reads schedule phrases (`schedulesOf`: the org's cheap model, `kind=summary`). */
   context?: ContextDeps;
   /** Mail adapters: email routines on Gmail/Outlook create and delete Composio triggers. */
@@ -2724,6 +2727,9 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   if (await checkGuardrailPause(db, run.orgId, { agentId: routine.agentId, personWaiting })) {
     return skip("guardrail_paused");
   }
+  const target = targetOf(routine);
+  if (target.type === "widget" && (await refreshLinkedBlock(deps, run, target.widgetId, routine.createdByUserId)))
+    return;
   const cap = await checkUsageCap(db, run.orgId, { agentId: routine.agentId, personWaiting });
   if (cap.blocked) {
     const skipped = await skipRoutineRun(db, run.id, "usage_cap");
@@ -2768,7 +2774,6 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       await cancelRoutineAhead(deps, routine.orgId, routine.id, null);
     }
   };
-  const target = targetOf(routine);
   const ref = { orgId: routine.orgId, routineId: routine.id, routineRunId: run.id };
 
   if (target.type === "conversation" && target.reminder) {

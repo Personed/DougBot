@@ -26,6 +26,15 @@ export interface DashboardHomeTile {
   h: 1 | 2;
 }
 
+export interface DashboardBlockSource {
+  artifactId: string;
+  version: number;
+  partPath: string;
+  rev: number;
+  mode: "snapshot" | "linked";
+  locale: "en" | "pt-BR";
+}
+
 /**
  * An agent asks to show a board to more people than the person it made it for (ADR 0135 §11): pending until that
  * person publishes it or keeps it to themselves.
@@ -146,6 +155,9 @@ export const dashboardWidgets = pgTable(
     failureDetail: text(),
     /** Pinned from this chat message (its chart block); null when asked of an agent. */
     sourceMessageId: uuid(),
+    blockSource: jsonb().$type<DashboardBlockSource>(),
+    blockRequestId: uuid(),
+    blockRequestDigest: text(),
     createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
     /** The agent run that made it (an agent's `create_widget`). */
     createdByRunId: uuid(),
@@ -166,6 +178,7 @@ export const dashboardWidgets = pgTable(
     foreignKey({ columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade"),
     index("dashboard_widgets_board").on(t.dashboardId, t.position),
     index("dashboard_widgets_agent").on(t.orgId, t.agentId),
+    uniqueIndex("dashboard_widgets_block_request").on(t.orgId, t.createdByUserId, t.blockRequestId),
     // The workspace's cap on scheduled widgets counts these.
     index("dashboard_widgets_scheduled").on(t.orgId).where(sql`${t.schedule} <> 'manual'`),
     index("dashboard_widgets_routine").on(t.routineId).where(sql`${t.routineId} is not null`),

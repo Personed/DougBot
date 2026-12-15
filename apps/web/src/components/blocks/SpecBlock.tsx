@@ -1,4 +1,12 @@
-import { type BlockChange, newClientId, useBlockAct, useBlockReply, useBlockValues, useMe } from "@talos/client";
+import {
+  type BlockChange,
+  newClientId,
+  type PinBlockWidgetInput,
+  useBlockAct,
+  useBlockReply,
+  useBlockValues,
+  useMe,
+} from "@talos/client";
 import { blockOpenWeb } from "@talos/client/lib/block-open";
 import type { ChartSpec } from "@talos/client/lib/chart";
 import { formatTime } from "@talos/client/lib/format";
@@ -17,6 +25,7 @@ import {
   type SlideEdit,
   viewBlock,
 } from "@talos/ui/blocks/spec";
+import { blockWidgetAt } from "@talos/ui/widgets/spec";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -34,6 +43,7 @@ import { useTranslation } from "react-i18next";
 import { ChartAccent, ChartTable, ChartView } from "@/components/ChartBlock";
 import { useOrg } from "@/components/org-context";
 import { chartColorOf } from "@/components/Sky";
+import { PinToDashboard } from "@/components/widgets/PinToDashboard";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useReveal } from "@/hooks/useReveal";
 import { copyText } from "@/lib/context-menu";
@@ -80,6 +90,28 @@ const Acts = createContext<{ act: (name: string) => void; busy: string | null; o
 
 /** Live caption text from the block's first `copy` part so feed previews track hook changes and inline edits. */
 const CopyCaption = createContext<string>("");
+const BlockPin = createContext<{
+  preview: (path: string) => ReturnType<typeof blockWidgetAt>;
+  open: (path: string) => void;
+} | null>(null);
+
+function PinPart({ path }: { path: string }) {
+  const pin = useContext(BlockPin);
+  const { t } = useTranslation();
+  const preview = pin?.preview(path);
+  if (!pin || !preview) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="pin"
+      aria-label={`${t("widgets.pin.label")} — ${preview.title}`}
+      onClick={() => pin.open(path)}
+    >
+      {t("widgets.pin.action")}
+    </Button>
+  );
+}
 
 /** Current viewer identity for collaborative block voting and presence attributions. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
@@ -145,6 +177,31 @@ export function SpecBlock({
     () => (compiled ? viewBlock(compiled, values.state, words) : null),
     [compiled, values.state, words],
   );
+  const [pinDraft, setPinDraft] = useState<{
+    source: PinBlockWidgetInput;
+    preview: NonNullable<ReturnType<typeof blockWidgetAt>>;
+  } | null>(null);
+  const previewPin = (path: string) => {
+    if (!view || view.errors.length || !values.loaded || values.saving || !agent) return null;
+    const preview = blockWidgetAt(view.parts, path);
+    return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
+  };
+  const openPin = (partPath: string) => {
+    const preview = previewPin(partPath);
+    if (!preview) return;
+    setPinDraft({
+      source: {
+        artifactId: id,
+        version,
+        partPath,
+        rev: values.rev,
+        mode: "snapshot",
+        locale: i18n.language.startsWith("pt") ? "pt-BR" : "en",
+        clientRequestId: newClientId(),
+      },
+      preview,
+    });
+  };
   const firstCopy = useMemo(() => (view ? (findCopyPart(view.parts)?.text ?? "") : ""), [view]);
   const pipe = useBlockPipeline(org.id, id, version, compiled?.spec ?? null, values.state, {
     title,
@@ -260,9 +317,11 @@ export function SpecBlock({
             <Say.Provider value={{ say, said, busy: reply.isPending }}>
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
-                  <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
-                    <Parts parts={view.parts} values={values} />
-                  </StoryboardSource.Provider>
+                  <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
+                    <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
+                      <Parts parts={view.parts} values={values} />
+                    </StoryboardSource.Provider>
+                  </BlockPin.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
             </Say.Provider>
@@ -277,6 +336,7 @@ export function SpecBlock({
         </div>
       )}
       <BlockPipeline pipe={pipe} open={openPlace} />
+      {pinDraft && <PinToDashboard orgId={org.id} agentId={agentId} {...pinDraft} onClose={() => setPinDraft(null)} />}
       {view.send &&
         (same ? (
           <div className="live-block__foot">
@@ -417,12 +477,18 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
               <span>{s.label}</span>
               <b>{s.text}</b>
               {s.sub && <small>{s.sub}</small>}
+              <PinPart path={s.key} />
             </div>
           ))}
         </div>
       );
     case "result":
-      return <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />;
+      return (
+        <>
+          <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />
+          <PinPart path={p.key} />
+        </>
+      );
     case "progress":
       return (
         <div className="spec-block__progress">
@@ -1437,6 +1503,7 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
             {t("common.table")}
           </Button>
         )}
+        <PinPart path={part.key} />
       </figcaption>
       {table || !enough ? <ChartTable spec={spec} /> : <ChartView spec={spec} />}
     </figure>

@@ -161,6 +161,24 @@ export async function syncWidgetRoutine(
   widgetId: string,
   options?: { creatorUserId?: string; ensure?: boolean },
 ): Promise<string | null> {
+  const routineId = await deps.db.transaction(async (db) => {
+    await db
+      .select({ id: dashboardWidgets.id })
+      .from(dashboardWidgets)
+      .where(and(eq(dashboardWidgets.orgId, orgId), eq(dashboardWidgets.id, widgetId)))
+      .for("update");
+    return syncWidgetRoutineRow({ ...deps, db }, orgId, widgetId, options);
+  });
+  if (routineId) await publishRoutineRuns(deps.pubsub, orgId, routineId).catch(() => {});
+  return routineId;
+}
+
+async function syncWidgetRoutineRow(
+  deps: DashboardDeps,
+  orgId: string,
+  widgetId: string,
+  options?: { creatorUserId?: string; ensure?: boolean },
+): Promise<string | null> {
   const { db } = deps;
   const { widget, board } = await loadWidget(db, orgId, widgetId);
   // A draft's routine runs only its test build: never on a schedule (ADR 0135 §16).
@@ -181,14 +199,16 @@ export async function syncWidgetRoutine(
   const creator =
     options?.creatorUserId ?? (existing ? existing.createdByUserId : await defaultCreator(db, widget, board));
   const zone =
-    existing?.timezone && existing.createdByUserId === creator ? existing.timezone : await zoneOf(db, orgId, creator);
+    existing?.timezone && existing.createdByUserId === creator && !widget.blockSource
+      ? existing.timezone
+      : await zoneOf(db, orgId, creator);
   const cron = schedule === "manual" ? null : WIDGET_SCHEDULE_CRON[schedule];
   const now = nowOf(deps);
   const target: WidgetRoutineTarget = { type: "widget", widgetId: widget.id, dashboardId: widget.dashboardId };
   const fields = {
     agentId: widget.agentId,
-    name: (widget.title.trim() || "Widget").slice(0, 120),
-    prompt: widget.prompt.trim() || `Keep the widget «${widget.title}» up to date.`,
+    name: widget.blockSource ? "Linked indicator" : (widget.title.trim() || "Widget").slice(0, 120),
+    prompt: widget.blockSource ? "" : widget.prompt.trim() || `Keep the widget «${widget.title}» up to date.`,
     target: target as unknown as Record<string, unknown>,
     triggerType: "schedule",
     phrase: null,
@@ -227,7 +247,6 @@ export async function syncWidgetRoutine(
   if (widget.routineId !== routineId) {
     await db.update(dashboardWidgets).set({ routineId }).where(eq(dashboardWidgets.id, widget.id));
   }
-  await publishRoutineRuns(deps.pubsub, orgId, routineId).catch(() => {});
   return routineId;
 }
 
@@ -402,11 +421,19 @@ export async function refreshWidgetNow(
   const access = actorId ? await requireWidget(deps.db, actorId, orgId, widgetId, "edit") : null;
   const { widget, board } = access ?? (await loadWidget(deps.db, orgId, widgetId));
   const viewer = access?.viewer ?? null;
+  if (widget.blockSource?.mode === "snapshot") {
+    throw new ValidationError("This fixed result cannot be regenerated", "widget.block_snapshot");
+  }
   const asIs = async () => widgetView(deps.db, await widgetRow(deps.db, widget.id), viewer);
   if (options.auto && !widgetNeedsAi(widget)) return asIs();
   // The routine first: its creator after a takeover is one of the people whose AI its build may think with.
   const routine = await readyRoutine(deps, orgId, widget, board, options.auto ? null : actorId);
-  if (await holdUnlessAi(deps, actorId, widget, board, { routineCreator: routine.createdByUserId })) return asIs();
+  if (
+    !widget.blockSource &&
+    (await holdUnlessAi(deps, actorId, widget, board, { routineCreator: routine.createdByUserId }))
+  ) {
+    return asIs();
+  }
   const blocker = options.auto ? await autoBuildBlocker(deps.db, orgId, widget, board, routine) : null;
   if (blocker) {
     await failWidget(deps, widget, board, { code: blocker });
@@ -419,6 +446,10 @@ export async function refreshWidgetNow(
     return wait ? { ...view, wait: null } : view;
   }
   await queueRoutineRun({ db: deps.db }, routine, nowOf(deps), "manual");
+  if (widget.blockSource) {
+    await publishRoutineRuns(deps.pubsub, orgId, routine.id).catch(() => {});
+    return asIs();
+  }
   const row = await markBusy(deps, await widgetRow(deps.db, widget.id), board);
   await publishRoutineRuns(deps.pubsub, orgId, routine.id).catch(() => {});
   return widgetView(deps.db, row, viewer);
@@ -499,6 +530,7 @@ export async function askWidgetChange(
   text: string,
 ): Promise<WidgetView> {
   const { widget, board, viewer } = await requireWidget(deps.db, actorId, orgId, widgetId, "edit");
+  if (widget.blockSource) throw new ValidationError("This fixed result cannot be regenerated", "widget.block_snapshot");
   const words = text.trim().slice(0, WIDGET_CHANGE_MAX);
   if (!words) throw new ValidationError("Say what to change", DASHBOARD_ERRORS.promptRequired);
   await requireTalksTo(deps.db, orgId, actorId, widget.agentId);
@@ -576,6 +608,9 @@ export async function applyWidgetUpdate(
   const { db } = deps;
   const { orgId, update } = input;
   const { widget, board } = await loadWidget(db, orgId, input.widgetId);
+  if (widget.blockSource) {
+    throw new ValidationError("Block results cannot be regenerated by an agent", "widget.block_snapshot");
+  }
   const [rr] = await db
     .select()
     .from(routineRuns)
