@@ -6,7 +6,7 @@ setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { renderApp, screen, settle, showIn } from "./render";
 
 afterEach(() => {
   cleanup();
@@ -52,11 +52,11 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>, sto
     createdAt: new Date().toISOString(),
   });
 
-  await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+  const { services } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies };
+  return { block, replies, services };
 }
 
 test("reviews the frozen scene and queues only after explicitly confirming a format", async () => {
@@ -125,7 +125,7 @@ test("a blocked DM explains why it cannot generate a preview and offers no retry
   const unexpected = async () => {
     throw new Error("a blocked DM must not request a new preview");
   };
-  await renderSpecBlock(
+  const { services } = await renderSpecBlock(
     "Roteiro em DM",
     { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
     {
@@ -144,6 +144,8 @@ test("a blocked DM explains why it cannot generate a preview and offers no retry
   expect(screen().queryByText(/tente de novo/i)).toBeNull();
   expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
   expect(screen().queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+  await showIn(services, "en");
+  expect(await screen().findByText(/while messages are blocked/)).toBeTruthy();
 });
 
 test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {

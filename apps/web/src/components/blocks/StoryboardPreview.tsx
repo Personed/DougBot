@@ -6,18 +6,15 @@ import {
   type StoryboardReview,
 } from "@talos/client";
 import { errorCode } from "@talos/client/lib/errors";
-import type { en } from "@talos/i18n";
 import { Button, Dialog, DialogBody, DialogFooter, Segmented } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { ArtifactCard } from "../artifacts/ArtifactCard";
+import { storyboardPreviewStrings } from "./storyboard-preview-strings";
 
 const pending = (job: StoryboardJob | null | undefined) => job?.status === "queued" || job?.status === "running";
-
-type PreviewKey = `blocks.storyboard.${keyof typeof en.blocks.storyboard}` | "common.cancel" | "common.close";
-type PreviewTranslate = (key: PreviewKey, values?: { count: number; seconds: number }) => string;
 
 type Source = { orgId: string; id: string; version: number; part: string };
 
@@ -27,7 +24,8 @@ export function StoryboardPreview(source: Source) {
 }
 
 function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardApi }) {
-  const t = useTranslation().t as unknown as PreviewTranslate;
+  const { t, i18n } = useTranslation();
+  const copy = storyboardPreviewStrings(i18n.language);
   const cache = useQueryClient();
   const key = ["storyboard", orgId, id, version, part];
   const selection = { version, part };
@@ -74,27 +72,27 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const message = (code?: string | null) => {
     switch (code) {
       case "storyboard.length":
-        return t("blocks.storyboard.length");
+        return copy.length;
       case "storyboard.duration":
-        return t("blocks.storyboard.duration");
+        return copy.duration;
       case "storyboard.caption":
-        return t("blocks.storyboard.caption");
+        return copy.caption;
       case "storyboard.unsupported_media":
-        return t("blocks.storyboard.media");
+        return copy.media;
       case "storyboard.changed":
-        return t("blocks.storyboard.changed");
+        return copy.changed;
       case "storyboard.busy":
-        return t("blocks.storyboard.busy");
+        return copy.busy;
       case "storyboard.publish_failed":
-        return t("blocks.storyboard.publishFailed");
+        return copy.publishFailed;
       case "storyboard.origin_unavailable":
-        return t("blocks.storyboard.origin");
+        return copy.origin;
       case "storyboard.expired":
-        return t("blocks.storyboard.expired");
+        return copy.expired;
       case "storyboard.unavailable":
-        return t("blocks.storyboard.unavailable");
+        return copy.unavailable;
       default:
-        return t("blocks.storyboard.failed");
+        return copy.failed;
     }
   };
   function load() {
@@ -108,9 +106,9 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
   const error = errorCode(request.error ?? review.error);
   const changeError = errorCode(change.error);
   const blocked = status.data.blocked;
-  const blockedMessage = blocked ? t("blocks.storyboard.blockedDm") : null;
+  const blockedMessage = blocked ? copy.blockedDm : null;
   return (
-    <section className="sb-preview" aria-label={t("blocks.storyboard.title")}>
+    <section className="sb-preview" aria-label={copy.title}>
       <div className="ac-acts">
         {available && !blocked && !stale && !pending(job) && (
           <Button
@@ -120,7 +118,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
               load();
             }}
           >
-            {t("blocks.storyboard.review")}
+            {copy.review}
           </Button>
         )}
         {job && pending(job) && (
@@ -134,35 +132,30 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
           job.error !== "storyboard.expired" &&
           job.error !== "storyboard.origin_unavailable" && (
             <Button size="sm" disabled={change.isPending} onClick={() => change.mutate({ job, action: "retry" })}>
-              {t("blocks.storyboard.retry")}
+              {copy.retry}
             </Button>
           )}
       </div>
       <span className="small muted" role="status">
-        {state === "queued" && t("blocks.storyboard.queued")}
-        {state === "running" && t("blocks.storyboard.running")}
-        {state === "canceled" && t("blocks.storyboard.canceled")}
+        {state === "queued" && copy.queued}
+        {state === "running" && copy.running}
+        {state === "canceled" && copy.canceled}
         {state === "failed" && !blocked && message(job?.error)}
-        {available && (blockedMessage ?? (stale && t("blocks.storyboard.stale")))}
-        {!available && !state && t("blocks.storyboard.unavailable")}
+        {available && (blockedMessage ?? (stale && copy.stale))}
+        {!available && !state && copy.unavailable}
         {change.isError && changeError !== "block.dm" && message(changeError)}
       </span>
       {job?.artifactId && <ArtifactCard artifact={{ id: job.artifactId, version: 1 }} />}
-      <Dialog open={open} onOpenChange={setOpen} title={t("blocks.storyboard.title")} closeLabel={t("common.close")}>
+      <Dialog open={open} onOpenChange={setOpen} title={copy.title} closeLabel={t("common.close")}>
         <DialogBody>
-          {review.isPending && <p role="status">{t("blocks.storyboard.loading")}</p>}
+          {review.isPending && <p role="status">{copy.loading}</p>}
           {(blocked || stale || review.isError || request.isError) && (
-            <p role="alert">{blockedMessage ?? (stale ? t("blocks.storyboard.stale") : message(error))}</p>
+            <p role="alert">{blockedMessage ?? (stale ? copy.stale : message(error))}</p>
           )}
           {!blocked && !stale && confirmation && (
             <>
-              <p>
-                {t("blocks.storyboard.summary", {
-                  count: confirmation.composition.scenes.length,
-                  seconds: confirmation.composition.seconds,
-                })}
-              </p>
-              <p>{t("blocks.storyboard.destination")}</p>
+              <p>{copy.summary(confirmation.composition.scenes.length, confirmation.composition.seconds)}</p>
+              <p>{copy.destination}</p>
               <ol className="sb-preview__scenes">
                 {confirmation.composition.scenes.map((scene) => (
                   <li key={scene.position}>
@@ -175,7 +168,7 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
                 ))}
               </ol>
               <Segmented
-                label={t("blocks.storyboard.format")}
+                label={copy.format}
                 options={[
                   { value: "mp4", label: "MP4" },
                   { value: "gif", label: "GIF" },
@@ -196,11 +189,11 @@ function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardAp
           {!stale &&
             !blocked &&
             (error === "storyboard.changed" ? (
-              <Button onClick={load}>{t("blocks.storyboard.review")}</Button>
+              <Button onClick={load}>{copy.review}</Button>
             ) : (
               confirmation && (
                 <Button variant="primary" loading={request.isPending} onClick={() => request.mutate(confirmation)}>
-                  {t("blocks.storyboard.render")}
+                  {copy.render}
                 </Button>
               )
             ))}
