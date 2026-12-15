@@ -110,9 +110,17 @@ export function chartTable(
   const header = [words.item, ...spec.series.map((s) => s.name || words.item)];
   const shares = spec.type === "pie" ? chartPieData(spec).shares : null;
   if (shares) header.push(words.share);
+  const money = spec.unit !== undefined && PREFIX.has(spec.unit);
   const exact = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21 });
+  const cents = money ? new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : exact;
   const rows = spec.labels.map((label, i) => {
-    const row = [label, ...spec.series.map((s) => withUnit(exact.format(s.values[i] ?? 0), spec.unit))];
+    const row = [
+      label,
+      ...spec.series.map((s) => {
+        const value = s.values[i] ?? 0;
+        return withUnit((Number.isInteger(value) ? exact : cents).format(value), spec.unit);
+      }),
+    ];
     if (shares) row.push(formatChartValue(Math.round((shares[i] ?? 0) * 1000) / 10, "%", locale));
     return row;
   });

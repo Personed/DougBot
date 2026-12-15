@@ -95,7 +95,7 @@ describe("formatting and the table", () => {
       JSON.stringify({
         ...BAR,
         unit: "R$",
-        series: [{ name: "Total", values: [950.57, -1200.53, 0.00125] }],
+        series: [{ name: "Total", values: [950.57, -1200.53, 19.9 * 3] }],
       }),
     );
     if (!chart) throw new Error("expected a chart");
@@ -103,12 +103,10 @@ describe("formatting and the table", () => {
     expect(chartTable(chart, "pt-BR", words).rows.map((row) => row[1])).toEqual([
       "R$ 950,57",
       "R$ -1.200,53",
-      "R$ 0,00125",
+      "R$ 59,70",
     ]);
-    expect(chartTable(chart, "en", words).rows.map((row) => row[1])).toEqual([
-      "R$ 950.57",
-      "R$ -1,200.53",
-      "R$ 0.00125",
-    ]);
+    expect(chartTable(chart, "en", words).rows.map((row) => row[1])).toEqual(["R$ 950.57", "R$ -1,200.53", "R$ 59.70"]);
+    const unitless = { ...chart, unit: undefined, series: [{ name: "Rate", values: [0.00125, 0, 0] }] };
+    expect(chartTable(unitless, "en", words).rows[0]?.[1]).toBe("0.00125");
   });
 });
