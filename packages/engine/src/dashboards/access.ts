@@ -213,6 +213,8 @@ export async function requireRestoredBlockAudience(db: Database, orgId: string, 
       and(
         eq(dashboards.orgId, orgId),
         isNull(dashboards.deletedAt),
+        eq(dashboards.kind, "board"),
+        sql`${dashboards.audience} in ('workspace', 'roles')`,
         sql`exists (select 1 from ${dashboardWidgets} where ${dashboardWidgets.orgId} = ${orgId}
           and ${dashboardWidgets.dashboardId} = ${dashboards.id}
           and ${dashboardWidgets.blockSource}->>'artifactId' = ${artifactId})`,

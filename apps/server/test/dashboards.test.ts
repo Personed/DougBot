@@ -343,6 +343,45 @@ test("a snapshot of a private conversation cannot be pinned or published to a wi
   await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
 });
 
+test("restoring a private block does not require readers of another person's private panels", async () => {
+  const s = await start();
+  const { id: channelId } = await read<{ id: string }>(
+    await s.api(s.owner, "/channels", { json: { name: "private-data", visibility: "private" } }),
+    201,
+  );
+  await t.db.insert(schema.channelMembers).values({ orgId: s.orgId, channelId, userId: s.anaId });
+  const file = await createArtifact(t.engine.artifacts, { type: "agent", channelId, agentId: s.agentId }, s.orgId, {
+    title: "Private total",
+    content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "7" }] } },
+  });
+  const home = await read<Board>(await s.api(s.ana, "/dashboards/home"));
+  const privateBoard = await s.newBoard(s.ana, { title: "Private", audience: "private" });
+  const widgets = await Promise.all(
+    [home, privateBoard].map(async (board) =>
+      read<Widget>(
+        await s.api(s.ana, `/dashboards/${board.id}/widgets/pin`, {
+          json: {
+            artifactId: file.id,
+            version: 1,
+            partPath: "parts.0",
+            rev: 0,
+            mode: "snapshot",
+            locale: "en",
+            clientRequestId: crypto.randomUUID(),
+          },
+        }),
+        201,
+      ),
+    ),
+  );
+  expect((await s.api(s.ana, `/channels/${channelId}/leave`, { json: {} })).status).toBe(204);
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  for (const widget of widgets) {
+    expect((await s.api(s.ana, `/widgets/${widget.id}`)).status).toBe(404);
+  }
+});
+
 test("the routes need a session and our origin; people outside the workspace see none of it", async () => {
   const s = await start();
   const anon = browser(t);
