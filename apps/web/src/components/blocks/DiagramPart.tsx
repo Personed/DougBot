@@ -152,7 +152,7 @@ export function DiagramPart({
             ))}
           </ol>
           {part.reading.edges.length > 0 && (
-            <ol className="spec-block__list">
+            <ul className="spec-block__list">
               {part.reading.edges.map(({ id, text }) => (
                 <li key={id}>
                   {text}{" "}
@@ -168,7 +168,7 @@ export function DiagramPart({
                   )}
                 </li>
               ))}
-            </ol>
+            </ul>
           )}
         </>
       )}

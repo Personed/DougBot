@@ -151,6 +151,8 @@ test("changing a condition to another operation omits its old outcome from simul
     return { cost: 3, steps: [], drafts: [] };
   };
   const card = within(block);
+  const connection = card.getByText("1. Pedido para 2. Estoque: Verificar");
+  expect(connection.closest("ul")).not.toBeNull();
   fireEvent.click(await card.findByRole("button", { name: "Revisar fluxo" }));
   const pick = async (index: number, option: string) => {
     const trigger = (await card.findAllByRole("combobox"))[index];

@@ -547,9 +547,9 @@ function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "d
           {text}
         </Text>
       ))}
-      {part.reading.edges.map(({ id, text }, i) => (
+      {part.reading.edges.map(({ id, text }) => (
         <Text key={id} variant="subhead" tone="ink2">
-          {i + 1}. {text}
+          {text}
         </Text>
       ))}
       {canOpen && (
