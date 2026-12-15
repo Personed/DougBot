@@ -18,6 +18,7 @@ import {
   truthy,
   type Value,
 } from "./expr";
+import { PIPELINE_STATE } from "./pipeline";
 
 export type { Value } from "./expr";
 // A content block's next step (its kind, its stage, what approving it leads to), read the same way everywhere.
@@ -1016,7 +1017,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
  * A block as the agent sent it, checked and cleaned: every part known, every name valid, every formula parsed and
  * reading only names the block has. Throws `BlockSpecError` saying where (`parts[2].value: …`), for the agent to fix.
  */
-export function parseBlockSpec(raw: unknown): BlockSpec {
+export function parseBlockSpec(raw: unknown, { reserveServerState = false } = {}): BlockSpec {
   if (typeof raw === "string") {
     try {
       raw = JSON.parse(raw);
@@ -1025,7 +1026,7 @@ export function parseBlockSpec(raw: unknown): BlockSpec {
     }
   }
   if (!isObject(raw)) throw new BlockSpecError("spec must be an object with parts");
-  const c = new Checker();
+  const c = new Checker(reserveServerState);
   return c.spec(raw);
 }
 
@@ -1037,6 +1038,8 @@ class Checker {
   private inputs = new Map<string, string>();
   private implicit = new Set<string>();
   private formulas: { at: string; expr: Expr; extra?: ReadonlySet<string> }[] = [];
+
+  constructor(private readonly reserveServerState: boolean) {}
 
   spec(raw: Record<string, unknown>): BlockSpec {
     const out: BlockSpec = { parts: [] };
@@ -1077,7 +1080,7 @@ class Checker {
       const compute: Record<string, string> = {};
       for (const [name, f] of entries) {
         const at = `compute.${name}`;
-        if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}: "${name}" is not a valid name`);
+        this.writableName(name, at);
         if (declared.has(name)) throw new BlockSpecError(`${at}: the name "${name}" is used twice`);
         const src = typeof f === "number" || typeof f === "boolean" ? String(f) : f;
         if (typeof src !== "string") throw new BlockSpecError(`${at}: must be a formula`);
@@ -1097,8 +1100,7 @@ class Checker {
   private values(v: unknown, at: string): Record<string, Value> | undefined {
     if (v === undefined || v === null) return undefined;
     if (!isObject(v)) throw new BlockSpecError(`${at} must be an object of name: value`);
-    for (const k of Object.keys(v))
-      if (!BLOCK_NAME.test(k)) throw new BlockSpecError(`${at}: "${k}" is not a valid name`);
+    for (const k of Object.keys(v)) this.writableName(k, at);
     return JSON.parse(JSON.stringify(v)) as Record<string, Value>;
   }
 
@@ -1155,7 +1157,15 @@ class Checker {
     return name;
   }
 
+  private writableName(name: string, at: string) {
+    if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}: "${name}" is not a valid name`);
+    if (this.reserveServerState && (name === ACTED_STATE || name === PIPELINE_STATE)) {
+      throw new BlockSpecError(`${at}: "${name}" is the server's name`);
+    }
+  }
+
   private input(name: string, at: string) {
+    this.writableName(name, at);
     if (this.inputs.has(name)) throw new BlockSpecError(`${at}: the name "${name}" is used twice`);
     this.inputs.set(name, at);
   }
@@ -1366,6 +1376,7 @@ class Checker {
         const out: PartOf<"card"> = { ...base, type, ...(label ? { label } : {}), ...(sub ? { sub } : {}) };
         if (raw.name !== undefined) {
           out.name = this.name(raw.name, `${at}.name`);
+          this.writableName(out.name, `${at}.name`);
           out.value = this.text(raw.value, `${at}.value`);
           this.implicit.add(out.name);
         }
@@ -2138,7 +2149,7 @@ class Checker {
         throw new BlockSpecError(`${at}.set must be an object of name: formula`);
       const set: Record<string, Formula> = {};
       for (const [name, f] of Object.entries(raw.set)) {
-        if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}.set: "${name}" is not a valid name`);
+        this.writableName(name, `${at}.set`);
         set[name] = this.formula(f, `${at}.set.${name}`);
         this.implicit.add(name);
       }
@@ -2147,6 +2158,7 @@ class Checker {
     if (raw.draw !== undefined) {
       if (!isObject(raw.draw)) throw new BlockSpecError(`${at}.draw must be {name, options}`);
       const name = this.name(raw.draw.name, `${at}.draw.name`);
+      this.writableName(name, `${at}.draw.name`);
       this.implicit.add(name);
       const options =
         typeof raw.draw.options === "string"

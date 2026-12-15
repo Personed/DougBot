@@ -392,7 +392,7 @@ export function validateContent(raw: unknown): TextContent {
         if (bytes(JSON.stringify(c.spec)) > ARTIFACT_LIMITS.blockBytes) throw tooBig("block");
         let spec: BlockSpec;
         try {
-          spec = parseBlockSpec(c.spec);
+          spec = parseBlockSpec(c.spec, { reserveServerState: true });
         } catch (error) {
           if (error instanceof BlockSpecError) throw new ValidationError(error.message, "block.spec");
           throw error;

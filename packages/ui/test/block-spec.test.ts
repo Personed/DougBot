@@ -100,6 +100,24 @@ const SIMULATOR: BlockSpec = {
 };
 
 describe("a block's spec", () => {
+  test("new specs cannot write server state, and old specs remain readable", () => {
+    const parts = [{ type: "text" as const, text: "Olá" }];
+    for (const name of ["_acted", "_pipeline"]) {
+      const legacy = { parts, state: { [name]: {} } };
+      expect(parseBlockSpec(legacy)).toEqual(legacy);
+      for (const raw of [
+        legacy,
+        { parts, data: { [name]: 1 } },
+        { parts, compute: { [name]: "1" } },
+        { parts: [{ type: "switch", name, label: "Mudar" }] },
+        { parts: [{ type: "card", name, value: "x" }] },
+        { parts: [{ type: "actions", buttons: [{ label: "Mudar", set: { [name]: "1" } }] }] },
+        { parts: [{ type: "actions", buttons: [{ label: "Sortear", draw: { name, options: ["A", "B"] } }] }] },
+      ]) {
+        expect(() => parseBlockSpec(raw, { reserveServerState: true })).toThrow(`"${name}" is the server's name`);
+      }
+    }
+  });
   test("checks names and formulas up front, and says where something is wrong", () => {
     expect(parseBlockSpec(SIMULATOR)).toEqual(SIMULATOR);
     expect(parseBlockSpec(JSON.stringify(SIMULATOR))).toEqual(SIMULATOR);
