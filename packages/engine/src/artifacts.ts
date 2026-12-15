@@ -36,6 +36,7 @@ import { runAuthorityById, runPerson, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { rangePart } from "./byte-range";
 import { answersAgentsOnly, peopleSee } from "./consultations";
+import { requireRestoredBlockAudience } from "./dashboards/access";
 import { isAgentOnlyDm, openDm } from "./dms";
 import { markdownToDocx } from "./docx";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
@@ -3210,6 +3211,7 @@ export async function restoreArtifact(deps: ArtifactDeps, userId: string, orgId:
       .where(and(eq(artifacts.id, a.id), inTrash()))
       .returning();
     if (updated.length === 0) throw new NotFoundError("Artifact not found", "artifact.not_found");
+    if (a.kind === "block") await requireRestoredBlockAudience(tx, orgId, a.id);
     await enqueueIndex(tx, { orgId, kind: "file", sourceId: a.id });
     await recordAudit(tx, {
       orgId,

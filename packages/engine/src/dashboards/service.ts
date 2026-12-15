@@ -828,11 +828,13 @@ async function requireDashboardBlockAudience(db: Database, board: DashboardRow) 
   const widgets = (await widgetsOf(db, [board.id])).get(board.id) ?? [];
   const sources = new Set(widgets.flatMap((row) => (row.blockSource ? [row.blockSource.artifactId] : [])));
   if (!sources.size) return;
-  const active = await db
-    .select({ id: artifacts.id })
+  const existing = await db
+    .select({ id: artifacts.id, deletedAt: artifacts.deletedAt })
     .from(artifacts)
-    .where(and(eq(artifacts.orgId, board.orgId), inArray(artifacts.id, [...sources]), isNull(artifacts.deletedAt)));
-  for (const source of active) await requireBlockAudience(db, board, source.id);
+    .where(and(eq(artifacts.orgId, board.orgId), inArray(artifacts.id, [...sources])))
+    .orderBy(artifacts.id)
+    .for("update");
+  for (const source of existing) if (!source.deletedAt) await requireBlockAudience(db, board, source.id);
 }
 
 export async function shareDashboard(

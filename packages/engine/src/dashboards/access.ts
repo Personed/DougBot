@@ -205,6 +205,24 @@ export async function requireBlockAudience(db: Database, board: DashboardRow, ar
   }
 }
 
+export async function requireRestoredBlockAudience(db: Database, orgId: string, artifactId: string) {
+  const boards = await db
+    .select()
+    .from(dashboards)
+    .where(
+      and(
+        eq(dashboards.orgId, orgId),
+        isNull(dashboards.deletedAt),
+        eq(dashboards.kind, "board"),
+        sql`${dashboards.audience} in ('workspace', 'roles')`,
+        sql`exists (select 1 from ${dashboardWidgets} where ${dashboardWidgets.orgId} = ${orgId}
+          and ${dashboardWidgets.dashboardId} = ${dashboards.id}
+          and ${dashboardWidgets.blockSource}->>'artifactId' = ${artifactId})`,
+      ),
+    );
+  for (const board of boards) await requireBlockAudience(db, board, artifactId);
+}
+
 type AudienceFields = Pick<DashboardRow, "kind" | "audience" | "audienceRoleIds" | "ownerUserId">;
 
 /** "The member aliased `om` (an `organization_members` row) sees `board`", as SQL, for counting. */
