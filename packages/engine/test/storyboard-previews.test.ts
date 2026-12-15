@@ -295,6 +295,23 @@ test("publishes in a private DM and lists the same file only for its participant
   expect(jobs.map((job) => job.kind)).not.toContain("message.posted");
 });
 
+test("blocking a DM keeps an existing preview readable but refuses a new one", async () => {
+  const s = await source({ render: async () => fakeBytes }, { dm: true });
+  if (!s.recipient) throw new Error("missing DM participant");
+  const input = await s.input();
+  await s.request(input);
+  await s.run();
+  const published = (await s.latest()).job;
+  if (!published?.artifactId) throw new Error("missing published preview");
+  await blockPerson(s.db, s.recipient.id, s.org.id, s.owner.id);
+  expect((await s.latest()).job).toEqual(published);
+  expect(await s.request(input)).toEqual(published);
+  expect((await getArtifact(s.deps, s.actor, s.org.id, published.artifactId)).id).toBe(published.artifactId);
+  await expect(s.request({ ...input, clientRequestId: crypto.randomUUID() })).rejects.toMatchObject({
+    code: "block.dm",
+  });
+});
+
 test("publishing the attachment reopens a manually closed source thread", async () => {
   const s = await source({ render: async () => fakeBytes }, { thread: true });
   if (!s.root) throw new Error("missing thread root");

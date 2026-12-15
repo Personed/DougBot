@@ -37,13 +37,13 @@ function fingerprint(value: object) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
-async function checkOrigin(db: Executor, origin: Origin, write = true) {
+async function checkOrigin(db: Executor, origin: Origin, intent: "publish" | "read" | "cancel" = "publish") {
   const { orgId, userId, channelId, sourceId, threadId } = origin;
   const { channel, membership } = await requireChannelAccess(db, userId, orgId, channelId);
-  const closed = write && closedRefusal(membership.standing);
+  const closed = intent !== "read" && closedRefusal(membership.standing);
   if (closed) throw closed;
   if (channel.deletedAt || !can(membership, "upload_files") || !can(membership, "post")) throw new ForbiddenError();
-  if (channel.kind === "dm") await assertNoBlockInDm(db, orgId, userId, channel.dmKey);
+  if (intent === "publish" && channel.kind === "dm") await assertNoBlockInDm(db, orgId, userId, channel.dmKey);
   const [source] = await db
     .select({
       version: artifacts.currentVersion,
@@ -121,7 +121,7 @@ export async function reviewStoryboard(
   if (!source.channelId || source.content.kind !== "block" || !source.content.spec) throw new NotFoundError();
   refuseAppView(source.content);
   const origin = { userId, orgId, sourceId, channelId: source.channelId, threadId: source.threadId };
-  const current = await checkOrigin(deps.db, origin);
+  const current = await checkOrigin(deps.db, origin, "read");
   if (current.version !== selection.version) throw changed();
   const { rev, values } = await stateOf(deps.db, orgId, sourceId, selection.version);
   const { parts } = viewBlock(compileBlock(source.content.spec), values, { locale: "en", thousand: "k" });
@@ -177,7 +177,7 @@ export async function requestStoryboard(
     if (!earlier) return null;
     if (earlier.digest !== digest)
       throw new ConflictError("This request ID was already used", "storyboard.request_conflict");
-    await checkOrigin(db, earlier);
+    await checkOrigin(db, earlier, "read");
     return earlier;
   }
   const earlier = await existing(deps.db);
@@ -237,7 +237,7 @@ export async function latestStoryboard(
     const source = await getArtifact(deps, person(userId), orgId, sourceId, selection.version);
     return { available: !!deps.storyboard, stale: source.version !== selection.version, job: null };
   }
-  const source = await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, false);
+  const source = await checkOrigin(deps.db, { ...row, orgId, userId, sourceId }, "read");
   return { available: !!deps.storyboard, stale: source.version !== selection.version, job: view(row) };
 }
 
@@ -262,7 +262,7 @@ export async function changeStoryboard(
       .from(previews)
       .where(scope);
     if (!row) throw new NotFoundError();
-    await checkOrigin(tx, { ...row, userId, sourceId });
+    await checkOrigin(tx, { ...row, userId, sourceId }, action === "cancel" ? "cancel" : "publish");
     if (action === "cancel") {
       if (row.status !== "queued" && row.status !== "running" && row.status !== "failed") return view(row);
       const [saved] = await tx
