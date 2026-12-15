@@ -52,12 +52,18 @@ async function conversation(fast: boolean, slow = false) {
     reload: (ctx, names) => connectors?.reload?.(ctx, names) ?? Promise.resolve({ reloaded: false, problems: [] }),
   };
   const fake = createFakeEmbeddings();
+  const started = performance.now();
+  const connectSpans: { start: number; end: number }[] = [];
+  const embeddingSpans: { start: number; end: number; texts: string[] }[] = [];
   const embeddings: EmbeddingProvider = {
     id: "slow",
     model: fake.model,
     embed: async (texts, options) => {
+      const start = performance.now() - started;
       await Bun.sleep(NETWORK_MS);
-      return fake.embed(texts, options);
+      const result = await fake.embed(texts, options);
+      embeddingSpans.push({ start, end: performance.now() - started, texts: [...texts] });
+      return result;
     },
   };
   f = await setup({
@@ -91,8 +97,11 @@ async function conversation(fast: boolean, slow = false) {
     connectors = createConnectorToolSource({
       ...deps,
       connect: async (c, headers) => {
+        const start = performance.now() - started;
         await Bun.sleep(NETWORK_MS);
-        return mcp.connect(c, headers);
+        const session = await mcp.connect(c, headers);
+        connectSpans.push({ start, end: performance.now() - started });
+        return session;
       },
     });
     const item = await insertContextItem(fx.db, {
@@ -112,7 +121,6 @@ async function conversation(fast: boolean, slow = false) {
   }
   enableCaches(fast);
   shareListingReads(fast);
-  const profiles: { context: number; parts: Record<string, number> }[] = [];
   const { brain, seen } = scriptedCli(() => [
     { type: "usage", input: 40, output: 5, source: "plan", model: "claude-sonnet-5-5" },
     { type: "done", text: "ok" },
@@ -121,11 +129,6 @@ async function conversation(fast: boolean, slow = false) {
     ...f.jobDeps,
     brains: { claude_code: () => brain },
     machines: { status: async (id) => statusOf(id) },
-    onRunProfile: (p) =>
-      profiles.push({
-        context: p.stages.find((s) => s.stage === "context")?.ms ?? 0,
-        parts: Object.fromEntries((p.parts ?? []).map((part) => [part.stage, part.ms])),
-      }),
   });
   const first = await post(f, "@dev oi, pode olhar o relatório de vendas?");
   await drainOutbox(f.db, handlers);
@@ -149,7 +152,7 @@ async function conversation(fast: boolean, slow = false) {
   enableCaches(false);
   await f.close();
   f = undefined;
-  return { out, turns: seen.length, profiles };
+  return { out, turns: seen.length, connectSpans, embeddingSpans };
 }
 
 test("a run's context comes out the same, byte for byte, with the caches and shared reads on as with them off", async () => {
@@ -167,15 +170,19 @@ test("with a slow connector and slow embeddings, warm caches build the same cont
   // The listing's tools and the memory reach the prompt, both ways.
   expect(apart.out).toContain("github_pull_request_read");
   expect(apart.out).toContain("Vendas 2026");
-  const [cold, ...hot] = warm.profiles;
-  // A first run lists its connector while its memory's query is embedded: the memory part doesn't wait for it again.
-  expect(cold?.parts.tools ?? 0).toBeGreaterThanOrEqual(NETWORK_MS - 20);
-  expect(cold?.parts.memory ?? NETWORK_MS).toBeLessThan(NETWORK_MS / 2);
-  // Later runs list from the kept list and find the brief's vector kept: nothing waits on the network.
-  for (const run of hot) {
-    expect(run.parts.tools ?? NETWORK_MS).toBeLessThan(NETWORK_MS / 2);
-    expect(run.parts.memory ?? NETWORK_MS).toBeLessThan(NETWORK_MS / 2);
-  }
-  // Without the caches each run embeds again, after its tools.
-  for (const run of apart.profiles) expect(run.parts.memory ?? 0).toBeGreaterThanOrEqual(NETWORK_MS - 20);
+
+  // The first connector listing and the first memory embedding overlap: neither waits for the other's network.
+  const query = "@dev oi, pode olhar o relatório de vendas?";
+  const embeddedQuery = (run: typeof warm) =>
+    run.embeddingSpans.filter((span) => span.texts.length === 1 && span.texts[0] === query);
+  const firstQuery = embeddedQuery(warm)[0];
+  const firstConnect = warm.connectSpans[0];
+  if (!firstQuery || !firstConnect)
+    throw new Error("the first run did not list tools while embedding its memory query");
+  expect(firstQuery.start).toBeLessThan(firstConnect.end);
+  expect(firstConnect.start).toBeLessThan(firstQuery.end);
+
+  // The warm conversation embeds that same brief once; without the vector cache, every one of the four runs does.
+  expect(embeddedQuery(warm)).toHaveLength(1);
+  expect(embeddedQuery(apart)).toHaveLength(4);
 }, 60_000);
