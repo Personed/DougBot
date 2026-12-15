@@ -208,6 +208,18 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).toContain("docker run --detach --rm");
   });
 
+  test("an updater-only override does not hide an old Kiri overlay", () => {
+    writeFileSync(join(state, "latest"), `${OLD}\n`);
+    writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);
+    const override =
+      "services:\n  updater:\n    environment:\n      - UPDATER_COMPUTER_IMAGE=ghcr.io/personed/talos-computer:edge\n";
+    writeFileSync(join(work, "docker-compose.override.yml"), override);
+    const files = `${join(work, "docker-compose.yml")},${join(work, "docker-compose.kiri.yml")},${join(work, "docker-compose.override.yml")}`;
+    run({ STUB_LABEL_FILES: files });
+    expect(readFileSync(join(work, "docker-compose.kiri.yml"), "utf8")).toBe(NEW_KIRI);
+    expect(readFileSync(join(work, "docker-compose.override.yml"), "utf8")).toBe(override);
+  });
+
   test("AUTO_UPDATE_KIRI_COMPOSE_URL=off leaves an old Kiri overlay to the operator", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     writeFileSync(join(work, "docker-compose.kiri.yml"), OLD_KIRI);

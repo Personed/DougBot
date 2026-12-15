@@ -692,10 +692,10 @@ configs:
       # The pre-split overlay points computers at the server image and never gives this service the computer image or
       # Kiri's socket. Only that shape is repaired when no app update is pending; otherwise this pass would download the
       # overlay again on every tick forever. A customized overlay that already wires the updater is left alone here.
-      # Compose accepts environment as a mapping or a list and canonicalizes both here; reading the rendered config keeps
-      # either operator-written form from looking like the pre-split overlay.
+      # Compose accepts environment as a mapping or a list and canonicalizes both here. Render the main file with only
+      # this overlay: a separate override that wires the updater must not make the pre-split overlay itself look repaired.
       compose_has_updater_computer_image() {
-        docker compose config 2>/dev/null | awk '
+        COMPOSE_FILE="$$main_file,$$kiri_file" docker compose config 2>/dev/null | awk '
           $$0 == "  updater:" { inside = 1; next }
           /^  [^ ]/ { inside = 0 }
           inside && /^[[:space:]]+UPDATER_COMPUTER_IMAGE:/ { found = 1 }
