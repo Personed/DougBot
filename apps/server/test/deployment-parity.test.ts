@@ -256,7 +256,7 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
     expect([file, name, c.services[name]?.image]).toEqual([
       file,
       name,
-      expect.stringContaining(`ghcr.io/talosapp/${name}:latest`),
+      expect.stringContaining(`ghcr.io/personed/${name}:edge`),
     ]);
   }
   return { config, compose: c };

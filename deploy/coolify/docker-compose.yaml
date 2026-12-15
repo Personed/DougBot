@@ -72,7 +72,7 @@ services:
   whatsapp:
     # WhatsApp numbers in the app: the whatsmeow gateway keeps each number's WhatsApp Web session in SQLite
     # and posts its events to the app, which stores the conversations. No port and no domain: only the app reaches it.
-    image: ${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+    image: ${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}
     environment:
       - DATA_DIR=/data
       - WHATSAPP_DB=/data/whatsapp.db
@@ -97,7 +97,7 @@ services:
   meeting-egress:
     # Egress proxy and control gateway of the meeting bot (docs/adr/doug-0126-meeting-bot.md): the app reaches
     # it on the resource's network, and it reaches meeting-bot on meeting-media.
-    image: ${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}
+    image: ${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/personed/meeting-egress:edge}}
     environment:
       - MEETING_BRIDGE_KEY=${MEETING_BRIDGE_KEY:-${SERVICE_HEX_64_SERVICESSECRET}}
       - MEETING_BOT_URL=http://meeting-bot:8092
@@ -122,7 +122,7 @@ services:
     # internal meeting-media network alone: it reaches the internet only through meeting-egress's proxy and
     # holds no key. Coolify also joins every service to the resource's own network; leave "Connect To
     # Predefined Network" off so it joins nothing more.
-    image: ${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}}
+    image: ${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/personed/meeting-bot:edge}}
     environment:
       - PORT=8092
       - MEETING_EGRESS_PROXY_URL=http://meeting-egress:8091

@@ -827,11 +827,21 @@ describe("Tailscale", () => {
     );
     // Optional-service images of the original project are never carried over.
     expect(ownImageEntries("TALOS_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
-    // The WhatsApp gateway built by hand from the old instructions becomes TALOS's image; any other one stays.
+    // The WhatsApp gateway built by hand from the old instructions becomes the fork's image; any other custom one stays.
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=evolution-go:local\n")).toEqual({
       WHATSAPP_GATEWAY_IMAGE,
     });
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=my-registry/evolution-go:0.7.3\n")).toEqual({});
+    // Sidecar images outside this fork, including the public DougBot ones, are replaced in the key the install chose.
+    expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=ghcr.io/talosapp/whatsapp:latest\n")).toEqual({
+      WHATSAPP_GATEWAY_IMAGE,
+    });
+    expect(ownImageEntries("DOUGBOT_MEETING_EGRESS_IMAGE=ghcr.io/dougbotapp/meeting-egress:latest\n")).toEqual({
+      DOUGBOT_MEETING_EGRESS_IMAGE: "ghcr.io/personed/meeting-egress:edge",
+    });
+    expect(ownImageEntries("TALOS_MEETING_BOT_IMAGE=ghcr.io/talosapp/meeting-bot:latest\n")).toEqual({
+      TALOS_MEETING_BOT_IMAGE: "ghcr.io/personed/meeting-bot:edge",
+    });
     expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({});
     // The compose file pulls TALOS's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");

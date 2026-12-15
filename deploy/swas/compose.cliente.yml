@@ -75,7 +75,7 @@ services:
   whatsapp:
     # Os números de WhatsApp do app: o gateway whatsmeow guarda só as sessões, em SQLite dentro da
     # cota do cliente, e manda os eventos ao servidor, que guarda as conversas. Nenhuma porta publicada.
-    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
+    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
     environment:
       DATA_DIR: /data
       WHATSAPP_DB: /data/whatsapp.db
@@ -104,7 +104,7 @@ services:
   meeting-egress:
     # Proxy de saída e portão de controle do bot de reuniões (docs/adr/doug-0126-meeting-bot.md): o
     # servidor fala com ele pela rede do cliente, e ele com o meeting-bot pela meeting-media (interna).
-    image: "${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}"
+    image: "${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/personed/meeting-egress:edge}"
     environment:
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
       MEETING_BOT_URL: "http://meeting-bot:8092"
@@ -130,7 +130,7 @@ services:
     # O navegador que só escuta o Google Meet e o Microsoft Teams (docs/adr/doug-0126-meeting-bot.md). Só na
     # meeting-media (interna): não alcança o servidor, o banco nem a internet, a não ser pelo proxy do
     # meeting-egress. Não guarda chave nenhuma.
-    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}"
+    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/personed/meeting-bot:edge}"
     environment:
       PORT: "8092"
       MEETING_EGRESS_PROXY_URL: "http://meeting-egress:8091"

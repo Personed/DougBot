@@ -64,7 +64,7 @@ function machine(fails = "") {
 }
 
 describe("deploy/publish-service-images.sh", () => {
-  test("with no names it publishes backup, the meeting bot's two and the WhatsApp gateway as TALOS's, for both platforms", () => {
+  test("with no names it publishes backup, the meeting bot's two and the WhatsApp gateway as the fork's, for both platforms", () => {
     const m = machine();
     const { code, builds, out } = m.run("publish-service-images.sh");
     expect(code).toBe(0);
@@ -80,10 +80,10 @@ describe("deploy/publish-service-images.sh", () => {
       ["whatsapp", builds[3]],
     ] as const) {
       expect(call).toContain("--platform linux/amd64,linux/arm64");
-      expect(call).toContain(`-t ghcr.io/talosapp/${name}:doug-${m.commit} -t ghcr.io/talosapp/${name}:latest`);
+      expect(call).toContain(`-t ghcr.io/personed/${name}:doug-${m.commit} -t ghcr.io/personed/${name}:edge`);
       expect(call).toContain(`--label org.opencontainers.image.revision=${m.commit}`);
       expect(call).toContain("--output type=image,push=true");
-      expect(out).toContain(`published ghcr.io/talosapp/${name}:doug-${m.commit}`);
+      expect(out).toContain(`published ghcr.io/personed/${name}:doug-${m.commit}`);
     }
     expect(out).not.toContain("agentes-chat");
   });

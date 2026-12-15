@@ -105,7 +105,7 @@ services:
       AUTO_UPDATE_COMPOSE_URL: "${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}"
       # The app's image as the talos service above reads it.
       UPDATER_IMAGE: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/personed/talos:edge}}"
-      UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
+      UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
       UPDATER_BACKUP_IMAGE: "${TALOS_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}}"
     configs:
       - source: updater-script
@@ -176,7 +176,7 @@ services:
     # Isolated egress proxy and control gateway for external meetings (docs/adr/doug-0126-meeting-bot.md).
     # Keeps `meeting-bot` off the app's and database's networks and never exposes fixed-IP credentials to Chromium.
     # On in every install; its key is the install's internal-services secret.
-    image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}"
+    image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/personed/meeting-egress:edge}}"
     environment:
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
       MEETING_BOT_URL: "http://meeting-bot:8092"
@@ -200,7 +200,7 @@ services:
     # Single-session listen-only browser worker for Google Meet & Microsoft Teams (docs/adr/doug-0126-meeting-bot.md).
     # Lives on `meeting-media` (`internal: true`) alone: reaches neither `talos` nor raw UDP.
     # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `talos`.
-    image: "${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}}"
+    image: "${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/personed/meeting-bot:edge}}"
     environment:
       PORT: "8092"
       MEETING_EGRESS_PROXY_URL: "http://meeting-egress:8091"
@@ -226,7 +226,7 @@ services:
     # The WhatsApp Web gateway built from gateway/whatsmeow (docs/adr/9007-native-whatsmeow-gateway.md): one static Go
     # process, no database service. Its whatsmeow session store is SQLite in the same /app/data volume as the app,
     # so restarts and updates keep paired numbers. On in every install, with the key the app shares with it.
-    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
+    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/personed/whatsapp:edge}"
     environment:
       DATA_DIR: /app/data
       WHATSAPP_DB: /app/data/whatsapp.db
@@ -516,7 +516,7 @@ configs:
       EVERY=$${AUTO_UPDATE_EVERY:-5}
       COMPOSE_URL=$${AUTO_UPDATE_COMPOSE_URL:-https://raw.githubusercontent.com/Personed/DougBot/main/docker-compose.yml}
       REF=$${UPDATER_IMAGE:-ghcr.io/personed/talos:edge}
-      WHATSAPP_REF=$${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+      WHATSAPP_REF=$${UPDATER_WHATSAPP_IMAGE:-ghcr.io/personed/whatsapp:edge}
       BACKUP_REF=$${UPDATER_BACKUP_IMAGE:-ghcr.io/personed/backup:edge}
       STATE=$${UPDATER_STATE:-/state}
       MOUNT=$${UPDATER_PROJECT:-/project}

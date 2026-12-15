@@ -784,11 +784,22 @@ export const SERVICE_IMAGES = {
 } as const;
 
 /**
- * The WhatsApp gateway's image, which TALOS publishes since its old instructions' hand-built one stopped receiving
+ * The WhatsApp gateway's image, which this fork publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
-export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/talosapp/whatsapp:latest";
+export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/personed/whatsapp:edge";
+export const MEETING_EGRESS_IMAGE = "ghcr.io/personed/meeting-egress:edge";
+export const MEETING_BOT_IMAGE = "ghcr.io/personed/meeting-bot:edge";
 const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
+const OUTSIDE_FORK_SIDECAR_IMAGE =
+  /(?:agentes-chat|talosapp|dougbotapp)\/(whatsapp|meeting-egress|meeting-bot)(?![\w/-])/;
+const SIDECAR_IMAGES = {
+  WHATSAPP_GATEWAY_IMAGE,
+  TALOS_MEETING_EGRESS_IMAGE: MEETING_EGRESS_IMAGE,
+  DOUGBOT_MEETING_EGRESS_IMAGE: MEETING_EGRESS_IMAGE,
+  TALOS_MEETING_BOT_IMAGE: MEETING_BOT_IMAGE,
+  DOUGBOT_MEETING_BOT_IMAGE: MEETING_BOT_IMAGE,
+} as const;
 
 /**
  * A .env that holds an image of the original project, the app's or a service's, gets TALOS's instead; so does one
@@ -801,8 +812,11 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
   for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
     if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
   }
-  if (envValue(content, "WHATSAPP_GATEWAY_IMAGE") === HAND_BUILT_WHATSAPP_IMAGE) {
-    entries.WHATSAPP_GATEWAY_IMAGE = WHATSAPP_GATEWAY_IMAGE;
+  for (const [key, image] of Object.entries(SIDECAR_IMAGES)) {
+    const selected = envValue(content, key);
+    if (selected === HAND_BUILT_WHATSAPP_IMAGE || (selected !== null && OUTSIDE_FORK_SIDECAR_IMAGE.test(selected))) {
+      entries[key] = image;
+    }
   }
   return entries;
 };
