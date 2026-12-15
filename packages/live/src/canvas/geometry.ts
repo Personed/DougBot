@@ -272,9 +272,29 @@ export function routeArrow(
     const dir = across ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
     const a = along(s, dir, Math.min(ts, Math.abs(across ? dx : dy) / 2));
     const b = along(e, dir, -Math.min(te, Math.abs(across ? dx : dy) / 2));
+    // The label's point walks the three legs by length, so a fanned lane's staggered `t` lands on the path.
+    const legs: [Point, Point][] = [
+      [s, p1],
+      [p1, p2],
+      [p2, e],
+    ];
+    const lengths = legs.map(([u, v]) => Math.hypot(v.x - u.x, v.y - u.y));
+    const total = lengths[0]! + lengths[1]! + lengths[2]!;
+    let want = total * t;
+    let mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+    for (let i = 0; i < 3; i++) {
+      const leg = lengths[i]!;
+      if (want <= leg || i === 2) {
+        const [u, v] = legs[i]!;
+        const f = leg > 1e-9 ? Math.min(1, want / leg) : 0;
+        mid = { x: u.x + (v.x - u.x) * f, y: u.y + (v.y - u.y) * f };
+        break;
+      }
+      want -= leg;
+    }
     return {
       d: `M${pt(a)} L${pt(p1)} L${pt(p2)} L${pt(b)}`,
-      mid: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 },
+      mid,
       startDir: dir,
       endDir: dir,
       start: s,
