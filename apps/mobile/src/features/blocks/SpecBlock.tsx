@@ -35,6 +35,7 @@ import {
   scienceAxis,
   sciencePlot,
   sciencePlotRange,
+  scienceTableText,
   solidDefaults,
   solidFace,
   solidVolume,
@@ -2158,6 +2159,8 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
   const yLabel = scienceAxis(science.output.label, science.output.unit);
   const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: science.output.precision });
   const xNum = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 17 });
+  const missing = pt ? "Indefinido" : "Undefined";
+  const tableRows = points.map(({ x, y }): [string, string] => [xNum.format(x), y === null ? missing : num.format(y)]);
   return (
     <View style={scienceStyles.body}>
       <Text variant="subhead">{science.summary}</Text>
@@ -2184,22 +2187,20 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
             : `${yLabel} scale: ${xNum.format(axis.low)} to ${xNum.format(axis.high)}`}
         </Text>
       )}
-      <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-        <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
-        {sciencePlot(science, points).map(({ x, cx, cy }) => (
-          <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
-        ))}
-      </Svg>
-      <Table
-        header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
-        rows={points.map(({ x, y }) =>
-          [xNum.format(x), y === null ? (pt ? "Indefinido" : "Undefined") : num.format(y)].map((text) => [
-            { kind: "text", text },
-          ]),
-        )}
-        align={["left", "left"]}
-        surface={c.raised}
-      />
+      <View accessible accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}>
+        <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+          <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
+          {sciencePlot(science, points).map(({ x, cx, cy }) => (
+            <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
+          ))}
+        </Svg>
+        <Table
+          header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
+          rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
+          align={["left", "left"]}
+          surface={c.raised}
+        />
+      </View>
       {points.some(({ y }) => y === null) && (
         <Text variant="footnote" tone="faint">
           {pt ? "Pontos sem valor finito não aparecem no gráfico." : "Points without a finite value are not plotted."}

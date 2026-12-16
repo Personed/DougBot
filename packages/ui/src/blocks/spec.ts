@@ -118,6 +118,7 @@ export {
   scienceParameterValue,
   sciencePlot,
   sciencePlotRange,
+  scienceTableText,
 } from "./science";
 export {
   SOLID_VIEWS,
