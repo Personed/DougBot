@@ -94,6 +94,32 @@ test("a request that waits for the network isn't kept: what it carries stays in 
   }
 });
 
+test("unconfirmed edits of a live block in a kept chat go in the snapshot", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  qc.setQueryData(keys.blockPending("o1", "b1", 1), {
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 }, sending: true }],
+  });
+  qc.setQueryData(keys.blockPending("o1", "other", 1), {
+    owner: "u1",
+    writes: [{ id: "req-other", values: { price: 200 } }],
+  });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.blockPending("o1", "b1", 1))).toEqual({
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 }, sending: true }],
+  });
+  expect(next.getQueryData(keys.blockPending("o1", "other", 1))).toBeUndefined();
+});
+
 test("only the most recently updated chats are kept, with their roster", async () => {
   const qc = new QueryClient();
   const store = memory();
@@ -237,6 +263,20 @@ test("saves `saveAfterMs` after the first change, once for the changes in betwee
   await new Promise((r) => setTimeout(r, 60));
   expect(writes).toBe(1);
   expect(store.value()).toContain("c2");
+  stop();
+});
+
+test("an unconfirmed live block edit asks for a snapshot save", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  const stop = createSnapshot(qc, store, { saveAfterMs: 1 }).start();
+  qc.setQueryData(keys.blockPending("o1", "b1", 1), {
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 } }],
+  });
+  await new Promise((r) => setTimeout(r, 30));
+  expect(store.value()).not.toBeNull();
   stop();
 });
 

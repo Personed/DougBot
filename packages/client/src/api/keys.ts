@@ -271,6 +271,8 @@ export const keys = {
   artifactVersions: (orgId: string, id: string) => ["org", orgId, "artifacts", "versions", id] as const,
   poll: (orgId: string, id: string) => ["org", orgId, "polls", id] as const,
   blockState: (orgId: string, id: string, version: number) => ["org", orgId, "blocks", id, version] as const,
+  /** This device's writes to a block that the server hasn't confirmed yet (kept in the snapshot). */
+  blockPending: (orgId: string, id: string, version: number) => ["org", orgId, "block-pending", id, version] as const,
   choices: (orgId: string, id: string) => ["org", orgId, "choices", id] as const,
   storageMigration: (orgId: string) => ["org", orgId, "storage", "migration"] as const,
   search: (orgId: string, q: string, kinds: string) => ["org", orgId, "search", q, kinds] as const,

@@ -155,6 +155,8 @@ const isWaitingCount = (key: readonly unknown[]) =>
 /** `["org", orgId, "dm", "agent" | "person", id]`: resolved DM channel IDs so reopening a DM skips the round-trip. */
 const isDmLookup = (key: readonly unknown[]) =>
   key.length === 5 && key[0] === "org" && key[2] === "dm" && (key[3] === "agent" || key[3] === "person");
+/** A live block write waiting for the server: its edit must ask for a snapshot save as soon as it is made. */
+const isBlockPending = (key: readonly unknown[]) => key.length === 5 && key[0] === "org" && key[2] === "block-pending";
 /** Always kept (a chat's parts only for the most recent chats). */
 const isKept = (key: readonly unknown[]) => isMe(key) || isOrgList(key) || isWaitingCount(key) || isDmLookup(key);
 
@@ -167,13 +169,20 @@ function cardQueries(loaded: Query[], chats: Query[]): Query[] {
     ),
   );
   if (ids.size === 0) return [];
-  return loaded
-    .filter(({ queryKey: [org, , list, a, b], state }) => {
-      if (org !== "org") return false;
-      if (list === "artifacts") return a === "one" && ids.has(b as string) && isCardKind((state.data as Artifact).kind);
-      return (list === "polls" || list === "choices" || list === "blocks") && ids.has(a as string);
-    })
-    .slice(0, SNAPSHOT_CARDS * 2);
+  return (
+    loaded
+      .filter(({ queryKey: [org, , list, a, b], state }) => {
+        if (org !== "org") return false;
+        if (list === "artifacts")
+          return a === "one" && ids.has(b as string) && isCardKind((state.data as Artifact).kind);
+        return (
+          (list === "polls" || list === "choices" || list === "blocks" || list === "block-pending") &&
+          ids.has(a as string)
+        );
+      })
+      // An artifact, its live state and this device's pending write are three entries for one live card.
+      .slice(0, SNAPSHOT_CARDS * 3)
+  );
 }
 
 /** The queries worth keeping: the allow-list, loaded, and only the chats most recently updated, plus their card states. */
@@ -360,7 +369,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
         // Only new data is worth a save: a request starting, failing or marked stale changes nothing kept.
         if (event.type !== "updated" || (event.action.type !== "success" && event.action.type !== "setState")) return;
         if (event.action.type === "success" && !event.action.manual) restored.delete(q.queryHash);
-        if (!isKept(q.queryKey) && !chatPart(q.queryKey)) return;
+        if (!isKept(q.queryKey) && !chatPart(q.queryKey) && !isBlockPending(q.queryKey)) return;
         dirty = true;
         if (!timer && !idle) timer = setTimeout(due, saveAfterMs);
       });
