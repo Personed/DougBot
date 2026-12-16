@@ -1052,13 +1052,22 @@ export function dismissRun(state: StreamsState, runId: string): StreamsState {
 
 /**
  * Shown in the channel itself, not in a thread: a run asked there (it answers
- * there: its events carry no thread), or a "pensando…" the app guessed
- * for a message sent there (`topLevelIds`: the channel's own messages).
+ * there: its events carry no thread, or the server's active-runs read marks it
+ * `replyInThread: false`), or a "pensando…" the app guessed for a message sent
+ * there (`topLevelIds`: the channel's own messages).
  */
 export const inMainTimeline = (
-  r: { threadId: string | null; provisional?: boolean; triggerMessageId?: string | null },
+  r: {
+    threadId: string | null;
+    provisional?: boolean;
+    triggerMessageId?: string | null;
+    replyInThread?: boolean;
+  },
   topLevelIds: ReadonlySet<string>,
-) => r.threadId === null || Boolean(r.provisional && topLevelIds.has(r.triggerMessageId ?? r.threadId));
+) =>
+  r.threadId === null ||
+  (r.replyInThread === false && r.threadId === r.triggerMessageId) ||
+  Boolean(r.provisional && topLevelIds.has(r.triggerMessageId ?? r.threadId));
 
 /**
  * A run that says "Ada está respondendo na thread" under the message of the main timeline that asked it (ADR 0214),
