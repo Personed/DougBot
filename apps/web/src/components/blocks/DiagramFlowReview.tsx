@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApprovalAsk } from "@/components/ApprovalAsk";
 import { useDirectory } from "@/hooks/useDirectory";
+import DiagramDrawing from "./DiagramDrawing";
 
 const operations = [
   ["order_received", "Receber pedido", "Receive order"],
@@ -27,7 +28,9 @@ export default function DiagramFlowReview({
   rev,
   diagram,
   pt,
+  showDrawing,
 }: {
+  showDrawing: boolean;
   orgId: string;
   artifactId: string;
   version: number;
@@ -170,13 +173,17 @@ export default function DiagramFlowReview({
           <Button
             disabled={busy}
             onClick={() =>
-              void work(async () => setResult(await api.artifacts.simulateDiagram(orgId, artifactId, input)))
+              void work(async () => {
+                setResult(undefined);
+                setResult(await api.artifacts.simulateDiagram(orgId, artifactId, input));
+              })
             }
           >
             {say("Simular", "Simulate")}
           </Button>
         </>
       )}
+      {showDrawing && <DiagramDrawing diagram={diagram} simulation={result} branches={input.branches} pt={pt} />}
       {result && (
         <>
           <p role="status">

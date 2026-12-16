@@ -1,4 +1,11 @@
-import { type ChartSpec, chartPieData, chartTable, formatChartValue, parseChart } from "@talos/client/lib/chart";
+import {
+  type ChartSpec,
+  chartPieData,
+  chartTable,
+  compareBars,
+  formatChartValue,
+  parseChart,
+} from "@talos/client/lib/chart";
 import {
   Button,
   Dialog,
@@ -8,6 +15,7 @@ import {
   paintCells,
   paintLineArea,
   useElementWidth,
+  useMotionCue,
   widgetTones,
 } from "@talos/ui";
 import type { AgentColor } from "@talos/ui/boot";
@@ -52,6 +60,54 @@ export { ChartAccent, ChartMessage };
 /** Charts already drawn once (by their data): one mounted again (its row drawn again) shouldn't grow in twice. */
 const drawn = new Set<string>();
 const ChartStill = createContext(false);
+type BarChange = ReturnType<typeof compareBars>;
+
+/** Bounded to this mounted card: no global history of another user, channel or message. */
+export function useBarChange(spec: ChartSpec, source: string | undefined) {
+  const identity = JSON.stringify([source, spec.type, spec.title, spec.subtitle, spec.unit, spec.labels, spec.series]);
+  const [reading, setReading] = useState<{ identity: string; source?: string; spec: ChartSpec; change: BarChange }>({
+    identity,
+    source,
+    spec,
+    change: null,
+  });
+  if (identity !== reading.identity) {
+    setReading({
+      identity,
+      source,
+      spec,
+      change: source && source === reading.source ? compareBars(reading.spec, spec) : null,
+    });
+  }
+  return reading.change;
+}
+
+function signedDelta(value: number, unit: string | undefined, locale: string) {
+  return (value > 0 ? "+" : "") + formatChartValue(value, unit, locale);
+}
+
+export function BarChanges({ spec, change }: { spec: ChartSpec; change: BarChange }) {
+  const { t, i18n } = useTranslation();
+  if (!change) return null;
+  const format = (n: number) => formatChartValue(n, spec.unit, i18n.language);
+  return (
+    <div className="chart-delta" role="status">
+      <span>{t("common.chartSince")}</span>
+      {change.deltas.map(
+        (delta, i) =>
+          delta !== 0 && (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the index is the category in this matched pair of readings
+            <span key={i}>
+              <b>
+                {spec.labels[i]} · {signedDelta(delta, spec.unit, i18n.language)}
+              </b>{" "}
+              {format(change.previous[i] ?? 0)} → {format(spec.series[0]?.values[i] ?? 0)}
+            </span>
+          ),
+      )}
+    </div>
+  );
+}
 
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -84,6 +140,9 @@ export function ChartBlock({
   const { t } = useTranslation();
   const [table, setTable] = useState(false);
   const message = useContext(ChartMessage);
+  const change = useBarChange(spec, message?.messageId);
+  const content = useRef<HTMLDivElement>(null);
+  useMotionCue(content, table, "tab");
   const pinnable = useMemo(() => Boolean(message && source && chartBlockToWidgetSpec(source)), [message, source]);
   const [pinning, setPinning] = useState(false);
   const [still] = useState(() => {
@@ -131,10 +190,11 @@ export function ChartBlock({
           />
         </span>
       </figcaption>
-      <div className="chart-card__body">
+      <div ref={content} className="chart-card__body">
         <ChartStill.Provider value={still}>
-          {table ? <ChartTable spec={spec} /> : <ChartView spec={spec} />}
+          {table ? <ChartTable spec={spec} change={change} /> : <ChartView spec={spec} change={change} />}
         </ChartStill.Provider>
+        {!table && <BarChanges spec={spec} change={change} />}
       </div>
       <Dialog
         open={open}
@@ -146,8 +206,8 @@ export function ChartBlock({
         className="chart-viewer"
       >
         <DialogBody className="chart-viewer__body">
-          <ChartView spec={spec} big />
-          <ChartTable spec={spec} />
+          <ChartView spec={spec} change={change} big />
+          <ChartTable spec={spec} change={change} />
         </DialogBody>
       </Dialog>
       {pinning && message && source && (
@@ -177,14 +237,16 @@ export function ChartView({
   spec,
   big = false,
   pieLabelTitles = false,
+  change = null,
 }: {
+  change?: BarChange;
   spec: ChartSpec;
   big?: boolean;
   pieLabelTitles?: boolean;
 }) {
   switch (spec.type) {
     case "bar":
-      return <BarChart spec={spec} big={big} />;
+      return <BarChart spec={spec} big={big} change={change} />;
     case "line":
       return <LineChart spec={spec} big={big} />;
     case "pie":
@@ -194,12 +256,18 @@ export function ChartView({
   }
 }
 
-export function ChartTable({ spec }: { spec: ChartSpec }) {
+export function ChartTable({ spec, change = null }: { spec: ChartSpec; change?: BarChange }) {
   const { t, i18n } = useTranslation();
   const { header, rows } = chartTable(spec, i18n.language, {
     item: t("common.chartItem"),
     share: t("common.chartShare"),
   });
+  if (change) {
+    header.push(t("common.chartChange"));
+    rows.forEach((row, i) => {
+      row.push(signedDelta(change.deltas[i] ?? 0, spec.unit, i18n.language));
+    });
+  }
   return (
     <TableBox className="chart-table">
       <table>
@@ -263,12 +331,12 @@ function TipLayer({ tip }: { tip: Tip }) {
 
 /* ---------- bars ---------- */
 
-function BarChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
+function BarChart({ spec, big, change }: { spec: ChartSpec; big: boolean; change: BarChange }) {
   const { i18n } = useTranslation();
   const color = useContext(ChartAccent);
   const dark = useDarkTheme();
   const values = spec.series[0]?.values ?? [];
-  const max = Math.max(0, ...values) || 1;
+  const max = change?.max || Math.max(0, ...values) || 1;
   const shown = useShown();
   const [rail, railWidth] = useElementWidth<HTMLSpanElement>();
   const [tip, setTip] = useState<Tip>(null);
@@ -311,9 +379,16 @@ function BarChart({ spec, big }: { spec: ChartSpec; big: boolean }) {
           >
             <span className="chart-bar__label">{label}</span>
             <span className="chart-bar__rail" ref={i === 0 ? rail : undefined} style={{ height }}>
-              <span className="chart-bar__fill" style={{ width: shown ? `${share * 100}%` : 0 }}>
-                {PIXEL_ART && <BarFill width={railWidth * share} height={height} color={color} lead={value === max} />}
+              <span className="chart-bar__fill" style={{ transform: `scaleX(${shown ? share : 0})` }}>
+                {PIXEL_ART && <BarFill width={railWidth} height={height} color={color} lead={value === max} />}
               </span>
+              {change && change.deltas[i] !== 0 && (
+                <i
+                  aria-hidden="true"
+                  className="chart-bar__prior"
+                  style={{ left: `${((change.previous[i] ?? 0) / max) * 100}%` }}
+                />
+              )}
             </span>
             <span className="chart-bar__value">{formatChartValue(value, spec.unit, i18n.language)}</span>
           </div>

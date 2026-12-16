@@ -1,4 +1,4 @@
-import { onThemeChange } from "@talos/ui";
+import { onThemeChange, useMotionCue } from "@talos/ui";
 import {
   forwardRef,
   type ReactNode,
@@ -88,6 +88,7 @@ export interface GridView {
 }
 
 export interface GridProps {
+  sheetKey?: string | number;
   source: GridSource;
   /** The selection's cells and active cell (null: none drawn). */
   selection: { range: GridRange; active: CellPos; whole?: Whole } | null;
@@ -160,6 +161,7 @@ export const Grid = forwardRef<GridHandle, GridProps>(function Grid(props, ref) 
   const scroller = useRef<HTMLDivElement>(null);
   const sizer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  useMotionCue(canvas, props.sheetKey, "tab");
   const overlay = useRef<HTMLDivElement>(null);
   const editorHost = useRef<HTMLDivElement>(null);
   const tipEl = useRef<HTMLDivElement>(null);

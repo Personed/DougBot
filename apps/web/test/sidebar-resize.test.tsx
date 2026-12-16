@@ -73,6 +73,10 @@ describe("the limits", () => {
   test("the keys: arrows by 16 (64 with Shift), past the narrowest to the rail and back; Home and End", () => {
     const open = (width: number) => ({ width, rail: false });
     expect(keyTo("ArrowRight", false, open(300), lab)).toEqual(open(316));
+    expect(keyTo("ArrowLeft", false, open(300), lab, true)).toEqual(open(316));
+    expect(keyTo("ArrowRight", false, open(300), lab, true)).toEqual(open(284));
+    expect(keyTo("ArrowRight", false, open(240), lab, true)).toEqual({ width: 240, rail: true });
+    expect(keyTo("ArrowLeft", false, { width: 240, rail: true }, lab, true)).toEqual(open(240));
     expect(keyTo("ArrowRight", true, open(300), lab)).toEqual(open(364));
     expect(keyTo("ArrowLeft", false, open(250), lab)).toEqual(open(240));
     expect(keyTo("ArrowLeft", false, open(240), lab)).toEqual({ width: 240, rail: true });

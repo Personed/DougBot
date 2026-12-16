@@ -1446,6 +1446,7 @@ export function Spreadsheet(props: LiveEditorProps) {
         }}
       />
       <Grid
+        sheetKey={current.id}
         ref={grid}
         source={source}
         selection={{ range, active: anchorOf(sel.active, source.merges), ...(sel.whole ? { whole: sel.whole } : {}) }}

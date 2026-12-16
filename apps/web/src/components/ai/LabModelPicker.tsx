@@ -32,6 +32,7 @@ import {
   planLevel,
   planLine,
   UsageRing,
+  useMotionCue,
 } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
@@ -217,11 +218,20 @@ function LabPickerBody({
   const effortOn = Boolean(
     tile && (tile.current || pickedHere) && checked && !checked.auto && !modelSetsEffort(tile.kind, checked.value),
   );
+  const optionsRef = useRef<HTMLDivElement>(null);
+  useMotionCue(optionsRef, tile?.key, "tab");
   const effortRef = useRef<HTMLDivElement>(null);
   const effortKey = effortOn && checked ? checked.value : null;
   // The effort opening under a row low in the list comes into view.
   useEffect(() => {
-    if (effortKey) effortRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    if (effortKey)
+      effortRef.current?.scrollIntoView?.({
+        block: "nearest",
+        behavior:
+          typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+      });
   }, [effortKey]);
   // In the left column: the account it thinks with (or would take) and its use, as the plan reports it.
   const inUse = tile?.accounts.find((a) => (a.id ?? null) === (view.account ?? null)) ?? tile?.accounts[0];
@@ -305,7 +315,12 @@ function LabPickerBody({
         )}
         {!mine && <small className="mpl__applies">{t("brain.picker.applies")}</small>}
       </div>
-      <div className="mpl__panel" role="tabpanel" aria-label={tile?.name ?? t("rightHand.settings.mine")}>
+      <div
+        ref={optionsRef}
+        className="mpl__panel"
+        role="tabpanel"
+        aria-label={tile?.name ?? t("rightHand.settings.mine")}
+      >
         {mine && !tile && (
           <div className="mpl__head mpl__empty">
             <b className="mpl__title">{t("rightHand.settings.mine")}</b>

@@ -167,9 +167,10 @@ test("reviews the frozen scene and queues only after explicitly confirming a for
         digest: "reviewed",
         composition: {
           template: { id: "portrait-captions", version: 1 },
-          seconds: 3,
+          seconds: 7,
           scenes: [
             { position: 0, seconds: 3, title: "Abertura", caption: "Café fresco.", transition: "cut", asset: null },
+            { position: 1, seconds: 4, title: "Produto", caption: "Café em grãos.", transition: "cut", asset: null },
           ],
         },
       }),
@@ -181,7 +182,19 @@ test("reviews the frozen scene and queues only after explicitly confirming a for
     },
   );
   fireEvent.click(await screen().findByRole("button", { name: "Revisar prévia" }));
-  expect(await screen().findByText("Café fresco.")).toBeTruthy();
+  const scene = await screen().findByRole("button", { name: /Abertura.*Café fresco/ });
+  expect(scene.getAttribute("aria-pressed")).toBe("true");
+  expect(screen().getByText("0–3 s")).toBeTruthy();
+  fireEvent.click(screen().getByRole("button", { name: /Produto.*Café em grãos/ }));
+  expect(screen().getByText("3–7 s")).toBeTruthy();
+  expect(screen().getByRole("button", { name: "Ampliar cena" }).querySelector("svg")?.textContent).toContain(
+    "Café em grãos.",
+  );
+  expect(scene.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(screen().getByRole("button", { name: "Ampliar cena" }));
+  expect(screen().getByRole("button", { name: "Reduzir cena" }).querySelector("svg")?.getAttribute("viewBox")).toBe(
+    "0 0 360 640",
+  );
   expect(requests).toHaveLength(0);
   fireEvent.click(screen().getByText("GIF"));
   fireEvent.click(screen().getByRole("button", { name: "Gerar prévia" }));
@@ -287,12 +300,24 @@ test("diagram review simulates with synthetic data without proposing or activati
   };
   api.artifacts.simulateDiagram = async (_org, _id, input) => {
     expect(input).toMatchObject({ version: 1, rev: 0, sample: { sku: "DEMO", quantity: 3 } });
-    return { cost: 2, steps: [], drafts: [] };
+    return {
+      cost: 2,
+      steps: [
+        { node: "order", operation: "order_received", cost: 1 },
+        { node: "end", operation: "finish", cost: 1 },
+      ],
+      drafts: [],
+    };
   };
   fireEvent.click(await within(block).findByRole("button", { name: "Revisar fluxo" }));
   const simulate = await within(block).findByRole("button", { name: "Simular" });
   await act(async () => fireEvent.click(simulate));
   expect(await within(block).findByText("Custo da simulação: 2")).toBeTruthy();
+  expect(block.querySelectorAll(".spec-diagram-drawing")).toHaveLength(1);
+  expect(block.querySelectorAll('.spec-diagram-drawing__node[data-path="true"]')).toHaveLength(2);
+  expect(block.querySelectorAll('[data-path="true"] .spec-diagram-drawing__edge')).toHaveLength(1);
+  fireEvent.change(within(block).getByRole("spinbutton", { name: "Estoque sintético" }), { target: { value: "0" } });
+  expect(block.querySelector("[data-path]")).toBeNull();
   expect(within(block).queryByRole("button", { name: "Ativar rotina" })).toBeNull();
   expect(writes).toBe(0);
 });

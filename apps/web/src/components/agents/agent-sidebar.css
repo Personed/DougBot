@@ -296,6 +296,39 @@ html:not([data-pointer]) .dm-side__row--link:focus-visible {
   container: agp-side / inline-size;
 }
 
-.vd-runpane--execution .vd-timeline__step[data-state="run"] .vd-timeline__dot::after {
-  animation: none;
+/* A reading stays put. Only the current step breathes and only a real change moves its mark. */
+.vd-runpane--execution
+.vd-timeline__step:is([data-signal="waiting"], [data-signal="unconfirmed"], [data-signal="stop"]) {
+  --step-color: var(--ink);
+}
+.vd-runpane--execution .vd-timeline__step:is([data-signal="fail"], [data-signal="refused"]) {
+  --step-color: var(--danger);
+}
+.vd-runpane--execution .vd-timeline__step:is([data-state="stop"], [data-state="fail"]) .vd-timeline__dot {
+  color: var(--step-color);
+  box-shadow: none;
+}
+.vd-runpane--execution .vd-timeline__step[data-signal="waiting"] .vd-timeline__dot {
+  color: var(--primary);
+}
+.vd-runpane--execution .vd-timeline__step:is([data-state="stop"], [data-state="fail"]) [role="status"] {
+  display: inline-block;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  color: var(--step-color);
+  background: color-mix(in srgb, var(--step-color) 7%, transparent);
+  font-weight: 550;
+}
+.vd-runpane--execution [data-signal="waiting"] [role="status"] {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.vd-runpane--execution [data-signal="waiting"] .ac-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd-runpane--execution .vd-timeline__step[data-state="run"] .vd-timeline__dot::after {
+    animation: none;
+  }
 }

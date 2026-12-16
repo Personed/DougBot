@@ -2,6 +2,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findFfmpeg } from "./ffmpeg";
+import { storyboardCaptionLines } from "./storyboard-layout";
 
 export const storyboardLimits = {
   scenes: 12,
@@ -36,17 +37,7 @@ export interface StoryboardRenderer {
   render(composition: StoryboardComposition, format: StoryboardFormat, signal: AbortSignal): Promise<Uint8Array>;
 }
 
-export function storyboardCaptionLines(text: string) {
-  return text
-    .replaceAll("\r\n", "\n")
-    .split("\n")
-    .flatMap((line) => {
-      const letters = [...line];
-      return letters.length === 0
-        ? [""]
-        : Array.from({ length: Math.ceil(letters.length / 25) }, (_, i) => letters.slice(i * 25, i * 25 + 25).join(""));
-    });
-}
+export { storyboardCaptionLines } from "./storyboard-layout";
 
 const prefix = "talos-storyboard-";
 
@@ -145,7 +136,8 @@ export function ffmpegStoryboardRenderer(): StoryboardRenderer | null {
           ],
           {
             cwd: dir,
-            env: { PATH: "/usr/bin:/bin", HOME: dir, LANG: "C.UTF-8" },
+            // Bound glibc's per-thread arenas so the encoder fits inside the existing address-space limit.
+            env: { PATH: "/usr/bin:/bin", HOME: dir, LANG: "C.UTF-8", MALLOC_ARENA_MAX: "2" },
             stdin: "ignore",
             stdout: "ignore",
             stderr: "ignore",

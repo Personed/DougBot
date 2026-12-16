@@ -10,7 +10,7 @@ import {
 import { blockOpenWeb } from "@talos/client/lib/block-open";
 import type { ChartSpec } from "@talos/client/lib/chart";
 import { formatTime } from "@talos/client/lib/format";
-import { Button, Field, Icon, Input, Segmented, Switch, Textarea, widgetTones } from "@talos/ui";
+import { Button, Field, Icon, Input, Segmented, Switch, Textarea, useMotionCue, widgetTones } from "@talos/ui";
 import {
   type BlockOpen,
   type BlockViewPart,
@@ -40,7 +40,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ChartAccent, ChartTable, ChartView } from "@/components/ChartBlock";
+import { BarChanges, ChartAccent, ChartTable, ChartView, useBarChange } from "@/components/ChartBlock";
 import { useOrg } from "@/components/org-context";
 import { chartColorOf } from "@/components/Sky";
 import { PinToDashboard } from "@/components/widgets/PinToDashboard";
@@ -122,7 +122,7 @@ function PinPart({ path }: { path: string }) {
 
 /** Current viewer identity for collaborative block voting and presence attributions. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
-const StoryboardSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
+const BlockSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
 
 /** In the conversation a block is at most this tall; a taller one is cut with a fade until "Show all". */
 const INLINE_HEIGHT = 420;
@@ -328,9 +328,9 @@ export function SpecBlock({
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
                   <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
-                    <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
+                    <BlockSource.Provider value={{ orgId: org.id, id, version }}>
                       <Parts parts={view.parts} values={values} />
-                    </StoryboardSource.Provider>
+                    </BlockSource.Provider>
                   </BlockPin.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
@@ -1299,7 +1299,7 @@ function CopyText({ part, values }: { part: Extract<BlockViewPart, { kind: "copy
 /** Reel script timeline with Storyboard, clean Teleprompter reading mode, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
-  const source = useContext(StoryboardSource);
+  const source = useContext(BlockSource);
   const [mode, setMode] = useState<"storyboard" | "teleprompter">("storyboard");
   const [copied, setCopied] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -1480,6 +1480,8 @@ function Result({ label, text, change }: { label: string; text: string; change: 
 function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> }) {
   const { t } = useTranslation();
   const [table, setTable] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  useMotionCue(card, table, "tab");
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -1487,13 +1489,15 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
     series: [{ name: "", values: part.values }],
     ...(part.unit ? { unit: part.unit } : {}),
   };
+  const source = useContext(BlockSource);
+  const change = useBarChange(spec, source ? JSON.stringify([source.orgId, source.id, part.key]) : undefined);
   const enough =
     part.chart === "bar"
       ? part.values.length >= 1
       : part.values.length >= 2 && (part.chart !== "pie" || part.values.some((v) => v > 0));
   if (!part.values.length) return null;
   return (
-    <figure className="spec-block__chart">
+    <figure ref={card} className="spec-block__chart">
       <figcaption className="ac-actline">
         <span className="spec-block__title">{part.label}</span>
         {enough && (
@@ -1503,7 +1507,14 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
         )}
         <PinPart path={part.key} />
       </figcaption>
-      {table || !enough ? <ChartTable spec={spec} /> : <ChartView spec={spec} />}
+      {table || !enough ? (
+        <ChartTable spec={spec} change={change} />
+      ) : (
+        <>
+          <ChartView spec={spec} change={change} />
+          <BarChanges spec={spec} change={change} />
+        </>
+      )}
     </figure>
   );
 }

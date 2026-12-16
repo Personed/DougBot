@@ -81,7 +81,8 @@ export function DiagramPart({
       {mayEdit && review && (
         <Suspense fallback={null}>
           <FlowReview
-            key={values.rev}
+            key={JSON.stringify([org.id, values.artifactId, values.version, values.rev, part.diagram.name])}
+            showDrawing={!editingDiagram}
             orgId={org.id}
             artifactId={values.artifactId}
             version={values.version}
@@ -114,21 +115,23 @@ export function DiagramPart({
         )
       ) : (
         <>
-          <ErrorBoundary fallback={nothing}>
-            <Suspense fallback={null}>
-              <Drawing
-                diagram={part.diagram}
-                onMove={
-                  editingDiagram
-                    ? (node, x, y) => {
-                        select(node.id);
-                        void commit({ type: "node", id: node.id, expected: node.rev, x, y });
-                      }
-                    : undefined
-                }
-              />
-            </Suspense>
-          </ErrorBoundary>
+          {(!mayEdit || !review || editingDiagram) && (
+            <ErrorBoundary fallback={nothing}>
+              <Suspense fallback={null}>
+                <Drawing
+                  diagram={part.diagram}
+                  onMove={
+                    editingDiagram
+                      ? (node, x, y) => {
+                          select(node.id);
+                          void commit({ type: "node", id: node.id, expected: node.rev, x, y });
+                        }
+                      : undefined
+                  }
+                />
+              </Suspense>
+            </ErrorBoundary>
+          )}
           <ol className="spec-block__list">
             {part.reading.nodes.map(({ id, text }) => (
               <li key={id}>

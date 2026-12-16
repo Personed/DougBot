@@ -1,62 +1,94 @@
-/* TALOS Command Center: the product's six operating sections in one compact grid. */
+.command-wrap {
+  container-type: inline-size;
+  margin-bottom: var(--space-4);
+}
+.command-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--ink2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.command-summary .ac-icon {
+  color: var(--primary);
+}
 .command-center {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 16px;
+  gap: var(--space-2);
 }
 .command-center__item {
   display: flex;
+  align-items: center;
   min-width: 0;
-  min-height: 56px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  padding: 10px 12px;
+  min-height: var(--control-h-lg);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border, var(--line));
-  border-radius: var(--radius);
+  border-radius: var(--space-3);
   background: color-mix(in srgb, var(--surface, var(--pane)) 82%, transparent);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
   text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    border-color 0.12s,
-    color 0.12s,
-    background 0.12s;
 }
-.command-center__item:hover {
+.command-center__item .ac-icon {
+  flex: none;
+  color: var(--ink2);
+}
+.command-center__item:is(:hover, :focus-visible, [data-status="active"]) {
   border-color: var(--primary);
-  color: var(--foreground, var(--ink));
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
 }
-.command-center__item--active {
-  border-color: color-mix(in srgb, var(--primary) 72%, var(--border, var(--line)));
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--primary) 13%, transparent), transparent),
-    var(--surface, var(--pane));
-  color: var(--primary-hover, var(--primary));
+.command-center__item:is(:hover, :focus-visible, [data-status="active"]) .ac-icon {
+  color: var(--primary);
 }
-.command-center__item small {
-  overflow: hidden;
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-@media (max-width: 900px) {
+@container (max-width: 1020px) {
   .command-center {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 560px) {
+@container (max-width: 526px) {
   .command-center {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .command-center__item {
+    padding-inline: var(--space-2);
+  }
+}
+@container (max-width: 332px) {
+  .command-center__item {
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+  }
+}
+.vd-widget[data-widget="whatsapp"] .vd-widget__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  color: var(--ink);
+}
+.vd-widget[data-widget="whatsapp"] .vd-widget__line .ac-icon {
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .command-center__item,
+  .command-center__item .ac-icon,
+  .vd-widget__inner {
+    transition:
+      transform var(--dur-fast) var(--out),
+      opacity var(--dur-fast) var(--out);
+  }
+  .command-center__item:active,
+  .vd-widget__inner:active {
+    transform: scale(0.98);
+  }
+  .command-center__item:is(:hover, :focus-visible) .ac-icon {
+    transform: translateY(-1px);
   }
 }

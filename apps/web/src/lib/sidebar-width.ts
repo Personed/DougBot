@@ -61,9 +61,16 @@ export function dragTo(raw: number, limits: WidthLimits): SidebarSize {
 export const KEY_STEP = 16;
 export const KEY_STEP_BIG = 64;
 
-export function keyTo(key: string, shift: boolean, now: SidebarSize, limits: WidthLimits): SidebarSize | null {
+export function keyTo(
+  key: string,
+  shift: boolean,
+  now: SidebarSize,
+  limits: WidthLimits,
+  right = false,
+): SidebarSize | null {
   const step = shift ? KEY_STEP_BIG : KEY_STEP;
-  switch (key) {
+  const direction = right && key === "ArrowLeft" ? "ArrowRight" : right && key === "ArrowRight" ? "ArrowLeft" : key;
+  switch (direction) {
     case "ArrowLeft":
       if (now.rail) return null;
       if (now.width <= limits.min) return { width: limits.min, rail: true };
