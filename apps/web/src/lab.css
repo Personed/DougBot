@@ -2753,15 +2753,15 @@ html[data-shape="lab"] .dm-side__scroll:not([data-scrolling]) {
   }
 }
 
-/* Menus in the lab's shape (talos-079 action-menu.css): a 14 corner and 6 around the rows, rows of 32 with a 10 corner
-   (concentric: 14 - 6 + 2), 15/22 words, 16 icons muted, the sheet's ground with one hairline and a short shadow. */
+/* Menus in the lab's shape (talos-079 action-menu.css): a 14 corner and 6 around the rows, rows of 32 (40 under a
+   finger, as every menu's) 2 apart with a 10 corner (concentric: 14 - 6 + 2), 15/22 words, 16 icons muted, the
+   sheet's ground with one hairline and a short shadow. */
 html[data-shape="lab"] .ac-menu:not(.ac-popover),
 html[data-shape="lab"] .ac-popover:has(> .ac-menu__item, > [role="group"] > .ac-menu__item) {
   --pad: 6px;
   --menu-pad: 6px;
   --menu-item-h: 32px;
   --menu-item-px: 10px;
-  gap: 0;
   min-width: 192px;
   border: 1px solid transparent;
   border-radius: 14px;
@@ -2788,6 +2788,17 @@ html[data-shape="lab"] .ac-menu .ac-menu__item {
   line-height: 22px;
   padding-block: 5px;
 }
+/* Under a finger the row grows to every menu's 40, the words' line keeping its 22 inside it. */
+@media (pointer: coarse) {
+  html[data-shape="lab"] .ac-menu:not(.ac-popover),
+  html[data-shape="lab"] .ac-popover:has(> .ac-menu__item, > [role="group"] > .ac-menu__item) {
+    --menu-item-h: 40px;
+  }
+  html[data-shape="lab"] .ac-menu .ac-menu__item {
+    min-height: 40px;
+    padding-block: 9px;
+  }
+}
 html[data-shape="lab"] .ac-menu .ac-menu__item:is(:hover, [data-highlighted]) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   box-shadow: none;
@@ -2795,7 +2806,12 @@ html[data-shape="lab"] .ac-menu .ac-menu__item:is(:hover, [data-highlighted]) {
 html[data-shape="lab"] .ac-menu .ac-menu__item .ac-icon {
   width: 16px;
   height: 16px;
+  /* The kit's 2px is for rows aligned at their start; the lab centres its rows, so the glyph takes no lift. */
+  margin-top: 0;
   color: var(--muted);
+}
+html[data-shape="lab"] .ac-menu .ac-menu__item .ac-menu__check {
+  margin-top: 0;
 }
 /* People and agents keep OptionRow's room around their faces (6, 10 on touch); the lab's 32px line is for rows led
    by a glyph. */
