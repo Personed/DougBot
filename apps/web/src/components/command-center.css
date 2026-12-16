@@ -78,17 +78,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .command-center__item,
-  .command-center__item .ac-icon,
   .vd-widget__inner {
     transition:
       transform var(--dur-fast) var(--out),
       opacity var(--dur-fast) var(--out);
   }
+  .command-center__item .ac-icon {
+    transition: color var(--dur-fast) var(--out);
+  }
   .command-center__item:active,
   .vd-widget__inner:active {
     transform: scale(0.98);
-  }
-  .command-center__item:is(:hover, :focus-visible) .ac-icon {
-    transform: translateY(-1px);
   }
 }
