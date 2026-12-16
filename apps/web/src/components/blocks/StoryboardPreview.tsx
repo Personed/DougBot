@@ -16,16 +16,16 @@ import { storyboardPreviewStrings } from "./storyboard-preview-strings";
 
 const pending = (job: StoryboardJob | null | undefined) => job?.status === "queued" || job?.status === "running";
 
-type Source = { orgId: string; id: string; version: number; part: string };
+type Source = { orgId: string; id: string; version: number; part: string; subject?: "storyboard" | "science" };
 
 export function StoryboardPreview(source: Source) {
   const api = useApi().storyboard;
   return api ? <Preview {...source} api={api} /> : null;
 }
 
-function Preview({ orgId, id, version, part, api }: Source & { api: StoryboardApi }) {
+function Preview({ orgId, id, version, part, subject = "storyboard", api }: Source & { api: StoryboardApi }) {
   const { t, i18n } = useTranslation();
-  const copy = storyboardPreviewStrings(i18n.language);
+  const copy = storyboardPreviewStrings(i18n.language, subject);
   const cache = useQueryClient();
   const key = ["storyboard", orgId, id, version, part];
   const selection = { version, part };
