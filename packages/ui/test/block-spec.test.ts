@@ -21,6 +21,73 @@ const run = (src: string, values: Record<string, Value> = {}) =>
 
 const words = { locale: "pt-BR", thousand: "mil" };
 
+describe("illustrative diagrams", () => {
+  const nodes = [
+    { id: "start", role: "start", label: "Solicitação", x: 0, y: 100 },
+    { id: "check", role: "decision", label: "Há estoque?", x: 50, y: 30 },
+  ];
+  const edges = [
+    { id: "stock", from: "start", to: "check", label: "Conferir" },
+    { id: "restart", from: "check", to: "start", label: "Tentar novamente" },
+  ];
+  const flow = { type: "diagram", name: "pedido", label: "Pedido", description: "Decida se há estoque.", nodes, edges };
+  const parse = (part: Record<string, unknown>) => parseBlockSpec({ parts: [part] });
+
+  test("projects the same ordered reading for chat, search and agent history, preserving the cycle", () => {
+    const spec = parse(flow);
+    const part = viewBlock(compileBlock(spec), {}, words).parts[0];
+    if (part?.kind !== "diagram") throw new Error("expected diagram");
+    expect(part.reading.nodes.map((item) => item.text)).toEqual([
+      "1. Solicitação (Início)",
+      "2. Há estoque? (Decisão)",
+    ]);
+    expect(part.reading.edges.map((item) => item.text)).toEqual([
+      "1. Solicitação para 2. Há estoque?: Conferir",
+      "2. Há estoque? para 1. Solicitação: Tentar novamente",
+    ]);
+    expect(blockSpecText(spec).split("\n")).toEqual([
+      flow.label,
+      flow.description,
+      ...part.reading.nodes.map((item) => item.text),
+      ...part.reading.edges.map((item) => item.text),
+    ]);
+    expect(specActs(spec)).toEqual([]);
+    expect(parse({ ...flow, nodes: nodes.slice(0, 1), edges: [] }).parts).toHaveLength(1);
+  });
+
+  test("refuses invalid identifiers, extremes, coordinates and labels", () => {
+    expect(() => parse({ ...flow, nodes: [] })).toThrow("1 to 12");
+    expect(() => parse({ ...flow, nodes: [nodes[0], nodes[0]] })).toThrow("duplicate identifier");
+    expect(() => parse({ ...flow, edges: [edges[0], edges[0]] })).toThrow("duplicate identifier");
+    expect(() => parse({ ...flow, edges: [{ ...edges[0], to: "missing" }] })).toThrow("existing nodes");
+    expect(() => parse({ ...flow, nodes: [{ ...nodes[0], label: "á".repeat(81) }, nodes[1]] })).toThrow(
+      "80 characters",
+    );
+    expect(() => parse({ ...flow, nodes: [{ ...nodes[0], role: "send" }, nodes[1]] })).toThrow(".role");
+    for (const x of [-1, 101, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(() => parse({ ...flow, nodes: [{ ...nodes[0], x }, nodes[1]] })).toThrow("between 0 and 100");
+  });
+
+  test("accepts exactly 12 nodes and 24 edges, but rejects graphs above the element and UTF-8 budgets", () => {
+    const manyNodes = Array.from({ length: 12 }, (_, i) => ({ ...nodes[0], id: `n${i}` }));
+    const manyEdges = Array.from({ length: 24 }, (_, i) => ({ ...edges[0], id: `e${i}`, from: "n0", to: "n1" }));
+    expect(parse({ ...flow, nodes: manyNodes, edges: manyEdges }).parts).toHaveLength(1);
+    expect(() => parse({ ...flow, nodes: [...manyNodes, { ...nodes[0] }], edges: manyEdges })).toThrow("1 to 12");
+    expect(() => parse({ ...flow, nodes: manyNodes, edges: [...manyEdges, { ...edges[0] }] })).toThrow(
+      "24 connections",
+    );
+    expect(() =>
+      parse({
+        ...flow,
+        description: "語".repeat(1200),
+        nodes: manyNodes.map((node) => ({ ...node, label: "語".repeat(80) })),
+        edges: manyEdges.map((edge) => ({ ...edge, label: "語".repeat(80) })),
+      }),
+    ).toThrow("diagram is too large");
+    expect(() => parseBlockSpec({ parts: [flow, flow] })).toThrow("duplicate diagram");
+  });
+});
+
 test("widget sources resolve stable nested paths without clipping data or resolving hidden parts", () => {
   const compiled = compileBlock(
     parseBlockSpec({

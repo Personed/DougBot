@@ -50,9 +50,11 @@ import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { DiagramPart } from "./DiagramPart";
 import { LocalRange, ScienceNote } from "./ScienceNote";
 import { SolidNote } from "./SolidNote";
 import { SourceMark } from "./SourceMark";
+import { StoryboardPreview } from "./StoryboardPreview";
 import {
   AdPreviewPart,
   ArtReviewPart,
@@ -120,6 +122,7 @@ function PinPart({ path }: { path: string }) {
 
 /** Current viewer identity for collaborative block voting and presence attributions. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
+const StoryboardSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
 
 /** In the conversation a block is at most this tall; a taller one is cut with a fade until "Show all". */
 const INLINE_HEIGHT = 420;
@@ -173,7 +176,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(org.id, id, version);
+  const values = { ...useBlockValues(org.id, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(org.id, id);
   const acting = useBlockAct(org.id, id);
   const navigate = useNavigate();
@@ -325,7 +328,9 @@ export function SpecBlock({
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
                   <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
-                    <Parts parts={view.parts} values={values} />
+                    <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
+                      <Parts parts={view.parts} values={values} />
+                    </StoryboardSource.Provider>
                   </BlockPin.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
@@ -370,7 +375,7 @@ export function SpecBlock({
   );
 }
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /** A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step. */
 function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean }, key: string, label: string) {
@@ -401,6 +406,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} values={values} oldVersion={values.oldVersion} />;
     case "heading":
       return <h3 className="spec-block__heading">{p.text}</h3>;
     case "text":
@@ -1292,6 +1299,7 @@ function CopyText({ part, values }: { part: Extract<BlockViewPart, { kind: "copy
 /** Reel script timeline with Storyboard, clean Teleprompter reading mode, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
+  const source = useContext(StoryboardSource);
   const [mode, setMode] = useState<"storyboard" | "teleprompter">("storyboard");
   const [copied, setCopied] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -1425,6 +1433,7 @@ function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "t
           ))}
         </div>
       )}
+      {source && <StoryboardPreview key={`${source.id}@${source.version}:${p.key}`} {...source} part={p.key} />}
     </div>
   );
 }

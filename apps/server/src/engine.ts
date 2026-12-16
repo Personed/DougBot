@@ -18,6 +18,7 @@ import {
   STREAM_CLOSE,
   type StorageHost,
 } from "@talos/adapters";
+import { ffmpegStoryboardRenderer } from "@talos/adapters/storyboard";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@talos/config";
 import type { Database } from "@talos/db";
 import { DevinBrain } from "@talos/engine";
@@ -522,6 +523,7 @@ export function buildEngine(o: EngineOptions) {
   const agentsPortal = adapters.approvalPortal ? withoutFinance(adapters.approvalPortal) : null;
   const artifacts: ArtifactDeps = {
     db,
+    storyboard: config.STORYBOARD_PREVIEWS ? ffmpegStoryboardRenderer() : null,
     blobs: createBlobStoreResolver(storage),
     pubsub: adapters.pubsub,
     portal: agentsPortal,

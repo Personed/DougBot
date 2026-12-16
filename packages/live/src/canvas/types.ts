@@ -43,8 +43,14 @@ export const CANVAS_SHAPE_KINDS: readonly CanvasShapeKind[] = ["rect", "ellipse"
 
 export type PendingStatus = "queued" | "running" | "failed";
 
-/** An arrow's end: bound to a shape (it follows it) or a free point. */
-export type ArrowEnd = { shape: string } | Point;
+/** Where on its shape an arrow's end sits, in box fractions (0 to 1): ray-cast from the box's center through it onto the border. Left out, the end aims at the other end from the center, as it always did (ADR 0281). */
+export interface ArrowAnchor {
+  x: number;
+  y: number;
+}
+
+/** An arrow's end: bound to a shape (it follows it), optionally at an anchor, or a free point. */
+export type ArrowEnd = { shape: string; anchor?: ArrowAnchor } | Point;
 
 /** How an arrow runs from end to end: a straight line, a curve, or right angles. */
 export type ArrowRoute = "straight" | "curve" | "elbow";

@@ -203,10 +203,18 @@ function boxFor(doc: Y.Doc, shape: NewShape, values: Map<string, unknown>): { bo
     const b = endOf(doc, values.get("to") as ArrowEnd);
     if (!a || !b) return { box: { x: 0, y: 0, w: 0, h: 0 } };
     const path = arrowPath(a, b);
-    const box = union([
+    const points = [
       { x: path.x1, y: path.y1, w: 0, h: 0 },
       { x: path.x2, y: path.y2, w: 0, h: 0 },
-    ]);
+    ];
+    // A loop's box reaches as far as it bulges along each normal (ADR 0281).
+    const fromEnd = values.get("from") as ArrowEnd;
+    const toEnd = values.get("to") as ArrowEnd;
+    if ("shape" in fromEnd && "shape" in toEnd && fromEnd.shape === toEnd.shape && "w" in a) {
+      const bulge = Math.min(144, Math.max(48, Math.min(a.w, a.h) * 0.75));
+      points.push({ x: path.x1 + bulge, y: path.y1, w: 0, h: 0 }, { x: path.x2, y: path.y2 + bulge, w: 0, h: 0 });
+    }
+    const box = union(points);
     return { box: box ?? { x: 0, y: 0, w: 0, h: 0 } };
   }
   let { w, h } = defaultSize(type);

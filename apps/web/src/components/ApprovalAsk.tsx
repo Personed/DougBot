@@ -27,6 +27,7 @@ import {
   approvalGroupWaitsFor,
   approvalLetter,
   approvalLetterTo,
+  approvalReason,
   approvalTitle,
   approvalWaitsFor,
   decisionOutcome,
@@ -152,6 +153,7 @@ function OneApprovalAsk({
   reviewAction,
   summary = false,
   headless = false,
+  peek = true,
 }: {
   approval: Approval;
   agent: Agent | undefined;
@@ -166,6 +168,7 @@ function OneApprovalAsk({
   summary?: boolean;
   /** Inside the conversation card's "Ver antes": the dialog's title says what it is, so no header. */
   headless?: boolean;
+  peek?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
@@ -185,7 +188,7 @@ function OneApprovalAsk({
   const waits = approvalWaitsFor(approval, owner?.name);
   const requester = requesterDecidesLine(t, approval);
   const glance = useApprovalGlance(approval);
-  const why = approvalLeadRest(approval, glance.title, approvalWords(approval));
+  const why = approvalReason(t, approval) ?? approvalLeadRest(approval, glance.title, approvalWords(approval));
   const email = approval.email;
   const letter = approvalLetter(approval);
   // An outbound message its reader may edit shows its words, with "Editar" under them.
@@ -204,7 +207,9 @@ function OneApprovalAsk({
   ) : undefined;
   return (
     <RequestCard
-      peek={doug ? <DougApprove decided={dougDecided} celebrate={importantApproval(approval.tool)} /> : undefined}
+      peek={
+        doug && peek ? <DougApprove decided={dougDecided} celebrate={importantApproval(approval.tool)} /> : undefined
+      }
       id={approval.id}
       kind="approval"
       agent={agent}

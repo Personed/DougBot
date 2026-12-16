@@ -126,6 +126,7 @@ describe("Vertra unified-service template", () => {
       "apps/mobile/package.json",
       "apps/server/test/harness.ts",
       "packages/db/migrations/0000_init.sql",
+      "packages/db/migrations-sqlite/meta/0000_snapshot.json",
       "packages/i18n/src/locales/es.source.json",
     ]) {
       expect(ignored.has(path)).toBe(true);
@@ -142,6 +143,7 @@ describe("Vertra unified-service template", () => {
       "apps/web/src/legal/text.ts",
       "docs/legal/terms.en.md",
       "packages/db/migrations-sqlite/0000_sqlite_baseline.sql",
+      "packages/db/migrations-sqlite/meta/_journal.json",
       "packages/i18n/src/locales/es.json",
     ]) {
       expect(included).toContain(path);

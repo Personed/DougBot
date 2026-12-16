@@ -207,7 +207,10 @@ export function pasteClip(
       let follows = false;
       if (s.type === "arrow") {
         const end = (e: ArrowEnd | undefined, fallback: Point | undefined): ArrowEnd | null => {
-          if (e && "shape" in e && made.has(e.shape)) return { shape: made.get(e.shape) as string };
+          if (e && "shape" in e && made.has(e.shape)) {
+            const shape = made.get(e.shape) as string;
+            return e.anchor ? { shape, anchor: e.anchor } : { shape };
+          }
           const p = e && !("shape" in e) ? e : fallback;
           return p ? { x: p.x + dx, y: p.y + dy } : null;
         };

@@ -10921,6 +10921,7 @@
       "unapproved": "Personne ne l'a approuvée à temps, donc rien n'a été fait."
     },
     "titles": {
+      "activate_diagram_flow": "Activer le flux de commandes",
       "run_code": "Effectuer une action sur l'ordinateur",
       "execute_bash": "Effectuer une action sur l'ordinateur",
       "run_as_admin": "Effectuer une action d'administrateur sur l'ordinateur",
@@ -10993,7 +10994,22 @@
       "client": "Client",
       "caption": "Légende",
       "date": "Date",
-      "channel": "Groupe"
+      "channel": "Groupe",
+      "flowSteps": "Étapes du flux",
+      "diagram": "Diagramme",
+      "version": "Version",
+      "revision": "Révision",
+      "graphHash": "Empreinte du graphe"
+    },
+    "diagramFlow": {
+      "reason": "Vérifiez le graphe figé et son tableau de stock dans Drive avant de l’activer.",
+      "order_received": "Recevoir la commande",
+      "read_stock": "Consulter le stock",
+      "stock_at_least": "Comparer le stock",
+      "draft_reply": "Enregistrer un brouillon interne",
+      "finish": "Terminer",
+      "yes": "Oui",
+      "no": "Non"
     },
     "summary_one": "{{count}} demande vous attend",
     "summary_many": "{{count}} demandes vous attendent",

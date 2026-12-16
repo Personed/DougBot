@@ -642,6 +642,12 @@ export const envVars = {
       "Absolute path to `ffmpeg` (POSIX or Windows) for video previews, audio durations, animated agent pictures and WhatsApp media prep. Unset: `ffmpeg` on the PATH, a `bin/` beside the running program, Homebrew (`/opt/homebrew/bin/ffmpeg`, `/usr/local/bin/ffmpeg`) on macOS, or standard install folders on Windows.",
     section: "Server",
   },
+  STORYBOARD_PREVIEWS: {
+    schema: z.stringbool().default(false),
+    description:
+      "Enable asynchronous storyboard previews. Requires Linux, prlimit and FFmpeg with drawtext and libx264.",
+    section: "Server",
+  },
   SERVER_BROWSER_SESSIONS: {
     schema: z.coerce.number().int().min(1).max(32).default(3),
     description:

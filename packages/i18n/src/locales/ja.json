@@ -10111,6 +10111,7 @@
       "unapproved": "時間までに誰も承認しなかったため、何も行われていません。"
     },
     "titles": {
+      "activate_diagram_flow": "注文フローを有効にする",
       "run_code": "コンピューターで操作を実行",
       "execute_bash": "コンピューターで操作を実行",
       "run_as_admin": "コンピューターで管理者操作を実行",
@@ -10179,7 +10180,22 @@
       "client": "クライアント",
       "caption": "キャプション",
       "date": "日付",
-      "channel": "グループ"
+      "channel": "グループ",
+      "flowSteps": "フローの手順",
+      "diagram": "ダイアグラム",
+      "version": "バージョン",
+      "revision": "リビジョン",
+      "graphHash": "グラフのハッシュ"
+    },
+    "diagramFlow": {
+      "reason": "有効にする前に、固定されたグラフとDriveの在庫表を確認してください。",
+      "order_received": "注文を受け取る",
+      "read_stock": "在庫を読み取る",
+      "stock_at_least": "在庫を比較する",
+      "draft_reply": "内部用の下書きを保存する",
+      "finish": "終了",
+      "yes": "はい",
+      "no": "いいえ"
     },
     "summary_other": "あなたの対応待ちのリクエスト {{count}}件",
     "nothing": "今あなたの対応待ちのものはありません。",

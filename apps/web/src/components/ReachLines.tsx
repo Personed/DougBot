@@ -7,6 +7,7 @@ import {
   useChannels,
   useWidenAudience,
 } from "@talos/client";
+import { boldRuns } from "@talos/client/lib/actions";
 import {
   audienceWith,
   audienceWithMe,
@@ -21,7 +22,7 @@ import { type ReachEntry, reachKey, reachOf, reachOpens } from "@talos/client/li
 import { calmChat } from "@talos/client/lib/simple-mode";
 import { Button, Dialog, DialogFooter, Icon } from "@talos/ui";
 import { type SyntheticEvent, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { ConsultPairRow, useConsultById } from "@/components/ConsultGroup";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -125,7 +126,10 @@ function ReachRow({
       <span className="ac-actline">
         <span className="ag-rc__tx">
           <span className="ag-rc__sentence">
-            <Trans i18nKey={reachKey(e) as "reach.handed"} values={values} components={{ b: <b /> }} />
+            {boldRuns(t(reachKey(e) as "reach.handed", values)).map(({ bold, text }, i) =>
+              // biome-ignore lint/suspicious/noArrayIndexKey: these are the ordered runs of a single sentence
+              bold ? <b key={i}>{text}</b> : text,
+            )}
           </span>
           {detail && <span className="ag-rc__by">{detail}</span>}
         </span>

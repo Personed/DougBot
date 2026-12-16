@@ -126,6 +126,21 @@ describe("workspace reset", () => {
       .insert(schema.routineRuns)
       .values({ orgId: f.org.id, routineId: routine?.id ?? "", at: new Date(), trigger: "schedule" })
       .returning();
+    await f.db.insert(schema.diagramFlowProposals).values({
+      id: Bun.randomUUIDv7(),
+      orgId: f.org.id,
+      artifactId: Bun.randomUUIDv7(),
+      version: 1,
+      revision: 0,
+      name: "order",
+      channelId: f.general.id,
+      graphHash: "frozen",
+      graph: {},
+      stockArtifactId: Bun.randomUUIDv7(),
+      agentId: f.agent.id,
+      requestedBy: f.owner.id,
+      approvalId: Bun.randomUUIDv7(),
+    });
     const erased = {
       "agent_run.execute": { runId: run?.id },
       "message.posted": { messageId: msg.id },
@@ -147,6 +162,7 @@ describe("workspace reset", () => {
     for (const job of jobs.filter((j: OutboxJob) => j.kind in erased)) await f.handlers[job.kind]?.(job, ctx);
     expect(await count("agent_runs")).toBe(0);
     expect(await count("routine_runs")).toBe(0);
+    expect(await count("diagram_flow_proposals")).toBe(0);
     expect(await orgMessages()).toBe(0);
   });
 

@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, or, schema } from "@talos/db";
+import { and, type Database, type Executor, eq, inArray, or, schema } from "@talos/db";
 import { ForbiddenError } from "./errors";
 
 const { userBlocks } = schema;
@@ -9,7 +9,7 @@ const { userBlocks } = schema;
  */
 
 /** Whether either of the two blocked the other here: no DM between them. */
-export async function blockedBetween(db: Database, orgId: string, a: string, b: string): Promise<boolean> {
+export async function blockedBetween(db: Executor, orgId: string, a: string, b: string): Promise<boolean> {
   const [row] = await db
     .select({ blocker: userBlocks.blockerUserId })
     .from(userBlocks)
@@ -53,14 +53,23 @@ export async function blockersOf(
  * own app; in a group, notifications are what the block holds back).
  */
 export async function assertNoBlockInDm(
-  db: Database,
+  db: Executor,
   orgId: string,
   actorId: string,
   dmKey: string | null,
 ): Promise<void> {
-  const parts = (dmKey ?? "").split("|");
-  if (parts.length !== 2 || !parts.every((p) => p.startsWith("u:"))) return;
-  const other = parts.map((p) => p.slice(2)).find((p) => p !== actorId);
-  if (other && (await blockedBetween(db, orgId, actorId, other)))
+  if (await isBlockedDm(db, orgId, actorId, dmKey))
     throw new ForbiddenError("You can't message this person", "block.dm");
+}
+
+export async function isBlockedDm(
+  db: Executor,
+  orgId: string,
+  actorId: string,
+  dmKey: string | null,
+): Promise<boolean> {
+  const parts = (dmKey ?? "").split("|");
+  if (parts.length !== 2 || !parts.every((p) => p.startsWith("u:"))) return false;
+  const other = parts.map((p) => p.slice(2)).find((p) => p !== actorId);
+  return other !== undefined && (await blockedBetween(db, orgId, actorId, other));
 }

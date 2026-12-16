@@ -1,7 +1,8 @@
 import type { ApprovalEmail } from "@talos/client";
+import { boldRuns } from "@talos/client/lib/actions";
 import { Icon } from "@talos/ui";
 import { useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useReveal } from "@/hooks/useReveal";
 import "./email-letter.css";
 
@@ -17,6 +18,15 @@ export function EmailLetter({ email, full }: { email: ApprovalEmail; full?: bool
   const reveal = useReveal(words, open);
   const long = email.body.length > 220 || email.body.split("\n").length > 4;
   const folded = !full && !open && long;
+  const original = email.original;
+  const originalKey =
+    email.verb === "forward"
+      ? original?.from
+        ? "approval.email.forwardsFrom"
+        : "approval.email.forwards"
+      : original?.from
+        ? "approval.email.answersFrom"
+        : "approval.email.answers";
   const people: [string, string[]][] = [
     [t("approval.email.to"), email.to],
     [t("approval.email.cc"), email.cc],
@@ -70,23 +80,16 @@ export function EmailLetter({ email, full }: { email: ApprovalEmail; full?: bool
           {t("channel.long.more")}
         </button>
       )}
-      {email.original && (
+      {original && (
         <p className="email-letter__original ac-iconline">
           <Icon name="reply" size={14} />
           <span>
-            <Trans
-              i18nKey={
-                email.verb === "forward"
-                  ? email.original.from
-                    ? "approval.email.forwardsFrom"
-                    : "approval.email.forwards"
-                  : email.original.from
-                    ? "approval.email.answersFrom"
-                    : "approval.email.answers"
-              }
-              values={{ subject: email.original.subject, from: email.original.from ?? "" }}
-              components={{ b: <b /> }}
-            />
+            {boldRuns(t(originalKey, { subject: "{subject}", from: "{from}" })).map(({ bold, text }) => {
+              const content = text.replace(/\{(subject|from)\}/g, (_, field) =>
+                field === "subject" ? original.subject : (original.from ?? ""),
+              );
+              return bold ? <b key={text}>{content}</b> : content;
+            })}
           </span>
         </p>
       )}

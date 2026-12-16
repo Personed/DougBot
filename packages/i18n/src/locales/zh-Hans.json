@@ -10171,6 +10171,7 @@
       "unapproved": "到时间前没有人批准，所以什么都没做。"
     },
     "titles": {
+      "activate_diagram_flow": "启用订单流程",
       "run_code": "在电脑上执行操作",
       "execute_bash": "在电脑上执行操作",
       "run_as_admin": "在电脑上执行管理员操作",
@@ -10239,7 +10240,22 @@
       "client": "客户",
       "caption": "说明文字",
       "date": "日期",
-      "channel": "群组"
+      "channel": "群组",
+      "flowSteps": "流程步骤",
+      "diagram": "流程图",
+      "version": "版本",
+      "revision": "修订号",
+      "graphHash": "图的哈希值"
+    },
+    "diagramFlow": {
+      "reason": "启用前，请核对已冻结的图及其在 Drive 中的库存表。",
+      "order_received": "接收订单",
+      "read_stock": "读取库存",
+      "stock_at_least": "比较库存",
+      "draft_reply": "保存内部草稿",
+      "finish": "结束",
+      "yes": "是",
+      "no": "否"
     },
     "summary_other": "{{count}} 个请求等你处理",
     "nothing": "目前没有需要你处理的事项。",

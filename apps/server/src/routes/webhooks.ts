@@ -96,6 +96,7 @@ const PortalNotice = z.object({
 
 /** What a routine's address answers when it refuses a call (English: the caller is a program). */
 const HOOK_REFUSALS = {
+  invalid_order: "Send a JSON order with orderId, sku and quantity",
   not_found: "No routine is listening at this address",
   invalid_signature: "The signature doesn't match the routine's signing secret",
   too_large: "The body is larger than 256 KB",

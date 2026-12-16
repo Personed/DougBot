@@ -1,20 +1,27 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { desc, schema } from "@talos/db";
+import { desc, schema, sql } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
-import type { BlockSpec } from "@talos/ui/blocks/spec";
+import { type BlockSpec, currentDiagram, diagramNodeKey, findDiagram } from "@talos/ui/blocks/spec";
 import {
   addChannelMember,
   blockShows,
   blockSpecAt,
   blockStateText,
   buildRunContext,
+  createConversationArtifact,
   drainOutbox,
   drawBlock,
+  editBlockDiagram,
+  expandBlockDiagram,
   fairIndex,
+  getArtifact,
   getBlockState,
+  keepBlock,
   listRoles,
   postPersonMessage,
+  searchForUser,
   setBlockState,
+  simulateBlockDiagram,
   updateArtifact,
   updateRole,
 } from "../src";
@@ -66,6 +73,248 @@ async function wheel() {
 }
 
 describe("a live block's state is everyone's (ADR 0113)", () => {
+  test("diagram blob reads and writes do not hold SQLite's connection lock", async () => {
+    const { block: _wheel } = await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      {
+        title: "Fluxo",
+        content: {
+          kind: "block",
+          spec: {
+            parts: [
+              {
+                type: "diagram",
+                name: "flow",
+                label: "Fluxo",
+                description: "Uma etapa.",
+                nodes: [{ id: "a", label: "A", role: "start", x: 20, y: 20 }],
+                edges: [],
+              },
+            ],
+          },
+        },
+      },
+    );
+    for (const phase of ["get", "put"] as const) {
+      const started = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      const deps = {
+        ...artifactDeps,
+        blobs: {
+          async forOrg(id: string) {
+            const location = await artifactDeps.blobs.forOrg(id);
+            return phase !== "put"
+              ? location
+              : {
+                  ...location,
+                  store: {
+                    ...location.store,
+                    async put(...args: Parameters<typeof location.store.put>) {
+                      started.resolve();
+                      await release.promise;
+                      return location.store.put(...args);
+                    },
+                  },
+                };
+          },
+          async forConfig(id: string, config: string | null) {
+            const store = await artifactDeps.blobs.forConfig(id, config);
+            return phase !== "get"
+              ? store
+              : {
+                  ...store,
+                  async get(key: string) {
+                    started.resolve();
+                    await release.promise;
+                    return store.get(key);
+                  },
+                };
+          },
+        },
+      };
+      const action =
+        phase === "get"
+          ? editBlockDiagram(deps, owner.id, org.id, block.id, 1, "flow", { type: "node", id: "a", expected: 0, x: 30 })
+          : expandBlockDiagram(deps, owner.id, org.id, block.id, 1, "flow");
+      try {
+        await Promise.race([
+          started.promise,
+          action.then(() => {
+            throw new Error("Storage was not used");
+          }),
+        ]);
+        expect(
+          await Promise.race([
+            f.db.execute(sql`select 1`).then(() => "query completed"),
+            Bun.sleep(500).then(() => "connection locked"),
+          ]),
+        ).toBe("query completed");
+      } finally {
+        release.resolve();
+        await action;
+      }
+    }
+  });
+
+  test("diagram edits merge by node, reject stale changes, and expand to a single canvas", async () => {
+    const { bia } = await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const spec: BlockSpec = {
+      parts: [
+        {
+          type: "diagram",
+          name: "flow",
+          label: "Fluxo",
+          description: "Começo e fim.",
+          nodes: [
+            { id: "a", label: "A", role: "start", x: 10, y: 10 },
+            { id: "b", label: "B", role: "step", x: 50, y: 50 },
+            { id: "c", label: "C", role: "end", x: 90, y: 90 },
+          ],
+          edges: [{ id: "ab", from: "a", to: "b", label: "Seguir" }],
+        },
+      ],
+    };
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      { title: "Fluxo", content: { kind: "block", spec } },
+    );
+    const edit = (userId: string, change: Parameters<typeof editBlockDiagram>[6]) =>
+      editBlockDiagram(artifactDeps, userId, org.id, block.id, 1, "flow", change);
+    await keepBlock(artifactDeps, owner.id, org.id, block.id);
+    await Promise.all([
+      edit(owner.id, { type: "node", id: "a", expected: 0, label: "Início cartográfico" }),
+      edit(bia.id, { type: "node", id: "b", expected: 0, x: 30 }),
+    ]);
+    await expect(edit(bia.id, { type: "node", id: "a", expected: 0, x: 40 })).rejects.toMatchObject({
+      code: "block.revision_conflict",
+    });
+    await expect(
+      edit(owner.id, { type: "edge", expected: 2, id: "bad", from: "missing", to: "a", label: "Inválida" }),
+    ).rejects.toMatchObject({ code: "block.spec" });
+    await expect(
+      setBlockState(artifactDeps, owner.id, org.id, block.id, {
+        version: 1,
+        values: { [diagramNodeKey("flow", "a")]: "forged" },
+      }),
+    ).rejects.toMatchObject({ code: "invalid_request" });
+    const state = (await getBlockState(artifactDeps, bia.id, org.id, block.id, 1)).state;
+    const original = findDiagram(spec, "flow");
+    if (!original) throw new Error("missing diagram");
+    const edited = currentDiagram(original, state);
+    expect(edited.nodes[0]).toMatchObject({ label: "Início cartográfico" });
+    await drainOutbox(f.db, f.handlers);
+    const matches = await searchForUser(f.context, owner.id, org.id, { text: "cartográfico", kinds: ["file"] });
+    expect(matches.map(({ sourceId }) => sourceId)).toContain(block.id);
+    expect(edited.nodes[1]).toMatchObject({ x: 30 });
+    const removed = currentDiagram(
+      original,
+      (
+        await edit(bia.id, {
+          type: "node",
+          id: "b",
+          expected: edited.nodes[1]?.rev ?? -1,
+          remove: true,
+        })
+      ).block.state,
+    );
+    expect(removed.edges).toEqual([]);
+    const connected = await edit(owner.id, {
+      type: "edge",
+      id: "ac",
+      expected: 3,
+      from: "a",
+      to: "c",
+      label: "Concluir",
+    });
+    expect(currentDiagram(original, connected.block.state).edges).toEqual([
+      { id: "ac", from: "a", to: "c", label: "Concluir" },
+    ]);
+    const simulation = {
+      version: 1,
+      rev: 4,
+      name: "flow",
+      nodes: [
+        { id: "a", op: "order_received" },
+        { id: "c", op: "finish" },
+      ],
+      branches: {},
+      sample: { sku: "sample", quantity: 1, stock: {} },
+    };
+    await expect(
+      simulateBlockDiagram(artifactDeps, bia.id, org.id, block.id, { ...simulation, rev: 3 }),
+    ).rejects.toMatchObject({ code: "block.revision_conflict" });
+    expect(await simulateBlockDiagram(artifactDeps, bia.id, org.id, block.id, simulation)).toMatchObject({
+      mode: "simulation",
+      version: 1,
+      rev: 4,
+      drafts: [],
+      cost: 2,
+    });
+    expect((await getBlockState(artifactDeps, bia.id, org.id, block.id, 1)).rev).toBe(4);
+    const open = () => expandBlockDiagram(artifactDeps, owner.id, org.id, block.id, 1, "flow");
+    const [first, retry] = await Promise.all([open(), open()]);
+    expect(first.canvasId).toBe(retry.canvasId);
+    expect(
+      (await getArtifact(artifactDeps, { type: "person", userId: bia.id }, org.id, first.canvasId)).content,
+    ).toMatchObject({ kind: "canvas" });
+    await expect(edit(owner.id, { type: "node", id: "c", expected: 0, x: 10 })).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
+
+  test("expansion writes anchors for loops and parallel edges (ADR 0281)", async () => {
+    await wheel();
+    const { artifactDeps, owner, org, agent, general } = f;
+    const spec: BlockSpec = {
+      parts: [
+        {
+          type: "diagram",
+          name: "flow",
+          label: "Fluxo",
+          description: "Com laço e paralelas.",
+          nodes: [
+            { id: "a", label: "A", role: "start", x: 10, y: 50 },
+            { id: "b", label: "B", role: "step", x: 90, y: 50 },
+          ],
+          edges: [
+            { id: "loop", from: "a", to: "a", label: "Repetir" },
+            { id: "p1", from: "a", to: "b", label: "Um" },
+            { id: "p2", from: "a", to: "b", label: "Dois" },
+            { id: "p3", from: "b", to: "a", label: "Voltar" },
+          ],
+        },
+      ],
+    };
+    const block = await createConversationArtifact(
+      artifactDeps,
+      { type: "agent", agentId: agent.id, channelId: general.id },
+      org.id,
+      { title: "Fluxo", content: { kind: "block", spec } },
+    );
+    const { canvasId } = await expandBlockDiagram(artifactDeps, owner.id, org.id, block.id, 1, "flow");
+    if (!canvasId) throw new Error("no canvas");
+    const file = await getArtifact(artifactDeps, { type: "person", userId: owner.id }, org.id, canvasId);
+    if (file.content.kind !== "canvas") throw new Error("not a canvas");
+    const preview = file.content.preview;
+    const arrows = preview.shapes.filter((s) => s.type === "arrow" && s.line);
+    expect(arrows.length).toBe(4);
+    // the loop's ends are distinct points of the same shape, never one zero-length point
+    const loop = arrows.find((s) => s.text === "Repetir");
+    expect(loop?.line && (loop.line.x1 !== loop.line.x2 || loop.line.y1 !== loop.line.y2)).toBe(true);
+    // the two parallels a→b leave a's side at different heights, and the reverse one takes its own lane
+    const one = arrows.find((s) => s.text === "Um")?.line;
+    const two = arrows.find((s) => s.text === "Dois")?.line;
+    const back = arrows.find((s) => s.text === "Voltar")?.line;
+    expect(one && two && Math.abs(one.y1 - two.y1) > 5).toBe(true);
+    expect(back && one && Math.abs(back.y2 - one.y1) > 5).toBe(true);
+  });
   test("a draw is made once on the server: everyone reads the same pick, and hears it", async () => {
     const { bia, block } = await wheel();
     const events = f.listen(f.general.id);

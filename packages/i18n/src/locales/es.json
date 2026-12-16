@@ -10908,6 +10908,7 @@
       "unapproved": "Nadie la aprobó antes de su hora, así que no se hizo nada."
     },
     "titles": {
+      "activate_diagram_flow": "Activar flujo de pedidos",
       "run_code": "Ejecutar una acción en la computadora",
       "execute_bash": "Ejecutar una acción en la computadora",
       "run_as_admin": "Ejecutar una acción de administrador en la computadora",
@@ -10980,7 +10981,22 @@
       "client": "Cliente",
       "caption": "Pie de foto",
       "date": "Fecha",
-      "channel": "Grupo"
+      "channel": "Grupo",
+      "flowSteps": "Pasos del flujo",
+      "diagram": "Diagrama",
+      "version": "Versión",
+      "revision": "Revisión",
+      "graphHash": "Hash del grafo"
+    },
+    "diagramFlow": {
+      "reason": "Revisa el grafo congelado y su tabla de existencias en Drive antes de activarlo.",
+      "order_received": "Recibir pedido",
+      "read_stock": "Consultar existencias",
+      "stock_at_least": "Comparar existencias",
+      "draft_reply": "Guardar borrador interno",
+      "finish": "Finalizar",
+      "yes": "Sí",
+      "no": "No"
     },
     "summary_one": "{{count}} solicitud te espera",
     "summary_many": "{{count}} solicitudes te esperan",

@@ -776,7 +776,6 @@ export async function loadBlockTextForMessage(
         }
         if (parsed.spec && typeof parsed.spec === "object") {
           const spec = parseBlockSpec(parsed.spec as BlockSpec);
-          const specText = blockSpecText(spec);
           const [stateRow] = await db
             .select({ state: blockStates.state })
             .from(blockStates)
@@ -788,6 +787,7 @@ export async function loadBlockTextForMessage(
               ),
             )
             .limit(1);
+          const specText = blockSpecText(spec, stateRow?.state);
           const shows = stateRow ? blockShows(spec, stateRow.state) : {};
           const showsText = Object.keys(shows).length > 0 ? `\n${JSON.stringify(shows)}` : "";
           return { title: blockArt.title, hasPage: true, text: `${specText}${showsText}`.trim() };

@@ -135,13 +135,25 @@ function userOf(value: unknown): PeerUser | undefined {
 function endOf(value: unknown): ArrowEnd | undefined {
   if (!value || typeof value !== "object") return undefined;
   const shape = (value as { shape?: unknown }).shape;
-  if (isShapeId(shape)) return { shape };
+  if (isShapeId(shape)) {
+    const anchor = anchorOf((value as { anchor?: unknown }).anchor);
+    return anchor ? { shape, anchor } : { shape };
+  }
   if (isPoint(value)) {
     const x = finite(value.x);
     const y = finite(value.y);
     return x !== undefined && y !== undefined ? { x, y } : undefined;
   }
   return undefined;
+}
+
+/** An anchor in box fractions, each clamped into 0–1 (ADR 0281); anything else is no anchor. */
+function anchorOf(value: unknown): { x: number; y: number } | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const x = finite((value as { x?: unknown }).x);
+  const y = finite((value as { y?: unknown }).y);
+  if (x === undefined || y === undefined) return undefined;
+  return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
 }
 
 function genOf(value: unknown): ImageGen | undefined {

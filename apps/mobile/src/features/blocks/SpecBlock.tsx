@@ -69,6 +69,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { botDoAgente, corDoBot } from "@/brand/bots";
 import { openLink } from "@/lib/open-link";
 import { serverUrl } from "@/lib/server";
+import { useOrg } from "@/providers/org";
 import {
   Button,
   fieldText,
@@ -90,6 +91,7 @@ import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-siz
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
 import { setPinDraft } from "../dashboards/logic";
+import { liveRoute } from "../live-files/routes";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { tapHaptic } from "../shared/parts";
@@ -196,7 +198,7 @@ const keptOf = (key: string) => {
   return k;
 };
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /**
  * A live block drawn by the app itself (ADR 0113): the parts the agent described, with the app's own controls, over
@@ -248,7 +250,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(orgId, id, version);
+  const values = { ...useBlockValues(orgId, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
   const thousand = t("mobile.blocks.thousand");
@@ -516,6 +518,66 @@ function Parts({ parts, values, accent }: { parts: BlockViewPart[]; values: Valu
   );
 }
 
+function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "diagram" }>; values: Values }) {
+  const { org } = useOrg();
+  const { i18n } = useTranslation();
+  const pt = i18n.language.startsWith("pt");
+  const toast = useToast();
+  const working = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const canOpen =
+    !values.oldVersion &&
+    (Boolean(part.canvasId) ||
+      (values.loaded && org?.permissions?.includes("post") && org.permissions.includes("upload_files")));
+  const open = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    try {
+      const id = part.canvasId ?? (await values.diagram(part.diagram.name));
+      if (id) router.push(liveRoute("canvas", id));
+    } catch {
+      toast({ title: pt ? "Não foi possível abrir o canvas" : "Could not open canvas", tone: "danger" });
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  };
+  return (
+    <View style={styles.list}>
+      <Text variant="callout" accessibilityRole="header">
+        {part.diagram.label}
+      </Text>
+      <Text variant="subhead" tone="ink2">
+        {part.diagram.description}
+      </Text>
+      {values.oldVersion && (
+        <Text variant="subhead" tone="ink2">
+          {pt ? "Versão anterior · somente leitura" : "Older version · read-only"}
+        </Text>
+      )}
+      {part.reading.nodes.map(({ id, text }) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {text}
+        </Text>
+      ))}
+      {part.reading.edges.map(({ id, text }) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {text}
+        </Text>
+      ))}
+      {canOpen && (
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void open()}
+          label={pt ? "Abrir no canvas" : "Open in canvas"}
+        />
+      )}
+    </View>
+  );
+}
+
 function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values; accent: AgentColorName }) {
   const c = useColors();
   const copy = useContext(Copy);
@@ -527,6 +589,8 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} values={values} />;
     case "heading":
       return (
         <Text variant="callout" style={styles.heading}>

@@ -10106,6 +10106,7 @@
       "unapproved": "시간 전에 아무도 승인하지 않아서 아무것도 하지 않았어요."
     },
     "titles": {
+      "activate_diagram_flow": "주문 흐름 활성화",
       "run_code": "컴퓨터에서 작업 실행",
       "execute_bash": "컴퓨터에서 작업 실행",
       "run_as_admin": "컴퓨터에서 관리자 작업 실행",
@@ -10174,7 +10175,22 @@
       "client": "고객",
       "caption": "캡션",
       "date": "날짜",
-      "channel": "그룹"
+      "channel": "그룹",
+      "flowSteps": "흐름 단계",
+      "diagram": "다이어그램",
+      "version": "버전",
+      "revision": "리비전",
+      "graphHash": "그래프 해시"
+    },
+    "diagramFlow": {
+      "reason": "활성화하기 전에 고정된 그래프와 Drive의 재고 표를 검토하세요.",
+      "order_received": "주문 받기",
+      "read_stock": "재고 조회",
+      "stock_at_least": "재고 비교",
+      "draft_reply": "내부 초안 저장",
+      "finish": "종료",
+      "yes": "예",
+      "no": "아니요"
     },
     "summary_other": "내 확인을 기다리는 요청 {{count}}개",
     "nothing": "지금은 확인할 요청이 없어요.",

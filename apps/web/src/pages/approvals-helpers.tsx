@@ -162,7 +162,8 @@ export function ExactAction({
     if (key === "type" && value === "video") return t("ux.approvalVideo");
     return value;
   };
-  const opts = { max, long: full, code: false, label, display, locale: i18n.language, ids: !simple };
+  const opts = { max, long: full, code: false, label, display, locale: i18n.language, ids: !simple, translate: t };
+  const hashLabel = approval.tool === "activate_diagram_flow" ? t("approvals.fields.graphHash") : null;
   const omitted = without
     ? approvalValues(
         { ...approval, params: { [without]: approval.params?.[without] } },
@@ -193,7 +194,15 @@ export function ExactAction({
             {rows.map(([label, value]) => (
               <div key={label} data-long={value.length > LONG_VALUE || undefined}>
                 <dt>{label}</dt>
-                <dd>{inlineWords(value)}</dd>
+                <dd>
+                  {label === hashLabel ? (
+                    <abbr title={value} aria-label={value}>
+                      {value.slice(0, 12)}…
+                    </abbr>
+                  ) : (
+                    inlineWords(value)
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

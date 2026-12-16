@@ -749,7 +749,12 @@ export async function insertMessageWithRuns(
    * question and joins no run in progress; only the runs its caller starts read it.
    * `kind`: the conversation's kind, when the caller has read it (it never changes): see `kindIs`.
    */
-  options: { startRuns: boolean; deliver?: boolean; kind?: (typeof schema.channels.$inferSelect)["kind"] },
+  options: {
+    startRuns: boolean;
+    deliver?: boolean;
+    route?: boolean;
+    kind?: (typeof schema.channels.$inferSelect)["kind"];
+  },
 ): Promise<{
   message: Message;
   /** `replyInThread`: it answers under the message (ADR 0214). */
@@ -1370,7 +1375,7 @@ export async function insertMessageWithRuns(
           'message.posted:' || m.id, 8 from m
           -- An agent's message without a mention goes to the router too: another agent may chime in (ADR 0034).
           -- A GIF or a sticker alone goes to nobody, an agent's silent one after its reply included (ADR 0091).
-          where not ${mediaOnly}::boolean and (m.author_type = 'person' or cardinality(m.mentioned_agent_ids) > 0
+          where ${options.route !== false}::boolean and not ${mediaOnly}::boolean and (m.author_type = 'person' or cardinality(m.mentioned_agent_ids) > 0
             or m.hop < ${AGENT_CHIME_IN_MAX_HOP})
         union all
         -- In-app notifications: people mentioned, a reply in a thread, a person's DM, an agent's answer to whoever

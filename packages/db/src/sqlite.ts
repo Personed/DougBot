@@ -31,6 +31,8 @@ import sqliteDedicatedAgentComputersFile from "../migrations-sqlite/0003_dedicat
 };
 import sqliteBlockStateRequestsFile from "../migrations-sqlite/0004_block_state_requests.sql" with { type: "file" };
 import sqliteDashboardBlockSourceFile from "../migrations-sqlite/0005_dashboard_block_source.sql" with { type: "file" };
+import sqliteDiagramFlowProposalsFile from "../migrations-sqlite/0006_diagram_flow_proposals.sql" with { type: "file" };
+import sqliteStoryboardPreviewsFile from "../migrations-sqlite/0007_storyboard_previews.sql" with { type: "file" };
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
 import { SQLITE_COMPAT_STATEMENTS } from "./sqlite-extra";
@@ -1087,6 +1089,8 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
         const sqliteDedicatedAgentComputersSql = readFileSync(sqliteDedicatedAgentComputersFile, "utf8");
         const sqliteBlockStateRequestsSql = readFileSync(sqliteBlockStateRequestsFile, "utf8");
         const sqliteDashboardBlockSourceSql = readFileSync(sqliteDashboardBlockSourceFile, "utf8");
+        const sqliteDiagramFlowProposalsSql = readFileSync(sqliteDiagramFlowProposalsFile, "utf8");
+        const sqliteStoryboardPreviewsSql = readFileSync(sqliteStoryboardPreviewsFile, "utf8");
         migrations = [
           {
             sql: sqliteBaselineSql.split("--> statement-breakpoint"),
@@ -1123,6 +1127,18 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
             bps: true,
             folderMillis: 1797330782973,
             hash: createHash("sha256").update(sqliteDashboardBlockSourceSql).digest("hex"),
+          },
+          {
+            sql: sqliteDiagramFlowProposalsSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1797332699252,
+            hash: createHash("sha256").update(sqliteDiagramFlowProposalsSql).digest("hex"),
+          },
+          {
+            sql: sqliteStoryboardPreviewsSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1797381994816,
+            hash: createHash("sha256").update(sqliteStoryboardPreviewsSql).digest("hex"),
           },
         ];
       }
