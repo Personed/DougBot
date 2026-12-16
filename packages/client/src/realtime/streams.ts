@@ -122,6 +122,8 @@ export interface LiveRun {
   triggerMessageId?: string | null;
   /** Last event seen for this run (a run silent for minutes may be orphaned on the server). */
   lastEventAt?: number;
+  /** The local socket's last event, not a server heartbeat or the time an HTTP read completed. */
+  lastLiveAt?: number;
   runId: string;
   agentId: string;
   channelId: string;
@@ -390,6 +392,8 @@ export interface StreamsState {
   runs: Record<string, LiveRun>;
   /** Runs heard to stop, and when: late deltas for them are ignored. */
   finished: Record<string, number>;
+  /** Latest applied active-runs read per channel, in this device's time. */
+  reconciledThrough?: Record<string, number>;
   terminal?: Record<string, true>;
   earlyToolEnds?: AgentToolEvent[];
   /** A routine's runs working in the background: never a row, never "trabalhando" (`isBackgroundEvent`). */
@@ -544,7 +548,7 @@ export function applyChannelEvent(state: StreamsState, event: StreamEvent, now =
   const runId = "runId" in event && typeof event.runId === "string" ? event.runId : null;
   const r = runId ? next.runs[runId] : undefined;
   if (!runId || !r || r.provisional || (next === state && r.lastEventAt !== undefined)) return next;
-  return { ...next, runs: { ...next.runs, [runId]: { ...r, lastEventAt: now } } };
+  return { ...next, runs: { ...next.runs, [runId]: { ...r, lastEventAt: now, lastLiveAt: now } } };
 }
 
 function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
@@ -943,18 +947,21 @@ export function reconcileRuns(
   now = Date.now(),
   askedAt = now,
 ): StreamsState {
-  // A routine's background runs show nowhere in the conversation.
-  const known = new Set(active.filter((a) => isActiveStatus(a.status) && !a.background).map((a) => a.runId));
-  let s = state;
+  // Reconnect and subscription can both read this channel. An older response must not restore rows that a
+  // newer read already found absent, even when there was nothing local to tombstone.
+  if ((state.reconciledThrough?.[channelId] ?? -Infinity) > askedAt) return state;
+  const here = active.filter((a) => a.channelId === channelId && isActiveStatus(a.status) && !a.background);
+  const known = new Set(here.map((a) => a.runId));
+  let s: StreamsState = { ...state, reconciledThrough: { ...state.reconciledThrough, [channelId]: askedAt } };
   for (const r of Object.values(state.runs)) {
     if (r.channelId !== channelId) continue;
     if (r.provisional || r.status === "failed" || known.has(r.runId)) continue;
     // News after we asked: the list may be older than this run.
-    if ((r.lastEventAt ?? 0) > askedAt) continue;
+    if ((r.lastLiveAt ?? -Infinity) > askedAt) continue;
     s = finish(s, r.runId);
   }
-  for (const a of active) {
-    if (!known.has(a.runId) || a.channelId !== channelId || s.terminal?.[a.runId]) continue;
+  for (const a of here) {
+    if (s.terminal?.[a.runId]) continue;
     if (s.runs[a.runId]?.status === "failed") continue;
     // Heard to stop, yet listed by a read asked since: it stopped to wait, and went on while we weren't listening.
     const stopped = s.finished[a.runId];
@@ -971,17 +978,17 @@ export function reconcileRuns(
       const mine = workingSinceOf(r);
       // Heard from the run after the moment the server counts from: this device was listening when that stretch
       // began and chose its own count (a message it took for one posted on the way), so it keeps it.
-      const heardSince = served !== undefined && (r.lastEventAt ?? 0) >= served;
+      const heardSince = served !== undefined && (r.lastLiveAt ?? -Infinity) >= served;
       const missed = served !== undefined && (mine === undefined || (served - mine > WORK_MISSED_MS && !heardSince));
       const workingSince = missed ? served : mine;
       const recorded = liveWorkOf(a.work ?? []);
-      const heardAfterRead = (r.lastEventAt ?? 0) > askedAt;
+      const heardAfterRead = (r.lastLiveAt ?? -Infinity) > askedAt;
       const work = r.work?.slice() ?? [];
       if (!heardAfterRead) {
         for (const call of recorded) {
           const index = work.findIndex((item) => item.kind === "call" && !item.unidentified && item.id === call.id);
           const item = work[index];
-          if (!item && (!r.work?.length || a.status === "waiting_approval")) work.push(call);
+          if (!item) work.push(call);
           else if (item?.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
             work[index] = { ...call, code: item.code, output: item.output };
           }
@@ -1001,8 +1008,15 @@ export function reconcileRuns(
             // Its steps so far, including calls the device missed while disconnected.
             ...(work.length ? { work } : {}),
             ...(!r.plan?.length && a.plan?.length ? { plan: a.plan } : {}),
-            ...(a.triggerMessageId ? { triggerMessageId: a.triggerMessageId } : {}),
-            ...(a.replyInThread !== undefined ? { replyInThread: a.replyInThread } : {}),
+            ...(!heardAfterRead
+              ? {
+                  threadId: a.threadId,
+                  ...(a.triggerMessageId ? { triggerMessageId: a.triggerMessageId } : {}),
+                  ...(a.replyInThread !== undefined || r.threadId !== a.threadId
+                    ? { replyInThread: a.replyInThread }
+                    : {}),
+                }
+              : {}),
             ...(startedAt ? { startedAt } : {}),
             ...(workingSince !== undefined ? { workingSince } : {}),
             ...(lastEventAt ? { lastEventAt } : {}),
@@ -1050,15 +1064,22 @@ export function dismissRun(state: StreamsState, runId: string): StreamsState {
   return finish(state, runId);
 }
 
-/**
- * Shown in the channel itself, not in a thread: a run asked there (it answers
- * there: its events carry no thread), or a "pensando…" the app guessed
- * for a message sent there (`topLevelIds`: the channel's own messages).
- */
-export const inMainTimeline = (
-  r: { threadId: string | null; provisional?: boolean; triggerMessageId?: string | null },
-  topLevelIds: ReadonlySet<string>,
-) => r.threadId === null || Boolean(r.provisional && topLevelIds.has(r.triggerMessageId ?? r.threadId));
+/** The active-runs read uses the trigger as the root of a flat channel reply. A normal reply in an existing
+ * thread can also have replyInThread=false, but its root and trigger are different. */
+export type RunTimelinePlacement = Pick<LiveRun, "threadId" | "triggerMessageId" | "replyInThread" | "provisional">;
+
+const isFlatChannelRun = (run: RunTimelinePlacement) =>
+  run.replyInThread === false && run.threadId === run.triggerMessageId;
+
+/** A run belongs here if the event has no thread, the read describes a flat channel reply, or its provisional
+ * row was guessed for one of the channel's own messages. */
+export const inMainTimeline = (run: RunTimelinePlacement, topLevelIds: ReadonlySet<string>) =>
+  run.threadId === null ||
+  isFlatChannelRun(run) ||
+  Boolean(run.provisional && topLevelIds.has(run.triggerMessageId ?? run.threadId));
+
+export const inThreadTimeline = (run: RunTimelinePlacement, threadId: string) =>
+  run.threadId === threadId && !isFlatChannelRun(run);
 
 /**
  * A run that says "Ada está respondendo na thread" under the message of the main timeline that asked it (ADR 0214),

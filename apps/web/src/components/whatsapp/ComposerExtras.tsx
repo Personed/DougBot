@@ -32,12 +32,12 @@ import {
   Spinner,
   Textarea,
 } from "@talos/ui";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { fillQuickReply, parsePixAmount } from "@/components/whatsapp/composer-rules";
 import { useWhatsAppError } from "@/components/whatsapp/whatsapp-errors";
-import type { WhatsAppWords } from "@/components/whatsapp/words";
+import { showPhone, type WhatsAppWords } from "@/components/whatsapp/words";
 import { useToast } from "@/lib/toast";
 
 export interface ComposerExtrasProps {
@@ -238,15 +238,19 @@ function QuickRepliesDialog({
   );
 }
 
-/** Dialog to pick an existing Drive file and send it into the WhatsApp conversation. */
+/** Dialog to pick an existing Drive file and confirm sharing it with this WhatsApp conversation. */
 function DrivePickerDialog({
   accountId,
+  accountLabel,
   chatId,
+  recipient,
   onClose,
   w,
 }: {
   accountId: string;
+  accountLabel: string;
   chatId: string;
+  recipient: string;
   onClose: () => void;
   w: WhatsAppWords;
 }) {
@@ -259,28 +263,33 @@ function DrivePickerDialog({
   const filters = useMemo(() => (search.trim() ? { q: search.trim() } : {}), [search]);
   const drive = useArtifacts(org.id, filters, Boolean(api.artifacts?.page));
   const sendDrive = useSendWhatsAppDriveFile(org.id, accountId);
-  const [sendingId, setSendingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Artifact | null>(null);
+  const sendingNow = useRef(false);
+  const [sending, setSending] = useState(false);
 
   const items = drive.artifacts ?? [];
 
-  const handlePick = async (artifact: Artifact) => {
-    if (sendingId) return;
-    setSendingId(artifact.id);
+  const confirm = async () => {
+    if (!selected || sendingNow.current) return;
+    sendingNow.current = true;
+    setSending(true);
     try {
-      await sendDrive.mutateAsync({ chatId, artifactId: artifact.id });
+      await sendDrive.mutateAsync({ chatId, artifactId: selected.id });
       toast.show(w.extras.driveSent);
       onClose();
     } catch (e) {
       toast.show(say(e), "error");
-      setSendingId(null);
+      sendingNow.current = false;
+      setSending(false);
     }
   };
 
   return (
     <Dialog
       open
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !sendingNow.current && onClose()}
       title={w.extras.driveTitle}
+      description={selected ? w.extras.driveConfirm(selected.title, recipient, accountLabel) : undefined}
       closeLabel={w.connectDialog.close}
       width={480}
     >
@@ -305,15 +314,16 @@ function DrivePickerDialog({
                   key={file.id}
                   type="button"
                   className="wa-drive-list__item"
-                  disabled={sendingId !== null}
-                  onClick={() => void handlePick(file)}
+                  disabled={sending}
+                  aria-pressed={selected?.id === file.id}
+                  onClick={() => setSelected(file)}
                 >
                   <Icon name={artifactIcon(file.kind)} size={16} />
                   <span className="wa-drive-list__info">
                     <strong>{file.title}</strong>
                     <small>{clockAt(i18n.language, file.updatedAt)}</small>
                   </span>
-                  {sendingId === file.id ? <Spinner size={14} /> : <Icon name="send" size={14} />}
+                  {selected?.id === file.id && <Icon name="check" size={14} />}
                 </button>
               ))
             )}
@@ -332,8 +342,11 @@ function DrivePickerDialog({
         </div>
       </DialogBody>
       <DialogFooter>
-        <Button variant="default" onClick={onClose}>
+        <Button variant="default" disabled={sending} onClick={onClose}>
           {w.connectDialog.cancel}
+        </Button>
+        <Button variant="primary" icon="send" disabled={!selected || sending} loading={sending} onClick={confirm}>
+          {w.composer.send}
         </Button>
       </DialogFooter>
     </Dialog>
@@ -374,7 +387,7 @@ export function useComposerExtras({
 
   const canQuick = Boolean(api.whatsapp?.quickReplies);
   const canSuggest = Boolean(api.whatsapp?.suggestReply);
-  const canDrive = Boolean(api.whatsapp?.sendDriveFile && api.artifacts?.page);
+  const canDrive = Boolean(chat && api.whatsapp?.sendDriveFile && api.artifacts?.page);
   const canPix = Boolean(api.whatsapp?.sendPix);
   const canVoice = Boolean(api.whatsapp?.sendVoiceText && api.whatsapp?.voices);
 
@@ -631,8 +644,18 @@ export function useComposerExtras({
       {manageQuickOpen && (
         <QuickRepliesDialog accountId={account.id} replies={replies} onClose={() => setManageQuickOpen(false)} w={w} />
       )}
-      {driveOpen && (
-        <DrivePickerDialog accountId={account.id} chatId={chatId} onClose={() => setDriveOpen(false)} w={w} />
+      {driveOpen && chat && (
+        <DrivePickerDialog
+          key={`${org.id}:${account.id}:${chatId}`}
+          accountId={account.id}
+          accountLabel={[account.label, showPhone(account.phone)].filter(Boolean).join(" · ")}
+          chatId={chatId}
+          recipient={
+            [chat.name, showPhone(chat.phone)].filter(Boolean).join(" · ") || (chat.group ? w.group : w.unknown)
+          }
+          onClose={() => setDriveOpen(false)}
+          w={w}
+        />
       )}
     </>
   );

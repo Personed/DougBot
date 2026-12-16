@@ -284,16 +284,42 @@ test("a linked block refreshes manually and by routine, keeps its last good resu
       { status: "failed", costUsd: 0 },
     ],
   });
-  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
-  await slot();
-  expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
-  const [routine] = await t.db
-    .select()
-    .from(schema.routines)
-    .where(eq(schema.routines.id, widget.routineId ?? ""));
-  expect(routine).toMatchObject({ active: false, nextRunAt: null });
-  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
-  expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
+  const sourceEvents: unknown[] = [];
+  const publicEvents: unknown[] = [];
+  const offOwner = t.adapters.pubsub.subscribe(userTopic(s.orgId, s.ownerId), (event) => {
+    sourceEvents.push(event);
+  });
+  const offOrg = t.adapters.pubsub.subscribe(orgTopic(s.orgId), (event) => {
+    publicEvents.push(event);
+  });
+  const sourceChanged = {
+    type: "dashboard.widget",
+    orgId: s.orgId,
+    dashboardId: board.id,
+    widgetId: widget.id,
+    status: "source_changed",
+  };
+  try {
+    await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+    // Both devices of the owner drop the displayed value without waiting for the next scheduled run.
+    expect(sourceEvents).toContainEqual(sourceChanged);
+    expect(publicEvents).not.toContainEqual(expect.objectContaining({ type: "org.broadcast", event: sourceChanged }));
+    expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
+    sourceEvents.length = 0;
+    await slot();
+    const [routine] = await t.db
+      .select()
+      .from(schema.routines)
+      .where(eq(schema.routines.id, widget.routineId ?? ""));
+    expect(routine).toMatchObject({ active: false, nextRunAt: null });
+    sourceEvents.length = 0;
+    await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+    expect(sourceEvents).toContainEqual(sourceChanged);
+    expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
+  } finally {
+    offOwner();
+    offOrg();
+  }
   await refresh();
   expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] } });
   const [recovered] = await t.db
