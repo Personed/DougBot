@@ -196,8 +196,9 @@ function cardQueries(loaded: Query[], chats: Query[]): Query[] {
 /** The queries worth keeping: the allow-list, loaded, and only the chats most recently updated, plus their card states. */
 export function pickSnapshotQueries(queries: Query[], chats = SNAPSHOT_CHATS): Query[] {
   // Data a revalidation failed to refresh is still the snapshot's data: dropping it here would make the next
-  // offline opening poorer than the screen that was just open.
-  const loaded = queries.filter((q) => q.state.data != null);
+  // offline opening poorer than the screen that was just open. A pending entry with data is only placeholder
+  // data, not an answer this device loaded.
+  const loaded = queries.filter((q) => q.state.data != null && q.state.status !== "pending");
   const recent = loaded
     .filter((q) => chatPart(q.queryKey)?.part === "messages")
     .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)

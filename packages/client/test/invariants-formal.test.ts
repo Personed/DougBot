@@ -156,7 +156,7 @@ const queryGen = map(
     queryKey:
       shape === 0 ? ["org", org, list] : shape === 1 ? ["org", org, "channel", `c${at % 7}`, "messages"] : ["me"],
     state: {
-      status: at % 11 === 0 ? "pending" : "success",
+      status: at % 11 === 0 ? "pending" : at % 11 === 1 ? "error" : "success",
       data: at % 13 === 0 ? null : [{ org, at }],
       dataUpdatedAt: at,
     },
@@ -169,7 +169,7 @@ describe("I2: snapshot isolation and pin order", () => {
       const picked = pickSnapshotQueries(queries as never) as unknown as FakeQuery[];
       for (const q of picked) {
         expect(queries).toContain(q);
-        expect(q.state.status).toBe("success");
+        expect(q.state.status).not.toBe("pending");
         expect(q.state.data).not.toBeNull();
         const [head, , list] = q.queryKey;
         if (head === "org" && q.queryKey.length === 3) expect(list).not.toBe("secret-list");
@@ -179,7 +179,7 @@ describe("I2: snapshot isolation and pin order", () => {
       }
       // The pins' and categories' view is kept wherever it is loaded: the list never opens in another order first.
       for (const q of queries)
-        if (q.queryKey[2] === "sidebar-view" && q.state.status === "success" && q.state.data != null)
+        if (q.queryKey[2] === "sidebar-view" && q.state.status !== "pending" && q.state.data != null)
           expect(picked).toContain(q);
     });
   });
