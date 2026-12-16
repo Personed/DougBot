@@ -2187,23 +2187,19 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
             : `${yLabel} scale: ${xNum.format(axis.low)} to ${xNum.format(axis.high)}`}
         </Text>
       )}
-      <View accessible accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}>
-        {/* React Native collapses this layout-only view unless told otherwise, dropping its accessibility rule. */}
-        <View collapsable={false} importantForAccessibility="no-hide-descendants">
-          <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-            <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
-            {sciencePlot(science, points).map(({ x, cx, cy }) => (
-              <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
-            ))}
-          </Svg>
-          <Table
-            header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
-            rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
-            align={["left", "left"]}
-            surface={c.raised}
-          />
-        </View>
-      </View>
+      <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+        <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
+        {sciencePlot(science, points).map(({ x, cx, cy }) => (
+          <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
+        ))}
+      </Svg>
+      <Table
+        header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
+        rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
+        align={["left", "left"]}
+        surface={c.raised}
+        accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}
+      />
       {points.some(({ y }) => y === null) && (
         <Text variant="footnote" tone="faint">
           {pt ? "Pontos sem valor finito não aparecem no gráfico." : "Points without a finite value are not plotted."}
