@@ -12,7 +12,7 @@ export function CommandCenterNav({ orgId, summary }: { orgId: string; summary?: 
   return (
     <div className="command-wrap">
       {summary && (
-        <p ref={summaryRef} className="command-summary">
+        <p ref={summaryRef} className="command-summary ac-iconline">
           <Icon name="waiting" size={16} />
           {summary}
         </p>

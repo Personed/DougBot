@@ -136,7 +136,7 @@ export default function DiagramDrawing({
                 d={d}
                 markerEnd={`url(#${arrow}${selected ? "-active" : ""})`}
               />
-              <text className="spec-diagram-drawing__edge-label" x={x} y={y} dy="-0.2em">
+              <text className="spec-diagram-drawing__edge-label" x={x} y={y} dy={fits ? "-0.75em" : "-0.2em"}>
                 {fits && text.length <= 12 ? text : i + 1}
               </text>
             </g>

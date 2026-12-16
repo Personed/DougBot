@@ -220,7 +220,7 @@ describe("Início", () => {
     ]);
     const shortcuts = within(screen().getByRole("navigation", { name: "Meu painel" }));
     expect(shortcuts.getByRole("link", { name: "Equipe" }).querySelector("small")).toBeNull();
-    expect(document.querySelector(".command-summary")?.textContent).toBe(
+    expect(document.querySelector(".command-summary.ac-iconline")?.textContent).toBe(
       "4 coisas esperando você · 1 agente trabalhando",
     );
     // The sidebar names the home Conversas, the first of the glass redesign's places (docs/adr/doug-0055-redesign-vidro.md).

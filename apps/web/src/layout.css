@@ -16739,7 +16739,6 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   justify-content: space-between;
   column-gap: var(--space-3);
   row-gap: var(--space-1);
-  margin-bottom: var(--space-4);
 }
 .sidebar-position > small {
   flex-basis: 100%;
