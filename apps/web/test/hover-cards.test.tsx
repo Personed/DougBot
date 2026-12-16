@@ -6,7 +6,7 @@ setupDom();
 import { HOVER_CLOSE_MS, HOVER_SWITCH_MS } from "@talos/ui";
 import { box, mouse, place, step, tick } from "@talos/ui/testing";
 import { cleanup, fireEvent, within } from "@testing-library/react";
-import { HOVER_OPEN_MS } from "@/components/ProfileCard";
+import { HOVER_OPEN_MS } from "@/components/ProfileTrigger";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 

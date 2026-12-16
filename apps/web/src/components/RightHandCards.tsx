@@ -61,9 +61,8 @@ import {
 import { Button, EventPillAction, Icon, Switch } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { memo, useCallback, useMemo, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { AgentProposalCardView } from "@/components/ActionCard";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
 import { CardMail } from "@/components/CardMail";
 import { DeleteAgentsDialog } from "@/components/DeleteAgentDialog";
@@ -76,6 +75,10 @@ import { inlineWords } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { SETTINGS_SECTIONS } from "@/pages/settings-sections";
 import "./proposals.css";
+
+const LazyAgentProposalCardView = lazy(() =>
+  import("@/components/ActionCard").then((m) => ({ default: m.AgentProposalCardView })),
+);
 
 /**
  * The right hand's card of a teammate's settings (ADR 0137): a request per row (one agent, one decider), each applied
@@ -599,7 +602,13 @@ function ChangeRequestProposal({ n }: { n: AppNotification }) {
   if (p) return <SettingsRowAlone p={p} />;
   if (!agentCard) return null;
   return (
-    <AgentProposalCardView messageId={agentCard.messageId} proposerId={agentCard.proposedByAgentId} card={agentCard} />
+    <Suspense fallback={null}>
+      <LazyAgentProposalCardView
+        messageId={agentCard.messageId}
+        proposerId={agentCard.proposedByAgentId}
+        card={agentCard}
+      />
+    </Suspense>
   );
 }
 

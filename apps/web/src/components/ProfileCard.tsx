@@ -38,7 +38,6 @@ import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
-  EmojiPickerPopover,
   Icon,
   Locked,
   Menu,
@@ -51,7 +50,7 @@ import {
 } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { type ReactNode, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AudienceChoice, audienceValid } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -62,9 +61,7 @@ import { MenuEntries } from "@/components/DesktopMenus";
 import { NoAiChip } from "@/components/NoAi";
 import { OpensAgent } from "@/components/OpensAgent";
 import { useOrg } from "@/components/org-context";
-import { HOVER_OPEN_MS, ProfileTrigger } from "@/components/ProfileTrigger";
 import { LetMeTalkButton, useWidenAsk } from "@/components/ReachLines";
-import { useEmojiLabels } from "@/components/Reactions";
 import { RolesPicker } from "@/components/roles/RolesPicker";
 import { colorOf, ProfileSky } from "@/components/Sky";
 import { SeeUsageQueue } from "@/components/UsageQueue";
@@ -78,7 +75,7 @@ import { useStreams } from "@/realtime/context";
 import { useAgentMenu, usePersonMenu } from "./entity-menus";
 import "./profile-card.css";
 
-export { HOVER_OPEN_MS, ProfileTrigger };
+const LazyReactionsPopover = lazy(() => import("./ReactionsPopover").then((m) => ({ default: m.ReactionsPopover })));
 
 /** Discord's shape: the banner, its round buttons (a shortcut, then ⋯), the big face over its edge, then the body. */
 function CardShell({
@@ -145,9 +142,10 @@ function MessageBox({ target, label, onSent }: { target: DmTarget; label: string
   const navigate = useNavigate();
   const toast = useToast();
   const send = useSendDm(org.id);
-  const emojiLabels = useEmojiLabels();
   const field = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
+  const [emojiLoaded, setEmojiLoaded] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const submit = () => {
     const body = text.trim();
     if (!body || send.isPending) return;
@@ -173,6 +171,22 @@ function MessageBox({ target, label, onSent }: { target: DmTarget; label: string
         <span>{t("deleting.composer")}</span>
       </p>
     );
+  const emojiTrigger = (
+    <button
+      type="button"
+      className="mcard__emoji"
+      aria-label={t("presence.emoji")}
+      title={t("presence.emoji")}
+      onClick={() => {
+        if (!emojiLoaded) {
+          setEmojiLoaded(true);
+          setEmojiOpen(true);
+        }
+      }}
+    >
+      <Icon name="smile" size={18} />
+    </button>
+  );
   return (
     <div className="mcard__foot">
       <Locked when={send.isPending}>
@@ -189,25 +203,23 @@ function MessageBox({ target, label, onSent }: { target: DmTarget; label: string
               submit();
             }}
           />
-          <EmojiPickerPopover
-            labels={emojiLabels}
-            side="top"
-            align="end"
-            onPick={(emoji) => {
-              setText((v) => v + emoji);
-              field.current?.focus();
-            }}
-            trigger={
-              <button
-                type="button"
-                className="mcard__emoji"
-                aria-label={t("presence.emoji")}
-                title={t("presence.emoji")}
-              >
-                <Icon name="smile" size={18} />
-              </button>
-            }
-          />
+          {emojiLoaded ? (
+            <Suspense fallback={emojiTrigger}>
+              <LazyReactionsPopover
+                open={emojiOpen}
+                onOpenChange={setEmojiOpen}
+                side="top"
+                align="end"
+                onPick={(emoji) => {
+                  setText((v) => v + emoji);
+                  field.current?.focus();
+                }}
+                trigger={emojiTrigger}
+              />
+            </Suspense>
+          ) : (
+            emojiTrigger
+          )}
         </div>
       </Locked>
     </div>

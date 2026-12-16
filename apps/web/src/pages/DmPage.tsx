@@ -8,15 +8,15 @@ import { shownName } from "@talos/client/lib/shown-name";
 import { labShape } from "@talos/client/lib/simple-mode";
 import { Avatar, Button, EmptyState, MenuItem } from "@talos/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { ChannelSkeleton } from "@/chat/ChannelSkeleton";
 import { AudienceChip } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentDoingLine } from "@/components/AgentDoingLine";
-import { AgentSetupIntro, useSetupSteps } from "@/components/AgentSetup";
 import { useAgentPanelShown, useOpenAgentPanel } from "@/components/agent-panel-context";
+import { useSetupSteps } from "@/components/agent-setup-steps";
 import { LabModelPickerButton } from "@/components/ai/LabModelPicker";
 import { ModelPickerButton } from "@/components/ai/ModelPicker";
 import { ConversationPill } from "@/components/ConversationPill";
@@ -25,9 +25,8 @@ import { ErrorState } from "@/components/Loading";
 import { SessionTabs } from "@/components/lab/SessionTabs";
 import { COMPACT_QUERY, NavBack, useMediaQuery } from "@/components/NavDrawer";
 import { useOrg } from "@/components/org-context";
-import { ProfileTrigger } from "@/components/ProfileCard";
+import { ProfileTrigger } from "@/components/ProfileTrigger";
 import { LetMeTalkButton } from "@/components/ReachLines";
-import { RightHandIntro } from "@/components/RightHandIntro";
 import { focusSearchSoon, HeaderSearch } from "@/components/search/HeaderSearch";
 import { AgentTasksPill } from "@/components/tasks/AgentTasksPanel";
 import { requestHeaderSearch } from "@/hooks/header-search-context";
@@ -35,6 +34,11 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useHeaderSearch } from "@/hooks/useWorkspaceSearch";
 import { rightHandSeen } from "@/lib/storage";
 import { ChannelPage, type DmSideControl } from "./ChannelPage";
+
+const LazyAgentSetupIntro = lazy(() => import("@/components/AgentSetup").then((m) => ({ default: m.AgentSetupIntro })));
+const LazyRightHandIntro = lazy(() =>
+  import("@/components/RightHandIntro").then((m) => ({ default: m.RightHandIntro })),
+);
 
 /** A direct message with an agent or a person: the channel layout with its own header and empty state. */
 export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMessageId?: string }) {
@@ -259,10 +263,21 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
         ...(rightHand && agent
           ? {
               composerLabel: `${t("channel.composerDm")} · ${t("rightHand.composerHint")}`,
-              intro: <RightHandIntro agent={agent} channelId={dm.data.channelId} />,
+              intro: (
+                <Suspense fallback={null}>
+                  <LazyRightHandIntro agent={agent} channelId={dm.data.channelId} />
+                </Suspense>
+              ),
             }
           : setup && agent
-            ? { intro: <AgentSetupIntro agent={agent} />, introAfterLoad: true }
+            ? {
+                intro: (
+                  <Suspense fallback={null}>
+                    <LazyAgentSetupIntro agent={agent} />
+                  </Suspense>
+                ),
+                introAfterLoad: true,
+              }
             : {}),
         dmAgentId: agent?.id,
         dmPersonId: person?.userId,

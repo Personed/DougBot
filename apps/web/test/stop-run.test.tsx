@@ -6,7 +6,7 @@ setupDom();
 import type { LiveRun } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
-import { HOVER_OPEN_MS } from "@/components/ProfileCard";
+import { HOVER_OPEN_MS } from "@/components/ProfileTrigger";
 import { runContext } from "@/components/StopRun";
 import { createI18n } from "@/i18n";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";

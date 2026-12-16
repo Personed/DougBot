@@ -7,8 +7,9 @@
  * dependency.
  */
 
+import { opcoesDoBot } from "./bot-options";
 import type { KitFaceSpec, KitFoneSpec, KitPathBox } from "./bot-still";
-import type { TALOSForma, TALOSOpcoes } from "./talos-avatar.js";
+import type { TALOSOpcoes } from "./talos-avatar.js";
 import {
   type AcessorioDoKit,
   type EstadoDoKit,
@@ -19,47 +20,11 @@ import {
   type OpcoesDoAvatar,
 } from "./talos-avatares.js";
 
+export { FIGURA_DA_FORMA, opcoesDoBot } from "./bot-options";
 export * from "./bot-still";
 
 export type { AcessorioDoKit, EstadoDoKit, FormaDoKit, OlhoDoKit, OpcoesDoAvatar };
 export { mix };
-
-/**
- * A free agent's form (picked from its trade in `brand/talos-time.ts`) as the kit's figure of the same trade, the
- * one the team's bot of that trade has. `squircle` (no trade found) stays as it is.
- */
-export const FIGURA_DA_FORMA: Record<TALOSForma, FormaDoKit> = {
-  petala: "flor",
-  monitor: "monitor-mesa",
-  quadrado: "megafone",
-  torre: "torre-xadrez",
-  moeda: "saco",
-  hexagono: "chip",
-  squircle: "squircle",
-};
-
-/**
- * Who is drawn, in the kit's words. Every key is always there: `atualizar` merges, so a key left out would keep the
- * value of the bot drawn before.
- */
-export function opcoesDoBot(bot: TALOSOpcoes, classico = false): OpcoesDoAvatar {
-  if (bot.bot) {
-    return { bot: bot.bot, classico, forma: undefined, cor: undefined, olho: undefined, acessorio: undefined };
-  }
-  const forma = bot.forma ?? "squircle";
-  // A free figure (`botDoAgente` for an agent the six trades don't name) is the kit's own; the classic drawing keeps
-  // the drawer's form.
-  const figura = classico ? forma : (bot.figura ?? FIGURA_DA_FORMA[forma]);
-  return {
-    bot: undefined,
-    classico: false,
-    forma: figura,
-    cor: bot.cor,
-    olho: bot.olhos,
-    // The headset is SONY's own detail: a free agent's monitor comes without it, as in the SVG drawer.
-    acessorio: figura === "monitor-mesa" ? null : bot.acessorio,
-  };
-}
 
 interface RawRosto {
   tipo?: string;

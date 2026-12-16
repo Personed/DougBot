@@ -1,5 +1,5 @@
 import { type BlockChange, useArtifact, useBlockReply, useKeepBlock, useSharedBlock } from "@talos/client";
-import { type BlockEvent, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@talos/client/lib/blocks";
+import { type BlockEvent, blockEvent, blockPage, DRAFT_SETTLE_MS, inlineBlockHeight } from "@talos/client/lib/blocks";
 import { clockHour } from "@talos/client/lib/format";
 import { chartRamp } from "@talos/ui/sky/chart";
 import { randomUUID } from "expo-crypto";
@@ -222,6 +222,8 @@ export function LiveBlock({
   const toast = useToast();
   const agent = dir.agentById.get(agentId);
   const blockKey = `${id}@${version}`;
+  // Its own screen and the conversation are different widths: one doesn't keep the other's height.
+  const heightKey = `${blockKey}:${screen ? "screen" : "inline"}`;
   const allowed = useSyncExternalStore(
     liveStore.subscribe,
     () => live.includes(blockKey),
@@ -232,7 +234,7 @@ export function LiveBlock({
   const { fromPage, draw } = shared;
   const [draft, setDraft] = useState<Extract<BlockEvent, { type: "draft" }> | null>(null);
   const [sent, setSent] = useState(keptOf(blockKey).sent ?? null);
-  const [height, setHeight] = useState(keptOf(blockKey).height ?? 0);
+  const [height, setHeight] = useState(keptOf(heightKey).height ?? 0);
   const [open, setOpen] = useState(keptOf(blockKey).open ?? false);
   const [run, setRun] = useState(screen || (keptOf(blockKey).run ?? false));
   const changedAt = useRef(0);
@@ -307,6 +309,7 @@ export function LiveBlock({
   }
 
   const same = sent !== null && sent.text === draft?.text;
+  const inlineHeight = inlineBlockHeight(height, INLINE_HEIGHT, open);
   const time = sent
     ? new Intl.DateTimeFormat(i18n.language, { hour: clockHour(i18n.language), minute: "2-digit" }).format(
         new Date(sent.at),
@@ -314,7 +317,7 @@ export function LiveBlock({
     : "";
   return (
     <View style={screen ? styles.fill : undefined}>
-      <View style={screen ? styles.fill : [styles.view, { height: tall && open ? height : INLINE_HEIGHT }]}>
+      <View style={screen ? styles.fill : [styles.view, { height: inlineHeight }]}>
         {(screen || allowed) && !shared.loaded ? (
           // Everyone's state first: a page that started from its own would show something else for a moment.
           <View style={[styles.asleep, styles.fill]}>
@@ -322,7 +325,7 @@ export function LiveBlock({
           </View>
         ) : screen || allowed ? (
           <BlockWebView
-            blockKey={blockKey}
+            blockKey={heightKey}
             html={html}
             color={agentLook(agent).color}
             scrolls={screen}

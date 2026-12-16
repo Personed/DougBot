@@ -24,7 +24,7 @@ import { useChannelActions } from "@/components/channel-actions";
 import { FirstRunCard, useFirstRun } from "@/components/FirstRun";
 import { useOrg } from "@/components/org-context";
 import { AuthorStatus } from "@/components/Presence";
-import { ProfileTrigger } from "@/components/ProfileCard";
+import { ProfileTrigger } from "@/components/ProfileTrigger";
 import { RequestCard, RequestChoices, RequestKeys, RequestNote } from "@/components/RequestCard";
 import { TextAction } from "@/components/UsagePauseCard";
 import { useDirectory } from "@/hooks/useDirectory";

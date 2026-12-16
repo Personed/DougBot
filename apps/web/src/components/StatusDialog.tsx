@@ -18,21 +18,21 @@ import {
   Dialog,
   DialogBody,
   DialogFooter,
-  EmojiPickerPopover,
   Icon,
   PresenceBadge,
   Radio,
   RadioGroup,
   Select,
 } from "@talos/ui";
-import { useId, useRef, useState } from "react";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { StatusLine } from "@/components/Presence";
-import { useEmojiLabels } from "@/components/Reactions";
 import { useDirectory } from "@/hooks/useDirectory";
 import { availabilityOf, type PersonPresence, STATUS_EMOJI, usePersonPresence } from "@/hooks/usePresence";
 import "./presence.css";
+
+const LazyReactionsPopover = lazy(() => import("./ReactionsPopover").then((m) => ({ default: m.ReactionsPopover })));
 
 /** When the line clears: a choice, or the end it already has ("keep", shown as "Some às 15:00"). */
 type Until = UntilChoice | "keep";
@@ -92,10 +92,11 @@ function StatusForm({
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
-  const emojiLabels = useEmojiLabels();
   const id = useId().replace(/:/g, "");
   const field = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(() => draftOf(mine));
+  const [emojiLoaded, setEmojiLoaded] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const text = draft.text.trim();
   const presence = presenceOfAvailability(draft.availability);
@@ -117,6 +118,22 @@ function StatusForm({
     ...(keptUntil ? [{ value: "keep" as Until, label: clearsText(t, i18n.language, keptUntil) }] : []),
     ...UNTIL_CHOICES.map((c) => ({ value: c as Until, label: t(`presence.until.${c}`) })),
   ];
+  const emojiTrigger = (
+    <button
+      type="button"
+      className="status-field__emoji"
+      aria-label={t("presence.emoji")}
+      title={t("presence.emoji")}
+      onClick={() => {
+        if (!emojiLoaded) {
+          setEmojiLoaded(true);
+          setEmojiOpen(true);
+        }
+      }}
+    >
+      {draft.emoji ?? <Icon name="smile" />}
+    </button>
+  );
   return (
     <>
       <DialogBody className="status-dialog">
@@ -139,22 +156,20 @@ function StatusForm({
 
         <div>
           <div className="ac-input-affix status-field">
-            <EmojiPickerPopover
-              labels={emojiLabels}
-              side="bottom"
-              align="start"
-              onPick={(emoji) => set({ emoji })}
-              trigger={
-                <button
-                  type="button"
-                  className="status-field__emoji"
-                  aria-label={t("presence.emoji")}
-                  title={t("presence.emoji")}
-                >
-                  {draft.emoji ?? <Icon name="smile" />}
-                </button>
-              }
-            />
+            {emojiLoaded ? (
+              <Suspense fallback={emojiTrigger}>
+                <LazyReactionsPopover
+                  open={emojiOpen}
+                  onOpenChange={setEmojiOpen}
+                  side="bottom"
+                  align="start"
+                  onPick={(emoji) => set({ emoji })}
+                  trigger={emojiTrigger}
+                />
+              </Suspense>
+            ) : (
+              emojiTrigger
+            )}
             <input
               ref={field}
               value={draft.text}

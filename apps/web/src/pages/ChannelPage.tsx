@@ -386,10 +386,10 @@ import { HandedTaskChips, IssueTakenLine, IssueWorkCard } from "@/components/Iss
 import { ArrivalCard, useArrival } from "@/components/invite/Arrival";
 import { useInviteDialog } from "@/components/invite/InviteDialog";
 import { useInviteOffer } from "@/components/invite/InviteOffer";
-import { useLeaveChannelWithUndo } from "@/components/LeaveChannelDialog";
 import { useUploadFailed } from "@/components/Limits";
 import { LiveCodeToggle } from "@/components/LiveCode";
 import { LoadingConversation } from "@/components/LoadingPrimitives";
+import { useLeaveChannelWithUndo } from "@/components/leave-channel";
 import { FileCommentMark, LiveQuoteBar, LiveRefLine } from "@/components/live/TalkBits";
 import { useFileTalk } from "@/components/live/talk";
 import { useMediaTabs } from "@/components/MediaPicker";

@@ -14,22 +14,20 @@ import {
   stickerMedia,
   stickerWords,
 } from "@talos/client/lib/media";
-import {
-  GifPicker,
-  type GifPickerLabels,
-  type PickerAgent,
-  type PickerGif,
-  type PickerTab,
-  StickerPicker,
-  type StickerPickerLabels,
-} from "@talos/ui";
-import { useMemo, useState } from "react";
+import type { PickerTab } from "@talos/ui/components/EmojiPicker";
+import type { GifPickerLabels, PickerAgent, PickerGif, StickerPickerLabels } from "@talos/ui/components/MediaPicker";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { lookOf } from "@/lib/look";
+
+const LazyGifPicker = lazy(() => import("@talos/ui/components/MediaPicker").then((m) => ({ default: m.GifPicker })));
+const LazyStickerPicker = lazy(() =>
+  import("@talos/ui/components/MediaPicker").then((m) => ({ default: m.StickerPicker })),
+);
 
 /** A sticker's side in the picker (CSS pixels): four to a row. */
 const PICKER_STICKER = 72;
@@ -62,13 +60,15 @@ export function useMediaTabs(onSend: (media: MessageMedia) => void): MediaTabs |
         id: "gifs",
         label: t("media.picker.gifs"),
         render: ({ close, autoFocus }) => (
-          <GifTab
-            autoFocus={autoFocus}
-            onPick={(media) => {
-              onSend(media);
-              close();
-            }}
-          />
+          <Suspense fallback={null}>
+            <GifTab
+              autoFocus={autoFocus}
+              onPick={(media) => {
+                onSend(media);
+                close();
+              }}
+            />
+          </Suspense>
         ),
       });
     }
@@ -77,13 +77,15 @@ export function useMediaTabs(onSend: (media: MessageMedia) => void): MediaTabs |
         id: "stickers",
         label: t("media.picker.stickers"),
         render: ({ close, autoFocus }) => (
-          <StickerTab
-            autoFocus={autoFocus}
-            onPick={(media) => {
-              onSend(media);
-              close();
-            }}
-          />
+          <Suspense fallback={null}>
+            <StickerTab
+              autoFocus={autoFocus}
+              onPick={(media) => {
+                onSend(media);
+                close();
+              }}
+            />
+          </Suspense>
         ),
       });
     }
@@ -147,7 +149,7 @@ function GifTab({ autoFocus, onPick }: { autoFocus: boolean; onPick: (media: Mes
   // Why it failed, in words: GIFs turned off meanwhile, the GIF search not answering, too many searches.
   const why = search.error ? knownErrorText(t, search.error, i18n.language) : null;
   return (
-    <GifPicker
+    <LazyGifPicker
       labels={why ? { ...labels, error: why } : labels}
       query={query}
       onQueryChange={(next) => {
@@ -209,7 +211,7 @@ function StickerTab({ autoFocus, onPick }: { autoFocus: boolean; onPick: (media:
     [dir.agents],
   );
   return (
-    <StickerPicker
+    <LazyStickerPicker
       labels={labels}
       agents={agents}
       size={PICKER_STICKER}

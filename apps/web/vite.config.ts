@@ -86,12 +86,23 @@ export default defineConfig(({ mode }) => {
         return clean.endsWith(".woff2") || clean.endsWith("vidro-grain.png") ? false : undefined;
       },
       rolldownOptions: {
+        // This is an application, not a library: dynamic entries may merge with the chunks that already carry
+        // their implementation instead of paying a second tiny facade request for an exact export signature.
+        preserveEntrySignatures: false,
         input: {
           main: fileURLToPath(new URL("./index.html", import.meta.url)),
           screen: fileURLToPath(new URL("./screen.html", import.meta.url)),
         },
         output: {
+          // Merged and inlined modules still run in static-import order (required by the small-chunk inliner).
+          strictExecutionOrder: true,
           codeSplitting: {
+            experimentalInlineCommonChunks: {
+              // Dozens of sub-8 KiB common shards otherwise cost one request each on the conversation's first load.
+              // Styles stay files: copying a style module into every reader would duplicate its stylesheet.
+              maxSize: 8 * 1024,
+              exclude: /\.(?:css|scss|sass|less|styl|stylus|pcss|postcss|sss)(?:\?|$)/,
+            },
             groups: [
               {
                 name: "vendor-react",

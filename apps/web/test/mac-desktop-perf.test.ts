@@ -9,7 +9,8 @@ import { createElement } from "react";
 setupDom();
 
 import { type ApiClient, keys, pickSnapshotQueries, prefetchDmRoute } from "@talos/client";
-import { Avatar, BotVivo, installLiquidGlass } from "@talos/ui";
+import { Avatar, installLiquidGlass } from "@talos/ui";
+import { BotVivo } from "@talos/ui/components/BotVivo";
 import { SETTLE_CAP_MS, SETTLE_QUIET_MS } from "@/lib/desktop";
 import { mermaidRunsApart } from "@/lib/mermaid";
 import { ALIVE_MAX, GLASS_ALIVE, MAC_ALIVE_MAX, MAC_GLASS_ALIVE } from "../../../packages/ui/src/components/bot-budget";

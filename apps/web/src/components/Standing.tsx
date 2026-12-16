@@ -34,17 +34,20 @@ import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { Button, cx, Icon, InfoHint, Spinner } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
-import { DeleteAccountEntry } from "@/components/DeleteAccount";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useSignOut } from "@/hooks/useSignOut";
 import { usePaidReturn } from "@/lib/paid-return";
 import { useToast } from "@/lib/toast";
+
+const LazyDeleteAccountEntry = lazy(() =>
+  import("@/components/DeleteAccount").then((m) => ({ default: m.DeleteAccountEntry })),
+);
 
 /**
  * The workspace's standing (ADR 0056 §8), as its people see it: on hold, a line at the top of the work area
@@ -385,13 +388,15 @@ function WholeAccount({ me, disabled }: { me: Me; disabled?: boolean }) {
     <section className="auth__apart" aria-labelledby="closed-account">
       <h2 id="closed-account">{t("deleteAccount.whole")}</h2>
       <p>{t("deleteAccount.card.text")}</p>
-      <DeleteAccountEntry
-        trigger={(open) => (
-          <Button size="sm" variant="danger" disabled={disabled} onClick={open}>
-            {t("deleteAccount.card.button")}
-          </Button>
-        )}
-      />
+      <Suspense fallback={null}>
+        <LazyDeleteAccountEntry
+          trigger={(open) => (
+            <Button size="sm" variant="danger" disabled={disabled} onClick={open}>
+              {t("deleteAccount.card.button")}
+            </Button>
+          )}
+        />
+      </Suspense>
     </section>
   );
 }

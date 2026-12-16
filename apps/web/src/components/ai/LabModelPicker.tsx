@@ -36,7 +36,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
+import { ChangeAiDialogHost } from "@/components/ai/ChangeAiDialogHost";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";
@@ -95,7 +95,7 @@ export function LabModelPickerButton({ agent, className }: { agent: Agent; class
     );
   return (
     <>
-      {changing && <ChangeAiDialog agent={agent} onClose={() => setChanging(false)} />}
+      {changing && <ChangeAiDialogHost agent={agent} onClose={() => setChanging(false)} />}
       <Popover
         open={open}
         onOpenChange={setOpen}

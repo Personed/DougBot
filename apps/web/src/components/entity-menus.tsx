@@ -29,7 +29,7 @@ import { useToast } from "@/lib/toast";
 import { useLiveStore } from "@/realtime/context";
 import { useOpenAgentPanel } from "./agent-panel-context";
 import { useChannelActions } from "./channel-actions";
-import { useLeaveChannelWithUndo } from "./LeaveChannelDialog";
+import { useLeaveChannelWithUndo } from "./leave-channel";
 import { useOrg } from "./org-context";
 import { useRemoveMemberDialog } from "./RemoveMember";
 import { isStoppable, useStopRun } from "./StopRun";

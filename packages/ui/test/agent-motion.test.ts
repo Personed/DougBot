@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { agentMotion, botVivoPaused } from "../src";
+import { agentMotion } from "../src";
+import { botVivoPaused } from "../src/components/BotVivo";
 
 describe("agentMotion", () => {
   const states = ["idle", "thinking", "writing", "waiting", "sleeping"] as const;

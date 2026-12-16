@@ -1,72 +1,11 @@
-import { type Channel, keys, useApi, useLeaveChannel, useRoster } from "@talos/client";
-import { errorText } from "@talos/client/lib/errors";
+import { useRoster } from "@talos/client";
 import { Button, Dialog, DialogFooter } from "@talos/ui";
-import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useToast } from "@/lib/toast";
+import { LEAVE_CHANNEL_EVENT, type Leaving, useLeave } from "./leave-channel";
 import { useOrg } from "./org-context";
 
-type Leaving = Pick<Channel, "id" | "name" | "visibility">;
-
-const EVENT = "agentes:channel-leave";
-
-/** Out of the channel, and off its page when it was open. */
-function useLeave() {
-  const { t, i18n } = useTranslation();
-  const { org } = useOrg();
-  const toast = useToast();
-  const navigate = useNavigate();
-  const router = useRouter();
-  const leave = useLeaveChannel(org.id);
-  const run = (channel: Leaving, then?: () => void, undo?: { label: string; run: () => void }) =>
-    leave.mutate(channel.id, {
-      onSuccess: () => {
-        then?.();
-        if (router.state.location.pathname.includes(`/c/${channel.id}`))
-          void navigate({ to: "/org/$orgId", params: { orgId: org.id } });
-        toast.show(t("channel.left", { channel: channel.name }), "info", undo);
-      },
-      onError: (e) => toast.show(errorText(t, e, i18n.language), "error"),
-    });
-  return { run, pending: leave.isPending };
-}
-
-/**
- * "Sair do canal": a public channel goes at once, with Desfazer in its toast, since anyone can join it again. A
- * private one asks first (`LeaveChannelDialog`): only someone in it can bring the person back.
- */
-export function useLeaveChannelWithUndo() {
-  const { t, i18n } = useTranslation();
-  const { org } = useOrg();
-  const api = useApi();
-  const qc = useQueryClient();
-  const toast = useToast();
-  const navigate = useNavigate();
-  const { run, pending } = useLeave();
-  const ask = (channel: Leaving, onDone?: () => void) => {
-    if (channel.visibility === "private") {
-      onDone?.();
-      window.dispatchEvent(new CustomEvent<Leaving>(EVENT, { detail: channel }));
-      return;
-    }
-    run(channel, onDone, {
-      label: t("channelCategories.undo"),
-      run: () =>
-        void api.chat
-          .join(org.id, channel.id)
-          .then(async () => {
-            await qc.invalidateQueries({ queryKey: keys.channels(org.id) });
-            await navigate({ to: "/org/$orgId/c/$channelId", params: { orgId: org.id, channelId: channel.id } });
-          })
-          .catch((e: unknown) => toast.show(errorText(t, e, i18n.language), "error")),
-    });
-  };
-  return { run: ask, pending };
-}
-
-export type LeavingChannel = Leaving;
+export type { LeavingChannel } from "./leave-channel";
 
 /** The question before leaving a private channel, once for the whole app; the last person out archives it. */
 export function LeaveChannelDialog({ initialChannel = null }: { initialChannel?: Leaving | null } = {}) {
@@ -80,8 +19,8 @@ export function LeaveChannelDialog({ initialChannel = null }: { initialChannel?:
   if (channel) last.current = channel;
   useEffect(() => {
     const onAsk = (e: Event) => setChannel((e as CustomEvent<Leaving>).detail);
-    window.addEventListener(EVENT, onAsk);
-    return () => window.removeEventListener(EVENT, onAsk);
+    window.addEventListener(LEAVE_CHANNEL_EVENT, onAsk);
+    return () => window.removeEventListener(LEAVE_CHANNEL_EVENT, onAsk);
   }, []);
   const alone = (roster.data ?? []).filter((m) => m.type !== "agent").length === 1;
   const shown = last.current;

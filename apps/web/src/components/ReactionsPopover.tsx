@@ -1,4 +1,5 @@
-import { type EmojiCategoryId, type EmojiPickerLabels, EmojiPickerPopover } from "@talos/ui";
+import { type EmojiPickerLabels, EmojiPickerPopover } from "@talos/ui/components/EmojiPicker";
+import type { EmojiCategoryId } from "@talos/ui/emoji-data";
 import type { TFunction } from "i18next";
 import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";

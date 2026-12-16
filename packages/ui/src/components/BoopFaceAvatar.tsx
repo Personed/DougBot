@@ -1,7 +1,7 @@
 import type { BoopAction, BoopFaceConfig } from "@talos/tokens/look";
 import type BoopFaceElement from "boopface";
 import type { BoopFaceSkin, BoopFaceSkinInfo, BoopFaceSkinSeries } from "boopface";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { EstadoDoKit } from "../brand/talos-avatares.js";
 import { cx } from "../cx";
 import type { AgentAppearance } from "./AgentLook";
@@ -49,13 +49,59 @@ const COLOR_HEX: Record<string, string> = {
 
 let boopReady: Promise<void> | null = null;
 
+function boopFaceIsDefined(): boolean {
+  return typeof customElements !== "undefined" && Boolean(customElements.get("boop-face"));
+}
+
+/** The faces' live kit waits for the conversation's first paint; until then the caller can show the light still face. */
+const BOOP_FACE_FIRST_SCREEN_MS = 450;
+const BOOP_FACE_IDLE_TIMEOUT_MS = 600;
+
+type IdleGlobal = {
+  requestIdleCallback?: (run: () => void, options: { timeout: number }) => number;
+};
+
 function ensureBoopFaceDefined(): Promise<void> | null {
   if (isHeadlessDom()) return null;
   if (customElements.get("boop-face")) return Promise.resolve();
   if (!boopReady) {
-    boopReady = import("boopface").then(() => undefined).catch(() => undefined);
+    boopReady = new Promise((resolve) => {
+      const load = () => {
+        void import("boopface").then(() => resolve()).catch(() => resolve());
+      };
+      setTimeout(() => {
+        const idle = globalThis as unknown as IdleGlobal;
+        if (typeof idle.requestIdleCallback === "function") {
+          idle.requestIdleCallback(load, { timeout: BOOP_FACE_IDLE_TIMEOUT_MS });
+        } else {
+          load();
+        }
+      }, BOOP_FACE_FIRST_SCREEN_MS);
+    });
   }
   return boopReady;
+}
+
+/** True once the live face's kit is registered: before it, the caller can show the kit's light still face. */
+export function useBoopFaceReady(enabled = true): boolean {
+  const [ready, setReady] = useState(boopFaceIsDefined);
+  useEffect(() => {
+    if (!enabled || ready) return;
+    const loading = ensureBoopFaceDefined();
+    if (!loading) return;
+    let cancelled = false;
+    const mark = () => {
+      if (!cancelled) setReady(true);
+    };
+    void loading.then(() => {
+      if (boopFaceIsDefined()) mark();
+      else void customElements.whenDefined("boop-face").then(mark);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, ready]);
+  return ready;
 }
 
 export function resolveBoopColor(color: AgentAppearance["color"] | undefined, fallback = "#0d9488"): string {
@@ -123,29 +169,22 @@ export function BoopFaceAvatar({
   const autoSleep = boop.autoSleep ?? 0;
   const wakeOn = boop.wakeOn ?? "activity";
 
-  // Apply all BoopFace visual & interaction settings once the custom element is defined.
+  // BoopFace's runtime reads the element's attributes itself. Only pointer following and the shape options no
+  // attribute can carry are set imperatively here; calling `setSkin` or `setHeadShape` again would rebuild the same
+  // face a second time during the first paint.
   useEffect(() => {
     let cancelled = false;
     const apply = () => {
       if (cancelled) return;
       const el = ref.current;
-      if (!el || typeof el.setView !== "function") return;
+      if (!el || typeof el.setPointerFollow !== "function") return;
       try {
-        el.setView(view);
-        el.setSkin(skin ? (skin as BoopFaceSkin) : null);
+        el.setPointerFollow(pointerFollow);
         if (headShape === "flower") el.setHeadShape("flower", { petals });
         else if (headShape === "polygon") el.setHeadShape("polygon", { sides });
-        else el.setHeadShape(headShape);
-        if (headShape === "original" && typeof headRoundness === "number") {
+        else if (headShape === "original" && typeof headRoundness === "number") {
           el.setHeadRoundness(headRoundness);
         }
-        el.setEyeColor(eyeColor);
-        el.setVoiceLook(voiceLook);
-        el.setPointerFollow(pointerFollow);
-        el.setIdleGaze(idleGaze);
-        el.setPetting(petting);
-        el.setPressSqueeze(pressSqueeze);
-        el.setAntennaDrag(antennaDrag);
       } catch {
         // Ignore transient errors while lazy chunks (3d/skins/shapes) load.
       }
@@ -162,21 +201,7 @@ export function BoopFaceAvatar({
     return () => {
       cancelled = true;
     };
-  }, [
-    view,
-    skin,
-    headShape,
-    petals,
-    sides,
-    headRoundness,
-    eyeColor,
-    voiceLook,
-    pointerFollow,
-    idleGaze,
-    petting,
-    pressSqueeze,
-    antennaDrag,
-  ]);
+  }, [pointerFollow, headShape, petals, sides, headRoundness]);
 
   // Map TALOS live agent state to BoopFace expressions (when not overridden by editor preview action).
   useEffect(() => {

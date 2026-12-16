@@ -168,7 +168,6 @@ export {
 } from "./components/BoopFaceAvatar";
 export { BotFace } from "./components/BotFace";
 export { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "./components/BotPortrait";
-export { BotVivo, type BotVivoProps, botVivoPaused, FIGURA_DA_FORMA, opcoesDoBot } from "./components/BotVivo";
 export {
   BRAIN_ICONS,
   BrainIcon,
@@ -267,15 +266,7 @@ export {
 export { DougStage } from "./components/DougStage";
 export { drawEffort, EffortPixels, type EffortStep } from "./components/EffortPixels";
 export { drawEffortBar, EffortSlider, type EffortSliderStep } from "./components/EffortSlider";
-export {
-  EMOJI_COLUMNS,
-  EmojiPicker,
-  type EmojiPickerLabels,
-  EmojiPickerPopover,
-  type PickerTab,
-  readRecentEmoji,
-  rememberEmoji,
-} from "./components/EmojiPicker";
+export type { EmojiPickerLabels, PickerTab } from "./components/EmojiPicker";
 export {
   EventPill,
   EventPillAction,
@@ -317,15 +308,11 @@ export { type Hosting, HostingScene, type Place, PlaceScene } from "./components
 export { HintLine, type HintLineProps, InfoHint, type InfoHintProps } from "./components/InfoHint";
 export { isApple, Kbd, modKey, shortcut } from "./components/Kbd";
 export { DOUG_LOGO_URL, DougLogoImage, DougMark, Logo, LogoMark, type LogoProps, LogoWord } from "./components/Logo";
-export {
-  GifPicker,
-  type GifPickerLabels,
-  masonryColumns,
-  type PickerAgent,
-  type PickerGif,
-  StickerPicker,
-  type StickerPickerLabels,
-  stickerMoodsFor,
+export type {
+  GifPickerLabels,
+  PickerAgent,
+  PickerGif,
+  StickerPickerLabels,
 } from "./components/MediaPicker";
 export { Mention } from "./components/Mention";
 export {
@@ -552,14 +539,7 @@ export {
   trackInput,
   typingInField,
 } from "./device";
-export {
-  EMOJI_CATEGORIES,
-  EMOJIS,
-  type EmojiCategoryId,
-  type EmojiEntry,
-  emojiEntry,
-  searchEmoji,
-} from "./emoji-data";
+export type { EmojiCategoryId, EmojiEntry } from "./emoji-data";
 export { EDGE_ROOM, placeList, TIP_GAP } from "./floating";
 export {
   applyFormat,

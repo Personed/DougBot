@@ -7,6 +7,7 @@ import {
   BLOCK_VIEWPORT,
   blockEvent,
   blockPage,
+  inlineBlockHeight,
   newerBlockState,
   pollAnswered,
   pollIsOpen,
@@ -194,30 +195,106 @@ describe("one state for everyone (ADR 0113)", () => {
  * The kit run with just enough of a page to start: what it posts is what the app would hear. No parts on it, so no
  * DOM is needed.
  */
-function startKit() {
-  const posts: { type: string; message?: string }[] = [];
+function startKit(size: { rect: number; scroll: number; view: number } = { rect: 10, scroll: 10, view: 10 }) {
+  const posts: { type: string; message?: string; height?: number }[] = [];
+  const listeners: Record<string, (() => void) | undefined> = {};
   const window: Record<string, unknown> = {
     __block: { state: {} },
     ReactNativeWebView: { postMessage: (data: string) => posts.push(JSON.parse(data)) },
     localStorage: { length: 0 },
     sessionStorage: { length: 0 },
+    ResizeObserver: class {
+      constructor(listener: () => void) {
+        listeners.resize = listener;
+      }
+      observe() {}
+    },
+    MutationObserver: class {
+      constructor(listener: () => void) {
+        listeners.mutation = listener;
+      }
+      observe() {}
+    },
+    get innerHeight() {
+      return size.view;
+    },
   };
   const node = () => ({ dataset: {}, style: { setProperty() {} } });
   const document = {
     cookie: "",
     documentElement: node(),
-    body: { getBoundingClientRect: () => ({ height: 10 }) },
+    body: {
+      getBoundingClientRect: () => ({ height: size.rect }),
+      get scrollHeight() {
+        return size.scroll;
+      },
+    },
     querySelectorAll: () => [],
   };
   const run = new Function("window", "document", "customElements", "HTMLElement", "addEventListener", BLOCK_KIT_JS);
-  run(window, document, { define() {} }, class {}, () => {});
+  run(window, document, { define() {} }, class {}, (type: string, listener: () => void) => {
+    listeners[type] = listener;
+  });
   const agentes = window.agentes as {
     set: (name: string, value: unknown) => void;
     on: (f: (s: Record<string, number | undefined>) => void) => void;
   };
   const settled = () => new Promise((done) => setTimeout(done, 20));
-  return { agentes, settled, of: (type: string) => posts.filter((p) => p.type === type) };
+  return {
+    agentes,
+    settled,
+    fire: (type: string) => listeners[type]?.(),
+    of: (type: string) => posts.filter((p) => p.type === type),
+  };
 }
+
+describe("a block's measured height", () => {
+  test("a short page takes its own height in the conversation; a tall one is capped until opened", () => {
+    expect(inlineBlockHeight(0, 420, false)).toBe(420);
+    expect(inlineBlockHeight(300, 420, false)).toBe(300);
+    expect(inlineBlockHeight(615, 420, false)).toBe(420);
+    expect(inlineBlockHeight(615, 420, true)).toBe(615);
+  });
+
+  test("counts what overflows the frame, so a page opened large is not cut at its first height", () => {
+    const kit = startKit({ rect: 120, scroll: 615, view: 120 });
+    kit.fire("DOMContentLoaded");
+    expect(kit.of("height").at(-1)).toMatchObject({ height: 615 });
+  });
+
+  test("never shrinks below the frame's own height", () => {
+    const kit = startKit({ rect: 420, scroll: 380, view: 420 });
+    kit.fire("DOMContentLoaded");
+    expect(kit.of("height").at(-1)).toMatchObject({ height: 420 });
+  });
+
+  test("a zero before layout is no height at all", () => {
+    const size = { rect: 0, scroll: 0, view: 120 };
+    const kit = startKit(size);
+    kit.fire("DOMContentLoaded");
+    expect(kit.of("height")).toEqual([]);
+    size.rect = 120;
+    size.scroll = 615;
+    kit.fire("resize");
+    expect(kit.of("height").map((h) => h.height)).toEqual([615]);
+  });
+
+  test("growth caused only by the frame's own growth is ignored, but a page's change is not", () => {
+    const size = { rect: 120, scroll: 120, view: 120 };
+    const kit = startKit(size);
+    kit.fire("DOMContentLoaded");
+    size.view = 140;
+    size.rect = 140;
+    size.scroll = 140;
+    kit.fire("resize");
+    expect(kit.of("height").map((h) => h.height)).toEqual([120]);
+    size.view = 160;
+    size.rect = 160;
+    size.scroll = 180;
+    kit.fire("mutation");
+    expect(kit.of("height").at(-1)).toMatchObject({ height: 180 });
+  });
+});
 
 describe("a page can't hang on its own redraws", () => {
   test("setting what is already there changes nothing, so a handler that sets settles", async () => {

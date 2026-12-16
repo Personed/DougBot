@@ -36,11 +36,10 @@ import { taskWaitWords, waitsFor } from "@talos/client/lib/task-manager";
 import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { Button, ComputerPortrait, GroupHeading, Icon, InfoHint, PresenceBadge, Switch } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { usd } from "@/components/AgentFields";
-import { AgentPanelPage } from "@/components/AgentPanel";
 import { ModelPickerButton } from "@/components/ai/ModelPicker";
 import { stepText } from "@/components/browser/held-takeover";
 import { useAgentComputer } from "@/components/computer/facts";
@@ -63,6 +62,8 @@ import { hasFired, routineTitle, useRoutineControls, useWhen } from "@/pages/rou
 import { useStreams } from "@/realtime/context";
 import "./agent-sidebar.css";
 import { RunPane, type RunPaneTab } from "./RunPane";
+
+const LazyAgentPanelPage = lazy(() => import("@/components/AgentPanel").then((m) => ({ default: m.AgentPanelPage })));
 
 /**
  * The agent's own page under the DM pane's Ajustes (`ChannelPage`): open while the conversation's address holds the
@@ -152,16 +153,18 @@ export function AgentSidebar({
             activeTab: paneTab,
             onTabChange: pickTab,
             settings: settings.open ? (
-              <AgentPanelPage
-                key={`${agent.id}:${settings.item ?? ""}`}
-                agentId={agent.id}
-                tab={settings.tab}
-                item={settings.item}
-                closeRequest={settings.closeRequest}
-                onTab={settings.onTab}
-                onClose={settings.onClose}
-                embedded
-              />
+              <Suspense fallback={null}>
+                <LazyAgentPanelPage
+                  key={`${agent.id}:${settings.item ?? ""}`}
+                  agentId={agent.id}
+                  tab={settings.tab}
+                  item={settings.item}
+                  closeRequest={settings.closeRequest}
+                  onTab={settings.onTab}
+                  onClose={settings.onClose}
+                  embedded
+                />
+              </Suspense>
             ) : (
               <span hidden />
             ),
