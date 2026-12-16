@@ -174,6 +174,27 @@ test("a science note queues its conceptual preview only after confirmation", asy
   ]);
 });
 
+test("a finished preview is a lone attachment, so a portrait GIF is not cropped", async () => {
+  const job = { id: "preview", status: "succeeded", format: "gif", artifactId: "preview-file", error: null } as const;
+  const unexpected = async () => {
+    throw new Error("a finished preview must not request another render");
+  };
+  await renderSpecBlock(
+    "Café Aurora",
+    { parts: [{ type: "timeline", items: [{ time: "0–3", text: "Roteiro original" }] }] },
+    {
+      get: async () => ({ available: true, stale: false, blocked: false, job }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  await waitFor(() => {
+    const cards = document.querySelector(".sb-preview > .artifact-cards");
+    expect(cards?.childElementCount).toBe(1);
+  });
+});
+
 test("solid keeps dimensions when the lazily loaded projection closes and opens", async () => {
   const { block, replies } = await renderSpecBlock("Um sólido", {
     parts: [

@@ -145,7 +145,11 @@ function Preview({ orgId, id, version, part, subject = "storyboard", api }: Sour
         {!available && !state && copy.unavailable}
         {change.isError && changeError !== "block.dm" && message(changeError)}
       </span>
-      {job?.artifactId && <ArtifactCard artifact={{ id: job.artifactId, version: 1 }} />}
+      {job?.artifactId && (
+        <div className="artifact-cards">
+          <ArtifactCard artifact={{ id: job.artifactId, version: 1 }} />
+        </div>
+      )}
       <Dialog open={open} onOpenChange={setOpen} title={copy.title} closeLabel={t("common.close")}>
         <DialogBody>
           {review.isPending && <p role="status">{copy.loading}</p>}

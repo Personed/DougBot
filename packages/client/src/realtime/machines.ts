@@ -369,6 +369,11 @@ export function applyConversationEvent(qc: QueryClient, orgId: string, event: Ch
           }
         : { queryKey: keys.artifacts(orgId) },
     );
+    if (type === "artifact.created") {
+      // A storyboard job finishes by publishing its file here; its open review control reads the job again even if a
+      // poll is delayed or the tab was in the background.
+      void qc.invalidateQueries({ queryKey: ["storyboard", orgId] });
+    }
     const channelId = (event as { channelId?: unknown }).channelId;
     if (type === "artifact.deleted" && typeof channelId === "string") {
       // Keep the conversation's loaded lists in place and flip only the removed file's attachment ref, matching what
