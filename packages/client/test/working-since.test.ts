@@ -6,6 +6,7 @@ import {
   emptyStreams,
   reconcileRuns,
   type StreamsState,
+  touchRun,
   WORK_MISSED_MS,
   workingSinceOf,
 } from "../src/realtime/streams";
@@ -95,6 +96,14 @@ describe("a row made from the server's read", () => {
     expect(since(s)).toBe(5000 - 200 - 9000);
   });
 
+  test("snapshot timestamps and manual refreshes are not heard events", () => {
+    let s = reconcileRuns(emptyStreams, "c1", [active({ workingMs: 1_000 })], T0 + 1_000);
+    s = reconcileRuns(s, "c1", [active({ heartbeatAt: iso(58_000) })], T0 + 58_000);
+    s = touchRun(s, "r1", T0 + 59_000);
+    s = reconcileRuns(s, "c1", [active({ workingMs: 3_000 })], T0 + 60_000);
+    expect(since(s)).toBe(57_000);
+  });
+
   test("a server from before `workingMs`: the run's first start, as it was", () => {
     const s = reconcileRuns(emptyStreams, "c1", [active({ startedAt: iso(-13_000) })], T0);
     expect(since(s)).toBe(-13_000);
@@ -170,6 +179,19 @@ describe("a reload brings back the steps so far (docs/adr/doug-0055-redesign-vid
       result: "18 posts em 3 contas",
     });
   });
+  test("a clearly new work stretch accepts steps even after the server's bounded history rolled over", () => {
+    let s = seenAtT0();
+    s = reconcileRuns(s, "c1", [active({ work: [call] })], T0 + 1_000);
+    s = reconcileRuns(
+      s,
+      "c1",
+      [active({ workingMs: 1_000, work: [{ ...call, id: "later", since: T0 + 59_000 }] })],
+      T0 + 60_000,
+    );
+    expect(s.runs.r1?.work?.map((w) => (w.kind === "call" ? w.id : w.kind))).toEqual(["t1", "later"]);
+    expect(since(s)).toBe(59_000);
+  });
+
   test("a row that heard its own steps keeps them", () => {
     let s = seenAtT0();
     s = reconcileRuns(s, "c1", [active({ work: [call] })], T0 + 1000);

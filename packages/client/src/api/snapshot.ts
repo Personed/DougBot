@@ -88,6 +88,12 @@ export interface SavedSnapshot {
   state: DehydratedState;
 }
 
+/** Cached data (including older snapshots) need not have the shape of the current account response. */
+function snapshotUser(data: unknown): Me["user"] | undefined {
+  const user = (data as Partial<Me> | null | undefined)?.user;
+  return typeof user?.id === "string" && user.id.trim() !== "" ? user : undefined;
+}
+
 /**
  * Parses and validates a saved snapshot string; returns `null` if missing, malformed, stale past `SNAPSHOT_MAX_AGE_MS`,
  * or belonging to an account pending deletion.
@@ -102,8 +108,8 @@ export function readSnapshot(raw: string | null, now = Date.now()): SavedSnapsho
   }
   if (!snapshot || snapshot.v !== SNAPSHOT_VERSION || !(now - snapshot.savedAt <= SNAPSHOT_MAX_AGE_MS)) return null;
   if (!Array.isArray(snapshot.state?.queries) || typeof snapshot.owner !== "string") return null;
-  const saved = snapshot.state.queries.find((q) => q.queryHash === ME_HASH)?.state.data as Me | null | undefined;
-  if (saved?.user.deletion) return null;
+  const saved = snapshot.state.queries.find((q) => q.queryHash === ME_HASH)?.state.data;
+  if (snapshotUser(saved)?.deletion) return null;
   return snapshot;
 }
 
@@ -230,7 +236,7 @@ export function pickSnapshotQueries(queries: Query[], chats = SNAPSHOT_CHATS): Q
     .slice(0, chats)
     .map((q) => chatPart(q.queryKey)?.chat);
   const kept = new Set(recent);
-  const owner = (loaded.find((q) => isMe(q.queryKey))?.state.data as Me | undefined)?.user.id;
+  const owner = snapshotUser(loaded.find((q) => isMe(q.queryKey))?.state.data)?.id;
   const picked = loaded.filter((q) => {
     if (isKept(q.queryKey)) return true;
     if (isBlockPending(q.queryKey)) {
@@ -286,7 +292,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
   let written = new Map<string, { state: unknown; json: string }>();
   let restored = new Set<string>();
 
-  const currentOwner = () => qc.getQueryData<Me | null>(["me"])?.user.id ?? null;
+  const currentOwner = () => snapshotUser(qc.getQueryData(["me"]))?.id ?? null;
 
   const cancel = () => {
     if (timer) clearTimeout(timer);
@@ -329,12 +335,12 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
 
   const saveOnce = async () => {
     dirty = false;
-    const me = qc.getQueryData<Me | null>(["me"]);
-    if (!me) return;
+    const user = snapshotUser(qc.getQueryData(["me"]));
+    if (!user) return;
     // Waiting for its deletion: the server alone says so at every opening, never a copy from disk whose session may
     // have ended since.
-    if (me.user.deletion) return wipe();
-    const who = me.user.id;
+    if (user.deletion) return wipe();
+    const who = user.id;
     owner = who;
     const text = serialize(who);
     const at = wipes;

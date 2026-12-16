@@ -122,8 +122,8 @@ export interface LiveRun {
   triggerMessageId?: string | null;
   /** Last event seen for this run (a run silent for minutes may be orphaned on the server). */
   lastEventAt?: number;
-  /** The local socket's last event, not a server heartbeat or the time an HTTP read completed. */
-  lastLiveAt?: number;
+  /** The local socket's last event, or null when this row was only heard over HTTP. */
+  lastLiveAt?: number | null;
   runId: string;
   agentId: string;
   channelId: string;
@@ -919,10 +919,16 @@ export const isQuiet = (r: LiveRun, now = Date.now()) =>
   (r.work ?? []).filter((w) => w.kind === "call").at(-1)?.held !== true &&
   now - (r.lastEventAt ?? r.startedAt ?? now) >= QUIET_AFTER_MS;
 
+/** Older or seeded rows may only carry lastEventAt. Record that provenance before updating their quiet time. */
+const lastLiveAtOf = (r: LiveRun): number | null =>
+  r.lastLiveAt === undefined ? (r.lastEventAt ?? null) : r.lastLiveAt;
+
 /** "Atualizar" found the run still active: quiet again for another while. */
 export function touchRun(state: StreamsState, runId: string, now = Date.now()): StreamsState {
   const r = state.runs[runId];
-  return r ? { ...state, runs: { ...state.runs, [runId]: { ...r, lastEventAt: now } } } : state;
+  return r
+    ? { ...state, runs: { ...state.runs, [runId]: { ...r, lastLiveAt: lastLiveAtOf(r), lastEventAt: now } } }
+    : state;
 }
 
 const ACTIVE: ReadonlySet<string> = new Set(["queued", "running", "waiting_approval"]);
@@ -957,7 +963,7 @@ export function reconcileRuns(
     if (r.channelId !== channelId) continue;
     if (r.provisional || r.status === "failed" || known.has(r.runId)) continue;
     // News after we asked: the list may be older than this run.
-    if ((r.lastLiveAt ?? -Infinity) > askedAt) continue;
+    if ((lastLiveAtOf(r) ?? -Infinity) > askedAt) continue;
     s = finish(s, r.runId);
   }
   for (const a of here) {
@@ -978,17 +984,27 @@ export function reconcileRuns(
       const mine = workingSinceOf(r);
       // Heard from the run after the moment the server counts from: this device was listening when that stretch
       // began and chose its own count (a message it took for one posted on the way), so it keeps it.
-      const heardSince = served !== undefined && (r.lastLiveAt ?? -Infinity) >= served;
+      const lastLiveAt = lastLiveAtOf(r);
+      const heardSince = served !== undefined && (lastLiveAt ?? -Infinity) >= served;
       const missed = served !== undefined && (mine === undefined || (served - mine > WORK_MISSED_MS && !heardSince));
       const workingSince = missed ? served : mine;
       const recorded = liveWorkOf(a.work ?? []);
-      const heardAfterRead = (r.lastLiveAt ?? -Infinity) > askedAt;
+      const heardAfterRead = (lastLiveAt ?? -Infinity) > askedAt;
       const work = r.work?.slice() ?? [];
       if (!heardAfterRead) {
+        const isKnownCall = (item: LiveWork, id: string) =>
+          item.kind === "call" && !item.unidentified && item.id === id;
+        // Keep a row's known steps if a disjoint read doesn't show how the new list relates to them. A shared call
+        // confirms continuity; a missed work stretch may already be beyond the server's bounded call history.
+        const canAddCalls =
+          work.length === 0 ||
+          a.status === "waiting_approval" ||
+          missed ||
+          recorded.some((call) => work.some((item) => isKnownCall(item, call.id)));
         for (const call of recorded) {
-          const index = work.findIndex((item) => item.kind === "call" && !item.unidentified && item.id === call.id);
+          const index = work.findIndex((item) => isKnownCall(item, call.id));
           const item = work[index];
-          if (!item) work.push(call);
+          if (!item && canAddCalls) work.push(call);
           else if (item?.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
             work[index] = { ...call, code: item.code, output: item.output };
           }
@@ -1002,6 +1018,7 @@ export function reconcileRuns(
           ...s.runs,
           [a.runId]: {
             ...r,
+            lastLiveAt,
             ...(!heardAfterRead && (a.status === "waiting_approval" || r.status === "waiting_approval")
               ? { status: a.status === "waiting_approval" ? "waiting_approval" : "thinking" }
               : {}),
@@ -1030,6 +1047,7 @@ export function reconcileRuns(
       startedAt: startedAt ?? now,
       // A server from before `workingMs` only knows the run's first start.
       workingSince: served ?? startedAt ?? now,
+      lastLiveAt: null,
       lastEventAt: now,
       ...(a.triggerMessageId ? { triggerMessageId: a.triggerMessageId } : {}),
       ...(a.replyInThread !== undefined ? { replyInThread: a.replyInThread } : {}),

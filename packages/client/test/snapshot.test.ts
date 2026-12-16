@@ -8,6 +8,7 @@ import {
   type Me,
   type Message,
   MISSIONS_WAITING_COUNT,
+  pickSnapshotQueries,
   readSnapshot,
   SNAPSHOT_MAX_AGE_MS,
   SNAPSHOT_VERSION,
@@ -222,6 +223,23 @@ test("only the most recently updated chats are kept, with their roster", async (
   expect(next.getQueryData(keys.roster("o1", "c2"))).toBeDefined();
   expect(next.getQueryData(keys.messages("o1", "c1"))).toBeUndefined();
   expect(next.getQueryData(keys.roster("o1", "c1"))).toBeUndefined();
+});
+
+test.each([
+  ["generic data", [{ name: "carregando" }]],
+  ["missing user", {}],
+  ["missing id", { user: {} }],
+  ["numeric id", { user: { id: 123 } }],
+  ["blank id", { user: { id: " " } }],
+])("unconfirmed block edits are not retained without a usable account identity (%s)", async (_label, partial) => {
+  const qc = new QueryClient();
+  const store = memory();
+  const key = keys.blockPending("o1", "b1", 1);
+  qc.setQueryData(keys.me, partial);
+  qc.setQueryData(key, { owner: "u1", writes: [{ id: "req-1", values: { price: 100 } }] });
+  expect(pickSnapshotQueries(qc.getQueryCache().getAll()).some((q) => q.queryHash === hashKey(key))).toBe(false);
+  await createSnapshot(qc, store).flush();
+  expect(store.value()).toBeNull();
 });
 
 test("nothing is saved without a signed-in person", async () => {
