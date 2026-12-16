@@ -50,10 +50,17 @@ jobs:
           git rev-parse "$SOURCE_SHA" "$SOURCE_SHA^{tree}" HEAD > "$ANDROID_QA_DIR/git.txt"
           test -c /dev/kvm
           sudo chown "$(id -u):$(id -g)" /dev/kvm
-          sdkmanager --licenses < <(yes) > /dev/null
-          sdkmanager --install 'platform-tools' 'emulator' 'platforms;android-36' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'system-images;android-36;google_apis;x86_64'
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          cli="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$cli/sdkmanager" || ! -x "$cli/avdmanager" ]]; then
+            echo "::error::The hosted image is missing Android command-line tools at $cli."
+            exit 1
+          fi
+          "$cli/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses < <(yes) > /dev/null
+          "$cli/sdkmanager" --sdk_root="$ANDROID_HOME" --install 'platform-tools' 'emulator' 'platforms;android-36' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'system-images;android-36;google_apis;x86_64'
           "$ANDROID_HOME/emulator/emulator" -accel-check | tee "$ANDROID_QA_DIR/accelerator.txt"
-          avdmanager create avd --force --name talos-pr43 --package 'system-images;android-36;google_apis;x86_64' <<< no
+          "$cli/avdmanager" create avd --force --name talos-pr43 --package 'system-images;android-36;google_apis;x86_64' <<< no
           df -h .
       - run: bun install --frozen-lockfile
       - name: Generate the native project
