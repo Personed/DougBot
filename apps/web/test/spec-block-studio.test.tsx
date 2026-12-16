@@ -421,9 +421,11 @@ test("expanded diagram shows the current canvas preview and hides it if access i
   const canvasId = "expanded-canvas";
   const get = api.artifacts.get;
   let canRead = true;
+  let unreachable = false;
   let text = "Etapa no canvas";
   api.artifacts.get = async (orgId, id, version) => {
     if (id !== canvasId) return get(orgId, id, version);
+    if (unreachable) throw new TypeError("offline");
     if (!canRead) throw new ApiError(403, "forbidden", "Forbidden");
     return {
       ...(await get(orgId, created.id)),
@@ -454,6 +456,13 @@ test("expanded diagram shows the current canvas preview and hides it if access i
   text = "Etapa alterada no canvas";
   await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
   await card.findByText(text, { selector: "li" });
+  unreachable = true;
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await waitFor(() => expect(client.getQueryState(keys.artifact(ORG_ID, canvasId))?.status).toBe("error"));
+  expect(card.getByText(text, { selector: "li" })).toBeTruthy();
+  expect(card.getByRole("button", { name: "Abrir no canvas" })).toBeTruthy();
+  expect(card.queryByText("Não foi possível carregar a prévia do canvas.")).toBeNull();
+  unreachable = false;
   canRead = false;
   await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
   await card.findByText("Não foi possível carregar a prévia do canvas.");
