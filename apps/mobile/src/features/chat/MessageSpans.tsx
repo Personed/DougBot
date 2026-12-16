@@ -423,8 +423,8 @@ export function Table({
   const scroller = (body: ReactNode) => (
     <TableScroller
       horizontal
-      accessibilityLabel={accessibilityLabel}
       style={full ? styles.fill : styles.sideways}
+      accessibilityLabel={accessibilityLabel}
       directionalLockEnabled
       nestedScrollEnabled
       alwaysBounceHorizontal={false}
