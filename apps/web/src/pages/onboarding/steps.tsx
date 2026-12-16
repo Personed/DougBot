@@ -85,8 +85,6 @@ export function PlanStep({
                 values={{ name: offer.name, price: offer.price }}
                 components={{ b: <b /> }}
               />
-            ) : offer ? (
-              <Trans i18nKey="onboarding.flow.plan.name" values={{ name: offer.name }} components={{ b: <b /> }} />
             ) : (
               t("onboarding.flow.plan.generic")
             )}
