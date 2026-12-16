@@ -40,8 +40,7 @@ describe("a run's live state holds what it does, never what it writes", () => {
 
 describe("server truth for live rows", () => {
   test("active-runs fills the trigger, the server start and the heartbeat of a known run", () => {
-    let s = run([delta(0, 0, "oi")]);
-    s = { ...s, runs: { r: { ...(s.runs.r as NonNullable<typeof s.runs.r>), lastEventAt: 1_000 } } };
+    let s = applyChannelEvent(emptyStreams, delta(0, 0, "oi"), 1_000);
     s = reconcileRuns(
       s,
       "c",
