@@ -2188,18 +2188,20 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
         </Text>
       )}
       <View accessible accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}>
-        <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
-          <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
-          {sciencePlot(science, points).map(({ x, cx, cy }) => (
-            <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
-          ))}
-        </Svg>
-        <Table
-          header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
-          rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
-          align={["left", "left"]}
-          surface={c.raised}
-        />
+        <View importantForAccessibility="no-hide-descendants">
+          <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+            <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
+            {sciencePlot(science, points).map(({ x, cx, cy }) => (
+              <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
+            ))}
+          </Svg>
+          <Table
+            header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
+            rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
+            align={["left", "left"]}
+            surface={c.raised}
+          />
+        </View>
       </View>
       {points.some(({ y }) => y === null) && (
         <Text variant="footnote" tone="faint">
