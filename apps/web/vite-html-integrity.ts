@@ -29,7 +29,7 @@ const attr = (tag: string, name: string) =>
     .find((v) => v !== undefined);
 
 /** The module scripts' `src` and the stylesheets' `href` a page loads (a `<noscript>` fallback is not loaded). */
-function pageTags(html: string) {
+export function pageTags(html: string) {
   const scripts: string[] = [];
   const stylesheets: string[] = [];
   for (const tag of html.replace(NOSCRIPT_RE, "").match(TAG_RE) ?? []) {

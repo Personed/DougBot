@@ -69,12 +69,12 @@ describe("a route's page loads beside the app (vite-route-preload.ts)", () => {
     const R = "/srv/app/apps/web/src/routes/";
     const bundle = {
       main: chunk("assets/main-1.js", "/srv/app/apps/web/index.html", ["assets/react-2.js"]),
-      react: chunk("assets/react-2.js", null),
+      react: chunk("assets/react-2.js", null, [], ["assets/boot.css"]),
       shell: chunk(
         "assets/shell-3.js",
         `${R}org.$orgId.tsx?tsr-split=component`,
         ["assets/react-2.js", "assets/kit-4.js"],
-        ["assets/shell-3.css"],
+        ["assets/shell-3.css", "assets/boot.css", "assets/first.css"],
       ),
       kit: chunk("assets/kit-4.js", null),
       chat: chunk("assets/chat-5.js", `${R}org.$orgId.c.$channelId.tsx?tsr-split=component`, ["assets/kit-4.js"]),
@@ -82,8 +82,9 @@ describe("a route's page loads beside the app (vite-route-preload.ts)", () => {
     const hook = plugin.transformIndexHtml as unknown as {
       handler: (html: string, ctx: { bundle: typeof bundle; chunk: { fileName: string } }) => string;
     };
-    const out = hook.handler(`x(${ROUTE_FILES})`, { bundle, chunk: { fileName: "assets/main-1.js" } });
-    const list = JSON.parse(out.slice(2, -1)) as { files: string[]; routes: [string, number[]][] };
+    const head = '<link rel="stylesheet" href="/assets/first.css">';
+    const out = hook.handler(`${head}x(${ROUTE_FILES})`, { bundle, chunk: { fileName: "assets/main-1.js" } });
+    const list = JSON.parse(out.slice(head.length + 2, -1)) as { files: string[]; routes: [string, number[]][] };
     const of = (path: string) =>
       list.routes.filter(([p]) => new RegExp(p).test(path)).flatMap(([, places]) => places.map((i) => list.files[i]));
     expect(new Set(of("/org/a1/c/b2"))).toEqual(
