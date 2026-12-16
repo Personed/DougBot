@@ -177,6 +177,78 @@ describe("stale runs: reconcile with the server", () => {
     expect(s.runs.new?.status).toBe("thinking");
   });
 
+  const liveEvent = { channelId: "c", threadId: "t", agentId: "ada", runId: "r" };
+  const startLive = () => {
+    const store = createStreamsStore();
+    store.apply({ type: "agent.run", ...liveEvent, status: "running" });
+    return store;
+  };
+
+  test("a targeted refresh cannot drop a run that spoke after the read began", async () => {
+    setSystemTime(new Date(1_000));
+    const store = startLive();
+    const reply = Promise.withResolvers<ActiveRun[]>();
+    const api = { agents: { activeRuns: () => reply.promise } } as unknown as ApiClient;
+    const pending = reconcileChannelRuns(api, store, "o", "c", ["r"]);
+    // A socket event can even arrive in the same clock tick as the request.
+    store.apply({ type: "agent.typing", ...liveEvent });
+    reply.resolve([]);
+    expect(await pending).toBe(false);
+    expect(store.get().streams.runs.r?.status).toBe("running");
+  });
+
+  test("a targeted refresh cannot undo a newer channel read on the same run", async () => {
+    setSystemTime(new Date(1_000));
+    const store = startLive();
+    const slow = Promise.withResolvers<ActiveRun[]>();
+    const fast = Promise.withResolvers<ActiveRun[]>();
+    let reads = 0;
+    const api = {
+      agents: { activeRuns: () => (++reads === 1 ? slow.promise : fast.promise) },
+    } as unknown as ApiClient;
+    const old = reconcileChannelRuns(api, store, "o", "c", ["r"]);
+    const fresh = reconcileChannelRuns(api, store, "o", "c");
+    fast.resolve([{ ...liveEvent, threadId: "another-thread", status: "running" }]);
+    expect(await fresh).toBe(false);
+    slow.resolve([]);
+    expect(await old).toBe(false);
+    expect(store.get().streams.runs.r?.threadId).toBe("another-thread");
+  });
+
+  test("an older per-run detail cannot drop a run updated during the fallback read", async () => {
+    const store = startLive();
+    const started = Promise.withResolvers<void>();
+    const detail = Promise.withResolvers<{ run: { status: string } }>();
+    const api = {
+      agents: {
+        activeRuns: async () => null,
+        run: () => {
+          started.resolve();
+          return detail.promise;
+        },
+      },
+    } as unknown as ApiClient;
+    const pending = reconcileChannelRuns(api, store, "o", "c", ["r"]);
+    await started.promise;
+    store.apply({ type: "agent.typing", ...liveEvent });
+    detail.resolve({ run: { status: "done" } });
+    expect(await pending).toBe(false);
+    expect(store.get().streams.runs.r?.status).toBe("running");
+  });
+
+  test("a full refresh reports removal only when it actually dropped a row", async () => {
+    setSystemTime(new Date(1_000));
+    const store = startLive();
+    const reply = Promise.withResolvers<ActiveRun[]>();
+    const api = { agents: { activeRuns: () => reply.promise } } as unknown as ApiClient;
+    const pending = reconcileChannelRuns(api, store, "o", "c");
+    setSystemTime(new Date(1_010));
+    store.apply({ type: "agent.typing", ...liveEvent });
+    reply.resolve([]);
+    expect(await pending).toBe(false);
+    expect(store.get().streams.runs.r?.status).toBe("running");
+  });
+
   test("without the endpoint: each live run's detail decides (404 or finished = gone)", async () => {
     const store = createStreamsStore();
     for (const runId of ["done", "gone", "busy"])

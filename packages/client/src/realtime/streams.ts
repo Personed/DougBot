@@ -1066,7 +1066,10 @@ export function dismissRun(state: StreamsState, runId: string): StreamsState {
 
 /** The active-runs read uses the trigger as the root of a flat channel reply. A normal reply in an existing
  * thread can also have replyInThread=false, but its root and trigger are different. */
-export type RunTimelinePlacement = Pick<LiveRun, "threadId" | "triggerMessageId" | "replyInThread" | "provisional">;
+export type RunTimelinePlacement = { threadId: string | null } & Pick<
+  LiveRun,
+  "triggerMessageId" | "replyInThread" | "provisional"
+>;
 
 const isFlatChannelRun = (run: RunTimelinePlacement) =>
   run.replyInThread === false && run.threadId === run.triggerMessageId;

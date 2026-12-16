@@ -899,7 +899,7 @@ describe("what the composer writes for a person", () => {
     expect(app.of("drive")).toEqual([]);
     expect(picker().getByText(/Cliente Exemplo/)).toBeDefined();
 
-    const confirm = picker().getByRole("button", { name: "Enviar", exact: true });
+    const confirm = picker().getByRole("button", { name: /^Enviar$/ });
     await act(async () => {
       fireEvent.click(confirm);
       fireEvent.click(confirm);
