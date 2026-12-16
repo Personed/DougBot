@@ -1788,11 +1788,21 @@ export function withNewer(kept: readonly Message[], newer: readonly Message[]): 
   );
 }
 
+/** A direct read's gone/forbidden answer is stronger than a card payload racing it: don't seed over it. */
+const refusedArtifact = (error: unknown) => isGone(error) || (error instanceof ApiError && error.status === 403);
+
+const seedArtifact = (qc: QueryClient, orgId: string, artifact: ArtifactDetail, version?: number) => {
+  const key = keys.artifact(orgId, artifact.id, version);
+  const state = qc.getQueryState(key);
+  if (state?.status === "error" && refusedArtifact(state.error)) return;
+  qc.setQueryData(key, artifact);
+};
+
 /** Seeds inline card details, poll/choice/block states, and approval cards from `include=cards` responses. */
 export function seedCards(qc: QueryClient, orgId: string, cards: MessageCards) {
   for (const a of cards.artifacts) {
-    qc.setQueryData(keys.artifact(orgId, a.id, a.shownVersion), a);
-    if (a.shownVersion === a.version) qc.setQueryData(keys.artifact(orgId, a.id), a);
+    seedArtifact(qc, orgId, a, a.shownVersion);
+    if (a.shownVersion === a.version) seedArtifact(qc, orgId, a);
   }
   for (const p of cards.polls) qc.setQueryData(keys.poll(orgId, p.id), p);
   for (const c of cards.choices) qc.setQueryData(keys.choices(orgId, c.id), c);
