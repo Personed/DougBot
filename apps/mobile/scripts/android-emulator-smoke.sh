@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Dedicated GitHub Actions emulator. The app talks only to a synthetic server on adb reverse.
+set -euo pipefail
+
+out=${ANDROID_QA_DIR:?set ANDROID_QA_DIR to an empty evidence directory}
+package=app.talos.development
+apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+export ANDROID_SERIAL=emulator-5554
+adb="${ANDROID_HOME:?}/platform-tools/adb"
+port=18530
+
+cleanup() {
+  status=$?
+  trap - EXIT
+  timeout 8s "$adb" logcat -b crash -d > "$out/android-crash.log" 2>&1 || true
+  timeout 8s "$adb" emu kill >/dev/null 2>&1 || true
+  if [[ -n ${server_pid:-} ]]; then kill "$server_pid" 2>/dev/null || true; fi
+  if [[ -n ${emulator_pid:-} ]]; then kill "$emulator_pid" 2>/dev/null || true; fi
+  exit "$status"
+}
+trap cleanup EXIT
+
+bun --no-env-file -e '
+  Bun.serve({
+    hostname: "127.0.0.1", port: 18530,
+    fetch(request) {
+      const path = new URL(request.url).pathname;
+      console.log(request.method, path);
+      if (path === "/health") return new Response("ready");
+      if (path === "/api/auth/get-session") return Response.json(null);
+      return new Response(null, { status: 404 });
+    },
+  });
+' > "$out/smoke-server.log" 2>&1 & server_pid=$!
+for _ in {1..30}; do
+  if curl --fail --silent "http://127.0.0.1:$port/health" -o /dev/null; then break; fi
+  sleep 1
+done
+curl --fail --silent "http://127.0.0.1:$port/health" -o /dev/null
+
+"${ANDROID_HOME}/emulator/emulator" -avd talos-pr43 -port 5554 -accel on -no-window -no-audio -no-boot-anim   -no-snapshot -no-metrics -gpu swiftshader -memory 3072 > "$out/emulator.log" 2>&1 & emulator_pid=$!
+timeout 150s "$adb" wait-for-device
+timeout 240s bash -c 'until [[ $("$1" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r") = 1 ]]; do sleep 2; done' _ "$adb"
+"$adb" shell getprop ro.build.version.sdk | tr -d '\r' | tee "$out/android-api.txt" | grep -qx 36
+"$adb" shell getprop ro.product.cpu.abi | tr -d '\r' | tee "$out/android-abi.txt" | grep -qx x86_64
+"$adb" shell input keyevent KEYCODE_WAKEUP
+"$adb" shell wm dismiss-keyguard
+"$adb" reverse "tcp:$port" "tcp:$port"
+"$adb" install "$apk" | tee "$out/install.txt"
+"$adb" shell pm path "$package" > "$out/installed-package.txt"
+"$adb" shell am start -W -a android.intent.action.VIEW -d 'talos:///sign-in?via=email' "$package" | tee "$out/launch.txt"
+grep -q '^Status: ok' "$out/launch.txt"
+
+# Verify the app reached the React Native sign-in screen, not just its activity or the splash.
+rendered=false
+for _ in {1..15}; do
+  if timeout 12s "$adb" shell uiautomator dump /sdcard/talos-sign-in.xml >/dev/null 2>&1; then
+    "$adb" pull /sdcard/talos-sign-in.xml "$out/sign-in.xml" >/dev/null
+    if grep -q "your e-mail\|seu e-mail" "$out/sign-in.xml"; then
+      rendered=true
+      break
+    fi
+  fi
+  sleep 2
+done
+"$adb" exec-out screencap -p > "$out/sign-in.png"
+"$rendered"
+grep -q '^GET /api/auth/get-session$' "$out/smoke-server.log"
+"$adb" shell pidof "$package" > "$out/android-pid.txt"
+echo 'Installed x86_64 APK rendered normal sign-in from its embedded JS and reached the synthetic loopback server.'   | tee "$out/smoke-result.txt"
