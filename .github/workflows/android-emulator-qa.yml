@@ -1,0 +1,119 @@
+name: Android emulator QA (PR 43, offline v4)
+
+# Temporary branch for PR #43 validation. No EAS, release workflow, Firebase, upload key, or deployments.
+on:
+  push:
+    branches: [dot/talos-android-offline-v4-20261216]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: talos-android-offline-v4-pr43
+  cancel-in-progress: true
+
+jobs:
+  installed-smoke:
+    if: github.repository == 'Personed/TALOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      APP_VARIANT: development
+      EXPO_PUBLIC_API_URL: http://127.0.0.1:18530
+      EXPO_NO_TELEMETRY: '1'
+      CI: '1'
+      SOURCE_SHA: 3f3abea75557f29beac2daf69ee17e3bbaa94f39
+      SOURCE_TREE: 1b86b7d6d26a4b2c9ed4452902b554c6943a4ec1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Verify standard runner and prepare SDK
+        run: |
+          set -euo pipefail
+          ANDROID_QA_DIR="$RUNNER_TEMP/talos-android-qa"
+          echo "ANDROID_QA_DIR=$ANDROID_QA_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_QA_DIR"
+          test "$(git rev-parse "$SOURCE_SHA^{tree}")" = "$SOURCE_TREE"
+          # Only this workflow, its two device scripts, and its synthetic server are allowed to differ.
+          git diff --exit-code "$SOURCE_SHA" HEAD -- . ':(exclude).github/workflows/android-emulator-qa.yml' ':(exclude)apps/mobile/scripts/android-emulator-smoke.sh' ':(exclude)apps/mobile/scripts/android-emulator-offline.sh' ':(exclude)apps/mobile/harness/android-offline.ts' ':(exclude)apps/mobile/harness/server.ts'
+          git rev-parse "$SOURCE_SHA" "$SOURCE_SHA^{tree}" HEAD > "$ANDROID_QA_DIR/git.txt"
+          test -c /dev/kvm
+          sudo chown "$(id -u):$(id -g)" /dev/kvm
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          cli="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$cli/sdkmanager" || ! -x "$cli/avdmanager" ]]; then
+            echo "::error::The hosted image is missing Android command-line tools at $cli."
+            exit 1
+          fi
+          "$cli/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses < <(yes) > /dev/null
+          "$cli/sdkmanager" --sdk_root="$ANDROID_HOME" --install 'platform-tools' 'emulator' 'platforms;android-36' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'system-images;android-36;google_apis;x86_64'
+          "$ANDROID_HOME/emulator/emulator" -accel-check | tee "$ANDROID_QA_DIR/accelerator.txt"
+          # The SDK manager's Java tools and the emulator must agree across Actions steps.
+          export ANDROID_USER_HOME="$RUNNER_TEMP/talos-android-user/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          printf '%s\n' "ANDROID_USER_HOME=$ANDROID_USER_HOME" "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          ANDROID_SDK_HOME="$RUNNER_TEMP/talos-android-user" "$cli/avdmanager" create avd --force --name talos-pr43 \
+            --package 'system-images;android-36;google_apis;x86_64' -p "$ANDROID_AVD_HOME/talos-pr43.avd" <<< no
+          test -s "$ANDROID_AVD_HOME/talos-pr43.ini"
+          test -s "$ANDROID_AVD_HOME/talos-pr43.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee "$ANDROID_QA_DIR/avds.txt" | grep -Fx talos-pr43
+          df -h .
+      - run: bun install --frozen-lockfile
+      - name: Generate the native project
+        working-directory: apps/mobile
+        run: |
+          bunx --no-install expo prebuild --platform android --clean --no-install
+          # Only the generated emulator manifest gets loopback cleartext HTTP; this is never shipped.
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+          path = 'android/app/src/main/AndroidManifest.xml'
+          namespace = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', namespace)
+          ET.register_namespace('tools', 'http://schemas.android.com/tools')
+          tree = ET.parse(path)
+          app = tree.getroot().find('application')
+          assert app is not None
+          app.set(f'{{{namespace}}}usesCleartextTraffic', 'true')
+          tree.write(path, encoding='utf-8', xml_declaration=True)
+          PY
+      - name: Make an x86_64 APK with bundled JS and disposable signing
+        working-directory: apps/mobile/android
+        run: |
+          set -euo pipefail
+          # The repo plugin keeps the template debug key when the upload key is absent.
+          test -z "${ANDROID_KEYSTORE_PATH:-}${GOOGLE_SERVICES_JSON:-}"
+          ./gradlew --no-daemon --max-workers=2 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g' \
+            '-Pkotlin.daemon.jvmargs=-Xmx2g' -Pandroid.enableMinifyInReleaseBuilds=false \
+            -PreactNativeArchitectures=x86_64 :app:assembleRelease
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          sha256sum "$apk" > "$ANDROID_QA_DIR/apk.sha256"
+          unzip -Z1 "$apk" > "$ANDROID_QA_DIR/apk-entries.txt"
+          grep -qx 'assets/index.android.bundle' "$ANDROID_QA_DIR/apk-entries.txt"
+          grep -q '^lib/x86_64/' "$ANDROID_QA_DIR/apk-entries.txt"
+      - name: Install, open, and verify offline re-entry and ACK
+        run: bash apps/mobile/scripts/android-emulator-smoke.sh
+      - name: Keep emulator-only evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android-offline-v4-pr43-${{ github.sha }}
+          path: ${{ runner.temp }}/talos-android-qa
+          if-no-files-found: error
+          retention-days: 7

@@ -6,6 +6,7 @@
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createAndroidOfflineFixture } from "./android-offline";
 import { AI_FIXTURES } from "./areas/ai";
 import { BOARD_FIXTURES } from "./areas/board";
 import { CONVERSATION_FIXTURES } from "./areas/conversation";
@@ -38,6 +39,7 @@ const port = Number(process.argv[2] ?? 8098);
 const repoRoot = join(import.meta.dir, "../../..");
 const { routes: defaults, fill } = readDefaults(repoRoot);
 const quiet = process.env.HARNESS_QUIET === "1";
+const androidOffline = process.env.HARNESS_ANDROID_OFFLINE === "1" ? createAndroidOfflineFixture() : null;
 
 const cors = (req: Request): Record<string, string> => ({
   "access-control-allow-origin": req.headers.get("origin") ?? "*",
@@ -107,10 +109,13 @@ const log = (line: string) => {
 
 Bun.serve({
   port,
+  ...(androidOffline ? { hostname: "127.0.0.1" } : {}),
   async fetch(req, server) {
     const url = new URL(req.url);
     const path = url.pathname;
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+    const androidAnswer = await androidOffline?.(req, path);
+    if (androidAnswer) return androidAnswer;
     if (path === "/api/ws" || path.startsWith("/api/ws")) {
       if (server.upgrade(req)) return;
       return new Response("no", { status: 400 });
