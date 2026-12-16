@@ -1,13 +1,17 @@
 import { expect, test } from "bun:test";
 import { hashKey, MutationObserver, onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { Artifact, Me, Message, SnapshotStorage } from "../src/index";
 import {
+  ApiError,
+  type Artifact,
   createSnapshot,
   keys,
+  type Me,
+  type Message,
   MISSIONS_WAITING_COUNT,
   readSnapshot,
   SNAPSHOT_MAX_AGE_MS,
   SNAPSHOT_VERSION,
+  type SnapshotStorage,
 } from "../src/index";
 import { recentConversations } from "../src/lib/recent";
 
@@ -307,6 +311,48 @@ test("data whose revalidation failed offline still goes in the next snapshot", a
   expect(await createSnapshot(next, store).restore()).toBe(true);
   expect(next.getQueryData(keys.channels("o1"))).toEqual([{ id: "c1" }]);
   expect(next.getQueryState(keys.channels("o1"))?.status).toBe("success");
+});
+
+test("data the server itself refused does not come back after a restart", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.channels("o1"), [{ id: "secret-channel" }]);
+  const query = qc.getQueryCache().get(hashKey(keys.channels("o1")));
+  query?.setState({ status: "error", error: new ApiError(403, "forbidden", "Forbidden"), fetchStatus: "idle" });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  await createSnapshot(next, store).restore();
+  expect(next.getQueryData(keys.channels("o1"))).toBeUndefined();
+  expect(store.value()).not.toContain("secret-channel");
+});
+
+test("a diagram's canvas artifact goes in the snapshot with its block", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  qc.setQueryData(keys.artifact("o1", "b1", 1), { id: "b1", kind: "block" } as Artifact);
+  qc.setQueryData(keys.blockState("o1", "b1", 1), {
+    id: "b1",
+    version: 1,
+    state: { "_diagram_processo--canvas": "canvas1" },
+    changes: {},
+    rev: 1,
+  });
+  qc.setQueryData(keys.artifact("o1", "canvas1"), { id: "canvas1", kind: "canvas" } as Artifact);
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.artifact("o1", "b1", 1))).toMatchObject({ id: "b1" });
+  expect(next.getQueryData(keys.blockState("o1", "b1", 1))).toMatchObject({
+    state: { "_diagram_processo--canvas": "canvas1" },
+  });
+  expect(next.getQueryData(keys.artifact("o1", "canvas1"))).toMatchObject({ id: "canvas1" });
 });
 
 test("with no idle callback on the platform (Hermes may lack it), a due save still runs", async () => {

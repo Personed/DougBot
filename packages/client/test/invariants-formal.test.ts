@@ -148,20 +148,24 @@ describe("I1: a boot answer never overwrites a newer live write, and always repl
 
 const ORGS = ["o1", "o2", "o3"];
 const LISTS = ["channels", "dms", "agents", "members", "sidebar-view", "agent-groups", "secret-list"];
-type FakeQuery = { queryKey: readonly unknown[]; state: { status: string; data: unknown; dataUpdatedAt: number } };
+type FakeQuery = {
+  queryKey: readonly unknown[];
+  state: { status: string; error?: unknown; data: unknown; dataUpdatedAt: number };
+};
 
-const queryGen = map(
-  tuple(pick(ORGS), pick(LISTS), int(0, 2), int(1, 1000)),
-  ([org, list, shape, at]): FakeQuery => ({
+const queryGen = map(tuple(pick(ORGS), pick(LISTS), int(0, 2), int(1, 1000)), ([org, list, shape, at]): FakeQuery => {
+  const status = at % 11 === 0 ? "pending" : at % 11 === 1 ? "error" : "success";
+  return {
     queryKey:
       shape === 0 ? ["org", org, list] : shape === 1 ? ["org", org, "channel", `c${at % 7}`, "messages"] : ["me"],
     state: {
-      status: at % 11 === 0 ? "pending" : at % 11 === 1 ? "error" : "success",
+      status,
+      ...(status === "error" ? { error: new TypeError("offline") } : {}),
       data: at % 13 === 0 ? null : [{ org, at }],
       dataUpdatedAt: at,
     },
-  }),
-);
+  };
+});
 
 describe("I2: snapshot isolation and pin order", () => {
   test("PROVED (≥200 runs): every kept query is the same object it was (no data crosses between workspaces), loaded, and allowed", () => {
