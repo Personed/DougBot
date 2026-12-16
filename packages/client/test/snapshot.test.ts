@@ -1,13 +1,17 @@
 import { expect, test } from "bun:test";
-import { MutationObserver, onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { Me, Message, SnapshotStorage } from "../src/index";
+import { hashKey, MutationObserver, onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
 import {
+  ApiError,
+  type Artifact,
   createSnapshot,
   keys,
+  type Me,
+  type Message,
   MISSIONS_WAITING_COUNT,
   readSnapshot,
   SNAPSHOT_MAX_AGE_MS,
   SNAPSHOT_VERSION,
+  type SnapshotStorage,
 } from "../src/index";
 import { recentConversations } from "../src/lib/recent";
 
@@ -92,6 +96,32 @@ test("a request that waits for the network isn't kept: what it carries stays in 
   } finally {
     onlineManager.setOnline(true);
   }
+});
+
+test("unconfirmed edits of a live block in a kept chat go in the snapshot", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  qc.setQueryData(keys.blockPending("o1", "b1", 1), {
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 }, sending: true }],
+  });
+  qc.setQueryData(keys.blockPending("o1", "other", 1), {
+    owner: "u1",
+    writes: [{ id: "req-other", values: { price: 200 } }],
+  });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.blockPending("o1", "b1", 1))).toEqual({
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 }, sending: true }],
+  });
+  expect(next.getQueryData(keys.blockPending("o1", "other", 1))).toBeUndefined();
 });
 
 test("only the most recently updated chats are kept, with their roster", async () => {
@@ -238,6 +268,91 @@ test("saves `saveAfterMs` after the first change, once for the changes in betwee
   expect(writes).toBe(1);
   expect(store.value()).toContain("c2");
   stop();
+});
+
+test("an unconfirmed live block edit asks for a snapshot save", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  const stop = createSnapshot(qc, store, { saveAfterMs: 1 }).start();
+  qc.setQueryData(keys.blockPending("o1", "b1", 1), {
+    owner: "u1",
+    writes: [{ id: "req-1", values: { price: 100 } }],
+  });
+  await new Promise((r) => setTimeout(r, 30));
+  expect(store.value()).not.toBeNull();
+  stop();
+});
+
+test("a card arriving after its conversation asks for a snapshot save", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  const stop = createSnapshot(qc, store, { saveAfterMs: 1 }).start();
+  qc.setQueryData(keys.artifact("o1", "b1", 1), { id: "b1", kind: "block" } as Artifact);
+  await new Promise((r) => setTimeout(r, 30));
+  expect(store.value()).toContain("b1");
+  stop();
+});
+
+test("data whose revalidation failed offline still goes in the next snapshot", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.channels("o1"), [{ id: "c1" }]);
+  const query = qc.getQueryCache().get(hashKey(keys.channels("o1")));
+  query?.setState({ status: "error", error: new TypeError("offline"), fetchStatus: "idle" });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.channels("o1"))).toEqual([{ id: "c1" }]);
+  expect(next.getQueryState(keys.channels("o1"))?.status).toBe("success");
+});
+
+test("data the server itself refused does not come back after a restart", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.channels("o1"), [{ id: "secret-channel" }]);
+  const query = qc.getQueryCache().get(hashKey(keys.channels("o1")));
+  query?.setState({ status: "error", error: new ApiError(403, "forbidden", "Forbidden"), fetchStatus: "idle" });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  await createSnapshot(next, store).restore();
+  expect(next.getQueryData(keys.channels("o1"))).toBeUndefined();
+  expect(store.value()).not.toContain("secret-channel");
+});
+
+test("a diagram's canvas artifact goes in the snapshot with its block", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  qc.setQueryData(keys.artifact("o1", "b1", 1), { id: "b1", kind: "block" } as Artifact);
+  qc.setQueryData(keys.blockState("o1", "b1", 1), {
+    id: "b1",
+    version: 1,
+    state: { "_diagram_processo--canvas": "canvas1" },
+    changes: {},
+    rev: 1,
+  });
+  qc.setQueryData(keys.artifact("o1", "canvas1"), { id: "canvas1", kind: "canvas" } as Artifact);
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.artifact("o1", "b1", 1))).toMatchObject({ id: "b1" });
+  expect(next.getQueryData(keys.blockState("o1", "b1", 1))).toMatchObject({
+    state: { "_diagram_processo--canvas": "canvas1" },
+  });
+  expect(next.getQueryData(keys.artifact("o1", "canvas1"))).toMatchObject({ id: "canvas1" });
 });
 
 test("with no idle callback on the platform (Hermes may lack it), a due save still runs", async () => {

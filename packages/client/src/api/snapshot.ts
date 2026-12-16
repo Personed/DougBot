@@ -1,8 +1,10 @@
+import { DIAGRAM_STATE_PREFIX } from "@talos/ui/blocks/spec";
 import { type DehydratedState, dehydrate, hydrate, type Query, type QueryClient } from "@tanstack/react-query";
 import { artifactRefs } from "../lib/artifacts";
+import { sendWaits } from "../lib/error-checks";
 import { ME_HASH } from "./keys";
 import { MISSIONS_WAITING_COUNT } from "./mission-keys";
-import type { Artifact, Me, Message } from "./types";
+import type { Artifact, BlockState, Me, Message } from "./types";
 
 /**
  * A snapshot of the conversations on this device: opening the app shows the
@@ -158,6 +160,16 @@ const isDmLookup = (key: readonly unknown[]) =>
 /** Always kept (a chat's parts only for the most recent chats). */
 const isKept = (key: readonly unknown[]) => isMe(key) || isOrgList(key) || isWaitingCount(key) || isDmLookup(key);
 
+/** A card's own reads: its artifact, the live answer/state, and this device's unconfirmed write. */
+const isCardQuery = (key: readonly unknown[]) => {
+  if (key[0] !== "org" || typeof key[1] !== "string") return false;
+  if (key[2] === "artifacts") return key[3] === "one" && typeof key[4] === "string";
+  return (
+    (key[2] === "polls" || key[2] === "choices" || key[2] === "blocks" || key[2] === "block-pending") &&
+    typeof key[3] === "string"
+  );
+};
+
 function cardQueries(loaded: Query[], chats: Query[]): Query[] {
   const ids = new Set(
     chats.flatMap((q) =>
@@ -167,18 +179,48 @@ function cardQueries(loaded: Query[], chats: Query[]): Query[] {
     ),
   );
   if (ids.size === 0) return [];
-  return loaded
-    .filter(({ queryKey: [org, , list, a, b], state }) => {
-      if (org !== "org") return false;
-      if (list === "artifacts") return a === "one" && ids.has(b as string) && isCardKind((state.data as Artifact).kind);
-      return (list === "polls" || list === "choices" || list === "blocks") && ids.has(a as string);
-    })
-    .slice(0, SNAPSHOT_CARDS * 2);
+  // A diagram expanded into a canvas names that canvas only in the block's state, never in the message's artifact
+  // list. Keep that canvas too, or an offline opening has the card but not the preview it was showing.
+  const canvasIds = new Set(
+    loaded.flatMap(({ queryKey: [org, , list, a], state }) => {
+      if (org !== "org" || list !== "blocks" || !ids.has(a as string)) return [];
+      const blockState = (state.data as BlockState | undefined)?.state;
+      if (!blockState || typeof blockState !== "object" || Array.isArray(blockState)) return [];
+      return Object.entries(blockState).flatMap(([key, value]) =>
+        key.startsWith(DIAGRAM_STATE_PREFIX) && key.endsWith("--canvas") && typeof value === "string" ? [value] : [],
+      );
+    }),
+  );
+  return (
+    loaded
+      .filter(({ queryKey: [org, , list, a, b], state }) => {
+        if (org !== "org") return false;
+        if (list === "artifacts") {
+          const kind = (state.data as Artifact).kind;
+          return (
+            a === "one" &&
+            ((ids.has(b as string) && isCardKind(kind)) || (canvasIds.has(b as string) && kind === "canvas"))
+          );
+        }
+        return (
+          (list === "polls" || list === "choices" || list === "blocks" || list === "block-pending") &&
+          ids.has(a as string)
+        );
+      })
+      // An artifact, its live state, this device's pending write and a diagram's canvas are four entries for one card.
+      .slice(0, SNAPSHOT_CARDS * 4)
+  );
 }
 
 /** The queries worth keeping: the allow-list, loaded, and only the chats most recently updated, plus their card states. */
 export function pickSnapshotQueries(queries: Query[], chats = SNAPSHOT_CHATS): Query[] {
-  const loaded = queries.filter((q) => q.state.status === "success" && q.state.data != null);
+  // Data a network/proxy revalidation failed to refresh is still the snapshot's data: dropping it here would make
+  // the next offline opening poorer than the screen that was just open. A pending entry with data is only
+  // placeholder data, and the server's own refusal (gone/forbidden) is not something a restart may bring back.
+  const loaded = queries.filter(
+    (q) =>
+      q.state.data != null && q.state.status !== "pending" && (q.state.status !== "error" || sendWaits(q.state.error)),
+  );
   const recent = loaded
     .filter((q) => chatPart(q.queryKey)?.part === "messages")
     .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
@@ -198,9 +240,25 @@ export const trimMessages = (list: Message[], max = SNAPSHOT_MESSAGES): Message[
   list.filter((m) => !m.local).slice(-max);
 
 function trimmed(q: DehydratedState["queries"][number]): DehydratedState["queries"][number] {
-  if (chatPart(q.queryKey)?.part === "messages" && Array.isArray(q.state.data))
-    return { ...q, state: { ...q.state, data: trimMessages(q.state.data as Message[]) } };
-  return q;
+  // A failed refresh doesn't travel with the data it couldn't refresh: the next opening shows the data and tries
+  // again. This also keeps an error object (often circular or empty once serialized) out of storage.
+  const clean =
+    q.state.data != null && q.state.status === "error"
+      ? {
+          ...q,
+          state: {
+            ...q.state,
+            status: "success" as const,
+            error: null,
+            fetchFailureCount: 0,
+            fetchFailureReason: null,
+            fetchStatus: "idle" as const,
+          },
+        }
+      : q;
+  if (chatPart(clean.queryKey)?.part === "messages" && Array.isArray(clean.state.data))
+    return { ...clean, state: { ...clean.state, data: trimMessages(clean.state.data as Message[]) } };
+  return clean;
 }
 
 export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, options: SnapshotOptions = {}) {
@@ -360,7 +418,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
         // Only new data is worth a save: a request starting, failing or marked stale changes nothing kept.
         if (event.type !== "updated" || (event.action.type !== "success" && event.action.type !== "setState")) return;
         if (event.action.type === "success" && !event.action.manual) restored.delete(q.queryHash);
-        if (!isKept(q.queryKey) && !chatPart(q.queryKey)) return;
+        if (!isKept(q.queryKey) && !chatPart(q.queryKey) && !isCardQuery(q.queryKey)) return;
         dirty = true;
         if (!timer && !idle) timer = setTimeout(due, saveAfterMs);
       });

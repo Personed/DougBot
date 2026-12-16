@@ -1,4 +1,12 @@
-import { type ConnectionStatus, catchUpWorkspace, keys, type Me, RealtimeConnection, realtimeUrl } from "@talos/client";
+import {
+  type ConnectionStatus,
+  catchUpWorkspace,
+  keys,
+  type Me,
+  RealtimeConnection,
+  realtimeUrl,
+  useSendPendingBlocks,
+} from "@talos/client";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +24,11 @@ export interface RealtimeState {
 }
 
 const RealtimeContext = createContext<RealtimeState>({ connection: null, status: "idle" });
+
+function PendingBlocksSender({ orgId, connection }: { orgId: string; connection: RealtimeConnection }) {
+  useSendPendingBlocks(orgId, connection);
+  return null;
+}
 
 const refreshAll = (qc: QueryClient) => void catchUpWorkspace(qc, true);
 
@@ -93,7 +106,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, [orgId, active, queryClient, i18n]);
 
-  return <RealtimeContext.Provider value={state}>{children}</RealtimeContext.Provider>;
+  return (
+    <RealtimeContext.Provider value={state}>
+      {orgId && state.connection ? <PendingBlocksSender orgId={orgId} connection={state.connection} /> : null}
+      {children}
+    </RealtimeContext.Provider>
+  );
 }
 
 /** `{ connection, status }`: subscribe to channels with `connection.subscribe(channelId, listener)`. */

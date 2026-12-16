@@ -94,6 +94,7 @@ import {
   typingThrottle,
   unmarkStopping,
   useIssueLive,
+  useSendPendingBlocks,
   useSendWaiting,
 } from "@talos/client";
 import { type AgentUnavailableEvent, canTalk, isAgentUnavailable } from "@talos/client/lib/audience";
@@ -823,6 +824,7 @@ function useRealtimeRuntime(orgId: string, createSocket: SocketFactory, streams:
   useSendWaiting(orgId, connection, (error) =>
     toast.show(knownErrorText(tRef.current, error) ?? tRef.current("channel.sendFailed"), "error"),
   );
+  useSendPendingBlocks(orgId, connection);
 
   return connection;
 }

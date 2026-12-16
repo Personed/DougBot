@@ -3,6 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
+import { ApiError } from "@talos/client";
 import type { WorkbookViewProps } from "@/components/live/spreadsheet";
 import { mockForFile } from "./mock-for-file";
 
@@ -293,6 +294,54 @@ describe("a live file's card in a message", () => {
     expect(pageOf(page.router.state.location.pathname)).toBe(deck.id);
     // Never the viewer: a live file has a page of its own.
     expect(document.querySelector(".artifact-sheet")).toBeNull();
+  });
+
+  test("keeps the file it already drew when its refresh gets no answer", async () => {
+    const { api, live } = setup();
+    const deck = await live.addFile(ORG_ID, { kind: "slides", title: "Pitch" });
+    const page = await renderPage(
+      <ArtifactViewerProvider>
+        <ArtifactCard artifact={{ id: deck.id, version: 1 }} />
+      </ArtifactViewerProvider>,
+      { api, org: true },
+    );
+    await settle(6);
+    await waitFor(() => expect(document.querySelector(".artifact-tile")).toBeTruthy());
+
+    const get = api.artifacts.get;
+    api.artifacts.get = async () => {
+      throw new TypeError("offline");
+    };
+    try {
+      await act(async () => {
+        await page.services.queryClient.invalidateQueries({
+          queryKey: ["org", ORG_ID, "artifacts", "one", deck.id],
+        });
+      });
+      await settle(4);
+      expect(
+        page.services.queryClient
+          .getQueryCache()
+          .findAll({ queryKey: ["org", ORG_ID, "artifacts", "one", deck.id] })
+          .some((q) => q.state.status === "error" && q.state.data != null),
+      ).toBe(true);
+      expect(document.querySelector(".artifact-tile")).toBeTruthy();
+      expect(document.body.textContent).not.toContain("Este arquivo não existe mais");
+
+      api.artifacts.get = async () => {
+        throw new ApiError(404, "not_found", "missing");
+      };
+      await act(async () => {
+        await page.services.queryClient.invalidateQueries({
+          queryKey: ["org", ORG_ID, "artifacts", "one", deck.id],
+        });
+      });
+      await settle(4);
+      expect(document.querySelector(".artifact-tile")).toBeNull();
+      expect(document.body.textContent).toContain("Este arquivo não existe mais");
+    } finally {
+      api.artifacts.get = get;
+    }
   });
 });
 
