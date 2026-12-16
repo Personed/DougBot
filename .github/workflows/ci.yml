@@ -527,7 +527,9 @@ jobs:
             | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
             | sudo tee /etc/docker/daemon.json >/dev/null
           sudo systemctl restart docker
-          docker pull busybox:latest >/dev/null
+          docker info --format 'mirrors={{json .RegistryConfig.Mirrors}} driver={{.Driver}}'
+          docker pull mirror.gcr.io/library/busybox:latest >/dev/null && echo direct-mirror-ok
+          docker pull busybox:latest >/dev/null && echo daemon-mirror-ok
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           buildkitd-config-inline: |
@@ -722,7 +724,9 @@ jobs:
             | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
             | sudo tee /etc/docker/daemon.json >/dev/null
           sudo systemctl restart docker
-          docker pull busybox:latest >/dev/null
+          docker info --format 'mirrors={{json .RegistryConfig.Mirrors}} driver={{.Driver}}'
+          docker pull mirror.gcr.io/library/busybox:latest >/dev/null && echo direct-mirror-ok
+          docker pull busybox:latest >/dev/null && echo daemon-mirror-ok
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           buildkitd-config-inline: |
@@ -866,7 +870,9 @@ jobs:
             | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
             | sudo tee /etc/docker/daemon.json >/dev/null
           sudo systemctl restart docker
-          docker pull busybox:latest >/dev/null
+          docker info --format 'mirrors={{json .RegistryConfig.Mirrors}} driver={{.Driver}}'
+          docker pull mirror.gcr.io/library/busybox:latest >/dev/null && echo direct-mirror-ok
+          docker pull busybox:latest >/dev/null && echo daemon-mirror-ok
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           buildkitd-config-inline: |
