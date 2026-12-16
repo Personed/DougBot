@@ -5221,6 +5221,11 @@ html:not([data-pointer]) .sidebar__below:focus-visible {
   --surface-raised: rgba(255, 255, 255, 0.55);
   --raised-2: rgba(255, 255, 255, 0.7);
 }
+/* The glass panels' translucent `--raised` would leave no separation between an accent primary and the accent half
+   of the focus ring: the ring's inner pixel is the panel's opaque base instead. */
+[data-theme] :is(.sidebar, .shell__pages, .dm-side) {
+  --focus-ring: 0 0 0 1px var(--vd-base), 0 0 0 3px var(--focus-color);
+}
 /* Below the dock threshold, a docked SidePanel floats over the conversation instead of sharing its glass sheet, so it restores the opaque ground. */
 @media (max-width: 1279px) {
   [data-theme] .thread-panel.thread-panel--docked {

@@ -385,6 +385,11 @@ function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean
   };
 }
 
+function ScienceStoryboard({ part }: { part: string }) {
+  const source = useContext(StoryboardSource);
+  return source ? <StoryboardPreview {...source} part={part} subject="science" /> : null;
+}
+
 function Parts({ parts, values }: { parts: BlockViewPart[]; values: Values }) {
   return (
     <>
@@ -415,7 +420,10 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     case "note":
       if (p.solid) return <SolidNote key={JSON.stringify(p.solid)} solid={p.solid} />;
       return p.science ? (
-        <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+        <>
+          <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+          <ScienceStoryboard part={p.key} />
+        </>
       ) : (
         <p className="spec-block__note">{p.text}</p>
       );

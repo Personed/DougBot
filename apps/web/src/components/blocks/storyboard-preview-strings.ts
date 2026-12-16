@@ -52,6 +52,18 @@ const ptBR: typeof en = {
   unavailable: "Este servidor não pode gerar prévias.",
 };
 
-export function storyboardPreviewStrings(language: string) {
-  return language.split("-")[0] === "pt" ? ptBR : en;
+export function storyboardPreviewStrings(language: string, subject: "storyboard" | "science" = "storyboard") {
+  const copy = language.split("-")[0] === "pt" ? ptBR : en;
+  if (subject !== "science") return copy;
+  const pt = language.split("-")[0] === "pt";
+  return {
+    ...copy,
+    title: pt ? "Prévia da explicação" : "Explanation preview",
+    changed: pt
+      ? "A explicação mudou. Revise de novo antes de gerar a prévia."
+      : "The explanation changed. Review it again before generating a preview.",
+    stale: pt
+      ? "Abra a versão mais recente da explicação para gerar uma prévia."
+      : "Open the latest explanation version to generate a preview.",
+  };
 }
