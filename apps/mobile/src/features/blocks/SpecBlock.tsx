@@ -35,6 +35,7 @@ import {
   scienceAxis,
   sciencePlot,
   sciencePlotRange,
+  scienceTableText,
   solidDefaults,
   solidFace,
   solidVolume,
@@ -2158,6 +2159,8 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
   const yLabel = scienceAxis(science.output.label, science.output.unit);
   const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: science.output.precision });
   const xNum = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 17 });
+  const missing = pt ? "Indefinido" : "Undefined";
+  const tableRows = points.map(({ x, y }): [string, string] => [xNum.format(x), y === null ? missing : num.format(y)]);
   return (
     <View style={scienceStyles.body}>
       <Text variant="subhead">{science.summary}</Text>
@@ -2192,13 +2195,10 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
       </Svg>
       <Table
         header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
-        rows={points.map(({ x, y }) =>
-          [xNum.format(x), y === null ? (pt ? "Indefinido" : "Undefined") : num.format(y)].map((text) => [
-            { kind: "text", text },
-          ]),
-        )}
+        rows={tableRows.map((row) => row.map((text) => [{ kind: "text" as const, text }]))}
         align={["left", "left"]}
         surface={c.raised}
+        accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}
       />
       {points.some(({ y }) => y === null) && (
         <Text variant="footnote" tone="faint">

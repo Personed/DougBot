@@ -260,7 +260,8 @@ function siteCellOf(cell: Inline[]): { href: string; label: string; host: string
  * rest at the start of a column, and the side that hides columns fades out. All of it follows the scroll on the UI
  * thread. `surface`: the color under the table (the standing column's and the fade's), the chat's background unless
  * said. `bare`: no box of its own (a `TableCard`'s frame holds it). `full`: the whole screen's (`/table`), the header
- * staying on top as the rows scroll up under it, `bottom` points of room under the last row.
+ * staying on top as the rows scroll up under it, `bottom` points of room under the last row. `accessibilityLabel` names
+ * the table's native scroller when a surrounding visualization already speaks for the cells.
  */
 export function Table({
   header,
@@ -270,11 +271,13 @@ export function Table({
   bare = false,
   full = false,
   bottom = 0,
+  accessibilityLabel,
 }: Pick<TableBlock, "header" | "rows" | "align"> & {
   surface?: string;
   bare?: boolean;
   full?: boolean;
   bottom?: number;
+  accessibilityLabel?: string;
 }) {
   const c = useColors();
   const { fontScale } = useWindowDimensions();
@@ -421,6 +424,7 @@ export function Table({
     <TableScroller
       horizontal
       style={full ? styles.fill : styles.sideways}
+      accessibilityLabel={accessibilityLabel}
       directionalLockEnabled
       nestedScrollEnabled
       alwaysBounceHorizontal={false}
