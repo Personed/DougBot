@@ -24,7 +24,6 @@ jobs:
       CI: '1'
       SOURCE_SHA: 71d40c4f0ce1d05926b02d00bdd1eb7babf4623b
       SOURCE_TREE: b245692ab0e432dc3dafd6b74478b21b13f7fb23
-      ANDROID_QA_DIR: ${{ runner.temp }}/talos-android-qa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +42,8 @@ jobs:
       - name: Verify standard runner and prepare SDK
         run: |
           set -euo pipefail
+          ANDROID_QA_DIR="$RUNNER_TEMP/talos-android-qa"
+          echo "ANDROID_QA_DIR=$ANDROID_QA_DIR" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_QA_DIR"
           test "$(git rev-parse "$SOURCE_SHA^{tree}")" = "$SOURCE_TREE"
           git diff --exit-code "$SOURCE_SHA" HEAD -- . ':(exclude).github/workflows/android-emulator-qa.yml' ':(exclude)apps/mobile/scripts/android-emulator-smoke.sh'
@@ -50,7 +51,7 @@ jobs:
           test -c /dev/kvm
           sudo chown "$(id -u):$(id -g)" /dev/kvm
           sdkmanager --licenses < <(yes) > /dev/null
-          sdkmanager --install 'platform-tools' 'emulator' 'platforms;android-36' 'platforms;android-37' 'build-tools;36.0.0' 'system-images;android-36;google_apis;x86_64'
+          sdkmanager --install 'platform-tools' 'emulator' 'platforms;android-36' 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006' 'system-images;android-36;google_apis;x86_64'
           "$ANDROID_HOME/emulator/emulator" -accel-check | tee "$ANDROID_QA_DIR/accelerator.txt"
           avdmanager create avd --force --name talos-pr43 --package 'system-images;android-36;google_apis;x86_64' <<< no
           df -h .
@@ -78,7 +79,10 @@ jobs:
           set -euo pipefail
           # The repo plugin keeps the template debug key when the upload key is absent.
           test -z "${ANDROID_KEYSTORE_PATH:-}${GOOGLE_SERVICES_JSON:-}"
-          ./gradlew --no-daemon --max-workers=2             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g'             '-Pkotlin.daemon.jvmargs=-Xmx2g' -PreactNativeArchitectures=x86_64 :app:assembleRelease
+          ./gradlew --no-daemon --max-workers=2 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g' \
+            '-Pkotlin.daemon.jvmargs=-Xmx2g' -Pandroid.enableMinifyInReleaseBuilds=false \
+            -PreactNativeArchitectures=x86_64 :app:assembleRelease
           apk=app/build/outputs/apk/release/app-release.apk
           test -s "$apk"
           sha256sum "$apk" > "$ANDROID_QA_DIR/apk.sha256"
@@ -92,6 +96,6 @@ jobs:
         if: always()
         with:
           name: android-emulator-pr43-${{ github.sha }}
-          path: ${{ env.ANDROID_QA_DIR }}
+          path: ${{ runner.temp }}/talos-android-qa
           if-no-files-found: error
           retention-days: 7
