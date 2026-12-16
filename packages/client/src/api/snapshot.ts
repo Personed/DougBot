@@ -155,10 +155,18 @@ const isWaitingCount = (key: readonly unknown[]) =>
 /** `["org", orgId, "dm", "agent" | "person", id]`: resolved DM channel IDs so reopening a DM skips the round-trip. */
 const isDmLookup = (key: readonly unknown[]) =>
   key.length === 5 && key[0] === "org" && key[2] === "dm" && (key[3] === "agent" || key[3] === "person");
-/** A live block write waiting for the server: its edit must ask for a snapshot save as soon as it is made. */
-const isBlockPending = (key: readonly unknown[]) => key.length === 5 && key[0] === "org" && key[2] === "block-pending";
 /** Always kept (a chat's parts only for the most recent chats). */
 const isKept = (key: readonly unknown[]) => isMe(key) || isOrgList(key) || isWaitingCount(key) || isDmLookup(key);
+
+/** A card's own reads: its artifact, the live answer/state, and this device's unconfirmed write. */
+const isCardQuery = (key: readonly unknown[]) => {
+  if (key[0] !== "org" || typeof key[1] !== "string") return false;
+  if (key[2] === "artifacts") return key[3] === "one" && typeof key[4] === "string";
+  return (
+    (key[2] === "polls" || key[2] === "choices" || key[2] === "blocks" || key[2] === "block-pending") &&
+    typeof key[3] === "string"
+  );
+};
 
 function cardQueries(loaded: Query[], chats: Query[]): Query[] {
   const ids = new Set(
@@ -187,7 +195,9 @@ function cardQueries(loaded: Query[], chats: Query[]): Query[] {
 
 /** The queries worth keeping: the allow-list, loaded, and only the chats most recently updated, plus their card states. */
 export function pickSnapshotQueries(queries: Query[], chats = SNAPSHOT_CHATS): Query[] {
-  const loaded = queries.filter((q) => q.state.status === "success" && q.state.data != null);
+  // Data a revalidation failed to refresh is still the snapshot's data: dropping it here would make the next
+  // offline opening poorer than the screen that was just open.
+  const loaded = queries.filter((q) => q.state.data != null);
   const recent = loaded
     .filter((q) => chatPart(q.queryKey)?.part === "messages")
     .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
@@ -207,9 +217,25 @@ export const trimMessages = (list: Message[], max = SNAPSHOT_MESSAGES): Message[
   list.filter((m) => !m.local).slice(-max);
 
 function trimmed(q: DehydratedState["queries"][number]): DehydratedState["queries"][number] {
-  if (chatPart(q.queryKey)?.part === "messages" && Array.isArray(q.state.data))
-    return { ...q, state: { ...q.state, data: trimMessages(q.state.data as Message[]) } };
-  return q;
+  // A failed refresh doesn't travel with the data it couldn't refresh: the next opening shows the data and tries
+  // again. This also keeps an error object (often circular or empty once serialized) out of storage.
+  const clean =
+    q.state.data != null && q.state.status === "error"
+      ? {
+          ...q,
+          state: {
+            ...q.state,
+            status: "success" as const,
+            error: null,
+            fetchFailureCount: 0,
+            fetchFailureReason: null,
+            fetchStatus: "idle" as const,
+          },
+        }
+      : q;
+  if (chatPart(clean.queryKey)?.part === "messages" && Array.isArray(clean.state.data))
+    return { ...clean, state: { ...clean.state, data: trimMessages(clean.state.data as Message[]) } };
+  return clean;
 }
 
 export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, options: SnapshotOptions = {}) {
@@ -369,7 +395,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
         // Only new data is worth a save: a request starting, failing or marked stale changes nothing kept.
         if (event.type !== "updated" || (event.action.type !== "success" && event.action.type !== "setState")) return;
         if (event.action.type === "success" && !event.action.manual) restored.delete(q.queryHash);
-        if (!isKept(q.queryKey) && !chatPart(q.queryKey) && !isBlockPending(q.queryKey)) return;
+        if (!isKept(q.queryKey) && !chatPart(q.queryKey) && !isCardQuery(q.queryKey)) return;
         dirty = true;
         if (!timer && !idle) timer = setTimeout(due, saveAfterMs);
       });

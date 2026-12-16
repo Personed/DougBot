@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { MutationObserver, onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
-import type { Me, Message, SnapshotStorage } from "../src/index";
+import { hashKey, MutationObserver, onlineManager, QueryClient, QueryObserver } from "@tanstack/react-query";
+import type { Artifact, Me, Message, SnapshotStorage } from "../src/index";
 import {
   createSnapshot,
   keys,
@@ -278,6 +278,35 @@ test("an unconfirmed live block edit asks for a snapshot save", async () => {
   await new Promise((r) => setTimeout(r, 30));
   expect(store.value()).not.toBeNull();
   stop();
+});
+
+test("a card arriving after its conversation asks for a snapshot save", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.messages("o1", "c1"), [
+    msg("m1", { meta: { artifacts: [{ id: "b1", version: 1, kind: "block" }] } }),
+  ]);
+  const stop = createSnapshot(qc, store, { saveAfterMs: 1 }).start();
+  qc.setQueryData(keys.artifact("o1", "b1", 1), { id: "b1", kind: "block" } as Artifact);
+  await new Promise((r) => setTimeout(r, 30));
+  expect(store.value()).toContain("b1");
+  stop();
+});
+
+test("data whose revalidation failed offline still goes in the next snapshot", async () => {
+  const qc = new QueryClient();
+  const store = memory();
+  qc.setQueryData(keys.me, me("u1"));
+  qc.setQueryData(keys.channels("o1"), [{ id: "c1" }]);
+  const query = qc.getQueryCache().get(hashKey(keys.channels("o1")));
+  query?.setState({ status: "error", error: new TypeError("offline"), fetchStatus: "idle" });
+  await createSnapshot(qc, store).flush();
+
+  const next = new QueryClient();
+  expect(await createSnapshot(next, store).restore()).toBe(true);
+  expect(next.getQueryData(keys.channels("o1"))).toEqual([{ id: "c1" }]);
+  expect(next.getQueryState(keys.channels("o1"))?.status).toBe("success");
 });
 
 test("with no idle callback on the platform (Hermes may lack it), a due save still runs", async () => {
