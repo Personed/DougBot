@@ -365,6 +365,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Android release builds signed with the upload key from the environment (the Android build workflow).
     "./plugins/with-android-release-signing",
+    // Hardware keyboard events reach focusable Android controls (live block sliders).
+    "./plugins/with-android-key-events",
     "./plugins/with-android-firebase",
     // No Expo Dev Launcher leftovers (Bonjour, its local network text) outside the development variant.
     ["./plugins/with-local-network", { variant }],

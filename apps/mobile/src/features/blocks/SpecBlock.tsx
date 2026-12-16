@@ -47,6 +47,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  findNodeHandle,
+  type KeyDownEvent,
   type LayoutChangeEvent,
   Pressable,
   ScrollView,
@@ -54,6 +56,7 @@ import {
   TextInput,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from "react-native";
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -112,6 +115,7 @@ import {
   ScopeBuilderPart,
   VoterStack,
 } from "./StudioParts";
+import { sliderKeyAction, sliderValueForKey } from "./slider-keys";
 
 /**
  * What the copy parts need from the block: the agent's bot color (its marks), a button's message to the agent
@@ -2301,6 +2305,8 @@ function Slider({
   onChange: (value: number) => void;
 }) {
   const c = useColors();
+  const root = useRef<ViewInstance | null>(null);
+  const [focusId, setFocusId] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
   const { min, max, step, value } = part;
   const share = (value - min) / (max - min);
@@ -2310,6 +2316,9 @@ function Slider({
   useEffect(() => {
     if (!dragging.value) x.value = share;
   }, [share, x, dragging]);
+  useEffect(() => {
+    setFocusId(root.current ? (findNodeHandle(root.current) ?? null) : null);
+  }, []);
   const last = useRef(value);
   const shareNow = useRef(share);
   shareNow.current = share;
@@ -2365,10 +2374,25 @@ function Slider({
   const fill = useAnimatedStyle(() => ({ width: THUMB / 2 + x.value * Math.max(0, track.value - THUMB) }));
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * Math.max(0, track.value - THUMB) }] }));
   const nudge = (by: number) => onChange(Math.min(max, Math.max(min, Number((value + by).toFixed(10)))));
+  const keyDown = (event: KeyDownEvent) => {
+    const action = sliderKeyAction(event.nativeEvent.code);
+    if (!action) return;
+    const next = sliderValueForKey(action, value, min, max, step);
+    if (next !== value) onChange(next);
+    // Android moves focus after dispatching the key; give it back once the press is handled.
+    requestAnimationFrame(() => root.current?.focus());
+  };
   return (
     <GestureDetector gesture={gesture}>
       <View
+        ref={root}
         style={styles.slider}
+        focusable
+        nextFocusUp={focusId ?? undefined}
+        nextFocusDown={focusId ?? undefined}
+        nextFocusLeft={focusId ?? undefined}
+        nextFocusRight={focusId ?? undefined}
+        onKeyDown={keyDown}
         onLayout={(e) => {
           setWidth(e.nativeEvent.layout.width);
           track.value = e.nativeEvent.layout.width;
