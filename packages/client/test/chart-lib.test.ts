@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { chartShares, chartTable, formatChartValue, parseChart } from "../src/lib/chart";
+import { chartPieData, chartTable, formatChartValue, parseChart } from "../src/lib/chart";
 
 const BAR = {
   type: "bar",
@@ -69,7 +69,7 @@ describe("formatting and the table", () => {
       }),
     );
     if (!pie) throw new Error("expected a chart");
-    expect(chartShares(pie)).toEqual([0.75, 0.25]);
+    expect(chartPieData(pie).shares).toEqual([0.75, 0.25]);
     expect(chartTable(pie, "pt-BR", { item: "Item", share: "Parte" })).toEqual({
       header: ["Item", "Compras", "Parte"],
       rows: [
@@ -77,5 +77,36 @@ describe("formatting and the table", () => {
         ["b", "1", "25%"],
       ],
     });
+  });
+
+  test("the center total and shares use only the values represented by slices", () => {
+    expect(
+      chartPieData({
+        type: "pie",
+        title: "Movimentações",
+        labels: ["a", "b", "c"],
+        series: [{ name: "", values: [30, 10, -20] }],
+      }),
+    ).toEqual({ values: [30, 10, 0], shares: [0.75, 0.25, 0], total: 40 });
+  });
+
+  test("a chart table preserves the series precision in the reader's locale", () => {
+    const chart = parseChart(
+      JSON.stringify({
+        ...BAR,
+        unit: "R$",
+        series: [{ name: "Total", values: [950.57, -1200.53, 19.9 * 3] }],
+      }),
+    );
+    if (!chart) throw new Error("expected a chart");
+    const words = { item: "Item", share: "Share" };
+    expect(chartTable(chart, "pt-BR", words).rows.map((row) => row[1])).toEqual([
+      "R$ 950,57",
+      "R$ -1.200,53",
+      "R$ 59,70",
+    ]);
+    expect(chartTable(chart, "en", words).rows.map((row) => row[1])).toEqual(["R$ 950.57", "R$ -1,200.53", "R$ 59.70"]);
+    const unitless = { ...chart, unit: undefined, series: [{ name: "Rate", values: [0.00125, 0, 0] }] };
+    expect(chartTable(unitless, "en", words).rows[0]?.[1]).toBe("0.00125");
   });
 });

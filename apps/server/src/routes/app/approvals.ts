@@ -87,6 +87,7 @@ export const Approval = z
   .object({
     id: z.uuid(),
     runId: z.uuid().nullable().openapi({ description: "Null when a mission's executor asked (`missionId`)." }),
+    toolUseId: z.string().optional().openapi({ description: "The call identifier, scoped to its run." }),
     missionId: z.uuid().nullable(),
     agentId: z.uuid(),
     channelId: z.uuid(),

@@ -63,6 +63,7 @@ const COVER_CHARS = 1200;
 export function ArtifactCard({ artifact: ref }: { artifact: ArtifactRef }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const viewer = useArtifactViewer();
   const download = useArtifactDownload();
   const share = useFileShare();
@@ -237,7 +238,7 @@ export function ArtifactCard({ artifact: ref }: { artifact: ArtifactRef }) {
         {share.dialog}
       </>
     );
-  if (kind === "image" && content.size <= MAX_THUMB_BYTES)
+  if (kind === "image" && content.size <= MAX_THUMB_BYTES && !(reducedMotion && content.contentType === "image/gif"))
     return tile({
       media: true,
       ratio: pictureRatio(content) ?? pictureRatio(ref),

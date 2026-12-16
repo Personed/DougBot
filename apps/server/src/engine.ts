@@ -18,6 +18,7 @@ import {
   STREAM_CLOSE,
   type StorageHost,
 } from "@talos/adapters";
+import { ffmpegStoryboardRenderer } from "@talos/adapters/storyboard";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@talos/config";
 import type { Database } from "@talos/db";
 import { DevinBrain } from "@talos/engine";
@@ -522,9 +523,14 @@ export function buildEngine(o: EngineOptions) {
   const agentsPortal = adapters.approvalPortal ? withoutFinance(adapters.approvalPortal) : null;
   const artifacts: ArtifactDeps = {
     db,
+    storyboard: config.STORYBOARD_PREVIEWS ? ffmpegStoryboardRenderer() : null,
     blobs: createBlobStoreResolver(storage),
     pubsub: adapters.pubsub,
     portal: agentsPortal,
+    blockPilot: {
+      science: new Set(config.GENUI_SCIENCE_ORGS.toLowerCase().split(",")),
+      solid: new Set(config.GENUI_SOLID_ORGS.toLowerCase().split(",")),
+    },
   };
   // Phone calls (docs/adr/doug-0035-phone-calls.md): owner's custom line or the built-in house calling service.
   const phone: PhoneDeps = {

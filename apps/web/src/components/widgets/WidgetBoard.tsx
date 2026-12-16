@@ -268,6 +268,7 @@ function BoardWidget({
   const update = () =>
     refresh.mutate(widget.id, { onError: (e) => toast.show(errorText(t, e, i18n.language), "error") });
   const size = layoutToSize(widget.layout);
+  const canRefresh = editable && widget.blockSource?.mode !== "snapshot";
   const board = useBoardLabels();
   const removeLabel = t(boardKind === "home" ? "widgets.menu.removeHome" : "widgets.menu.removeBoard");
   return (
@@ -291,12 +292,12 @@ function BoardWidget({
           color={color}
           now={now}
           resolving={refresh.isPending}
-          onResolve={editable ? update : undefined}
+          onResolve={canRefresh ? update : undefined}
         />
       }
       actions={
         <>
-          {editable && (
+          {canRefresh && (
             <Button
               variant="ghost"
               size="sm"
@@ -325,17 +326,17 @@ function BoardWidget({
             <MenuItem icon="expand" onSelect={onOpen}>
               {t("widgets.menu.open")}
             </MenuItem>
-            {editable && (
+            {canRefresh && (
               <MenuItem icon="refresh" disabled={busy} onSelect={update}>
                 {t("widgets.menu.refresh")}
               </MenuItem>
             )}
-            {editable && (
+            {canRefresh && !widget.blockSource && (
               <MenuItem icon="message" onSelect={onOpen}>
                 {t("widgets.menu.change", { name })}
               </MenuItem>
             )}
-            {editable && (
+            {canRefresh && (
               <MenuItem icon="repeat" onSelect={onChangeSchedule}>
                 {t("widgets.menu.schedule")}
               </MenuItem>

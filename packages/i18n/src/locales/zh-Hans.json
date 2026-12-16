@@ -1385,6 +1385,15 @@
       "open": "打开"
     },
     "run": {
+      "callState": {
+        "run": "进行中",
+        "done": "已完成",
+        "fail": "失败",
+        "stop": "未完成",
+        "waiting": "等待决定",
+        "refused": "已拒绝",
+        "unconfirmed": "结果未确认"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_other": "已创建 {{count}} 张卡片",
@@ -1847,6 +1856,9 @@
       "agentUnreachable": "你无法与这个智能体对话。",
       "agentArchived": "这个智能体已归档。",
       "blockNotFound": "那个图表已不在消息中。",
+      "blockChanged": "区块已更改。请关闭此对话框并固定当前结果。",
+      "blockAudience": "部分可以查看此仪表板的人员无法查看源区块。请选择其他仪表板。",
+      "blockPart": "无法固定此结果。",
       "notAgentMessage": "只能固定智能体的图表。",
       "promptRequired": "说说小组件应该显示什么。",
       "notTested": "请先测试：测试成功后才会创建小组件。",
@@ -10159,6 +10171,7 @@
       "unapproved": "到时间前没有人批准，所以什么都没做。"
     },
     "titles": {
+      "activate_diagram_flow": "启用订单流程",
       "run_code": "在电脑上执行操作",
       "execute_bash": "在电脑上执行操作",
       "run_as_admin": "在电脑上执行管理员操作",
@@ -10227,7 +10240,22 @@
       "client": "客户",
       "caption": "说明文字",
       "date": "日期",
-      "channel": "群组"
+      "channel": "群组",
+      "flowSteps": "流程步骤",
+      "diagram": "流程图",
+      "version": "版本",
+      "revision": "修订号",
+      "graphHash": "图的哈希值"
+    },
+    "diagramFlow": {
+      "reason": "启用前，请核对已冻结的图及其在 Drive 中的库存表。",
+      "order_received": "接收订单",
+      "read_stock": "读取库存",
+      "stock_at_least": "比较库存",
+      "draft_reply": "保存内部草稿",
+      "finish": "结束",
+      "yes": "是",
+      "no": "否"
     },
     "summary_other": "{{count}} 个请求等你处理",
     "nothing": "目前没有需要你处理的事项。",
@@ -27350,6 +27378,11 @@
       "done": "已固定到 {{where}}",
       "doneUpdating": "已固定到 {{where}} · {{name}} {{schedule}}重做",
       "subtitle": "它会保留图表的数据。它的智能体也可以让它保持最新。",
+      "snapshot": "快照",
+      "snapshotHint": "保留当前结果。区块更改时不会更新。",
+      "linkedHint": "从源区块重新计算，无需调用 AI。每次更新的 AI 费用：0 美元。",
+      "timezone": "时区：{{timezone}}",
+      "zeroCost": "AI 费用：0 美元",
       "open": "打开"
     },
     "home": "我的首页",

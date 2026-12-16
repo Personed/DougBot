@@ -1466,6 +1466,15 @@
       "open": "Abrir"
     },
     "run": {
+      "callState": {
+        "run": "En curso",
+        "done": "Completada",
+        "fail": "Fallida",
+        "stop": "No completada",
+        "waiting": "A la espera de una decisión",
+        "refused": "Rechazada",
+        "unconfirmed": "Resultado sin confirmar"
+      },
       "planAt": "{{at}} de {{of}}",
       "outcome": {
         "cards_created_one": "1 tarjeta creada",
@@ -1973,6 +1982,9 @@
       "agentUnreachable": "No puedes hablar con este agente.",
       "agentArchived": "Este agente fue archivado.",
       "blockNotFound": "Ese gráfico ya no está en el mensaje.",
+      "blockChanged": "El bloque cambió. Cierra este diálogo y fija el resultado actual.",
+      "blockAudience": "Algunas personas con acceso a este panel no pueden ver el bloque de origen. Elige otro panel.",
+      "blockPart": "No se puede fijar este resultado.",
       "notAgentMessage": "Solo se puede fijar el gráfico de un agente.",
       "promptRequired": "Di qué debe mostrar el widget.",
       "notTested": "Pruébalo antes: el widget se crea cuando la prueba funciona.",
@@ -10896,6 +10908,7 @@
       "unapproved": "Nadie la aprobó antes de su hora, así que no se hizo nada."
     },
     "titles": {
+      "activate_diagram_flow": "Activar flujo de pedidos",
       "run_code": "Ejecutar una acción en la computadora",
       "execute_bash": "Ejecutar una acción en la computadora",
       "run_as_admin": "Ejecutar una acción de administrador en la computadora",
@@ -10968,7 +10981,22 @@
       "client": "Cliente",
       "caption": "Pie de foto",
       "date": "Fecha",
-      "channel": "Grupo"
+      "channel": "Grupo",
+      "flowSteps": "Pasos del flujo",
+      "diagram": "Diagrama",
+      "version": "Versión",
+      "revision": "Revisión",
+      "graphHash": "Hash del grafo"
+    },
+    "diagramFlow": {
+      "reason": "Revisa el grafo congelado y su tabla de existencias en Drive antes de activarlo.",
+      "order_received": "Recibir pedido",
+      "read_stock": "Consultar existencias",
+      "stock_at_least": "Comparar existencias",
+      "draft_reply": "Guardar borrador interno",
+      "finish": "Finalizar",
+      "yes": "Sí",
+      "no": "No"
     },
     "summary_one": "{{count}} solicitud te espera",
     "summary_many": "{{count}} solicitudes te esperan",
@@ -28615,6 +28643,11 @@
       "done": "Fijado en {{where}}",
       "doneUpdating": "Fijado en {{where}} · {{name}} lo rehace {{schedule}}",
       "subtitle": "Conserva los datos del gráfico. Su agente también puede mantenerlo al día.",
+      "snapshot": "Captura",
+      "snapshotHint": "Conserva el resultado actual. No se actualiza cuando cambia el bloque.",
+      "linkedHint": "Recalcula a partir del bloque de origen sin usar IA. Coste de IA por actualización: 0 USD.",
+      "timezone": "Zona horaria: {{timezone}}",
+      "zeroCost": "Coste de IA: 0 USD",
       "open": "Abrir"
     },
     "home": "Mi inicio",

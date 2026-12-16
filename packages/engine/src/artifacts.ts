@@ -26,7 +26,15 @@ import {
   sql,
 } from "@talos/db";
 import type { LiveMode } from "@talos/live/protocol";
-import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@talos/ui/blocks/spec";
+import {
+  type BlockCapability,
+  type BlockSpec,
+  BlockSpecError,
+  blockCapabilities,
+  blockSpecText,
+  dryRunBlock,
+  parseBlockSpec,
+} from "@talos/ui/blocks/spec";
 import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import * as Y from "yjs";
 import { type AgentsDmReads, agentsDmReads, readerOfRun } from "./agents-dm-reads";
@@ -36,6 +44,7 @@ import { runAuthorityById, runPerson, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { rangePart } from "./byte-range";
 import { answersAgentsOnly, peopleSee } from "./consultations";
+import { requireRestoredBlockAudience } from "./dashboards/access";
 import { isAgentOnlyDm, openDm } from "./dms";
 import { markdownToDocx } from "./docx";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
@@ -315,6 +324,7 @@ export type ArtifactActor =
 
 export interface ArtifactDeps {
   db: Database;
+  storyboard?: import("@talos/adapters/storyboard").StoryboardRenderer | null;
   blobs: BlobStoreResolver;
   pubsub?: PubSub;
   /** Speech to text, for the words of an audio file an agent opens (`fileForModel`); absent: none on this server. */
@@ -323,6 +333,26 @@ export interface ArtifactDeps {
   glance?: GlanceVideo | null;
   /** What agents read of the approval portal (never a client's finance): a task made from a card lists the card's files. */
   portal?: ApprovalPortal | null;
+  blockPilot?: Record<BlockCapability, ReadonlySet<string>>;
+}
+
+export function blockCapabilityAllowed(deps: ArtifactDeps, orgId: string, capability: BlockCapability): boolean {
+  const pilot = deps.blockPilot?.[capability];
+  return pilot?.has("*") === true || pilot?.has(orgId) === true;
+}
+
+function validateWrite(deps: ArtifactDeps, orgId: string, raw: unknown): TextContent {
+  const content = validateContent(raw);
+  if (content.kind === "block" && content.spec) {
+    for (const capability of blockCapabilities(content.spec)) {
+      if (!blockCapabilityAllowed(deps, orgId, capability))
+        throw new ValidationError(
+          `the ${capability} block is not enabled here; use text or a regular table`,
+          "block.spec",
+        );
+    }
+  }
+  return content;
 }
 
 /** Limits per kind (bytes are UTF-8 of the stored form). */
@@ -392,7 +422,7 @@ export function validateContent(raw: unknown): TextContent {
         if (bytes(JSON.stringify(c.spec)) > ARTIFACT_LIMITS.blockBytes) throw tooBig("block");
         let spec: BlockSpec;
         try {
-          spec = parseBlockSpec(c.spec);
+          spec = parseBlockSpec(c.spec, { reserveServerState: true });
         } catch (error) {
           if (error instanceof BlockSpecError) throw new ValidationError(error.message, "block.spec");
           throw error;
@@ -770,13 +800,13 @@ const storedFileContent = (
  * Plain text for search: what a person would look for in the file (a `file`: its name only). A live file's comes from
  * its whole document (`liveExcerpt`), never its preview: written when it is made, compacted or checkpointed.
  */
-function excerptOf(content: ArtifactContent): string {
+export function excerptOf(content: ArtifactContent, blockState?: Record<string, unknown>): string {
   if (isLiveContent(content)) return "";
   const s =
     content.kind === "file"
       ? content.name
       : content.kind === "block" && content.spec
-        ? blockSpecText(content.spec)
+        ? blockSpecText(content.spec, blockState)
         : content.kind === "block" && content.app
           ? [content.app.title, content.app.server, ...content.app.result.content.map((c) => c.text)].join("\n")
           : content.kind === "html" || content.kind === "block"
@@ -1168,6 +1198,11 @@ async function loadArtifact(db: Database, orgId: string, id: string) {
   return a ?? null;
 }
 
+export async function personReadsDriveArtifact(db: Database, userId: string, orgId: string, id: string) {
+  const a = await loadArtifact(db, orgId, id);
+  return !!a?.inDrive && (await personCanRead(db, userId, orgId, a));
+}
+
 /**
  * An agent's "not found", with what to do: a bare one left agents asking people to send the file again. One text for
  * a wrong id and a file out of reach, deleted or not: which of them it is would say a private conversation holds it.
@@ -1346,6 +1381,24 @@ async function insertArtifact(
   deps: ArtifactDeps,
   actor: ArtifactActor,
   orgId: string,
+  input: Parameters<typeof prepareArtifactInsert>[3],
+) {
+  const prepared = await prepareArtifactInsert(deps, actor, orgId, input);
+  try {
+    return await prepared.insert(deps);
+  } catch (error) {
+    if (input.inTx) {
+      const [saved] = await deps.db.select({ id: artifacts.id }).from(artifacts).where(eq(artifacts.id, prepared.id));
+      if (!saved) await prepared.discard();
+    }
+    throw error;
+  }
+}
+
+async function prepareArtifactInsert(
+  deps: ArtifactDeps,
+  actor: ArtifactActor,
+  orgId: string,
   input: {
     kind: ArtifactKind;
     title: string;
@@ -1370,69 +1423,78 @@ async function insertArtifact(
     sharing?: FileSharing;
   },
 ) {
-  const { db } = deps;
   const id = input.id ?? Bun.randomUUIDv7();
   const sharing = input.sharing ?? (input.channelId ? CONVERSATION_ALONE : SHARED_WITH_EVERYONE);
   const blob = await writeBlob(deps, orgId, id, 1, input.stored);
   const author = input.author ?? authorOf(actor);
-  const row = await db.transaction(async (tx) => {
-    const [a] = await tx
-      .insert(artifacts)
-      .values({
-        id,
+  const insert = async ({ db, pubsub }: ArtifactDeps) => {
+    const row = await db.transaction(async (tx) => {
+      const [a] = await tx
+        .insert(artifacts)
+        .values({
+          id,
+          orgId,
+          kind: input.kind,
+          title: input.title,
+          channelId: input.channelId,
+          threadId: input.threadId,
+          untrusted: input.untrusted,
+          inDrive: input.inDrive ?? true,
+          excerpt: input.excerpt,
+          share: sharing.mode,
+          shareUserIds: sharing.userIds,
+          shareRoleIds: sharing.roleIds,
+          currentVersion: 1,
+          createdByType: author.type,
+          createdById: author.id,
+          updatedByType: author.type,
+          updatedById: author.id,
+        })
+        .returning();
+      if (!a) throw new Error("artifact insert returned nothing");
+      if (input.inTx && blob.storageConfigId === null) {
+        await assertStorageRoom(tx, orgId, blob.size);
+      }
+      await tx.insert(artifactVersions).values({
         orgId,
-        kind: input.kind,
-        title: input.title,
-        channelId: input.channelId,
-        threadId: input.threadId,
-        untrusted: input.untrusted,
-        inDrive: input.inDrive ?? true,
-        excerpt: input.excerpt,
-        share: sharing.mode,
-        shareUserIds: sharing.userIds,
-        shareRoleIds: sharing.roleIds,
-        currentVersion: 1,
-        createdByType: author.type,
-        createdById: author.id,
-        updatedByType: author.type,
-        updatedById: author.id,
-      })
-      .returning();
-    if (!a) throw new Error("artifact insert returned nothing");
-    await tx.insert(artifactVersions).values({
-      orgId,
-      artifactId: id,
-      version: 1,
-      storageConfigId: blob.storageConfigId,
-      blobKey: blob.key,
-      contentType: blob.contentType,
-      size: blob.size,
-      sha256: blob.sha,
-      fileName: input.stored.fileName ?? null,
-      width: blob.width,
-      height: blob.height,
-      note: input.note?.trim().slice(0, 500) || null,
-      authorType: author.type,
-      authorId: author.id,
-      runId: actor.type === "agent" ? (actor.runId ?? null) : null,
+        artifactId: id,
+        version: 1,
+        storageConfigId: blob.storageConfigId,
+        blobKey: blob.key,
+        contentType: blob.contentType,
+        size: blob.size,
+        sha256: blob.sha,
+        fileName: input.stored.fileName ?? null,
+        width: blob.width,
+        height: blob.height,
+        note: input.note?.trim().slice(0, 500) || null,
+        authorType: author.type,
+        authorId: author.id,
+        runId: actor.type === "agent" ? (actor.runId ?? null) : null,
+      });
+      await input.inTx?.(tx, a);
+      if (input.inDrive !== false) await enqueueIndex(tx, { orgId, kind: "file", sourceId: id });
+      await recordAudit(tx, {
+        orgId,
+        ...auditActor(authorOf(actor)),
+        action: "artifact.created",
+        target: { type: "artifact", id },
+        details: { kind: input.kind, version: 1, size: blob.size },
+      });
+      return a;
     });
-    await input.inTx?.(tx, a);
-    if (input.inDrive !== false) await enqueueIndex(tx, { orgId, kind: "file", sourceId: id });
-    await recordAudit(tx, {
-      orgId,
-      ...auditActor(authorOf(actor)),
-      action: "artifact.created",
-      target: { type: "artifact", id },
-      details: { kind: input.kind, version: 1, size: blob.size },
-    });
-    return a;
-  });
-  const artifact = view(row, editableKind(row.kind));
-  if (row.channelId) {
-    await publishChannelEvent(deps.pubsub, { type: "artifact.created", channelId: row.channelId, artifact });
-  }
-  if (row.inDrive) await publishListChanged(deps.pubsub, orgId, "artifacts");
-  return { artifact, blob };
+    const artifact = view(row, editableKind(row.kind));
+    if (row.channelId) {
+      await publishChannelEvent(pubsub, { type: "artifact.created", channelId: row.channelId, artifact });
+    }
+    if (row.inDrive) await publishListChanged(pubsub, orgId, "artifacts");
+    return { artifact, blob };
+  };
+  return {
+    id,
+    insert,
+    discard: async () => (await deps.blobs.forConfig(orgId, blob.storageConfigId)).delete(blob.key),
+  };
 }
 
 /** A new version of `current`: blob, rows (a newer version in between is a conflict), index, audit, event. */
@@ -1531,7 +1593,7 @@ export async function createArtifact(
   const raw = (input.content ?? {}) as Record<string, unknown>;
   if (raw.kind === "document") return createDocument(deps, actor, orgId, { ...input, markdown: documentMarkdown(raw) });
   const place = await placeFile(deps.db, actor, orgId, input);
-  const content = validateContent(input.content);
+  const content = validateWrite(deps, orgId, input.content);
   const { artifact } = await insertArtifact(deps, actor, orgId, {
     ...place,
     kind: content.kind,
@@ -1584,7 +1646,7 @@ export async function createConversationArtifact(
   input: { title: string; content: Extract<ArtifactContent, { kind: ConversationKind }> },
 ): Promise<ArtifactDetailView> {
   const place = await placeNew(deps.db, actor, orgId, input);
-  const content = validateContent(input.content) as Extract<ArtifactContent, { kind: ConversationKind }>;
+  const content = validateWrite(deps, orgId, input.content) as Extract<ArtifactContent, { kind: ConversationKind }>;
   const { artifact } = await insertArtifact(deps, actor, orgId, {
     ...place,
     kind: content.kind,
@@ -1664,7 +1726,7 @@ export async function updateArtifact(
     throw new ValidationError("this artifact is an uploaded file: send a new version of the file instead");
   }
   if (isLiveArtifactKind(current.kind)) throw liveOnly(current.kind);
-  const content = validateContent(input.content);
+  const content = validateWrite(deps, orgId, input.content);
   if (content.kind !== current.kind) throw new ValidationError(`this artifact is a ${current.kind}`);
   // A connected app's view is the record of one call: nothing replaces it (`show_block` with its id included).
   if (current.kind === "block" && (await isAppView(deps, current))) {
@@ -1734,6 +1796,8 @@ export async function createFileArtifact(
      * reviews (docs/adr/doug-0014-review-for-everyone.md). Never from a request as is.
      */
     placed?: boolean;
+    /** Tie the new file to a server-side operation in the same transaction. */
+    inTx?: (tx: Executor, row: ArtifactRow) => Promise<void>;
   } & FileBytes,
 ): Promise<ArtifactDetailView> {
   const place = await (input.byProduct ? placeNew : placeFile)(deps.db, actor, orgId, input);
@@ -1746,6 +1810,7 @@ export async function createFileArtifact(
     stored: file.stored,
     note: input.note,
     author: input.author,
+    inTx: input.inTx,
   });
   return detail(artifact, 1, storedFileContent(file.name, blob, readableBytes(input)));
 }
@@ -3210,6 +3275,7 @@ export async function restoreArtifact(deps: ArtifactDeps, userId: string, orgId:
       .where(and(eq(artifacts.id, a.id), inTrash()))
       .returning();
     if (updated.length === 0) throw new NotFoundError("Artifact not found", "artifact.not_found");
+    if (a.kind === "block") await requireRestoredBlockAudience(tx, orgId, a.id);
     await enqueueIndex(tx, { orgId, kind: "file", sourceId: a.id });
     await recordAudit(tx, {
       orgId,
@@ -3885,6 +3951,16 @@ export async function insertLiveArtifact(
   deps: ArtifactDeps,
   actor: ArtifactActor,
   orgId: string,
+  input: Parameters<typeof prepareLiveArtifact>[3],
+): Promise<ArtifactView> {
+  const prepared = await prepareLiveArtifact(deps, actor, orgId, input);
+  return (await prepared.insert(deps)).artifact;
+}
+
+export async function prepareLiveArtifact(
+  deps: ArtifactDeps,
+  actor: ArtifactActor,
+  orgId: string,
   input: {
     kind: LiveArtifactKind;
     title: string;
@@ -3899,7 +3975,7 @@ export async function insertLiveArtifact(
     /** Who else sees it, when not the default of where it is placed (`insertArtifact`). */
     sharing?: FileSharing;
   },
-): Promise<ArtifactView> {
+) {
   const place = await placeFile(deps.db, actor, orgId, input);
   const id = Bun.randomUUIDv7();
   const state = Y.encodeStateAsUpdate(input.doc);
@@ -3909,7 +3985,7 @@ export async function insertLiveArtifact(
     : [];
   if (input.pictures?.length) assets.push(...(await storeLivePictures(deps, actor, orgId, id, input.pictures)));
   const at = new Date();
-  const { artifact } = await insertArtifact(deps, actor, orgId, {
+  return prepareArtifactInsert(deps, actor, orgId, {
     ...place,
     id,
     kind: input.kind,
@@ -3935,7 +4011,6 @@ export async function insertLiveArtifact(
       if (assets.length > 0) await tx.insert(schema.liveAssets).values(assets);
     },
   });
-  return artifact;
 }
 
 /** A copy of a live file at its head, with its pictures (`shareArtifact`, Duplicate), placed for `actor`. */

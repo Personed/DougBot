@@ -110,6 +110,7 @@ import { sessionsAndCallsRoutes } from "./routes/app/sessions-calls";
 import { signatureRoutes } from "./routes/app/signatures";
 import { skillRoutes } from "./routes/app/skills";
 import { storageRoutes } from "./routes/app/storage";
+import { storyboardRoutes } from "./routes/app/storyboards";
 import { tabLinkRoutes } from "./routes/app/tab-link";
 import { teamWeekRoutes } from "./routes/app/team-week";
 import { telemetryRoutes } from "./routes/app/telemetry";
@@ -336,6 +337,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", storageRoutes(deps));
     api.route("/app", billingRoutes(deps));
     api.route("/app", artifactRoutes(deps));
+    api.route("/app", storyboardRoutes(deps));
     api.route("/app", liveRoutes(deps));
     api.route("/app", issueRoutes(deps));
     api.route("/app", threadRoutes(deps));

@@ -1469,6 +1469,15 @@
       "open": "Ouvrir"
     },
     "run": {
+      "callState": {
+        "run": "En cours",
+        "done": "Terminée",
+        "fail": "En échec",
+        "stop": "Non terminée",
+        "waiting": "En attente d’une décision",
+        "refused": "Refusée",
+        "unconfirmed": "Résultat non confirmé"
+      },
       "planAt": "{{at}} sur {{of}}",
       "outcome": {
         "cards_created_one": "1 carte créée",
@@ -1983,6 +1992,9 @@
       "agentUnreachable": "Vous ne pouvez pas parler à cet agent.",
       "agentArchived": "Cet agent a été archivé.",
       "blockNotFound": "Ce graphique n'est plus dans le message.",
+      "blockChanged": "Le bloc a changé. Fermez cette boîte de dialogue et épinglez le résultat actuel.",
+      "blockAudience": "Certaines personnes ayant accès à ce tableau de bord ne peuvent pas voir le bloc source. Choisissez un autre tableau.",
+      "blockPart": "Ce résultat ne peut pas être épinglé.",
       "notAgentMessage": "Seul le graphique d'un agent peut être épinglé.",
       "promptRequired": "Dites ce que le widget doit afficher.",
       "notTested": "Testez d'abord : le widget est créé une fois le test réussi.",
@@ -10909,6 +10921,7 @@
       "unapproved": "Personne ne l'a approuvée à temps, donc rien n'a été fait."
     },
     "titles": {
+      "activate_diagram_flow": "Activer le flux de commandes",
       "run_code": "Effectuer une action sur l'ordinateur",
       "execute_bash": "Effectuer une action sur l'ordinateur",
       "run_as_admin": "Effectuer une action d'administrateur sur l'ordinateur",
@@ -10981,7 +10994,22 @@
       "client": "Client",
       "caption": "Légende",
       "date": "Date",
-      "channel": "Groupe"
+      "channel": "Groupe",
+      "flowSteps": "Étapes du flux",
+      "diagram": "Diagramme",
+      "version": "Version",
+      "revision": "Révision",
+      "graphHash": "Empreinte du graphe"
+    },
+    "diagramFlow": {
+      "reason": "Vérifiez le graphe figé et son tableau de stock dans Drive avant de l’activer.",
+      "order_received": "Recevoir la commande",
+      "read_stock": "Consulter le stock",
+      "stock_at_least": "Comparer le stock",
+      "draft_reply": "Enregistrer un brouillon interne",
+      "finish": "Terminer",
+      "yes": "Oui",
+      "no": "Non"
     },
     "summary_one": "{{count}} demande vous attend",
     "summary_many": "{{count}} demandes vous attendent",
@@ -28760,6 +28788,11 @@
       "done": "Épinglé sur {{where}}",
       "doneUpdating": "Épinglé sur {{where}} · {{name}} le refait {{schedule}}",
       "subtitle": "Il garde les données du graphique. Son agent peut aussi le tenir à jour.",
+      "snapshot": "Instantané",
+      "snapshotHint": "Conserve le résultat actuel sans le mettre à jour quand le bloc change.",
+      "linkedHint": "Recalcule à partir du bloc source sans utiliser l’IA. Coût IA par actualisation : 0 $ US.",
+      "timezone": "Fuseau horaire : {{timezone}}",
+      "zeroCost": "Coût IA : 0 $ US",
       "open": "Ouvrir"
     },
     "home": "Mon accueil",

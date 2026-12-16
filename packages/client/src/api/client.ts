@@ -900,6 +900,7 @@ export interface MeetingLibrary {
 }
 
 export interface ApiClient {
+  storyboard?: import("./storyboards").StoryboardApi;
   system: {
     health(): Promise<Health>;
     instance(): Promise<Instance>;
@@ -3051,8 +3052,36 @@ export interface ApiClient {
       id: string,
       input: BlockPipelineExecuteInput,
     ): Promise<BlockPipelineExecuteResult>;
+    /** Edits a compact diagram or opens its collaborative canvas. */
+    diagram(
+      orgId: string,
+      id: string,
+      input: { version: number; name: string; change?: import("./types").DiagramChange },
+    ): Promise<{ block: BlockState; canvasId?: string }>;
+    simulateDiagram(
+      orgId: string,
+      id: string,
+      input: import("./types").DiagramSimulationInput,
+    ): Promise<import("./types").DiagramSimulationResult>;
+    currentDiagramProposal(
+      orgId: string,
+      id: string,
+      query: Pick<import("./types").DiagramSimulationInput, "version" | "rev" | "name">,
+    ): Promise<{ proposal: (import("./types").DiagramProposal & { routineId: string | null }) | null }>;
+    proposeDiagram(
+      orgId: string,
+      id: string,
+      input: import("./types").DiagramSimulationInput & { stockArtifactId: string },
+    ): Promise<import("./types").DiagramProposal>;
+    activateDiagram(orgId: string, id: string, proposalId: string): Promise<{ routineId: string }>;
     /** Sets values in a block for everyone. */
-    setBlockState(orgId: string, id: string, version: number, values: Record<string, unknown>): Promise<BlockState>;
+    setBlockState(
+      orgId: string,
+      id: string,
+      version: number,
+      values: Record<string, unknown>,
+      options?: { expectedRev?: number; clientRequestId?: string },
+    ): Promise<BlockState>;
     /** A random pick the server makes once, for everyone. */
     drawBlock(orgId: string, id: string, version: number, name: string, options: string[]): Promise<BlockState>;
     /**

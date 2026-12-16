@@ -32,6 +32,7 @@ import {
   signCheckpoints,
 } from "@talos/engine/audit-chain";
 import { enqueueAutonomyReport } from "@talos/engine/autonomy-report";
+import { pruneBlockStateRequests } from "@talos/engine/block-state";
 import { postAutonomyDigests } from "@talos/engine/brakes";
 import { expireBrowserHandoffs } from "@talos/engine/browser/handoff";
 import type { BrowserLive } from "@talos/engine/browser/live";
@@ -103,6 +104,7 @@ import {
   reconcileServerSandboxes,
 } from "@talos/engine/server-sandbox";
 import { enqueueSkillUpdates } from "@talos/engine/skill-updates";
+import { pruneStoryboards } from "@talos/engine/storyboard-previews";
 import { sweepStalledRuns } from "@talos/engine/team-incidents";
 import { enqueueVaultSyncs } from "@talos/engine/vault/sync";
 import { sweepExpiredVoice, type VoiceDeps } from "@talos/engine/voice";
@@ -533,6 +535,8 @@ export function startWorkers(deps: WorkerDeps) {
     // Old send ids (idempotent resends) are no longer needed.
     const pruned = await pruneMessageClientIds(db);
     if (pruned > 0) log.info("pruned message client ids", { pruned });
+    await pruneBlockStateRequests(db);
+    await pruneStoryboards(db);
     const events = await pruneOperatorEvents(db);
     if (events > 0) log.info("pruned operator events", { pruned: events });
     const cleared = await clearOldOutboxPayloads(db);

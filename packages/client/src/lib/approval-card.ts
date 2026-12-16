@@ -35,6 +35,16 @@ export function approveAllScope(items: readonly Approval[], now = Date.now()) {
 export const asOfNow = (a: Approval, now = Date.now()): Approval =>
   a.status === "pending" && Date.parse(a.expiresAt) <= now ? { ...a, status: "expired" } : a;
 
+export function approvalForCall<T extends Pick<Approval, "runId" | "toolUseId">>(
+  approvals: readonly T[] | undefined,
+  runId: string,
+  call: { id: string; unidentified?: boolean } | undefined,
+): T | undefined {
+  return call && !call.unidentified
+    ? approvals?.find((approval) => approval.runId === runId && approval.toolUseId === call.id)
+    : undefined;
+}
+
 /** The card's shared deadline: the earliest of its waiting items (null: nothing waits). */
 export function cardDeadline(items: readonly Approval[]): string | null {
   const pending = items.filter((a) => a.status === "pending").map((a) => a.expiresAt);

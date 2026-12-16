@@ -435,6 +435,7 @@
       "team.chart.layoutHorizontal"
     ],
     "es": [
+      "approvals.diagramFlow.no",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
       "wallet.title",
@@ -819,6 +820,7 @@
       "team.chart.layoutHorizontal"
     ],
     "fr": [
+      "approvals.fields.version",
       "photo.studio.style",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
@@ -1482,6 +1484,8 @@
       "team.chart.layoutHorizontal"
     ],
     "de": [
+      "approvals.fields.revision",
+      "approvals.fields.version",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
       "photo.studio.styles.pixel",
@@ -2104,6 +2108,7 @@
       "team.chart.layoutHorizontal"
     ],
     "it": [
+      "approvals.diagramFlow.no",
       "computerSetup.agentTitle",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
@@ -2619,6 +2624,7 @@
       "runUsage.columns.output"
     ],
     "nl": [
+      "approvals.fields.diagram",
       "computerSetup.agentTitle",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",

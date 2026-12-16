@@ -13,9 +13,11 @@ import {
   alwaysRoutineName,
   approvalAskLine,
   approvalDoing,
+  approvalFieldLabel,
   approvalGroupWaitsFor,
   approvalLetter,
   approvalLetterTo,
+  approvalReason,
   approvalRuleServer,
   approvalRuleWords,
   approvalTitle,
@@ -213,6 +215,32 @@ describe("an approval's title", () => {
   const pt = lang("pt-BR");
   const en = lang("en");
   const comment = { tool: "add_issue_comment", params: {}, email: null, connector: "github" };
+
+  test("localizes a frozen diagram approval and its conditional outputs", () => {
+    const flow = {
+      tool: "activate_diagram_flow",
+      scope: "write",
+      title: "Ativar fluxo de pedidos · Activate order flow",
+      connector: null,
+      email: null,
+      params: {
+        flowSteps: ["check: Comparar estoque / Compare stock ≥ 3 (Sim/Yes → draft)"],
+        flowPlan: [{ id: "check", op: "stock_at_least", minimum: 3, outputs: [{ to: "draft", branch: true }] }],
+      },
+    };
+    expect(approvalTitle(pt, flow)).toBe("Ativar fluxo de pedidos");
+    expect(approvalDoing(pt, flow, "pt-BR")).toBe("ativar fluxo de pedidos");
+    expect(approvalTitle(en, flow)).toBe("Activate order flow");
+    expect(approvalReason(pt, flow)).toContain("Revise o grafo congelado");
+    expect(approvalReason(en, flow)).toContain("Review the frozen graph");
+    const fields = (t: TFunction) =>
+      approvalValues(flow, { long: true, label: (key) => approvalFieldLabel(t, key), translate: t });
+    expect(fields(pt)).toEqual([["Etapas do fluxo", "check: Comparar estoque ≥ 3 (Sim → draft)"]]);
+    expect(fields(en)).toEqual([["Flow steps", "check: Compare stock ≥ 3 (Yes → draft)"]]);
+    expect(approvalValues(flow, { long: true })).toEqual([
+      ["Flow steps", "check: Comparar estoque / Compare stock ≥ 3 (Sim/Yes → draft)"],
+    ]);
+  });
 
   test("a server title that is only the tool's name reads as the tool in words, bare or after the connector", () => {
     // A tool the catalog knows, by its words (`tool-labels.ts`).

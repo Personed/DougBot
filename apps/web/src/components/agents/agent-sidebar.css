@@ -295,3 +295,7 @@ html:not([data-pointer]) .dm-side__row--link:focus-visible {
   min-width: 0;
   container: agp-side / inline-size;
 }
+
+.vd-runpane--execution .vd-timeline__step[data-state="run"] .vd-timeline__dot::after {
+  animation: none;
+}

@@ -1,4 +1,5 @@
 import {
+  ApiError,
   useAskWidgetChange,
   useBuildOnceAi,
   useDesktopStatus,
@@ -72,7 +73,7 @@ export function WidgetScreen({ id }: { id: string }) {
   const { colors: c } = useTheme();
   const orgId = useOrgId();
   const q = useWidget(orgId, id);
-  const w = q.data;
+  const w = q.error instanceof ApiError && [403, 404].includes(q.error.status) ? undefined : q.data;
   if (!w) {
     return (
       <View style={[styles.screen, { backgroundColor: c.grouped }]}>
@@ -112,6 +113,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
   const [condition, setCondition] = useState(w.alert.condition);
   const [title, setTitle] = useState(w.title);
   const home = w.dashboard.kind === "home";
+  const snapshot = w.blockSource?.mode === "snapshot";
   // A refresh that waits stands still: Update now on it goes on now, or says why it can't.
   const waiting = widgetWaiting(w, words.now);
   const status = widgetCardStatus(w, words.now);
@@ -214,6 +216,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
     const notes = [
       u.alert ? t("widgets.panel.alerted", { text: u.alert }) : null,
       u.change ? t("widgets.panel.changed", { text: u.change }) : null,
+      u.costUsd === 0 ? t("widgets.pin.zeroCost") : null,
     ];
     return notes.filter(Boolean).join(" · ");
   };
@@ -222,14 +225,14 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
       title={shown}
       grouped
       keyboard
-      bottomInset={w.canEdit ? 96 : 28}
+      bottomInset={w.canEdit && !w.blockSource ? 96 : 28}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
       right={
-        w.canEdit ? (
+        w.canEdit && !snapshot ? (
           <IconButton icon="play" label={t("widgets.menu.refresh")} onPress={updateNow} disabled={busy} />
         ) : undefined
       }
-      dock={w.canEdit ? <AskChange widget={w} name={look.name} /> : null}
+      dock={w.canEdit && !w.blockSource ? <AskChange widget={w} name={look.name} /> : null}
     >
       <View style={styles.in}>
         {/* Who looks after it, under the title (as a board's line), not as a subtitle in the bar. */}
@@ -350,16 +353,17 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
           </>
         ) : null}
 
-        <GroupedHeader>{t("widgets.panel.how")}</GroupedHeader>
+        <GroupedHeader>{t(snapshot ? "widgets.pin.snapshot" : "widgets.panel.how")}</GroupedHeader>
         <GroupedList>
           <GroupedRow
             icon="clock"
-            label={t(`widgets.schedules.${w.schedule}`)}
-            sub={next}
+            label={t(snapshot ? "widgets.pin.snapshot" : `widgets.schedules.${w.schedule}`)}
+            sub={snapshot ? t("widgets.pin.snapshotHint") : w.blockSource ? t("widgets.pin.linkedHint") : next}
             subLines={2}
-            chevron={w.canEdit}
-            {...(w.canEdit ? { onPress: () => toggle("schedule") } : {})}
+            chevron={w.canEdit && !snapshot}
+            {...(w.canEdit && !snapshot ? { onPress: () => toggle("schedule") } : {})}
           />
+          {w.timezone && <GroupedRow icon="clock" label={t("widgets.pin.timezone", { timezone: w.timezone })} />}
           {open === "schedule"
             ? WIDGET_SCHEDULES.map((s) => (
                 <GroupedRow
@@ -370,15 +374,17 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
                 />
               ))
             : null}
-          <GroupedRow
-            icon="bell"
-            label={alertLine}
-            labelLines={2}
-            sub={t("widgets.alert.where")}
-            chevron={w.canEdit}
-            {...(w.canEdit ? { onPress: () => toggle("alert") } : {})}
-          />
-          {open === "alert" ? (
+          {!w.blockSource && (
+            <GroupedRow
+              icon="bell"
+              label={alertLine}
+              labelLines={2}
+              sub={t("widgets.alert.where")}
+              chevron={w.canEdit}
+              {...(w.canEdit ? { onPress: () => toggle("alert") } : {})}
+            />
+          )}
+          {!w.blockSource && open === "alert" ? (
             <View style={styles.alert}>
               <Locked when={update.isPending} style={styles.alertFields}>
                 <GroupedRow label={t("widgets.alert.label")} toggle={alertOn} onPress={() => setAlertOn((v) => !v)} />

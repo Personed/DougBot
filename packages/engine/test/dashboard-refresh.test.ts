@@ -8,7 +8,11 @@ import {
   applyWidgetUpdate,
   askWidgetChange,
   bridgeToolsFor,
+  type ConnectorDeps,
   closeRoutineRun,
+  connectCustomServer,
+  connectorGrantValidator,
+  createConnectorToolSource,
   createDashboard,
   createDashboardToolSource,
   createWidget,
@@ -17,17 +21,23 @@ import {
   drainOutbox,
   dropWidgetRoutine,
   executeRoutineRun,
+  exposedToolName,
   ForbiddenError,
   getWidget,
   insertWidget,
   listRoutines,
+  markToReconnect,
   queueRoutineRun,
   refreshWidgetNow,
   routineSlots,
+  saveCustomTools,
+  setAgentScopes,
   setRoutineActive,
   syncWidgetRoutine,
+  type ToolSource,
   testWidget,
   toolPolicy,
+  toolPrefixOfConnection,
   updateRoutine,
   updateWidget,
   WIDGET_UP_FRONT_MAX,
@@ -35,6 +45,7 @@ import {
 } from "../src";
 import { holdWidgetForAi, widgetFailureCode } from "../src/dashboards/refresh-ledger";
 import { monthStartUtc } from "../src/usage";
+import { fakeGithubMcp } from "./fake-mcp";
 import { addMember, type Fixture, setup } from "./fixtures";
 import {
   agentRunRow,
@@ -62,13 +73,13 @@ function lazyDashboardTools() {
 /** A fixture whose agent answers widget runs with `widgetReply` (and any other run with "Ok."). */
 async function setupWidgets(
   widgetReply: (req: ModelRequest, call: number) => FakeReply | Error,
-  options: { budgetNanoUsd?: number; contextTools?: boolean } = {},
+  options: { budgetNanoUsd?: number; contextTools?: boolean; toolSources?: ToolSource[] } = {},
 ) {
   const tools = lazyDashboardTools();
   let calls = 0;
   f = await setup({
     ...options,
-    toolSources: [tools.source],
+    toolSources: [tools.source, ...(options.toolSources ?? [])],
     reply: (req) => {
       if (!(req.tools ?? []).some((t) => t.name === "update_widget")) return { chunks: ["Ok."] };
       return widgetReply(req, calls++);
@@ -372,6 +383,77 @@ describe("the refresh run", () => {
     expect((await historyOf(w.id)).map((h) => h.status)).toEqual(["failed", "failed", "ok"]);
   });
 
+  test("a refresh preserves its last value while its connector needs to reconnect and recovers once it returns", async () => {
+    const mcp = fakeGithubMcp();
+    let read = "";
+    let source: ToolSource;
+    await setupWidgets(
+      (req) => {
+        const transcript = seen(req);
+        if (transcript.includes("Recorded:") || transcript.includes("Updated:")) return { chunks: ["Ok."] };
+        const tool = transcript.includes("checks passing")
+          ? { name: "update_widget", input: { data: KPI } }
+          : req.tools?.some((t) => t.name === read)
+            ? { name: read, input: { owner: "acme", repo: "app", pullNumber: 42 } }
+            : { name: "update_widget", input: { failed: "GitHub needs to reconnect." } };
+        return { chunks: [], toolUses: [tool] };
+      },
+      { toolSources: [{ name: "connectors", tools: (ctx) => source.tools(ctx) }] },
+    );
+    const deps: ConnectorDeps = {
+      db: f.db,
+      keyWrappers: [f.keyWrapper],
+      publicUrl: "https://chat.example.com",
+      resolveHost: async () => ["93.184.216.34"],
+      connect: mcp.connect,
+    };
+    source = createConnectorToolSource(deps);
+    const input = { serverUrl: "https://tools.example.com/mcp", label: "GitHub", apiKey: "test-key" };
+    const connection = await connectCustomServer(deps, f.owner.id, f.org.id, input);
+    if (connection.status !== "connected") throw new Error("Expected a connected MCP server");
+    const connectionId = connection.server.id;
+    await saveCustomTools(deps, f.owner.id, f.org.id, connectionId, {
+      label: input.label,
+      tools: [{ name: "pull_request_read", access: "read", label: "Read a pull request" }],
+    });
+    await setAgentScopes(
+      f.db,
+      f.owner.id,
+      f.org.id,
+      f.agent.id,
+      [{ connectionId, scope: `custom:${connectionId}:read` }],
+      connectorGrantValidator,
+    );
+    const b = await board();
+    const w = await shownWidget(b.id);
+    const update = async () => {
+      await refreshWidgetNow(dash(), f.owner.id, f.org.id, w.id);
+      await drainOutbox(f.db, f.handlers);
+    };
+
+    const [row] = await f.db
+      .select()
+      .from(schema.connectorConnections)
+      .where(eq(schema.connectorConnections.id, connectionId));
+    if (!row) throw new Error("Expected a saved MCP connection");
+    read = exposedToolName(toolPrefixOfConnection(row), "pull_request_read");
+    await markToReconnect(f.db, row, "credentials refused");
+    await update();
+    expect(await widgetOf(w.id)).toMatchObject({
+      status: "failed",
+      failureCode: "agent_reported",
+      spec: { kind: "kpi", value: 100 },
+    });
+    expect(mcp.calls).toEqual([]);
+
+    const reconnected = await connectCustomServer(deps, f.owner.id, f.org.id, { ...input, connectionId });
+    expect(reconnected).toMatchObject({ status: "connected", server: { id: connectionId, status: "active" } });
+    await update();
+    expect(mcp.calls).toHaveLength(1);
+    expect(await widgetOf(w.id)).toMatchObject({ status: "ok", failureCode: null, spec: KPI });
+    expect((await historyOf(w.id)).map((h) => h.status)).toEqual(["failed", "ok"]);
+  });
+
   test("a failed run says its coded reason in the widget's words", async () => {
     await setupWidgets(() => ({ chunks: ["Ok."] }));
     const b = await board();
@@ -390,6 +472,33 @@ describe("the refresh run", () => {
     expect(widgetFailureCode("stale")).toBe("waiting_computer");
     expect(widgetFailureCode("provider_error")).toBe("error");
     expect(widgetFailureCode(null)).toBe("error");
+  });
+
+  test("a computer timeout keeps the last value until a later update reports a valid zero", async () => {
+    await setupWidgets((req) =>
+      seen(req).includes("Updated:")
+        ? { chunks: ["Ok."] }
+        : { chunks: [], toolUses: [{ name: "update_widget", input: { data: { kind: "kpi", value: 0 } } }] },
+    );
+    const b = await board();
+    const w = await shownWidget(b.id);
+    const routineId = (await syncWidgetRoutine(dash(), f.org.id, w.id, { ensure: true })) ?? "";
+    const timedOut = await fireWidget(routineId);
+    const run = await agentRunRow(f, timedOut.agentRunId);
+    await f.db.update(schema.agentRuns).set({ status: "failed" }).where(eq(schema.agentRuns.id, run.id));
+    await closeRoutineRun({ db: f.db, pubsub: f.pubsub }, run, { status: "failed", code: "computer_timeout" });
+    expect(await getWidget(dash(), f.owner.id, f.org.id, w.id)).toMatchObject({
+      status: "failed",
+      failure: { code: "timeout" },
+      spec: { kind: "kpi", value: 100 },
+    });
+    await refreshWidgetNow(dash(), f.owner.id, f.org.id, w.id);
+    await drainOutbox(f.db, f.handlers);
+    expect(await widgetOf(w.id)).toMatchObject({ status: "ok", failureCode: null, spec: { kind: "kpi", value: 0 } });
+    expect(await historyOf(w.id)).toMatchObject([
+      { status: "failed", failureCode: "timeout" },
+      { status: "ok", failureCode: null },
+    ]);
   });
 
   test("a run ended without update_widget fails as no_update; one stopped leaves the widget as it was", async () => {

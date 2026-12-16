@@ -21,6 +21,7 @@ const BRANCH_PUSH = "request_branch_push";
 
 /** The app's own tools whose approval title it says in the person's language (`approval.titles.*`). */
 const OWN_TITLES = new Set([
+  "activate_diagram_flow",
   "upload_file",
   "post_message",
   "request_permission",
@@ -419,6 +420,9 @@ export function publicationFacts(approval: Pick<Approval, "params">, locale: str
 }
 
 export function approvalFieldLabel(t: TFunction, key: string) {
+  if (key === "flowSteps") return t("approvals.fields.flowSteps");
+  if (key === "diagram" || key === "version" || key === "revision" || key === "graphHash")
+    return t(`approvals.fields.${key}`);
   if (key === "account") return t("ux.approvalAccount");
   if (key === "publish_at") return t("ux.approvalPublishAt");
   const named = key.replace(/_id$/, "");
@@ -426,6 +430,32 @@ export function approvalFieldLabel(t: TFunction, key: string) {
   if (named === "title" || named === "client" || named === "caption" || named === "date" || named === "channel")
     return t(`approvals.fields.${named}`);
   return undefined;
+}
+
+export function approvalReason(t: TFunction, approval: Pick<Approval, "tool">) {
+  return approval.tool === "activate_diagram_flow" ? t("approvals.diagramFlow.reason") : undefined;
+}
+
+function diagramFlowSteps(t: TFunction, value: unknown[]) {
+  const tt = t as unknown as Tt;
+  return value.flatMap((step) => {
+    if (typeof step !== "object" || !step) return [];
+    const { id, op, minimum, outputs } = step as Record<string, unknown>;
+    if (typeof id !== "string" || typeof op !== "string" || !Array.isArray(outputs)) return [];
+    const named = tt(`approvals.diagramFlow.${op}`, { defaultValue: op });
+    const destinations = outputs.flatMap((output) => {
+      if (typeof output !== "object" || !output || typeof output.to !== "string") return [];
+      const { to, branch } = output;
+      return [
+        typeof branch === "boolean"
+          ? `${t(branch ? "approvals.diagramFlow.yes" : "approvals.diagramFlow.no")} → ${to}`
+          : to,
+      ];
+    });
+    return [
+      `${id}: ${named}${typeof minimum === "number" ? ` ≥ ${minimum}` : ""}${destinations.length ? ` (${destinations.join("; ")})` : ""}`,
+    ];
+  });
 }
 
 /**
@@ -444,6 +474,7 @@ export function approvalValues(
     label,
     display,
     ids = true,
+    translate,
   }: {
     max?: number;
     long?: boolean;
@@ -456,6 +487,7 @@ export function approvalValues(
     display?: (key: string, value: string) => string;
     /** False leaves out the values that are only ids (a file's, a card's): they say nothing to a person. */
     ids?: boolean;
+    translate?: TFunction;
   } = {},
 ): [string, string][] {
   // Grouped from five digits by hand: Hermes reads `useGrouping` as a boolean, so "min2" would group a year.
@@ -475,7 +507,10 @@ export function approvalValues(
       if (!code && typeof v === "string" && isCodeKey(k)) continue;
       if (letter && (k === "subject" || k === "to" || (BODY_KEYS as readonly string[]).includes(k))) continue;
       const name = label?.(k) ?? humanize(k);
-      if (plain(v)) {
+      if (k === "flowSteps" && translate && Array.isArray(obj.flowPlan)) {
+        const text = diagramFlowSteps(translate, obj.flowPlan).join("; ");
+        if (text && long) out.push([name, text]);
+      } else if (plain(v)) {
         const text = typeof v === "number" && formatNumber ? formatNumber(v) : String(v).trim();
         if (!ids && isUuid(text)) continue;
         if (text && (long || (text.length <= 60 && !isUuid(text)))) out.push([name, display?.(k, text) ?? text]);

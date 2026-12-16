@@ -48,10 +48,11 @@ describe("the work behind a reply: a card for long work, one quiet line for a qu
     expect(source("ProofLine.tsx")).toContain("const items = (calm ? calmProofOf : proofOf)(message.meta);");
     // At work (a run, or a long work at work or in line): three small dots, never the step, its clock, "ver" or Parar.
     const live = source("LiveRows.tsx");
-    const calm = live.slice(
-      live.indexOf("if (org && calmChat(org) && (agents.length > 0 || busy))"),
-      live.indexOf("if (entries.length === 0) return rest;"),
-    );
+    const calmStart = live.indexOf("if (org && calmChat(org) && (agents.length > 0 || busy))");
+    const calmEnd = live.indexOf("if (entries.length === 0)", calmStart);
+    expect(calmStart).toBeGreaterThanOrEqual(0);
+    expect(calmEnd).toBeGreaterThan(calmStart);
+    const calm = live.slice(calmStart, calmEnd);
     expect(calm).toContain("<TypingDots color={c.greenText} calm />");
     expect(calm).not.toContain("LineStop");
     expect(calm).not.toContain("took");

@@ -1518,6 +1518,15 @@
       "open": "Otwórz"
     },
     "run": {
+      "callState": {
+        "run": "W toku",
+        "done": "Zakończono",
+        "fail": "Niepowodzenie",
+        "stop": "Nie ukończono",
+        "waiting": "Oczekuje na decyzję",
+        "refused": "Odrzucono",
+        "unconfirmed": "Wynik niepotwierdzony"
+      },
       "planAt": "{{at}} z {{of}}",
       "outcome": {
         "cards_created_one": "1 karta utworzona",
@@ -2059,6 +2068,9 @@
       "agentUnreachable": "Nie możesz rozmawiać z tym agentem.",
       "agentArchived": "Ten agent został zarchiwizowany.",
       "blockNotFound": "Tego wykresu nie ma już w wiadomości.",
+      "blockChanged": "Blok się zmienił. Zamknij to okno i przypnij bieżący wynik.",
+      "blockAudience": "Niektóre osoby z dostępem do tego pulpitu nie widzą bloku źródłowego. Wybierz inny pulpit.",
+      "blockPart": "Nie można przypiąć tego wyniku.",
       "notAgentMessage": "Przypiąć można tylko wykres agenta.",
       "promptRequired": "Napisz, co ma pokazywać widżet.",
       "notTested": "Najpierw przetestuj: widżet powstaje, gdy test się uda.",
@@ -11316,6 +11328,7 @@
       "unapproved": "Nikt nie zatwierdził tego na czas, więc nic nie zrobiono."
     },
     "titles": {
+      "activate_diagram_flow": "Włącz przepływ zamówień",
       "run_code": "Wykonać działanie na komputerze",
       "execute_bash": "Wykonać działanie na komputerze",
       "run_as_admin": "Wykonać działanie administratora na komputerze",
@@ -11390,7 +11403,22 @@
       "client": "Klient",
       "caption": "Podpis",
       "date": "Data",
-      "channel": "Grupa"
+      "channel": "Grupa",
+      "flowSteps": "Kroki przepływu",
+      "diagram": "Schemat",
+      "version": "Wersja",
+      "revision": "Rewizja",
+      "graphHash": "Skrót grafu"
+    },
+    "diagramFlow": {
+      "reason": "Przed włączeniem przepływu sprawdź zamrożony graf i jego tabelę zapasów w Drive.",
+      "order_received": "Odbierz zamówienie",
+      "read_stock": "Odczytaj stan zapasów",
+      "stock_at_least": "Porównaj stan zapasów",
+      "draft_reply": "Zapisz wewnętrzny szkic",
+      "finish": "Zakończ",
+      "yes": "Tak",
+      "no": "Nie"
     },
     "summary_one": "{{count}} prośba czeka na ciebie",
     "summary_few": "{{count}} prośby czekają na ciebie",
@@ -29476,6 +29504,11 @@
       "done": "Przypięto: {{where}}",
       "doneUpdating": "Przypięto: {{where}} · {{name}} odświeża go {{schedule}}",
       "subtitle": "Zachowuje dane wykresu. Jego agent może też dbać o to, by był aktualny.",
+      "snapshot": "Migawka",
+      "snapshotHint": "Zachowuje bieżący wynik. Zmiana bloku nie aktualizuje wyniku.",
+      "linkedHint": "Przelicza wynik z bloku źródłowego bez użycia AI. Koszt AI za aktualizację: 0 USD.",
+      "timezone": "Strefa czasowa: {{timezone}}",
+      "zeroCost": "Koszt AI: 0 USD",
       "open": "Otwórz"
     },
     "home": "Mój Start",

@@ -11,11 +11,12 @@ import {
   previewType,
 } from "@talos/client/lib/files";
 import { usePreviewGivesWay, VIEW_WAIT_MS } from "@talos/client/lib/preview-wait";
-import { Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@talos/ui";
+import { Button, Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@talos/ui";
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { CodeBlock } from "@/components/CodeBlock";
+import { useMediaQuery } from "@/components/nav-id";
 import { useOrg } from "@/components/org-context";
 import { ImageZoom } from "./ImageZoom";
 import { objectUrls } from "./object-urls";
@@ -170,6 +171,8 @@ export function FileView({
   // A PDF whose bytes keep not coming says so, as one that failed does: the viewer's Download stays above it.
   const failed = usePreviewGivesWay(kind === "pdf" && canPreview && !url, preview.failed, VIEW_WAIT_MS);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [playingGif, setPlayingGif] = useState(false);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const videoLabels = useVideoLabels();
 
   // A spreadsheet, a presentation or a Word document the server reads for the apps to draw (ADR 0198).
@@ -204,6 +207,14 @@ export function FileView({
   // A picture fills the viewer, with its zoom: its stage at once, the picture as soon as its bytes are here.
   if (kind === "image") {
     const picture = api.artifacts.pictureUrl(org.id, artifactId, { version, size: "view" });
+    if (content.contentType === "image/gif" && reducedMotion && !playingGif) {
+      return (
+        <div className="file-view">
+          <FileSummary content={content} />
+          <Button onClick={() => setPlayingGif(true)}>{videoLabels.play}</Button>
+        </div>
+      );
+    }
     return (
       <div className="file-view file-view--image">
         <ImageZoom key={picture} src={picture} alt={t("files.imageAlt", { title })} onSwipe={onSwipe} onPull={onPull} />

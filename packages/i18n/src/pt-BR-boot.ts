@@ -1486,6 +1486,15 @@ export const ptBRBoot = {
       open: "Abrir",
     },
     run: {
+      callState: {
+        run: "Em andamento",
+        done: "Concluída",
+        fail: "Falhou",
+        stop: "Não concluída",
+        waiting: "Aguardando decisão",
+        refused: "Recusada",
+        unconfirmed: "Resultado não confirmado",
+      },
       /** How far the agent is in its own plan, on the working line ("Montando a planilha · 3 de 4"). */
       planAt: "{{at}} de {{of}}",
       /** A finished call's counts (the engine's `stepOutcome`), the line under its step in the agent's pane. */

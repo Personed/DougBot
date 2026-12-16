@@ -44,7 +44,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useLoop } from "@/agent/loop";
 import { useOrg } from "@/providers/org";
-import { CHROME_MAX_SCALE, haptics, Icon, PixelStop, Text, useReducedMotion, useTheme } from "@/ui";
+import { Button, CHROME_MAX_SCALE, haptics, Icon, PixelStop, Text, useReducedMotion, useTheme } from "@/ui";
 import { DougFace } from "@/ui/motion/DougFace";
 import { useLightMotion } from "@/ui/motion/light";
 import { AgentFace, AgentWho, Face } from "../shared/Face";
@@ -98,12 +98,13 @@ export function browsingRuns(runs: LiveRun[]): LiveRun[] {
  */
 export function WorkingLine({
   runs,
+  approvalWaits,
   consults,
   typing,
   onOpenBrowser,
   onSeeConsult,
   stop,
-  rest = null,
+  rest: idle = null,
   onIdea,
   plans,
   inline = false,
@@ -112,6 +113,7 @@ export function WorkingLine({
   busyWork = null,
 }: {
   runs: LiveRun[];
+  approvalWaits?: LiveRun[];
   consults: ConsultWithDetails[];
   /** "Ver" on a question or hand-off out from here: the two agents' talk (ADR 0095 addendum). */
   onSeeConsult?: (consultationId: string) => void;
@@ -165,6 +167,38 @@ export function WorkingLine({
   const now = useNow(asking || solo ? 1000 : 60_000);
   // The run whose steps the sheet shows: by its id, so a later run never opens with it.
   const [stepsOf, setStepsOf] = useState<string | null>(null);
+  const waitingRun = approvalWaits?.find((run) => run.runId === stepsOf);
+  const waitingDetails = (
+    <>
+      {approvalWaits?.map((run) => (
+        <Button
+          key={run.runId}
+          variant="secondary"
+          size="sm"
+          label={`${agentName(run.agentId)} · ${t("places.run.callState.waiting")}`}
+          hint={t("mobile.vidro.chat.stepsTitle")}
+          onPress={() => setStepsOf(run.runId)}
+        />
+      ))}
+      {waitingRun ? (
+        <StepsSheet
+          run={waitingRun}
+          agentId={waitingRun.agentId}
+          agentName={agentName(waitingRun.agentId)}
+          open
+          onClose={() => setStepsOf(null)}
+        />
+      ) : null}
+    </>
+  );
+  const rest = approvalWaits?.length ? (
+    <>
+      {idle}
+      {waitingDetails}
+    </>
+  ) : (
+    idle
+  );
   // Calm chat's collapsible live reasoning + steps disclosure (docs/adr/doug-0046, addendum 2026-12-13).
   const [calmOpen, setCalmOpen] = useState(false);
   const botId = lead?.id ?? busyAgentId ?? null;
@@ -275,6 +309,7 @@ export function WorkingLine({
             </View>
           ) : null}
         </Animated.View>
+        {waitingDetails}
       </View>
     );
   }
@@ -529,7 +564,8 @@ export function WorkingLine({
           <LineStop runs={stopHere} onStop={stop.onStop} about={stop.about} place="word" />
         ) : null}
       </Animated.View>
-      {lead ? (
+      {waitingDetails}
+      {lead && !waitingRun ? (
         <StepsSheet
           run={stepsRun}
           agentId={lead.id}

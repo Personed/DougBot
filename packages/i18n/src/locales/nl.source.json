@@ -3626,6 +3626,27 @@
   "places.decisionsPage.open": {
     "value": "Open"
   },
+  "places.run.callState.run": {
+    "value": "In progress"
+  },
+  "places.run.callState.done": {
+    "value": "Completed"
+  },
+  "places.run.callState.fail": {
+    "value": "Failed"
+  },
+  "places.run.callState.stop": {
+    "value": "Not completed"
+  },
+  "places.run.callState.waiting": {
+    "value": "Waiting for a decision"
+  },
+  "places.run.callState.refused": {
+    "value": "Refused"
+  },
+  "places.run.callState.unconfirmed": {
+    "value": "Outcome unconfirmed"
+  },
   "places.run.planAt": {
     "value": "{{at}} of {{of}}"
   },
@@ -4854,6 +4875,15 @@
   },
   "dashboards.errors.blockNotFound": {
     "value": "That chart isn't in the message anymore."
+  },
+  "dashboards.errors.blockChanged": {
+    "value": "The block changed. Close this dialog and pin the current result."
+  },
+  "dashboards.errors.blockAudience": {
+    "value": "Some people who can see this dashboard can't see the source block. Choose a different dashboard."
+  },
+  "dashboards.errors.blockPart": {
+    "value": "This result can't be pinned."
   },
   "dashboards.errors.notAgentMessage": {
     "value": "Only an agent's chart can be pinned."
@@ -25791,6 +25821,9 @@
   "approval.ahead.unapproved": {
     "value": "Nobody approved it before its time, so nothing was done."
   },
+  "approval.titles.activate_diagram_flow": {
+    "value": "Activate order flow"
+  },
   "approval.titles.run_code": {
     "value": "Perform an action on the computer"
   },
@@ -25955,6 +25988,45 @@
   },
   "approvals.fields.channel": {
     "value": "Group"
+  },
+  "approvals.fields.flowSteps": {
+    "value": "Flow steps"
+  },
+  "approvals.fields.diagram": {
+    "value": "Diagram"
+  },
+  "approvals.fields.version": {
+    "value": "Version"
+  },
+  "approvals.fields.revision": {
+    "value": "Revision"
+  },
+  "approvals.fields.graphHash": {
+    "value": "Graph hash"
+  },
+  "approvals.diagramFlow.reason": {
+    "value": "Review the frozen graph and its Drive stock table before activating."
+  },
+  "approvals.diagramFlow.order_received": {
+    "value": "Receive order"
+  },
+  "approvals.diagramFlow.read_stock": {
+    "value": "Read stock"
+  },
+  "approvals.diagramFlow.stock_at_least": {
+    "value": "Compare stock"
+  },
+  "approvals.diagramFlow.draft_reply": {
+    "value": "Record internal draft"
+  },
+  "approvals.diagramFlow.finish": {
+    "value": "Finish"
+  },
+  "approvals.diagramFlow.yes": {
+    "value": "Yes"
+  },
+  "approvals.diagramFlow.no": {
+    "value": "No"
   },
   "approvals.summary": {
     "value": {
@@ -68019,6 +68091,21 @@
   },
   "widgets.pin.subtitle": {
     "value": "It keeps the chart's data. Its agent can also keep it up to date."
+  },
+  "widgets.pin.snapshot": {
+    "value": "Snapshot"
+  },
+  "widgets.pin.snapshotHint": {
+    "value": "Keeps this result as it is. It does not update when the block changes."
+  },
+  "widgets.pin.linkedHint": {
+    "value": "Recalculates from the source block without calling AI. AI cost per update: $0."
+  },
+  "widgets.pin.timezone": {
+    "value": "Time zone: {{timezone}}"
+  },
+  "widgets.pin.zeroCost": {
+    "value": "AI cost: $0"
   },
   "widgets.pin.open": {
     "value": "Open"

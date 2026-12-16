@@ -1425,6 +1425,15 @@
       "open": "Aç"
     },
     "run": {
+      "callState": {
+        "run": "Devam ediyor",
+        "done": "Tamamlandı",
+        "fail": "Başarısız",
+        "stop": "Tamamlanmadı",
+        "waiting": "Karar bekleniyor",
+        "refused": "Reddedildi",
+        "unconfirmed": "Sonuç doğrulanmadı"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_one": "1 kart oluşturuldu",
@@ -1904,6 +1913,9 @@
       "agentUnreachable": "Bu ajanla konuşamazsınız.",
       "agentArchived": "Bu ajan arşivlendi.",
       "blockNotFound": "O grafik artık mesajda yok.",
+      "blockChanged": "Blok değişti. Bu iletişim kutusunu kapatıp güncel sonucu sabitleyin.",
+      "blockAudience": "Bu panoyu görebilen bazı kişiler kaynak bloğu göremiyor. Başka bir pano seçin.",
+      "blockPart": "Bu sonuç sabitlenemez.",
       "notAgentMessage": "Yalnızca bir ajanın grafiği sabitlenebilir.",
       "promptRequired": "Widget'ın ne göstermesi gerektiğini yazın.",
       "notTested": "Önce test edin: widget, testi başarılı olunca oluşturulur.",
@@ -10491,6 +10503,7 @@
       "unapproved": "Zamanı gelmeden kimse onaylamadı, bu yüzden hiçbir şey yapılmadı."
     },
     "titles": {
+      "activate_diagram_flow": "Sipariş akışını etkinleştir",
       "run_code": "Bilgisayarda bir işlem yap",
       "execute_bash": "Bilgisayarda bir işlem yap",
       "run_as_admin": "Bilgisayarda yönetici işlemi yap",
@@ -10561,7 +10574,22 @@
       "client": "Müşteri",
       "caption": "Altyazı",
       "date": "Tarih",
-      "channel": "Grup"
+      "channel": "Grup",
+      "flowSteps": "Akış adımları",
+      "diagram": "Diyagram",
+      "version": "Sürüm",
+      "revision": "Revizyon",
+      "graphHash": "Graf özeti"
+    },
+    "diagramFlow": {
+      "reason": "Etkinleştirmeden önce dondurulmuş grafı ve Drive’daki stok tablosunu inceleyin.",
+      "order_received": "Siparişi al",
+      "read_stock": "Stoku oku",
+      "stock_at_least": "Stoku karşılaştır",
+      "draft_reply": "Dahili taslağı kaydet",
+      "finish": "Bitir",
+      "yes": "Evet",
+      "no": "Hayır"
     },
     "summary_one": "Sizi bekleyen {{count}} istek",
     "summary_other": "Sizi bekleyen {{count}} istek",
@@ -27864,6 +27892,11 @@
       "done": "Sabitlendi: {{where}}",
       "doneUpdating": "Sabitlendi: {{where}} · {{name}} onu {{schedule}} yeniden yapar",
       "subtitle": "Grafiğin verilerini saklar. Ajanı onu güncel de tutabilir.",
+      "snapshot": "Anlık görüntü",
+      "snapshotHint": "Mevcut sonucu saklar. Blok değiştiğinde güncellenmez.",
+      "linkedHint": "Yapay zekâ kullanmadan kaynak bloktan yeniden hesaplar. Güncelleme başına yapay zekâ maliyeti: 0 ABD doları.",
+      "timezone": "Saat dilimi: {{timezone}}",
+      "zeroCost": "Yapay zekâ maliyeti: 0 ABD doları",
       "open": "Aç"
     },
     "home": "Ana sayfam",

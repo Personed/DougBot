@@ -29,6 +29,34 @@
       "when": 1797278459150,
       "tag": "0003_dedicated_agent_computers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797327976045,
+      "tag": "0004_block_state_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797330782973,
+      "tag": "0005_dashboard_block_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797332699252,
+      "tag": "0006_diagram_flow_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797381994816,
+      "tag": "0007_storyboard_previews",
+      "breakpoints": true
     }
   ]
 }

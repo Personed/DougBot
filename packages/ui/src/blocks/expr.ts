@@ -370,6 +370,7 @@ export type Scope = (name: string) => Value | undefined;
 export interface EvalOptions {
   /** How `fmt(x, 'brl')` writes a value: the apps' own formatting. */
   format?: (value: Value, format: string) => string;
+  finiteNumbers?: boolean;
 }
 
 /** One evaluation's work so far, shared by the formulas evaluated with it. */
@@ -571,6 +572,11 @@ export const FUNCTION_NAMES = Object.keys(FUNCTIONS);
 
 function evaluate(e: Expr, scope: Scope, run: Budget): Value {
   if (++run.steps > EXPR_LIMITS.steps) throw new ExprError("This block computes too much");
+  const value = evaluateNode(e, scope, run);
+  return run.options.finiteNumbers && typeof value === "number" && !Number.isFinite(value) ? Number.NaN : value;
+}
+
+function evaluateNode(e: Expr, scope: Scope, run: Budget): Value {
   switch (e.t) {
     case "lit":
       return e.v;

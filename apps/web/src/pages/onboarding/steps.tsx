@@ -79,8 +79,8 @@ export function PlanStep({
           {/* Why the Cloud costs, where the price is: one's own server is free, said here and nowhere louder. */}
           <HintLine name={t("hosting.whyPaid")} hint={t("hosting.whyPaidText")}>
             {offer ? (
-              // @ts-expect-error compiler capacity on the merged translation union, not a key mismatch
               <Trans
+                t={t}
                 i18nKey={offer.price ? "onboarding.flow.plan.price" : "onboarding.flow.plan.name"}
                 values={{ name: offer.name, price: offer.price }}
                 components={{ b: <b /> }}

@@ -26,8 +26,8 @@
 }
 
 .fb-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -62,6 +62,9 @@
 .fb-row__meta {
   display: flex;
   flex-direction: column;
+  /* Room of its own before it shares the row: narrower, it takes a line of its own and the controls drop under
+     it, never the words squeezed to a sliver beside them. */
+  flex: 1 1 200px;
   min-width: 0;
   gap: 2px;
 }
@@ -89,8 +92,11 @@
 .fb-row__controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .fb-row__acts {
@@ -98,6 +104,7 @@
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .fb-footer {

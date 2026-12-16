@@ -77,9 +77,17 @@ export DEBIAN_FRONTEND=noninteractive
 echo "== Linux $(uname -r)"
 systemctl --version | head -2
 distro=$(cat /mnt/seed/distro)
-# A first boot's own package runs may hold the lock for a while.
+# A first boot's own package runs may hold the lock for a while. A mirror mid-sync serves an index whose
+# size no longer matches its release file ("File has unexpected size ... Mirror sync in progress?"), which
+# passes once the sync settles, so the update is tried again.
 apt="apt-get -qq -o DPkg::Lock::Timeout=300"
-$apt update
+ok=
+for try in 1 2 3 4 5 6; do
+  if $apt update; then ok=1; break; fi
+  echo "apt-get update failed (try $try), trying again in 30s"
+  sleep 30
+done
+[ -n "$ok" ] || { echo "apt-get update never succeeded"; exit 1; }
 if [ "$distro" = debian13 ]; then
   systemctl --version | grep -q '+BPF_FRAMEWORK' || { echo "This systemd has no BPF_FRAMEWORK"; exit 1; }
   # bpftool counts the bind programs on a slice.

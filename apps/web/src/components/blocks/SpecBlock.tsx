@@ -1,4 +1,12 @@
-import { type BlockChange, newClientId, useBlockAct, useBlockReply, useBlockValues, useMe } from "@talos/client";
+import {
+  type BlockChange,
+  newClientId,
+  type PinBlockWidgetInput,
+  useBlockAct,
+  useBlockReply,
+  useBlockValues,
+  useMe,
+} from "@talos/client";
 import { blockOpenWeb } from "@talos/client/lib/block-open";
 import type { ChartSpec } from "@talos/client/lib/chart";
 import { formatTime } from "@talos/client/lib/format";
@@ -7,6 +15,7 @@ import {
   type BlockOpen,
   type BlockViewPart,
   type BlockWords,
+  blockWidgetAt,
   compileBlock,
   copyStudioWords,
   inputValue,
@@ -31,16 +40,21 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ChartAccent, ChartView } from "@/components/ChartBlock";
+import { ChartAccent, ChartTable, ChartView } from "@/components/ChartBlock";
 import { useOrg } from "@/components/org-context";
 import { chartColorOf } from "@/components/Sky";
+import { PinToDashboard } from "@/components/widgets/PinToDashboard";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useReveal } from "@/hooks/useReveal";
 import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { DiagramPart } from "./DiagramPart";
+import { LocalRange, ScienceNote } from "./ScienceNote";
+import { SolidNote } from "./SolidNote";
 import { SourceMark } from "./SourceMark";
+import { StoryboardPreview } from "./StoryboardPreview";
 import {
   AdPreviewPart,
   ArtReviewPart,
@@ -79,9 +93,36 @@ const Acts = createContext<{ act: (name: string) => void; busy: string | null; o
 
 /** Live caption text from the block's first `copy` part so feed previews track hook changes and inline edits. */
 const CopyCaption = createContext<string>("");
+const BlockPin = createContext<{
+  preview: (path: string) => ReturnType<typeof blockWidgetAt>;
+  open: (path: string) => void;
+} | null>(null);
+
+function PinPart({ path }: { path: string }) {
+  const pin = useContext(BlockPin);
+  const { t } = useTranslation();
+  const preview = pin?.preview(path);
+  if (!pin || !preview) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="pin"
+      aria-label={`${t("widgets.pin.label")} — ${preview.title}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        pin.open(path);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {t("widgets.pin.action")}
+    </Button>
+  );
+}
 
 /** Current viewer identity for collaborative block voting and presence attributions. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
+const StoryboardSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
 
 /** In the conversation a block is at most this tall; a taller one is cut with a fade until "Show all". */
 const INLINE_HEIGHT = 420;
@@ -106,6 +147,7 @@ const keptOf = (key: string) => {
 export function SpecBlock({
   id,
   version,
+  currentVersion,
   spec: raw,
   agentId,
   title,
@@ -113,6 +155,7 @@ export function SpecBlock({
 }: {
   id: string;
   version: number;
+  currentVersion: number;
   spec: Record<string, unknown>;
   agentId: string;
   /** The block's title, which tells a reel's script from a carousel's copy as the server reads it. */
@@ -133,7 +176,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(org.id, id, version);
+  const values = { ...useBlockValues(org.id, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(org.id, id);
   const acting = useBlockAct(org.id, id);
   const navigate = useNavigate();
@@ -143,6 +186,32 @@ export function SpecBlock({
     () => (compiled ? viewBlock(compiled, values.state, words) : null),
     [compiled, values.state, words],
   );
+  const [pinDraft, setPinDraft] = useState<{
+    source: PinBlockWidgetInput;
+    preview: NonNullable<ReturnType<typeof blockWidgetAt>>;
+  } | null>(null);
+  const previewPin = (path: string) => {
+    if (version !== currentVersion || !view || view.errors.length || !values.loaded || values.saving || !agent)
+      return null;
+    const preview = blockWidgetAt(view.parts, path);
+    return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
+  };
+  const openPin = (partPath: string) => {
+    const preview = previewPin(partPath);
+    if (!preview) return;
+    setPinDraft({
+      source: {
+        artifactId: id,
+        version,
+        partPath,
+        rev: values.rev,
+        mode: "snapshot",
+        locale: i18n.language.startsWith("pt") ? "pt-BR" : "en",
+        clientRequestId: newClientId(),
+      },
+      preview,
+    });
+  };
   const firstCopy = useMemo(() => (view ? (findCopyPart(view.parts)?.text ?? "") : ""), [view]);
   const pipe = useBlockPipeline(org.id, id, version, compiled?.spec ?? null, values.state, {
     title,
@@ -258,7 +327,11 @@ export function SpecBlock({
             <Say.Provider value={{ say, said, busy: reply.isPending }}>
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
-                  <Parts parts={view.parts} values={values} />
+                  <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
+                    <StoryboardSource.Provider value={{ orgId: org.id, id, version }}>
+                      <Parts parts={view.parts} values={values} />
+                    </StoryboardSource.Provider>
+                  </BlockPin.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
             </Say.Provider>
@@ -273,6 +346,7 @@ export function SpecBlock({
         </div>
       )}
       <BlockPipeline pipe={pipe} open={openPlace} />
+      {pinDraft && <PinToDashboard orgId={org.id} agentId={agentId} {...pinDraft} onClose={() => setPinDraft(null)} />}
       {view.send &&
         (same ? (
           <div className="live-block__foot">
@@ -301,7 +375,7 @@ export function SpecBlock({
   );
 }
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /** A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step. */
 function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean }, key: string, label: string) {
@@ -332,12 +406,19 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} values={values} oldVersion={values.oldVersion} />;
     case "heading":
       return <h3 className="spec-block__heading">{p.text}</h3>;
     case "text":
       return <p className="spec-block__text">{p.text}</p>;
     case "note":
-      return <p className="spec-block__note">{p.text}</p>;
+      if (p.solid) return <SolidNote key={JSON.stringify(p.solid)} solid={p.solid} />;
+      return p.science ? (
+        <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+      ) : (
+        <p className="spec-block__note">{p.text}</p>
+      );
     case "list":
       return (
         <ul className="spec-block__list">
@@ -348,27 +429,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
           ))}
         </ul>
       );
-    case "slider": {
-      const pct = ((p.value - p.min) / (p.max - p.min)) * 100;
-      return (
-        <label className="spec-block__slider" htmlFor={id}>
-          <span className="spec-block__label">
-            <span>{p.label}</span>
-            <b>{p.shown}</b>
-          </span>
-          <input
-            id={id}
-            type="range"
-            min={p.min}
-            max={p.max}
-            step={p.step}
-            value={p.value}
-            style={{ "--p": `${pct}%` } as CSSProperties}
-            onChange={(e) => set(e.target.value)}
-          />
-        </label>
-      );
-    }
+    case "slider":
+      return <LocalRange parameter={p} value={p.value} shown={p.shown} change={set} />;
     case "choice":
       return (
         <div className="spec-block__choice">
@@ -413,12 +475,18 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
               <span>{s.label}</span>
               <b>{s.text}</b>
               {s.sub && <small>{s.sub}</small>}
+              <PinPart path={s.key} />
             </div>
           ))}
         </div>
       );
     case "result":
-      return <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />;
+      return (
+        <>
+          <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />
+          <PinPart path={p.key} />
+        </>
+      );
     case "progress":
       return (
         <div className="spec-block__progress">
@@ -1231,6 +1299,7 @@ function CopyText({ part, values }: { part: Extract<BlockViewPart, { kind: "copy
 /** Reel script timeline with Storyboard, clean Teleprompter reading mode, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
+  const source = useContext(StoryboardSource);
   const [mode, setMode] = useState<"storyboard" | "teleprompter">("storyboard");
   const [copied, setCopied] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -1364,6 +1433,7 @@ function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "t
           ))}
         </div>
       )}
+      {source && <StoryboardPreview key={`${source.id}@${source.version}:${p.key}`} {...source} part={p.key} />}
     </div>
   );
 }
@@ -1406,8 +1476,10 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, in the style of a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, in the style of a message's chart, with a table fallback. */
 function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> }) {
+  const { t } = useTranslation();
+  const [table, setTable] = useState(false);
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -1419,17 +1491,19 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
     part.chart === "bar"
       ? part.values.length >= 1
       : part.values.length >= 2 && (part.chart !== "pie" || part.values.some((v) => v > 0));
-  if (!enough) return null;
+  if (!part.values.length) return null;
   return (
     <figure className="spec-block__chart">
-      {part.label && <figcaption className="spec-block__title">{part.label}</figcaption>}
-      <ChartView
-        spec={
-          part.chart === "pie"
-            ? { ...spec, series: [{ name: "", values: part.values.map((v) => Math.max(0, v)) }] }
-            : spec
-        }
-      />
+      <figcaption className="ac-actline">
+        <span className="spec-block__title">{part.label}</span>
+        {enough && (
+          <Button variant="ghost" size="sm" aria-pressed={table} onClick={() => setTable((show) => !show)}>
+            {t("common.table")}
+          </Button>
+        )}
+        <PinPart path={part.key} />
+      </figcaption>
+      {table || !enough ? <ChartTable spec={spec} /> : <ChartView spec={spec} />}
     </figure>
   );
 }

@@ -1430,6 +1430,15 @@
       "open": "Openen"
     },
     "run": {
+      "callState": {
+        "run": "Bezig",
+        "done": "Voltooid",
+        "fail": "Mislukt",
+        "stop": "Niet voltooid",
+        "waiting": "Wacht op een beslissing",
+        "refused": "Geweigerd",
+        "unconfirmed": "Uitkomst niet bevestigd"
+      },
       "planAt": "{{at}} van {{of}}",
       "outcome": {
         "cards_created_one": "1 kaart gemaakt",
@@ -1919,6 +1928,9 @@
       "agentUnreachable": "Je kunt niet met deze agent praten.",
       "agentArchived": "Deze agent is gearchiveerd.",
       "blockNotFound": "Die grafiek staat niet meer in het bericht.",
+      "blockChanged": "Het blok is gewijzigd. Sluit dit venster en zet het huidige resultaat vast.",
+      "blockAudience": "Sommige mensen met toegang tot dit dashboard kunnen het bronblok niet zien. Kies een ander dashboard.",
+      "blockPart": "Dit resultaat kan niet worden vastgezet.",
       "notAgentMessage": "Alleen de grafiek van een agent kan worden vastgezet.",
       "promptRequired": "Zeg wat de widget moet tonen.",
       "notTested": "Test hem eerst: de widget wordt gemaakt zodra de test lukt.",
@@ -10582,6 +10594,7 @@
       "unapproved": "Niemand keurde het op tijd goed, dus er is niets gedaan."
     },
     "titles": {
+      "activate_diagram_flow": "Bestelstroom activeren",
       "run_code": "Een actie op de computer uitvoeren",
       "execute_bash": "Een actie op de computer uitvoeren",
       "run_as_admin": "Een beheerdersactie op de computer uitvoeren",
@@ -10652,7 +10665,22 @@
       "client": "Klant",
       "caption": "Bijschrift",
       "date": "Datum",
-      "channel": "Groep"
+      "channel": "Groep",
+      "flowSteps": "Stappen van de stroom",
+      "diagram": "Diagram",
+      "version": "Versie",
+      "revision": "Revisie",
+      "graphHash": "Hash van de graaf"
+    },
+    "diagramFlow": {
+      "reason": "Controleer de vastgezette graaf en de bijbehorende voorraadtabel in Drive voordat je de stroom activeert.",
+      "order_received": "Bestelling ontvangen",
+      "read_stock": "Voorraad raadplegen",
+      "stock_at_least": "Voorraad vergelijken",
+      "draft_reply": "Intern concept opslaan",
+      "finish": "Afronden",
+      "yes": "Ja",
+      "no": "Nee"
     },
     "summary_one": "{{count}} verzoek wacht op jou",
     "summary_other": "{{count}} verzoeken wachten op jou",
@@ -28114,6 +28142,11 @@
       "done": "Vastgezet op {{where}}",
       "doneUpdating": "Vastgezet op {{where}} · {{name}} maakt hem {{schedule}} opnieuw",
       "subtitle": "Hij houdt de gegevens van de grafiek. Zijn agent kan hem ook actueel houden.",
+      "snapshot": "Momentopname",
+      "snapshotHint": "Bewaart het huidige resultaat. Het wordt niet bijgewerkt als het blok verandert.",
+      "linkedHint": "Berekent opnieuw vanuit het bronblok zonder AI te gebruiken. AI-kosten per update: US$ 0.",
+      "timezone": "Tijdzone: {{timezone}}",
+      "zeroCost": "AI-kosten: US$ 0",
       "open": "Openen"
     },
     "home": "Mijn start",

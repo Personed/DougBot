@@ -4,6 +4,7 @@ import {
   agentStateIn,
   agentStateOfRun,
   applyChannelEvent,
+  approvalWaitsIn,
   BROWSER_UNWATCH_DELAY_MS,
   botStateIn,
   botStateOfRun,
@@ -13,6 +14,7 @@ import {
   parseServerFrame,
   RealtimeConnection,
   realtimeUrl,
+  reconcileRuns,
   retargetProvisional,
   runningAgents,
   runsInChannel,
@@ -779,6 +781,164 @@ describe("live agent runs: their words show whole, once posted", () => {
   type Ev = Parameters<typeof applyChannelEvent>[1];
   const tool = (name: string | null, id: string) => ({ type: "agent.tool", ...base, tool: name, toolUseId: id }) as Ev;
   const play = (events: Ev[], from = emptyStreams) => events.reduce((s, e) => applyChannelEvent(s, e), from);
+
+  test("approval steps stay available to details while paused, including on reconnect", () => {
+    const waiting: Ev = { type: "run.finished", ...base, status: "waiting_approval" };
+    const paused = play([
+      tool("github_merge_pr", "t1"),
+      { ...tool(null, "t1"), held: true } as Ev,
+      { type: "agent.run", ...base, status: "waiting_approval" },
+      { type: "agent.idle", ...base },
+      waiting,
+    ]);
+    expect(runsInChannel(paused, base.channelId)).toEqual([]);
+    expect(approvalWaitsIn(paused, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
+    const now = Date.now() + 1;
+    const snapshot = {
+      ...base,
+      status: "waiting_approval" as const,
+      work: [{ id: "t1", tool: "github_merge_pr", detail: null, connector: null, since: now, running: true }],
+    };
+    const restored = reconcileRuns(emptyStreams, base.channelId, [snapshot], now);
+    expect(approvalWaitsIn(restored, base.channelId)[0]?.work).toMatchObject([{ id: "t1" }]);
+    expect(approvalWaitsIn(restored, "other-channel")).toEqual([]);
+    expect(approvalWaitsIn(reconcileRuns(restored, base.channelId, [], now + 1), base.channelId)).toEqual([]);
+    expect(approvalWaitsIn(play([{ ...waiting, status: "canceled" }], paused), base.channelId)).toEqual([]);
+  });
+
+  test("the approval card posted after its call is held does not discard the paused steps", () => {
+    const card: Message = {
+      id: "request-card",
+      agentRunId: base.runId,
+      channelId: base.channelId,
+      threadId: base.threadId,
+      author: { type: "agent", id: base.agentId },
+      body: "",
+      mentionedAgentIds: [],
+      createdAt: new Date().toISOString(),
+      meta: { approvalId: "request" },
+    };
+    const state = play([
+      tool("github_merge_pr", "t1"),
+      { ...tool(null, "t1"), held: true } as Ev,
+      { type: "message.created", channelId: base.channelId, messageId: card.id, message: card },
+      { type: "run.finished", ...base, status: "waiting_approval" },
+    ]);
+    expect(approvalWaitsIn(state, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
+  });
+
+  test("reconnecting restores the approval call missed while a run already had steps", () => {
+    const before = play([tool("github_list_prs", "t1"), tool(null, "t1")]);
+    const now = Date.now() + 1;
+    const call = { detail: null, connector: null, since: now };
+    const restored = reconcileRuns(
+      before,
+      base.channelId,
+      [
+        {
+          ...base,
+          status: "waiting_approval",
+          work: [
+            { ...call, id: "t1", tool: "github_list_prs", running: false },
+            { ...call, id: "t2", tool: "github_merge_pr", running: true },
+          ],
+        },
+      ],
+      now,
+    );
+    expect(approvalWaitsIn(restored, base.channelId)[0]?.work?.map((item) => item.kind === "call" && item.id)).toEqual([
+      "t1",
+      "t2",
+    ]);
+  });
+
+  test("parallel same-name calls settle only their own IDs, even with duplicates and reordered ends", () => {
+    const start = tool("github_list_prs", "t1");
+    const second = tool("github_list_prs", "t2");
+    const failed = { ...tool(null, "t2"), failed: true } as Ev;
+    let s = play([start, second, start, failed, failed, tool(null, "unknown")]);
+    expect(s.runs.r1?.work).toMatchObject([
+      { id: "t1", running: true },
+      { id: "t2", running: false, failed: true },
+    ]);
+    s = play([tool(null, "t3"), tool("github_list_prs", "t3")], s);
+    expect(s.runs.r1?.work).toMatchObject([
+      { id: "t1", running: true },
+      { id: "t2", running: false, failed: true },
+      { id: "t3", running: false },
+    ]);
+  });
+
+  test("a legacy end never supplies a result until the persisted read identifies the call", () => {
+    const legacy = { type: "agent.tool", ...base, tool: null, result: "Unverified" } as Ev;
+    const first = tool("github_list_prs", "t1");
+    const second = tool("github_list_prs", "t2");
+    const parallel = play([first, second, legacy]);
+    expect(parallel.runs.r1?.work).toMatchObject([{ running: true }, { running: true }]);
+    const s = play([first, legacy]);
+    expect(s.runs.r1?.work).toMatchObject([{ id: "t1", unconfirmed: true }]);
+    expect(JSON.stringify(s.runs.r1?.work)).not.toContain("Unverified");
+    const now = Date.now() + 1;
+    const synced = reconcileRuns(
+      s,
+      base.channelId,
+      [
+        {
+          ...base,
+          status: "running",
+          work: [
+            {
+              id: "t1",
+              tool: "github_list_prs",
+              detail: null,
+              connector: null,
+              since: now,
+              running: false,
+              failed: true,
+            },
+          ],
+        },
+      ],
+      now,
+    );
+    expect(synced.runs.r1?.work).toMatchObject([{ id: "t1", running: false, failed: true }]);
+  });
+
+  test("parallel output stays with its call, and unidentified chunks are not attached to either", () => {
+    const output = (text: string, toolUseId?: string): Ev => ({
+      type: "agent.tool.output",
+      ...base,
+      text,
+      stream: "stdout",
+      ...(toolUseId ? { toolUseId } : {}),
+    });
+    const s = play([
+      tool("run_code", "t1"),
+      tool("run_code", "t2"),
+      output("ambiguous"),
+      output("first", "t1"),
+      output("second", "t2"),
+    ]);
+    expect(s.runs.r1?.work).toMatchObject([
+      { id: "t1", output: [{ text: "first" }] },
+      { id: "t2", output: [{ text: "second" }] },
+    ]);
+    expect(s.runs.r1?.output).toEqual([{ stream: "stdout", text: "second" }]);
+  });
+
+  test("final events tombstone runs not yet seen; stale starts and reads cannot bring them back", () => {
+    for (const status of ["done", "canceled"] as const) {
+      const late = play([
+        { type: "run.finished", ...base, status },
+        { type: "agent.run", ...base, status: "running" },
+        { type: "agent.thinking", ...base },
+        tool("github_list_prs", "t1"),
+      ]);
+      const later = Date.now() + 1;
+      const synced = reconcileRuns(late, base.channelId, [{ ...base, status: "running" }], later);
+      expect(runsInChannel(synced, base.channelId)).toEqual([]);
+    }
+  });
 
   test("thinking, at a tool, writing: the run says what it does, never what it writes", () => {
     let s = applyChannelEvent(emptyStreams, { type: "agent.run", ...base, status: "running" });

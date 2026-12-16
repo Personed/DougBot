@@ -1380,6 +1380,15 @@
       "open": "開く"
     },
     "run": {
+      "callState": {
+        "run": "実行中",
+        "done": "完了",
+        "fail": "失敗",
+        "stop": "未完了",
+        "waiting": "判断待ち",
+        "refused": "拒否",
+        "unconfirmed": "結果未確認"
+      },
       "planAt": "{{at}}/{{of}}",
       "outcome": {
         "cards_created_other": "カード{{count}}件を作成",
@@ -1833,6 +1842,9 @@
       "agentUnreachable": "このエージェントとは話せません。",
       "agentArchived": "このエージェントはアーカイブされました。",
       "blockNotFound": "そのグラフはもうメッセージにありません。",
+      "blockChanged": "ブロックが変更されました。このダイアログを閉じて、現在の結果をピン留めしてください。",
+      "blockAudience": "このダッシュボードを閲覧できる一部のユーザーは、元のブロックを閲覧できません。別のダッシュボードを選択してください。",
+      "blockPart": "この結果はピン留めできません。",
       "notAgentMessage": "固定できるのはエージェントのグラフだけです。",
       "promptRequired": "ウィジェットに表示する内容を書いてください。",
       "notTested": "先にテストしてください。テストが成功するとウィジェットが作成されます。",
@@ -10099,6 +10111,7 @@
       "unapproved": "時間までに誰も承認しなかったため、何も行われていません。"
     },
     "titles": {
+      "activate_diagram_flow": "注文フローを有効にする",
       "run_code": "コンピューターで操作を実行",
       "execute_bash": "コンピューターで操作を実行",
       "run_as_admin": "コンピューターで管理者操作を実行",
@@ -10167,7 +10180,22 @@
       "client": "クライアント",
       "caption": "キャプション",
       "date": "日付",
-      "channel": "グループ"
+      "channel": "グループ",
+      "flowSteps": "フローの手順",
+      "diagram": "ダイアグラム",
+      "version": "バージョン",
+      "revision": "リビジョン",
+      "graphHash": "グラフのハッシュ"
+    },
+    "diagramFlow": {
+      "reason": "有効にする前に、固定されたグラフとDriveの在庫表を確認してください。",
+      "order_received": "注文を受け取る",
+      "read_stock": "在庫を読み取る",
+      "stock_at_least": "在庫を比較する",
+      "draft_reply": "内部用の下書きを保存する",
+      "finish": "終了",
+      "yes": "はい",
+      "no": "いいえ"
     },
     "summary_other": "あなたの対応待ちのリクエスト {{count}}件",
     "nothing": "今あなたの対応待ちのものはありません。",
@@ -27170,6 +27198,11 @@
       "done": "{{where}}に固定しました",
       "doneUpdating": "{{where}}に固定しました · {{name}}が{{schedule}}作り直します",
       "subtitle": "グラフのデータを保持します。担当エージェントが最新に保つこともできます。",
+      "snapshot": "スナップショット",
+      "snapshotHint": "現在の結果を保存します。ブロックが変わっても更新されません。",
+      "linkedHint": "AIを使わずに元のブロックから再計算します。更新ごとのAI費用：0米ドル。",
+      "timezone": "タイムゾーン：{{timezone}}",
+      "zeroCost": "AI費用：0米ドル",
       "open": "開く"
     },
     "home": "マイホーム",

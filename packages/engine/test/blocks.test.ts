@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@talos/db";
 import type { ModelRequest } from "@talos/providers";
-import type { BlockSpec } from "@talos/ui/blocks/spec";
+import { type BlockSpec, compileBlock, dryRunBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
 import {
   addChannelMember,
   BLOCK_MANUAL,
@@ -9,6 +9,7 @@ import {
   closePoll,
   createArtifact,
   createBlockToolSource,
+  createConversationArtifact,
   drainOutbox,
   enqueue,
   getArtifact,
@@ -22,6 +23,7 @@ import {
   replyToBlock,
   type ToolContext,
   toolKind,
+  updateArtifact,
   ValidationError,
   validateContent,
   votePoll,
@@ -136,7 +138,43 @@ describe("the prompt", () => {
       expect(BLOCK_MANUAL).toContain(part);
     expect(BLOCK_MANUAL).toContain("you write no HTML, CSS or colors");
     expect(BLOCK_MANUAL).toContain("runs only when a person presses it");
+    expect(BLOCK_MANUAL).toContain("“what is the total?” in text");
+    expect(BLOCK_MANUAL).toContain("show_sector_card for a sector summary when available");
+    expect(BLOCK_MANUAL).toContain("its block_id for “change it to 8%”");
+    expect(BLOCK_MANUAL).toContain("Declare each name once across data, state, compute and inputs.");
+    expect(BLOCK_MANUAL).toContain("offer an alternative using permitted data");
+    expect(BLOCK_MANUAL).toContain("Correct a validation error once, then use text.");
     expect(BLOCK_MANUAL.length).toBeLessThan(9500);
+  });
+
+  test("the manual's BRL centavos formula follows the reader's decimal separator", () => {
+    const formula = BLOCK_MANUAL.match(/Display [^:\n]+: (fmt[^\n]+?)\. Guard hidden inputs\./)?.[1];
+    if (!formula) throw new Error("No BRL display formula in the block manual");
+    const compiled = compileBlock(
+      parseBlockSpec({
+        data: { total: 120050 },
+        compute: { money: formula },
+        parts: [{ type: "stat", label: "Total", value: "money" }],
+        send: { label: "Confirm", text: "{money}" },
+      }),
+    );
+    for (const [locale, money] of [
+      ["en", "R$ 1,200.50"],
+      ["pt-BR", "R$ 1.200,50"],
+    ] as const) {
+      const view = viewBlock(compiled, {}, { locale, thousand: "k" });
+      expect(view.errors).toEqual([]);
+      expect(view.parts[0]).toMatchObject({ items: [{ text: money }] });
+      expect(view.send?.text).toBe(money);
+    }
+  });
+
+  test("the manual's examples are accepted by the parser and evaluator", () => {
+    const examples = BLOCK_MANUAL.split("\n").filter(
+      (line) => line.startsWith('{"data":') || line.startsWith('{"parts":'),
+    );
+    expect(examples).toHaveLength(2);
+    for (const example of examples) expect(dryRunBlock(parseBlockSpec(JSON.parse(example)))).toEqual([]);
   });
 
   test("show_block is short and says to show one unprompted; the manual comes with a call without html", async () => {
@@ -146,10 +184,60 @@ describe("the prompt", () => {
     if (!show) throw new Error("no show_block");
     expect(show.description.length).toBeLessThan(800);
     expect(show.description).toContain("Use it on your own whenever using something beats reading about it");
+    expect(show.description).toContain("Showing a block does not authorize an external action.");
+    expect(show.description).toContain("explain the limit and provide a safe text alternative");
     expect(show.description).not.toContain("<ac-slider");
     const manual = await show.execute({ title: "Planos" }, {} as ToolContext);
     expect(manual.content).toBe(BLOCK_MANUAL);
     expect(manual.isError).toBeUndefined();
+  });
+
+  test("pilots science writes independently, preserving history through rollback and reactivation", async () => {
+    f = await setup();
+    const actor = { type: "agent" as const, agentId: f.agent.id, channelId: f.general.id };
+    const content = {
+      kind: "block" as const,
+      spec: {
+        parts: [
+          {
+            type: "note" as const,
+            text: "",
+            science: {
+              summary: "Reta",
+              steps: ["Leia os pontos."],
+              formula: "2*x+1",
+              domain: { label: "x", unit: "1" as const, min: -1, max: 1, step: 1 },
+              output: { label: "y", unit: "1" as const, precision: 0 },
+              parameters: [],
+            },
+          },
+        ],
+      },
+    };
+    const pilot = { ...f.artifactDeps, blockPilot: { science: new Set([f.org.id]), solid: new Set<string>() } };
+    const blocked = { ...pilot, blockPilot: { ...pilot.blockPilot, science: new Set<string>([crypto.randomUUID()]) } };
+    const show = (await createBlockToolSource(pilot).tools({ orgId: f.org.id } as ToolContext)).find(
+      (tool) => tool.name === "show_block",
+    );
+    if (!show) throw new Error("no show_block");
+    expect((await show.execute({ title: "Reta" }, { orgId: f.org.id } as ToolContext)).content).toContain(
+      "Science: use",
+    );
+    expect((await show.execute({ title: "Reta" }, { orgId: crypto.randomUUID() } as ToolContext)).content).toBe(
+      BLOCK_MANUAL,
+    );
+    await expect(createConversationArtifact(blocked, actor, f.org.id, { title: "Reta", content })).rejects.toThrow(
+      "not enabled",
+    );
+    const artifact = await createConversationArtifact(pilot, actor, f.org.id, { title: "Reta", content });
+    await expect(updateArtifact(blocked, actor, f.org.id, artifact.id, { content })).rejects.toThrow("not enabled");
+    const read = await getArtifact(blocked, person(f.owner.id), f.org.id, artifact.id);
+    expect(read.version).toBe(1);
+    expect(read.content.kind === "block" && read.content.spec?.parts[0]).toMatchObject({
+      text: expect.stringContaining("(1; 3)"),
+    });
+    const next = await updateArtifact(pilot, actor, f.org.id, artifact.id, { content, baseVersion: 1 });
+    expect(next.version).toBe(2);
   });
 
   test("says when to show a block on the tool itself, only where the tools are and never in a routine's run", async () => {

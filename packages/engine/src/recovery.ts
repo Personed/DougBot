@@ -425,7 +425,7 @@ export async function activeRunsIn(db: Database, orgId: string, channelId: strin
   const now = Date.now();
   const { work, plans } = await activeRunWork(
     db,
-    rows.filter((r) => r.status === "running").map((r) => r.id),
+    rows.filter((r) => r.status === "running" || r.status === "waiting_approval").map((r) => r.id),
   );
   return rows.map((r) => ({
     runId: r.id,
@@ -448,7 +448,7 @@ export async function activeRunsIn(db: Database, orgId: string, channelId: strin
     // It answers in the thread under its trigger (ADR 0214 / 0261): its own copy, never the channel's setting now.
     replyInThread: r.reply_in_thread === true || (r.reply_in_thread as unknown) === 1 || r.reply_in_thread === "t",
     // The calls it made so far, so the steps show again after a reload (docs/adr/doug-0055-redesign-vidro.md: the
-    // conversation's "Agora" pane); a running run only.
+    // conversation's "Agora" pane), including calls that wait on approval.
     ...(work.has(r.id) ? { work: work.get(r.id) } : {}),
     // Its computer brain's plan as it last said it (`run-plan.ts`): the steps still to come and how far it is.
     ...(plans.has(r.id) ? { plan: plans.get(r.id) } : {}),
@@ -476,7 +476,7 @@ export interface ActiveRunCall {
 }
 
 /**
- * The latest calls of each running run (`ACTIVE_RUN_WORK_MAX`), from its steps: the same fields the task manager's
+ * The latest calls of each run (`ACTIVE_RUN_WORK_MAX`), from its steps: the same fields the task manager's
  * "Ver passos" shows (ADR 0128), never a tool's input or output. In the same read, its latest plan (`context` steps
  * with `plan`).
  */

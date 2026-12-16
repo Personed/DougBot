@@ -6,6 +6,30 @@
  * `viewBlock` returns, and the agent's words only ever reach the screen as text.
  */
 
+import { validateWidgetSpec, type WidgetSpec } from "../widgets/spec";
+import {
+  currentDiagram,
+  DIAGRAM_LIMITS,
+  DIAGRAM_STATE_PREFIX,
+  type DiagramReading,
+  type DiagramSpec,
+  diagramBytes,
+  diagramCanvasKey,
+  diagramReading,
+  parseDiagram,
+} from "./diagram";
+
+export {
+  currentDiagram,
+  DIAGRAM_STATE_PREFIX,
+  type DiagramNodeEdit,
+  diagramCanvasKey,
+  diagramEdgesKey,
+  diagramNodeEdit,
+  diagramNodeKey,
+  diagramReading,
+} from "./diagram";
+
 import {
   createBudget,
   type EvalOptions,
@@ -18,8 +42,48 @@ import {
   truthy,
   type Value,
 } from "./expr";
+import { PIPELINE_STATE } from "./pipeline";
+import { parseScience, type ScienceSpec, scienceFallback } from "./science";
+import { parseSolid, type SolidSpec, solidFallback } from "./solid";
 
 export type { Value } from "./expr";
+
+/** Find the visible result by its original spec path, not by its position among the visible siblings. */
+export function blockWidgetAt(
+  parts: readonly BlockViewPart[],
+  path: string,
+): { title: string; spec: WidgetSpec } | null {
+  for (const part of parts) {
+    if (part.kind === "stats") {
+      const item = part.items.find((item) => item.key === path);
+      if (item) return blockWidgetText(item.label, item.text);
+    }
+    if (part.key === path) {
+      if (part.kind === "result") return blockWidgetText(part.label, part.text);
+      if (part.kind === "chart" && part.chart !== "pie") {
+        const { label, labels, values, unit } = part;
+        const checked = validateWidgetSpec({ kind: part.chart === "bar" ? "bars" : "line", labels, values, unit });
+        if (!checked.ok || (checked.spec.kind !== "bars" && checked.spec.kind !== "line")) return null;
+        const { spec } = checked;
+        // Widget labels and units are clipped by default; don't change what a pinned series represents.
+        if ((spec.unit ?? "") !== unit || labels.some((label, i) => spec.labels[i] !== label)) return null;
+        return { title: label, spec };
+      }
+      return null;
+    }
+    if ("parts" in part && path.startsWith(`${part.key}.`)) return blockWidgetAt(part.parts, path);
+  }
+  return null;
+}
+
+function blockWidgetText(title: string, text: string): { title: string; spec: WidgetSpec } | null {
+  if (!text || text === "–") return null;
+  const checked = validateWidgetSpec({ kind: "text", items: [text] });
+  return checked.ok && checked.spec.kind === "text" && checked.spec.items[0] === text
+    ? { title, spec: checked.spec }
+    : null;
+}
+
 // A content block's next step (its kind, its stage, what approving it leads to), read the same way everywhere.
 export type {
   CompiledPortalCardContent,
@@ -46,6 +110,24 @@ export {
   pipelineWords,
   readPipelineState,
 } from "./pipeline";
+export type { ScienceSpec } from "./science";
+export {
+  SCIENCE_PLOT,
+  sampleScience,
+  scienceAxis,
+  scienceParameterValue,
+  sciencePlot,
+  sciencePlotRange,
+} from "./science";
+export {
+  SOLID_VIEWS,
+  type SolidDimensions,
+  type SolidSpec,
+  type SolidView,
+  solidDefaults,
+  solidFace,
+  solidVolume,
+} from "./solid";
 
 /** How a number is written: `brl` 1200 → "R$ 1.200", `mil` 12 → "R$ 12 mil", `pct` 12.5 → "12,5%", `int` 1200 → "1.200". */
 export const BLOCK_FORMATS = ["brl", "mil", "pct", "int", "number"] as const;
@@ -110,8 +192,10 @@ interface PartBase {
 
 export type BlockPart = PartBase &
   (
-    | { type: "heading" | "text" | "note"; text: string }
+    | { type: "heading" | "text"; text: string }
+    | { type: "note"; text: string; science?: ScienceSpec; solid?: SolidSpec }
     | { type: "list"; items: string[] }
+    | ({ type: "diagram" } & DiagramSpec)
     | {
         type: "slider";
         name: string;
@@ -971,6 +1055,7 @@ const PART_TYPES = new Set([
   "text",
   "note",
   "list",
+  "diagram",
   "slider",
   "choice",
   "field",
@@ -1016,7 +1101,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
  * A block as the agent sent it, checked and cleaned: every part known, every name valid, every formula parsed and
  * reading only names the block has. Throws `BlockSpecError` saying where (`parts[2].value: …`), for the agent to fix.
  */
-export function parseBlockSpec(raw: unknown): BlockSpec {
+export function parseBlockSpec(raw: unknown, { reserveServerState = false } = {}): BlockSpec {
   if (typeof raw === "string") {
     try {
       raw = JSON.parse(raw);
@@ -1025,18 +1110,24 @@ export function parseBlockSpec(raw: unknown): BlockSpec {
     }
   }
   if (!isObject(raw)) throw new BlockSpecError("spec must be an object with parts");
-  const c = new Checker();
+  const c = new Checker(reserveServerState);
   return c.spec(raw);
 }
 
 /** Collects names and formulas while it cleans a spec, then checks every formula reads only known names. */
 class Checker {
   private parts = 0;
+  private diagramBytes = 0;
+  private diagramNames = new Set<string>();
   /** Whether a button holds a server action: its block keeps `ACTED_STATE`. */
   acts = false;
   private inputs = new Map<string, string>();
+  private science = false;
+  private solid = false;
   private implicit = new Set<string>();
   private formulas: { at: string; expr: Expr; extra?: ReadonlySet<string> }[] = [];
+
+  constructor(private readonly reserveServerState: boolean) {}
 
   spec(raw: Record<string, unknown>): BlockSpec {
     const out: BlockSpec = { parts: [] };
@@ -1077,7 +1168,7 @@ class Checker {
       const compute: Record<string, string> = {};
       for (const [name, f] of entries) {
         const at = `compute.${name}`;
-        if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}: "${name}" is not a valid name`);
+        this.writableName(name, at);
         if (declared.has(name)) throw new BlockSpecError(`${at}: the name "${name}" is used twice`);
         const src = typeof f === "number" || typeof f === "boolean" ? String(f) : f;
         if (typeof src !== "string") throw new BlockSpecError(`${at}: must be a formula`);
@@ -1097,8 +1188,7 @@ class Checker {
   private values(v: unknown, at: string): Record<string, Value> | undefined {
     if (v === undefined || v === null) return undefined;
     if (!isObject(v)) throw new BlockSpecError(`${at} must be an object of name: value`);
-    for (const k of Object.keys(v))
-      if (!BLOCK_NAME.test(k)) throw new BlockSpecError(`${at}: "${k}" is not a valid name`);
+    for (const k of Object.keys(v)) this.writableName(k, at);
     return JSON.parse(JSON.stringify(v)) as Record<string, Value>;
   }
 
@@ -1155,7 +1245,18 @@ class Checker {
     return name;
   }
 
+  private writableName(name: string, at: string) {
+    if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}: "${name}" is not a valid name`);
+    if (
+      this.reserveServerState &&
+      (name === ACTED_STATE || name === PIPELINE_STATE || name.startsWith(DIAGRAM_STATE_PREFIX))
+    ) {
+      throw new BlockSpecError(`${at}: "${name}" is the server's name`);
+    }
+  }
+
   private input(name: string, at: string) {
+    this.writableName(name, at);
     if (this.inputs.has(name)) throw new BlockSpecError(`${at}: the name "${name}" is used twice`);
     this.inputs.set(name, at);
   }
@@ -1196,8 +1297,40 @@ class Checker {
     switch (type) {
       case "heading":
       case "text":
-      case "note":
         return { ...base, type, text: this.filled(raw.text, `${at}.text`, L.text) };
+      case "note": {
+        if (raw.solid !== undefined) {
+          if (this.solid || raw.science !== undefined)
+            throw new BlockSpecError(`${at}: only one solid per block and one extension per note`);
+          this.solid = true;
+          try {
+            const solid = parseSolid(raw.solid);
+            return { ...base, type, text: solidFallback(solid), solid };
+          } catch (error) {
+            throw new BlockSpecError(`${at}.solid: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }
+        if (raw.science === undefined) return { ...base, type, text: this.filled(raw.text, `${at}.text`, L.text) };
+        if (this.science) throw new BlockSpecError(`${at}: only one science note per block`);
+        this.science = true;
+        try {
+          const science = parseScience(raw.science);
+          return { ...base, type, text: scienceFallback(science).slice(0, L.text), science };
+        } catch (error) {
+          throw new BlockSpecError(`${at}.science: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      case "diagram": {
+        const invalid = (reason: string): never => {
+          throw new BlockSpecError(reason);
+        };
+        const diagram = parseDiagram(raw, at, invalid);
+        if (this.diagramNames.has(diagram.name)) invalid(`${at}.name: duplicate diagram`);
+        this.diagramNames.add(diagram.name);
+        this.diagramBytes += diagramBytes(diagram);
+        if (this.diagramBytes > DIAGRAM_LIMITS.partsBytes) invalid("diagrams in this block are too large");
+        return { ...base, type, ...diagram };
+      }
       case "list": {
         if (!Array.isArray(raw.items) || raw.items.length === 0 || raw.items.length > L.items)
           throw new BlockSpecError(`${at}.items must list 1 to ${L.items} lines`);
@@ -1366,6 +1499,7 @@ class Checker {
         const out: PartOf<"card"> = { ...base, type, ...(label ? { label } : {}), ...(sub ? { sub } : {}) };
         if (raw.name !== undefined) {
           out.name = this.name(raw.name, `${at}.name`);
+          this.writableName(out.name, `${at}.name`);
           out.value = this.text(raw.value, `${at}.value`);
           this.implicit.add(out.name);
         }
@@ -2138,7 +2272,7 @@ class Checker {
         throw new BlockSpecError(`${at}.set must be an object of name: formula`);
       const set: Record<string, Formula> = {};
       for (const [name, f] of Object.entries(raw.set)) {
-        if (!BLOCK_NAME.test(name)) throw new BlockSpecError(`${at}.set: "${name}" is not a valid name`);
+        this.writableName(name, `${at}.set`);
         set[name] = this.formula(f, `${at}.set.${name}`);
         this.implicit.add(name);
       }
@@ -2147,6 +2281,7 @@ class Checker {
     if (raw.draw !== undefined) {
       if (!isObject(raw.draw)) throw new BlockSpecError(`${at}.draw must be {name, options}`);
       const name = this.name(raw.draw.name, `${at}.draw.name`);
+      this.writableName(name, `${at}.draw.name`);
       this.implicit.add(name);
       const options =
         typeof raw.draw.options === "string"
@@ -2308,8 +2443,10 @@ export function formatBlockValue(
 }
 
 export type BlockViewPart = { key: string } & (
-  | { kind: "heading" | "text" | "note"; text: string }
+  | { kind: "heading" | "text"; text: string }
+  | { kind: "note"; text: string; science?: ScienceSpec; solid?: SolidSpec }
   | { kind: "list"; items: string[] }
+  | { kind: "diagram"; diagram: ReturnType<typeof currentDiagram>; reading: DiagramReading; canvasId?: string }
   | {
       kind: "slider";
       name: string;
@@ -2981,10 +3118,23 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
     switch (p.type) {
       case "heading":
       case "text":
-      case "note":
         return { key, kind: p.type, text: fill(p.text) };
+      case "note":
+        if (p.science || p.solid) return { key, kind: "note", text: p.text, science: p.science, solid: p.solid };
+        return { key, kind: "note", text: fill(p.text) };
       case "list":
         return { key, kind: "list", items: p.items.map(fill) };
+      case "diagram": {
+        const diagram = currentDiagram(p, state);
+        const canvasId = state[diagramCanvasKey(p.name)];
+        return {
+          key,
+          kind: "diagram",
+          diagram,
+          reading: diagramReading(diagram, words.locale),
+          ...(typeof canvasId === "string" ? { canvasId } : {}),
+        };
+      }
       case "slider": {
         const value = clampStep(toNumber(values[p.name]), p.min, p.max, p.step);
         return {
@@ -4038,14 +4188,36 @@ export function specActs(spec: BlockSpec): string[] {
   return out;
 }
 
+export type BlockCapability = "science" | "solid";
+
+export function blockCapabilities(spec: BlockSpec): Set<BlockCapability> {
+  const found = new Set<BlockCapability>();
+  const walk = (parts: BlockPart[]) => {
+    for (const p of parts) {
+      if (p.type === "note") {
+        if (p.science) found.add("science");
+        if (p.solid) found.add("solid");
+      }
+      if ("parts" in p && p.parts) walk(p.parts);
+    }
+  };
+  walk(spec.parts);
+  return found;
+}
+
 /** The words a block shows, as plain text: what search finds when a person keeps it in the Drive. */
-export function blockSpecText(spec: BlockSpec): string {
+export function blockSpecText(spec: BlockSpec, state: Record<string, unknown> = {}): string {
   const out: string[] = [];
   const walk = (parts: BlockPart[]) => {
     for (const p of parts) {
       if ("label" in p && typeof p.label === "string") out.push(p.label);
       if ("text" in p && typeof p.text === "string") out.push(p.text);
+      if (p.type === "note" && p.science) out.push(...p.science.steps);
       if (p.type === "list") out.push(...p.items);
+      if (p.type === "diagram") {
+        const reading = diagramReading(currentDiagram(p, state));
+        out.push(p.description, ...reading.nodes.map((node) => node.text), ...reading.edges.map((edge) => edge.text));
+      }
       if (p.type === "choice") out.push(...p.options);
       if (p.type === "card" && p.sub) out.push(p.sub);
       if (p.type === "stats") out.push(...p.items.map((s) => s.label));
@@ -4119,4 +4291,17 @@ export function blockSpecText(spec: BlockSpec): string {
   walk(spec.parts);
   if (spec.send) out.push(spec.send.label);
   return out.join("\n");
+}
+
+export function findDiagram(spec: BlockSpec, name: string): DiagramSpec | undefined {
+  const find = (parts: BlockPart[]): DiagramSpec | undefined => {
+    for (const part of parts) {
+      if (part.type === "diagram" && part.name === name) return part;
+      if ("parts" in part && part.parts) {
+        const child = find(part.parts);
+        if (child) return child;
+      }
+    }
+  };
+  return find(spec.parts);
 }

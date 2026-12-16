@@ -272,7 +272,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         // What the agents working here haven't read yet ("lê na próxima pausa" after a reload).
         if (res) getRealtimeSeedHooks().reconcileRuns?.(channelId, res.runs, askedAt);
         // Questions agents asked from here still out (the "asking…" line after a reload).
-        if (res?.consults) getRealtimeSeedHooks().publishConsults?.(channelId, res.consults, askedAt);
+        if (res?.consults) getRealtimeSeedHooks().publishConsults?.(orgId, channelId, res.consults, askedAt);
         return res ? res.runs : null;
       },
       detail: (orgId, agentId) => request<AgentDetail>(`${org(orgId)}/agents/${enc(agentId)}`),
@@ -418,6 +418,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       },
     }),
     issues: lazyNamespace(loadFeatures, "issues"),
+    storyboard: lazyNamespace(loadFeatures, "storyboard"),
     dashboards: lazyNamespace(loadFeatures, "dashboards"),
     kanban: lazyNamespace(loadFeatures, "kanban"),
     marketplace: lazyNamespace(loadFeatures, "marketplace"),

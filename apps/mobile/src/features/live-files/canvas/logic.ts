@@ -1,13 +1,14 @@
 import type { Peer } from "@talos/live/awareness";
 import {
+  type ArrowLineInfo,
   type ArrowRoute,
-  arrowPath,
   type Box,
   containsPoint,
   descendantsOf,
   type NoteColor,
   placeBoxes,
   pointsBounds,
+  resolveArrowLine,
   resolveEnd,
   type ShapeType,
   type ShapeView,
@@ -79,7 +80,28 @@ export function shapeAt(
     if (!shape || shape.type === "frame") continue;
     if (shape.type === "arrow") {
       const line = arrowLine(shape, byId);
-      if (line && segmentDistance(p, line) <= r) return shape.id;
+      if (!line) continue;
+      // A loop's reach follows its cubic arc, not the chord between its ends (ADR 0281).
+      if (line.loop && line.n1 && line.n2) {
+        const bulge = line.bulge ?? 0;
+        const c1 = { x: line.x1 + line.n1.x * bulge, y: line.y1 + line.n1.y * bulge };
+        const c2 = { x: line.x2 + line.n2.x * bulge, y: line.y2 + line.n2.y * bulge };
+        let prev = { x: line.x1, y: line.y1 };
+        let hit = false;
+        for (let i = 1; i <= 16 && !hit; i++) {
+          const t = i / 16;
+          const u = 1 - t;
+          const at = {
+            x: u * u * u * line.x1 + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * line.x2,
+            y: u * u * u * line.y1 + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * line.y2,
+          };
+          hit = segmentDistance(p, { x1: prev.x, y1: prev.y, x2: at.x, y2: at.y }) <= r;
+          prev = at;
+        }
+        if (hit) return shape.id;
+        continue;
+      }
+      if (segmentDistance(p, line) <= r) return shape.id;
       continue;
     }
     if (containsPoint(targetBox(shape, s), p, shape.rot ?? 0)) return shape.id;
@@ -122,14 +144,12 @@ export const holdsWords = (s: Pick<ShapeView, "type">) => s.type === "note" || s
 
 // ── Arrows ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** An arrow's line now (bound ends follow their shapes), or null when an end's shape is gone. */
-export function arrowLine(
-  arrow: ShapeView,
-  byId: ReadonlyMap<string, ShapeView>,
-): { x1: number; y1: number; x2: number; y2: number } | null {
-  const from = resolveEnd(arrow.from, byId);
-  const to = resolveEnd(arrow.to, byId);
-  return from && to ? arrowPath(from, to) : null;
+/**
+ * An arrow's line now (bound ends follow their shapes), or null when an end's shape is gone. The shared resolution
+ * (ADR 0281): anchors, loops and the fan of parallel arrows separate their ends here too.
+ */
+export function arrowLine(arrow: ShapeView, byId: ReadonlyMap<string, ShapeView>): ArrowLineInfo | null {
+  return resolveArrowLine(arrow, byId, [...byId.values()]);
 }
 
 /** An arrow as the UI thread draws it: its ends (each a shape's box, by id, or a free point), dashes and heads. */
@@ -143,6 +163,21 @@ export interface ArrowDraw {
   endHead: boolean;
   /** How it runs: straight, curved or with right angles (a moving one is drawn straight until it lands). */
   route: ArrowRoute;
+  /**
+   * Its resting line by the shared resolution (ADR 0281): anchors, loops and the fan of parallel arrows — computed
+   * on the JS thread, where the resolution lives; a dragged arrow's moving copy still uses the plain line until it lands.
+   */
+  line?: {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    n1?: { x: number; y: number };
+    n2?: { x: number; y: number };
+    loop?: boolean;
+    bulge?: number;
+    labelT?: number;
+  };
 }
 
 /** The arrows to draw, their ends where their shapes are now; an arrow whose shape is gone isn't drawn. */
@@ -160,6 +195,7 @@ export function arrowDraws(shapes: readonly ShapeView[], byId: ReadonlyMap<strin
     });
     const [from, to] = ends;
     if (from && to) {
+      const resolved = resolveArrowLine(arrow, byId, shapes);
       out.push({
         id: arrow.id,
         from,
@@ -168,6 +204,7 @@ export function arrowDraws(shapes: readonly ShapeView[], byId: ReadonlyMap<strin
         startHead: arrow.heads?.start === "arrow",
         endHead: (arrow.heads?.end ?? "arrow") === "arrow",
         route: arrow.route ?? "straight",
+        ...(resolved ? { line: resolved } : {}),
       });
     }
   }

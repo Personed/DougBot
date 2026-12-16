@@ -5,6 +5,7 @@ import {
   type Query,
   type QueryClient,
   queryOptions,
+  replaceEqualDeep,
   useInfiniteQuery,
   useIsMutating,
   useMutation,
@@ -4849,6 +4850,8 @@ export function useSharedBlock(orgId: string, id: string, version: number) {
   const query = useQuery({
     queryKey: keys.blockState(orgId, id, version),
     queryFn: () => api.artifacts.blockState(orgId, id, version),
+    structuralSharing: (old, next) =>
+      replaceEqualDeep(old, newerBlockState(old as BlockState | undefined, next as BlockState)),
   });
   /** Changed in the page and not sent yet, and sent with no answer yet. */
   const queued = useRef<Record<string, unknown>>({});
@@ -4924,6 +4927,8 @@ export function useSharedBlock(orgId: string, id: string, version: number) {
  * while it goes to the server. `set` is a person's own act (a drag, a tap), so it is always shared.
  */
 export function useBlockValues(orgId: string, id: string, version: number) {
+  const api = useApi();
+  const qc = useQueryClient();
   const shared = useSharedBlock(orgId, id, version);
   const [mine, setMine] = useState<Record<string, unknown>>({});
   const { fromPage, block, changing } = shared;
@@ -4942,6 +4947,21 @@ export function useBlockValues(orgId: string, id: string, version: number) {
     changes: block?.changes ?? {},
     rev: block?.rev ?? 0,
     loaded: shared.loaded,
+    artifactId: id,
+    version,
+    diagram: async (name: string, change?: import("./types").DiagramChange) => {
+      const queryKey = keys.blockState(orgId, id, version);
+      try {
+        const result = await api.artifacts.diagram(orgId, id, { version, name, change });
+        qc.setQueryData<BlockState>(queryKey, (old) => newerBlockState(old, result.block));
+        if (result.canvasId) void qc.invalidateQueries({ queryKey: keys.artifacts(orgId) });
+        return result.canvasId;
+      } catch (error) {
+        void qc.invalidateQueries({ queryKey });
+        throw error;
+      }
+    },
+    saving: changing.size > 0,
     set,
     draw: shared.draw,
   };
@@ -6417,7 +6437,11 @@ export function useBlockPerson(orgId: string) {
       const safety = part(api, "safety");
       return blocked ? safety.block(orgId, userId) : safety.unblock(orgId, userId);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: keys.blocks(orgId) }),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.blocks(orgId) }),
+        qc.invalidateQueries({ queryKey: ["storyboard", orgId] }),
+      ]),
   });
 }
 

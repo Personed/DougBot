@@ -4,6 +4,7 @@ import {
   applyConsultEvent,
   CONSULT_ASKING_MAX_MS,
   type ConsultsState,
+  consultSeeds,
   consultsIn,
   reconcileConsults,
 } from "../src/realtime/consults";
@@ -32,6 +33,19 @@ const answered = (runId: string) =>
 const apply = (events: Ev[]) => events.reduce<ConsultsState>((s, e) => applyConsultEvent(s, e, at), {});
 
 describe("live consultations", () => {
+  test("an active-runs read arriving after switching workspaces cannot seed the new workspace", () => {
+    const received: string[] = [];
+    const leave = consultSeeds.subscribe("old-org", (channelId) => received.push(`old:${channelId}`));
+    leave();
+    const stop = consultSeeds.subscribe("new-org", (channelId) => received.push(`new:${channelId}`));
+    try {
+      consultSeeds.publish("old-org", "c1", [], at);
+      consultSeeds.publish("new-org", "c1", [], at + 1);
+      expect(received).toEqual(["new:c1"]);
+    } finally {
+      stop();
+    }
+  });
   test("the answer woke another run of the asker: that run writing ends the line", () => {
     const back = apply([asked("r1"), answered("r1")]);
     expect(consultsIn(back, "c1", at)).toHaveLength(1);
@@ -111,5 +125,16 @@ describe("questions still out, from the server (load, reconnect)", () => {
   test("an answer heard live is not turned back into a question", () => {
     const s = apply([asked("r1"), answered("r1")]);
     expect(reconcileConsults(s, "c1", [open("r1")], at + 1, at + 2).r1?.status).toBe("answered");
+  });
+
+  test("a stale read cannot reopen a hand-off or settle the other request to the same agent", () => {
+    const first = { ...open("r1"), consultationId: "first", kind: "note" as const };
+    const second = { ...first, consultationId: "second", kind: "question" as const };
+    const seed = reconcileConsults({}, "c1", [first, second], at, at);
+    const returned = applyConsultEvent(seed, { ...first, type: "agent.consulted", status: "expired" }, at + 2);
+    const caughtUp = reconcileConsults(returned, "c1", [first, second], at + 1, at + 3);
+    expect(caughtUp.first).toMatchObject({ kind: "note", status: "expired" });
+    expect(caughtUp.second).toMatchObject({ kind: "question", status: "asking" });
+    expect(applyConsultEvent(caughtUp, { ...first, type: "agent.consulting" }, at + 4)).toBe(caughtUp);
   });
 });

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { Approval } from "../src/index";
-import { digestCounts, digestGroups, digestRows, workApproval } from "../src/lib/approval-card";
+import { approvalForCall, digestCounts, digestGroups, digestRows, workApproval } from "../src/lib/approval-card";
 import { digestLine } from "../src/lib/approval-words";
 
 const HOUR = 3_600_000;
@@ -32,6 +32,18 @@ const ask = (id: string, over: Partial<Approval> = {}): Approval => ({
 });
 
 const ids = (list: readonly Approval[]) => list.map((a) => a.id);
+
+test("a decision is attached to its exact call, not another call of the same tool or a call in another run", () => {
+  const first = ask("a", { runId: "run", toolUseId: "call-a", status: "refused" });
+  const second = ask("b", { runId: "run", toolUseId: "call-b" });
+  const unrelated = ask("c", { runId: "other-run", toolUseId: "call-b", status: "approved" });
+  const legacy = ask("d", { runId: "run" });
+  const approvals = [unrelated, first, second, legacy];
+  expect(approvalForCall(approvals, "run", { id: "call-a" })).toBe(first);
+  expect(approvalForCall(approvals, "run", { id: "call-b" })).toBe(second);
+  expect(approvalForCall(approvals, "run", { id: "call-b", unidentified: true })).toBeUndefined();
+  expect(approvalForCall(approvals, "run", { id: "call-c" })).toBeUndefined();
+});
 
 test("the routine group is what the server calls routine, still waits and is this person's to decide", () => {
   const items = [

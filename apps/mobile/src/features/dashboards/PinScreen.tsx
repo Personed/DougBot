@@ -33,22 +33,35 @@ export function PinScreen() {
   const [keep, setKeep] = useState(false);
   // Null until the person picks one: the size follows the chart's kind (S for a number, M otherwise).
   const [size, setSize] = useState<WidgetSize | null>(null);
-  const [schedule, setSchedule] = useState<WidgetSchedule>("day");
+  const [schedule, setSchedule] = useState<WidgetSchedule>(draft && "source" in draft ? "manual" : "day");
   const [dest, setDest] = useState(HOME);
-  const block = draft?.blocks[index] ?? null;
-  const chart = block ? chartBlockToWidgetSpec(block) : null;
+  const blocks = draft && "blocks" in draft ? draft.blocks : [];
+  const block = blocks[index] ?? null;
+  const fromBlock = draft && "source" in draft;
+  const chart = fromBlock ? draft.preview : block ? chartBlockToWidgetSpec(block) : null;
   const sized = sizeFor(chart?.spec.kind ?? "bars", size);
   const destinations = destinationsOf(list.data);
   const destination = destinations.find((d) => d.id === dest) ?? (list.data ? destinations[0] : undefined);
   const home = useHomeDashboard(orgId, destination?.id === HOME);
   const target = destination ? realBoardId(destination.id, home.data?.id) : null;
   const where = destination?.home ? t("dashboards.home") : (destination?.title ?? "");
-  const ready = Boolean(draft && block && chart && target) && !pin.isPending;
   const submit = () => {
-    if (!ready || !draft || !block || !target) return;
-    const every: WidgetSchedule = keep ? schedule : "manual";
+    if (!draft || !chart || !target || pin.isPending) return;
+    const input =
+      "source" in draft
+        ? {
+            ...draft.source,
+            mode: keep ? ("linked" as const) : ("snapshot" as const),
+            schedule: keep ? schedule : ("manual" as const),
+            size: sized,
+          }
+        : block === null
+          ? null
+          : { messageId: draft.messageId, block, schedule: keep ? schedule : ("manual" as const), size: sized };
+    if (!input) return;
+    const every = "schedule" in input ? input.schedule : "manual";
     pin.mutate(
-      { dashboardId: target, messageId: draft.messageId, block, schedule: every, size: sized },
+      { dashboardId: target, ...input },
       {
         onSuccess: () => {
           successHaptic();
@@ -74,7 +87,11 @@ export function PinScreen() {
         title={t("widgets.pin.label")}
         solid={false}
         grouped
-        action={{ label: t("dashboards.newWidget.pin"), disabled: !ready, onPress: submit }}
+        action={{
+          label: t("dashboards.newWidget.pin"),
+          disabled: !draft || !chart || !target || pin.isPending,
+          onPress: submit,
+        }}
       />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
@@ -98,12 +115,12 @@ export function PinScreen() {
                   footer={null}
                 />
               </View>
-              {draft.blocks.length > 1 ? (
+              {blocks.length > 1 ? (
                 <>
                   <GroupedHeader>{t("mobile.dashboards.pin.which")}</GroupedHeader>
                   <View style={styles.bleed}>
                     <ChoiceChips
-                      items={draft.blocks.map((b, i) => ({
+                      items={blocks.map((b, i) => ({
                         key: String(i),
                         label: chartBlockToWidgetSpec(b)?.title ?? String(i + 1),
                       }))}
@@ -117,28 +134,42 @@ export function PinScreen() {
               <GroupedHeader>{t("widgets.sizes.label")}</GroupedHeader>
               <SizeChoice value={sized} onChange={setSize} />
 
-              <View style={styles.gap} />
-              <GroupedList>
-                <GroupedRow
-                  icon="clock"
-                  label={t("dashboards.newWidget.keepUpdated")}
-                  sub={keep ? t("dashboards.newWidget.steps.redoesHint") : t("dashboards.newWidget.onlyPin")}
-                  toggle={keep}
-                  onPress={() => setKeep((v) => !v)}
-                />
-              </GroupedList>
+              {
+                <>
+                  <View style={styles.gap} />
+                  <GroupedList>
+                    <GroupedRow
+                      icon="clock"
+                      label={t("dashboards.newWidget.keepUpdated")}
+                      sub={
+                        keep
+                          ? t(fromBlock ? "widgets.pin.linkedHint" : "dashboards.newWidget.steps.redoesHint")
+                          : t(fromBlock ? "widgets.pin.snapshotHint" : "dashboards.newWidget.onlyPin")
+                      }
+                      toggle={keep}
+                      onPress={() => setKeep((v) => !v)}
+                    />
+                  </GroupedList>
+                </>
+              }
               {keep ? (
                 <>
                   <View style={styles.gap} />
                   <View style={styles.bleed}>
-                    <ScheduleChoice value={schedule} onChange={setSchedule} without="manual" />
+                    <ScheduleChoice
+                      value={schedule}
+                      onChange={setSchedule}
+                      without={fromBlock ? undefined : "manual"}
+                    />
                   </View>
-                  <GroupedFooter>
-                    {t("dashboards.newWidget.steps.redoes", {
-                      name: look.name,
-                      schedule: t(`widgets.schedulesInline.${schedule}`),
-                    })}
-                  </GroupedFooter>
+                  {!fromBlock && (
+                    <GroupedFooter>
+                      {t("dashboards.newWidget.steps.redoes", {
+                        name: look.name,
+                        schedule: t(`widgets.schedulesInline.${schedule}`),
+                      })}
+                    </GroupedFooter>
+                  )}
                 </>
               ) : null}
 

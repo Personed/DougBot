@@ -582,7 +582,7 @@ const sameLine = (a: ToolLine, b: Activity & { tool: string }) =>
  * while the agent tries again, and quietly once one of the same tool works; an error only if the run ends or moves on
  * without that.
  */
-export function toolItemsLive(work: LiveWork[], stopped = false): ToolItem[] {
+export function toolItemsLive(work: LiveWork[], stopped = false, foldRepeats = true): ToolItem[] {
   const items: ToolItem[] = [];
   const listed = work.filter(listedCall);
   work.forEach((w) => {
@@ -597,7 +597,7 @@ export function toolItemsLive(work: LiveWork[], stopped = false): ToolItem[] {
     const state: ToolState =
       trying || (w.running && !stopped)
         ? "run"
-        : w.running || slip || (w.held && !w.failed)
+        : w.running || w.unconfirmed || slip || (w.held && !w.failed)
           ? "stop"
           : w.failed
             ? "fail"
@@ -606,6 +606,7 @@ export function toolItemsLive(work: LiveWork[], stopped = false): ToolItem[] {
     const prev = items[items.length - 1];
     const autoApproved = w.autoApproved ?? null;
     if (
+      foldRepeats &&
       prev?.kind === "call" &&
       !hasCode &&
       state !== "fail" &&

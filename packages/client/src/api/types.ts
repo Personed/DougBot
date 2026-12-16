@@ -2298,12 +2298,13 @@ export type WaitMessageOutcome = "resolved" | "woke" | "held";
 /** A run the server still considers active in a channel (`GET …/channels/{id}/active-runs`). */
 /** A question an agent asked from a conversation, still out (`GET …/active-runs`): the working line's "asking…". */
 export interface OpenConsult {
+  consultationId?: string;
   /** The asking run (it may have ended: the answer wakes the agent). */
   runId: string;
   agentId: string;
   consultedAgentId: string;
   channelId: string;
-  threadId: string;
+  threadId: string | null;
   /** When the question went out (ISO). */
   since: string;
   /** A question (`ask_agent`) or work handed off (`tell_agent`); older servers send questions only, with none. */
@@ -2605,6 +2606,7 @@ export type ChannelEvent =
    */
   | {
       type: "agent.consulting";
+      consultationId?: string;
       channelId: string;
       threadId: string;
       runId: string;
@@ -2615,6 +2617,7 @@ export type ChannelEvent =
   /** That question, or that work (`note`), came back (answered, expired or failed). */
   | {
       type: "agent.consulted";
+      consultationId?: string;
       channelId: string;
       threadId: string;
       runId: string;
@@ -2931,6 +2934,8 @@ export interface Approval {
   id: string;
   /** Null when a mission's executor asked (`missionId`). */
   runId: string | null;
+  /** The call identifier, scoped to its run (absent on older servers). */
+  toolUseId?: string;
   /** A mission's executor asked (ADR 0029). */
   missionId?: string | null;
   agentId: string;
@@ -4855,6 +4860,10 @@ export interface BlockChange {
 }
 
 /** What a live block shows, the same for everyone in its conversation (ADR 0113). */
+export type DiagramChange =
+  | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
+  | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
+
 export interface BlockState {
   id: string;
   version: number;
@@ -5222,6 +5231,27 @@ export interface MessageCards {
   choices: Choices[];
   blocks: BlockState[];
   approvals?: Approval[];
+}
+
+export interface DiagramSimulationInput {
+  version: number;
+  rev: number;
+  name: string;
+  nodes: { id: string; op: string; minimum?: number }[];
+  branches: Record<string, boolean>;
+  sample: { sku: string; quantity: number; stock: Record<string, number> };
+}
+
+export interface DiagramSimulationResult {
+  steps: { node: string; operation: string; cost: number; branch?: boolean }[];
+  drafts: { sku: string; requested: number; available: number }[];
+  cost: number;
+}
+
+export interface DiagramProposal {
+  id: string;
+  approvalId: string;
+  graphHash: string;
 }
 
 export interface ArtifactFilters {

@@ -9,6 +9,7 @@ import { useApi } from "@/api/context";
 import { MAX_THUMB_BYTES } from "@/components/artifacts/FileView";
 import { MermaidDiagram } from "@/components/artifacts/Mermaid";
 import { LiveCover } from "@/components/live/LiveCover";
+import { useMediaQuery } from "@/components/nav-id";
 import { useOrg } from "@/components/org-context";
 
 const DOC_LINES = 8;
@@ -181,7 +182,9 @@ function FilePreview({ content, artifact }: { content: ArtifactFileContent; arti
   const { org } = useOrg();
   const api = useApi();
   const kind = previewKind(content.contentType);
-  const image = kind === "image" && content.size <= MAX_THUMB_BYTES;
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const image =
+    kind === "image" && content.size <= MAX_THUMB_BYTES && !(reducedMotion && content.contentType === "image/gif");
   const [failed, setFailed] = useState(false);
   const ext = extensionOf(content.name) || t("drive.fileBadge");
   // The server's light copy, loaded only near the screen (a Drive full of pictures stays quick).

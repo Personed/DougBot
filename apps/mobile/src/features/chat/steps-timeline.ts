@@ -5,13 +5,11 @@ export interface TimelineStep {
   key: string;
   label: string;
   hint: string | null;
-  state: "done" | "now" | "next";
+  state: "done" | "now" | "next" | "fail" | "stop";
 }
 
 /**
- * A run's calls as the sheet's timeline, in order, pure so it is unit-tested: a call that finished (or failed and the
- * run moved on) is done, the one running is now. What it said between them and the messages it read stay out: the
- * line is what it did. `hint` gives a step its quiet line (how many times it ran, its app).
+ * A run's calls as the sheet's timeline, in order. Narration and messages it read stay out.
  */
 export function stepsTimeline(
   items: readonly ToolItem[],
@@ -25,7 +23,7 @@ export function stepsTimeline(
             key: i.key,
             label: label(i.line),
             hint: hint(i.line),
-            state: i.line.state === "run" ? "now" : "done",
+            state: i.line.state === "run" ? "now" : i.line.state,
           } as const,
         ]
       : [],

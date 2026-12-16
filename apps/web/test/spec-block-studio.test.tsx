@@ -1,19 +1,26 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { ApiError, keys, type StoryboardApi } from "@talos/client";
 import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { renderApp, screen, settle, showIn } from "./render";
 
 afterEach(() => {
   cleanup();
 });
 
-async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
+async function renderSpecBlock(
+  title: string,
+  spec: Record<string, unknown>,
+  storyboard?: StoryboardApi,
+  currentVersion = 1,
+) {
   const state = seedState();
   const api = createFakeApi(state);
+  if (storyboard) api.storyboard = storyboard;
   const blockStates = new Map<string, { state: Record<string, unknown>; rev: number }>();
   const replies: string[] = [];
 
@@ -38,6 +45,13 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
     channelId: ENG_ID,
     content: { kind: "block", spec },
   });
+  const getArtifact = api.artifacts.get;
+  api.artifacts.get = async (orgId, id, version) => {
+    const artifact = await getArtifact(orgId, id, version);
+    return id === created.id
+      ? { ...artifact, version: currentVersion, createdBy: { ...artifact.createdBy, type: "agent", id: ATLAS_ID } }
+      : artifact;
+  };
   state.messages.push({
     id: `m-${created.id}`,
     channelId: ENG_ID,
@@ -50,12 +64,573 @@ async function renderSpecBlock(title: string, spec: Record<string, unknown>) {
     createdAt: new Date().toISOString(),
   });
 
-  await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+  const app = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(10);
   const block = document.querySelector<HTMLElement>(".live-block");
   if (!block) throw new Error("SpecBlock card did not render");
-  return { block, replies };
+  return { block, replies, api, created, artifactId: created.id, ...app, client: app.services.queryClient };
 }
+
+test("scientific table and plot react locally and expose manual steps in reduced motion", async () => {
+  const { block, replies } = await renderSpecBlock("Uma reta", {
+    parts: [
+      {
+        type: "note",
+        science: {
+          summary: "A reta tem inclinação e intercepto.",
+          formula: "a*x+1",
+          domain: { label: "x", unit: "1", min: -1, max: 1, step: 1 },
+          output: { label: "y", unit: "1", precision: 1 },
+          parameters: [{ name: "a", label: "Inclinação", unit: "1", min: 1, max: 4, step: 1, value: 2 }],
+          steps: ["Multiplique pela inclinação.", "Some o intercepto."],
+        },
+      },
+    ],
+  });
+  const scope = within(block);
+  const table = scope.getByRole("table", { name: "x → y" });
+  const outputs = () => [...table.querySelectorAll("tbody td:nth-child(2)")].map((cell) => cell.textContent);
+  expect(outputs()).toEqual(["-1", "1", "3"]);
+  expect(block.querySelectorAll(".spec-science__plot circle")).toHaveLength(3);
+  expect(scope.getByText("Escala de y: -1 a 3")).toBeTruthy();
+  fireEvent.change(scope.getByRole("slider", { name: /Inclinação/ }), { target: { value: "3" } });
+  expect(outputs()).toEqual(["-2", "1", "4"]);
+  expect(scope.getByText("Escala de y: -2 a 4")).toBeTruthy();
+  fireEvent.click(scope.getByRole("button", { name: "Avançar" }));
+  expect(scope.getByText(/Some o intercepto/)).toBeTruthy();
+  expect(scope.queryByRole("button", { name: "Reproduzir" })).toBeNull();
+  expect(replies).toEqual([]);
+});
+
+test("solid keeps dimensions when the lazily loaded projection closes and opens", async () => {
+  const { block, replies } = await renderSpecBlock("Um sólido", {
+    parts: [
+      {
+        type: "note",
+        solid: {
+          shape: "cuboid",
+          description: "Sólido com seis faces retangulares.",
+          dimensions: ["width", "height", "depth"].map((name, i) => ({
+            name,
+            label: name,
+            unit: "cm",
+            min: 1,
+            max: 8,
+            step: 1,
+            value: i + 2,
+          })),
+          camera: { yaw: 30, pitch: 20 },
+          points: [{ face: "top", label: "Face superior" }],
+        },
+      },
+    ],
+  });
+  const scope = within(block);
+  expect(scope.getByText(/Volume: 24 cm³/)).toBeTruthy();
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(0);
+  fireEvent.click(scope.getByRole("button", { name: "Abrir em 3D" }));
+  await settle(10);
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
+  fireEvent.change(scope.getByRole("slider", { name: /width/ }), { target: { value: "5" } });
+  fireEvent.click(scope.getByRole("button", { name: "Voltar para 2D" }));
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(0);
+  fireEvent.click(scope.getByRole("button", { name: "Face superior" }));
+  expect(scope.getByText(/Topo: 5 × 4 cm/)).toBeTruthy();
+  fireEvent.click(scope.getByRole("button", { name: "Abrir em 3D" }));
+  await settle(6);
+  expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
+  expect(scope.getByText(/Volume: 60 cm³/)).toBeTruthy();
+  const shownFace = () =>
+    [...block.querySelectorAll("svg polygon")].findIndex((face) => face.getAttribute("fill") === "var(--line2)");
+  fireEvent.click(scope.getByRole("button", { name: "Lado" }));
+  expect(shownFace()).toBe(5);
+  expect(replies).toEqual([]);
+});
+
+test("reviews the frozen scene and queues only after explicitly confirming a format", async () => {
+  const requests: Parameters<StoryboardApi["request"]>[2][] = [];
+  const queued = { id: "preview", status: "queued", format: "gif", artifactId: null, error: null } as const;
+  await renderSpecBlock(
+    "Café Aurora",
+    {
+      parts: [
+        {
+          type: "timeline",
+          items: [{ time: "0–3", text: "Roteiro original" }],
+        },
+      ],
+    },
+    {
+      get: async () => ({ available: true, stale: false, blocked: false, job: requests.length ? queued : null }),
+      review: async () => ({
+        rev: 3,
+        digest: "reviewed",
+        composition: {
+          template: { id: "portrait-captions", version: 1 },
+          seconds: 3,
+          scenes: [
+            { position: 0, seconds: 3, title: "Abertura", caption: "Café fresco.", transition: "cut", asset: null },
+          ],
+        },
+      }),
+      request: async (_org, _id, input) => {
+        requests.push(input);
+        return queued;
+      },
+      change: async () => ({ ...queued, status: "canceled" }),
+    },
+  );
+  fireEvent.click(await screen().findByRole("button", { name: "Revisar prévia" }));
+  expect(await screen().findByText("Café fresco.")).toBeTruthy();
+  expect(requests).toHaveLength(0);
+  fireEvent.click(screen().getByText("GIF"));
+  fireEvent.click(screen().getByRole("button", { name: "Gerar prévia" }));
+  expect(await screen().findByText("Na fila para gerar")).toBeTruthy();
+  expect(requests).toEqual([
+    expect.objectContaining({ part: "parts.0", version: 1, rev: 3, digest: "reviewed", format: "gif" }),
+  ]);
+});
+
+test("an older storyboard version does not offer a preview review", async () => {
+  const unexpected = async () => {
+    throw new Error("old version must not request a review or render");
+  };
+  await renderSpecBlock(
+    "Roteiro antigo",
+    { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
+    {
+      get: async () => ({ available: true, stale: true, blocked: false, job: null }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  expect(await screen().findByText("Abra a versão mais recente do roteiro para gerar uma prévia.")).toBeTruthy();
+  expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
+});
+
+test("a blocked DM explains why it cannot generate a preview and offers no retry", async () => {
+  const unexpected = async () => {
+    throw new Error("a blocked DM must not request a new preview");
+  };
+  const { services } = await renderSpecBlock(
+    "Roteiro em DM",
+    { parts: [{ type: "timeline", items: [{ time: "00–03s", text: "Cena" }] }] },
+    {
+      get: async () => ({
+        available: true,
+        stale: false,
+        blocked: true,
+        job: { id: "preview", status: "failed", format: "gif", artifactId: null, error: "storyboard.publish_failed" },
+      }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  expect(await screen().findByText(/enquanto o envio de mensagens estiver bloqueado/)).toBeTruthy();
+  expect(screen().queryByText(/tente de novo/i)).toBeNull();
+  expect(screen().queryByRole("button", { name: "Revisar prévia" })).toBeNull();
+  expect(screen().queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+  await showIn(services, "en");
+  expect(await screen().findByText(/while messages are blocked/)).toBeTruthy();
+});
+
+test("a historical diagram is readable but does not offer edits or canvas expansion", async () => {
+  const { block } = await renderSpecBlock(
+    "Fluxo antigo",
+    {
+      parts: [
+        {
+          type: "diagram",
+          name: "fluxo",
+          label: "Fluxo",
+          description: "Uma etapa.",
+          nodes: [{ id: "inicio", label: "Etapa anterior", role: "start", x: 10, y: 10 }],
+          edges: [],
+        },
+      ],
+    },
+    undefined,
+    2,
+  );
+  const diagram = within(block).getByRole("region", { name: "Fluxo" });
+  expect(within(diagram).getByText("Versão anterior · somente leitura")).toBeTruthy();
+  expect(within(diagram).getByText(/Etapa anterior/)).toBeTruthy();
+  expect(within(diagram).queryAllByRole("button")).toEqual([]);
+});
+
+test("diagram review simulates with synthetic data without proposing or activating", async () => {
+  const { block, api } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [
+          { id: "order", label: "Pedido", role: "start", x: 10, y: 10 },
+          { id: "end", label: "Fim", role: "end", x: 90, y: 90 },
+        ],
+        edges: [{ id: "next", from: "order", to: "end", label: "Finalizar" }],
+      },
+    ],
+  });
+  let writes = 0;
+  api.artifacts.proposeDiagram = async () => {
+    writes++;
+    throw new Error("unexpected proposal");
+  };
+  api.artifacts.activateDiagram = async () => {
+    writes++;
+    throw new Error("unexpected activation");
+  };
+  api.artifacts.simulateDiagram = async (_org, _id, input) => {
+    expect(input).toMatchObject({ version: 1, rev: 0, sample: { sku: "DEMO", quantity: 3 } });
+    return { cost: 2, steps: [], drafts: [] };
+  };
+  fireEvent.click(await within(block).findByRole("button", { name: "Revisar fluxo" }));
+  const simulate = await within(block).findByRole("button", { name: "Simular" });
+  await act(async () => fireEvent.click(simulate));
+  expect(await within(block).findByText("Custo da simulação: 2")).toBeTruthy();
+  expect(within(block).queryByRole("button", { name: "Ativar rotina" })).toBeNull();
+  expect(writes).toBe(0);
+});
+
+test("changing a condition to another operation omits its old outcome from simulation", async () => {
+  const { block, api } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [
+          { id: "order", label: "Pedido", role: "start", x: 0, y: 0 },
+          { id: "stock", label: "Estoque", role: "decision", x: 50, y: 50 },
+          { id: "end", label: "Fim", role: "end", x: 100, y: 100 },
+        ],
+        edges: [
+          { id: "next", from: "order", to: "stock", label: "Verificar" },
+          { id: "done", from: "stock", to: "end", label: "Concluir" },
+        ],
+      },
+    ],
+  });
+  api.artifacts.simulateDiagram = async (_org, _id, input) => {
+    expect(input.branches).toEqual({});
+    expect(input.nodes).toContainEqual({ id: "stock", op: "read_stock" });
+    return { cost: 3, steps: [], drafts: [] };
+  };
+  const card = within(block);
+  const connection = card.getByText("1. Pedido para 2. Estoque: Verificar");
+  expect(connection.closest("ul")).not.toBeNull();
+  fireEvent.click(await card.findByRole("button", { name: "Revisar fluxo" }));
+  const pick = async (index: number, option: string) => {
+    const trigger = (await card.findAllByRole("combobox"))[index];
+    if (!trigger) throw new Error("missing operation field");
+    trigger.focus();
+    await act(async () => fireEvent.keyDown(trigger, { key: "Enter" }));
+    await act(async () => fireEvent.click(await screen().findByRole("option", { name: option })));
+  };
+  await pick(3, "Verdadeiro");
+  await pick(1, "Ler estoque");
+  await act(async () => fireEvent.click(card.getByRole("button", { name: "Simular" })));
+  expect(await card.findByText("Custo da simulação: 3")).toBeTruthy();
+});
+
+test("reopening a diagram review discovers an approved saved proposal and lets its proposer activate", async () => {
+  const { block, api, artifactId, client } = await renderSpecBlock("Pedidos", {
+    parts: [
+      {
+        type: "diagram",
+        name: "pedidos",
+        label: "Pedidos",
+        description: "Receber pedido.",
+        nodes: [{ id: "order", label: "Pedido", role: "start", x: 0, y: 0 }],
+        edges: [],
+      },
+    ],
+  });
+  const proposal = { id: "proposal", approvalId: "flow-approval", graphHash: "a".repeat(64), routineId: null };
+  let saved = false;
+  api.artifacts.currentDiagramProposal = async (_orgId, id, query) => {
+    expect(id).toBe(artifactId);
+    expect(query).toEqual({ name: "pedidos", version: 1, rev: 0 });
+    return { proposal: saved ? proposal : null };
+  };
+  api.approvals.get = async () => ({
+    id: proposal.approvalId,
+    runId: null,
+    agentId: ATLAS_ID,
+    channelId: ENG_ID,
+    threadId: null,
+    messageId: null,
+    tool: "activate_diagram_flow",
+    scope: "write",
+    title: "Ativar fluxo",
+    detail: "Pedidos",
+    params: {},
+    status: "approved",
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    createdAt: new Date().toISOString(),
+    decidedByUserId: null,
+    decidedAt: null,
+    reason: null,
+    canDecide: false,
+  });
+  api.artifacts.activateDiagram = async (_orgId, id, proposalId) => {
+    expect(id).toBe(artifactId);
+    expect(proposalId).toBe(proposal.id);
+    return { routineId: "routine" };
+  };
+  const card = within(block);
+  const toggle = card.getByRole("button", { name: "Revisar fluxo" });
+  expect(card.getByText("Pedido (Início)")).toBeTruthy();
+  expect(card.queryByRole("button", { name: "Pedido (Início)" })).toBeNull();
+  fireEvent.click(card.getByRole("button", { name: "Editar diagrama" }));
+  expect(card.getByRole("button", { name: "Pedido (Início)" })).toBeTruthy();
+  fireEvent.click(card.getByRole("button", { name: "Editar diagrama" }));
+  await act(async () => fireEvent.click(toggle));
+  await card.findByRole("button", { name: "Simular" });
+  await act(async () => fireEvent.click(toggle));
+  client.removeQueries({ queryKey: ["diagramFlowProposal"] });
+  saved = true;
+  await act(async () => fireEvent.click(toggle));
+  const hash = await card.findByText("aaaaaaaaaaaa…");
+  expect(hash.getAttribute("aria-label")).toBe(proposal.graphHash);
+  await act(async () => fireEvent.click(await card.findByRole("button", { name: "Ativar rotina" })));
+  expect(await card.findByText(/Rotina ativada/)).toBeTruthy();
+});
+
+test("expanded diagram shows the current canvas preview and hides it if access is lost", async () => {
+  const { block, api, created, client } = await renderSpecBlock("Processo", {
+    parts: [
+      {
+        type: "diagram",
+        name: "processo",
+        label: "Processo no chat",
+        description: "Acompanhe o diagrama.",
+        nodes: [{ id: "inicio", label: "Etapa original", role: "start", x: 20, y: 30 }],
+        edges: [],
+      },
+    ],
+  });
+  const card = within(block);
+  expect(card.getByText(/Etapa original/)).toBeTruthy();
+  const canvasId = "expanded-canvas";
+  const get = api.artifacts.get;
+  let canRead = true;
+  let text = "Etapa no canvas";
+  api.artifacts.get = async (orgId, id, version) => {
+    if (id !== canvasId) return get(orgId, id, version);
+    if (!canRead) throw new ApiError(403, "forbidden", "Forbidden");
+    return {
+      ...(await get(orgId, created.id)),
+      id,
+      kind: "canvas",
+      content: {
+        kind: "canvas",
+        preview: {
+          bg: "plain",
+          bounds: { x: 0, y: 0, w: 100, h: 60 },
+          count: 1,
+          shapes: [{ id: "shape", type: "text", x: 0, y: 0, w: 100, h: 60, text }],
+        },
+      },
+    };
+  };
+  await act(async () => {
+    client.setQueryData(keys.blockState(ORG_ID, created.id, 1), {
+      id: created.id,
+      version: 1,
+      state: { "_diagram_processo--canvas": canvasId },
+      changes: {},
+      rev: 1,
+    });
+  });
+  await card.findByText(text, { selector: "li" });
+  expect(card.queryByText(/Etapa original/)).toBeNull();
+  text = "Etapa alterada no canvas";
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await card.findByText(text, { selector: "li" });
+  canRead = false;
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await card.findByText("Não foi possível carregar a prévia do canvas.");
+  expect(card.queryByText(text, { selector: "li" })).toBeNull();
+  expect(card.queryByRole("button", { name: "Abrir no canvas" })).toBeNull();
+});
+test("the chat pins a visible result by revision and path, not by client-calculated data", async () => {
+  const { block, api, artifactId } = await renderSpecBlock("Orçamento", {
+    parts: [
+      {
+        type: "card",
+        label: "Cenário",
+        name: "scenario",
+        value: "estimate",
+        parts: [{ type: "result", label: "Total do cenário", value: "'R$ 950,57'" }],
+      },
+    ],
+  });
+  const requests: unknown[] = [];
+  api.dashboards.pinWidget = async (_orgId, _dashboardId, input) => {
+    requests.push(input);
+    throw new Error("stop after verifying the request");
+  };
+  const card = within(block).getByRole("button", { name: /Cenário/, pressed: false });
+  const pin = within(card).getByRole("button", { name: /Total do cenário/ });
+  expect(fireEvent.keyDown(pin, { key: "Enter" })).toBe(true);
+  fireEvent.click(pin);
+  expect(card.getAttribute("aria-pressed")).toBe("false");
+  const dialog = within(await within(document.body).findByRole("dialog"));
+  expect(dialog.getByText("R$ 950,57")).toBeTruthy();
+  const keep = dialog.getByRole("switch");
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(2);
+  fireEvent.click(keep);
+  expect(dialog.getAllByRole("combobox")).toHaveLength(1);
+  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: /^(fixar|pin)$/i });
+  await waitFor(() => expect(submit.disabled).toBe(false));
+  fireEvent.click(submit);
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(requests).toEqual([
+    {
+      artifactId,
+      version: 1,
+      partPath: "parts.0.0",
+      rev: 0,
+      mode: "snapshot",
+      schedule: "manual",
+      locale: expect.stringMatching(/^(en|pt-BR)$/),
+      clientRequestId: expect.any(String),
+      size: expect.any(String),
+    },
+  ]);
+});
+
+test("an older block version shows its result without offering to pin it", async () => {
+  const { block } = await renderSpecBlock(
+    "Orçamento",
+    { parts: [{ type: "result", label: "Total antigo", value: "'R$ 950,57'" }] },
+    undefined,
+    2,
+  );
+  expect(within(block).getByText("R$ 950,57")).toBeTruthy();
+  expect(within(block).queryByRole("button", { name: /Total antigo/ })).toBeNull();
+});
+
+test("a scenario updates its comparison and chart table without sending a reply or moving focus", async () => {
+  const { block, replies } = await renderSpecBlock("Orçamento de cadernos", {
+    data: { quantity: 20, unitCents: 5000 },
+    compute: {
+      base: "quantity * unitCents",
+      total: "round(base*(10000-round(discount*100,0))/10000,0)",
+      baseText: "fmt(floor(base/100),'brl')+','+slice('0'+text(base%100),-2)",
+      totalText: "fmt(floor(total/100),'brl')+','+slice('0'+text(total%100),-2)",
+    },
+    parts: [
+      { type: "slider", name: "discount", label: "Desconto", min: 0, max: 10, value: 0, format: "pct" },
+      {
+        type: "compare",
+        left: { title: "Original", metrics: [{ label: "Total", value: "baseText" }] },
+        right: { title: "Estimativa", metrics: [{ label: "Total", value: "totalText" }] },
+      },
+      {
+        type: "chart",
+        chart: "bar",
+        label: "Totais comparados",
+        unit: "R$",
+        items: [
+          { label: "Original", value: "base / 100" },
+          { label: "Estimativa", value: "total / 100" },
+        ],
+      },
+    ],
+  });
+  const scope = within(block);
+  const chart = within(scope.getByRole("figure"));
+  const toggle = chart.getByRole("button", { name: /tabela|table/i });
+  const slider = scope.getByRole("slider");
+  expect(chart.queryByRole("table")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  const table = within(chart.getByRole("table"));
+  act(() => slider.focus());
+  fireEvent.change(slider, { target: { value: "10" } });
+  await settle(5);
+  expect(document.activeElement).toBe(slider);
+  expect(scope.getByText(/R\$ 1[.,]000[.,]00/)).toBeTruthy();
+  expect(scope.getByText(/R\$ 900[.,]00/)).toBeTruthy();
+  expect(table.getByRole("cell", { name: "R$ 900" })).toBeTruthy();
+  expect(replies).toEqual([]);
+});
+
+test("a block pie's table shows the signed values and the shares drawn in the pie", async () => {
+  const { block } = await renderSpecBlock("Movimentações", {
+    parts: [
+      {
+        type: "chart",
+        chart: "pie",
+        label: "Movimentações",
+        items: [
+          { label: "Entrada A", value: 30 },
+          { label: "Entrada B", value: 10 },
+          { label: "Saída", value: -20 },
+        ],
+      },
+    ],
+  });
+  const chart = within(within(block).getByRole("figure"));
+  expect(chart.getByText("40", { selector: ".chart-pie__total" })).toBeTruthy();
+  fireEvent.click(chart.getByRole("button", { name: /tabela|table/i }));
+  expect(within(chart.getByRole("row", { name: "Saída -20 0%" })).getByRole("cell", { name: "-20" })).toBeTruthy();
+  expect(chart.getByRole("row", { name: "Entrada A 30 75%" })).toBeTruthy();
+});
+
+test("a late block-state read cannot roll back a newer channel event", async () => {
+  const { api, artifactId, block, services, sockets } = await renderSpecBlock("Orçamento", {
+    parts: [
+      { type: "slider", label: "Desconto", name: "discount", min: 0, max: 10, value: 0 },
+      { type: "stat", label: "Desconto atual", value: "discount" },
+    ],
+  });
+  const socket = sockets.last();
+  await act(async () => socket.open());
+  const stateAt = (rev: number, discount: number) => ({
+    id: artifactId,
+    version: 1,
+    rev,
+    state: { discount },
+    changes: {},
+  });
+  const { promise, resolve } = Promise.withResolvers<ReturnType<typeof stateAt>>();
+  api.artifacts.blockState = () => promise;
+  let refetch: Promise<void> | undefined;
+  await act(async () => {
+    refetch = services.queryClient.refetchQueries({
+      queryKey: keys.blockState(ORG_ID, artifactId, 1),
+    });
+  });
+  const push = (rev: number, discount: number) =>
+    socket.push({
+      type: "event",
+      channelId: ENG_ID,
+      event: { type: "block.state", channelId: ENG_ID, block: stateAt(rev, discount) },
+    });
+  await act(async () => push(3, 8));
+  await settle();
+  const value = () => block.querySelector(".spec-block__stat b")?.textContent;
+  expect(value()).toBe("8");
+  await act(async () => push(2, 4));
+  await settle();
+  expect(value()).toBe("8");
+  await act(async () => {
+    resolve(stateAt(1, 2));
+    await refetch;
+  });
+  await settle();
+  expect(value()).toBe("8");
+});
 
 describe("CHESS creative studio UI in Web SpecBlock", () => {
   test("IdeasDeck filters by format, toggles card selection and dispatches selected handoff", async () => {

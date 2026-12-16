@@ -14,6 +14,7 @@ import {
   type BlockOpen,
   type BlockViewPart,
   type BlockWords,
+  blockWidgetAt,
   classifyContentBlock,
   compileBlock,
   copyStudioWords,
@@ -23,7 +24,20 @@ import {
   type MarkedText,
   parseBlockSpec,
   pipelineWords,
+  SCIENCE_PLOT,
+  type ScienceSpec,
   type SlideEdit,
+  SOLID_VIEWS,
+  type SolidDimensions,
+  type SolidSpec,
+  type SolidView,
+  sampleScience,
+  scienceAxis,
+  sciencePlot,
+  sciencePlotRange,
+  solidDefaults,
+  solidFace,
+  solidVolume,
   viewBlock,
 } from "@talos/ui/blocks/spec";
 import * as Clipboard from "expo-clipboard";
@@ -50,10 +64,12 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { botDoAgente, corDoBot } from "@/brand/bots";
 import { openLink } from "@/lib/open-link";
 import { serverUrl } from "@/lib/server";
+import { useOrg } from "@/providers/org";
 import {
   Button,
   fieldText,
@@ -70,10 +86,12 @@ import { router } from "@/ui/navigation";
 import { accentInk } from "@/ui/palette";
 import { CARD_PAD } from "@/ui/rhythm";
 import { useTheme } from "@/ui/theme";
-import { ChartView } from "../chat/ChartCard";
+import { ChartTable, ChartView } from "../chat/ChartCard";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
+import { setPinDraft } from "../dashboards/logic";
+import { liveRoute } from "../live-files/routes";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { tapHaptic } from "../shared/parts";
@@ -145,6 +163,17 @@ function approving<T extends { say: SayFn }>(copy: T, key: string, label: string
 
 /** Live caption text from the block's first `copy` part so feed previews follow hook switches and edits. */
 const CopyCaption = createContext<string>("");
+const BlockPin = createContext<{
+  preview: (path: string) => ReturnType<typeof blockWidgetAt>;
+  open: (path: string) => void;
+} | null>(null);
+
+function PinPart({ path }: { path: string }) {
+  const pin = useContext(BlockPin);
+  const { t } = useTranslation();
+  if (!pin?.preview(path)) return null;
+  return <Button variant="ghost" size="sm" icon="pin" label={t("widgets.pin.action")} onPress={() => pin.open(path)} />;
+}
 
 /** Current viewer identity for collaborative block voting and change attribution. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
@@ -169,7 +198,7 @@ const keptOf = (key: string) => {
   return k;
 };
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /**
  * A live block drawn by the app itself (ADR 0113): the parts the agent described, with the app's own controls, over
@@ -180,6 +209,7 @@ type Values = ReturnType<typeof useBlockValues>;
 export function SpecBlock({
   id,
   version,
+  currentVersion,
   spec: raw,
   agentId,
   title,
@@ -187,6 +217,7 @@ export function SpecBlock({
 }: {
   id: string;
   version: number;
+  currentVersion: number;
   spec: Record<string, unknown>;
   agentId: string;
   /** The block's title, which tells a reel's script from a carousel's copy as the server reads it. */
@@ -219,7 +250,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(orgId, id, version);
+  const values = { ...useBlockValues(orgId, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
   const thousand = t("mobile.blocks.thousand");
@@ -266,6 +297,29 @@ export function SpecBlock({
     );
   }
 
+  const previewPin = (path: string) => {
+    if (version !== currentVersion || view.errors.length || !values.loaded || values.saving || !agent) return null;
+    const preview = blockWidgetAt(view.parts, path);
+    return preview && { ...preview, title: preview.title || title || t("widgets.pin.label") };
+  };
+  const openPin = (partPath: string) => {
+    const preview = previewPin(partPath);
+    if (!preview) return;
+    setPinDraft({
+      agentId,
+      source: {
+        artifactId: id,
+        version,
+        partPath,
+        rev: values.rev,
+        mode: "snapshot",
+        locale: i18n.language.startsWith("pt") ? "pt-BR" : "en",
+        clientRequestId: randomUUID(),
+      },
+      preview,
+    });
+    router.push("/widget-pin");
+  };
   const tall = !screen && height > INLINE_HEIGHT;
   // Cut at the card's height, or under the cap before the first measure: a text there reads no taller than its room,
   // so a measure taken then only ever raises the height kept (`keptHeightAfter`). Kept as measured, a block with one
@@ -396,7 +450,9 @@ export function SpecBlock({
           >
             <CurrentUser.Provider value={me?.user ? { id: me.user.id, name: me.user.name } : null}>
               <CopyCaption.Provider value={firstCopy}>
-                <Parts parts={view.parts} values={values} accent={accent} />
+                <BlockPin.Provider value={{ preview: previewPin, open: openPin }}>
+                  <Parts parts={view.parts} values={values} accent={accent} />
+                </BlockPin.Provider>
               </CopyCaption.Provider>
             </CurrentUser.Provider>
           </Copy.Provider>
@@ -462,6 +518,66 @@ function Parts({ parts, values, accent }: { parts: BlockViewPart[]; values: Valu
   );
 }
 
+function DiagramPart({ part, values }: { part: Extract<BlockViewPart, { kind: "diagram" }>; values: Values }) {
+  const { org } = useOrg();
+  const { i18n } = useTranslation();
+  const pt = i18n.language.startsWith("pt");
+  const toast = useToast();
+  const working = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const canOpen =
+    !values.oldVersion &&
+    (Boolean(part.canvasId) ||
+      (values.loaded && org?.permissions?.includes("post") && org.permissions.includes("upload_files")));
+  const open = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    try {
+      const id = part.canvasId ?? (await values.diagram(part.diagram.name));
+      if (id) router.push(liveRoute("canvas", id));
+    } catch {
+      toast({ title: pt ? "Não foi possível abrir o canvas" : "Could not open canvas", tone: "danger" });
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  };
+  return (
+    <View style={styles.list}>
+      <Text variant="callout" accessibilityRole="header">
+        {part.diagram.label}
+      </Text>
+      <Text variant="subhead" tone="ink2">
+        {part.diagram.description}
+      </Text>
+      {values.oldVersion && (
+        <Text variant="subhead" tone="ink2">
+          {pt ? "Versão anterior · somente leitura" : "Older version · read-only"}
+        </Text>
+      )}
+      {part.reading.nodes.map(({ id, text }) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {text}
+        </Text>
+      ))}
+      {part.reading.edges.map(({ id, text }) => (
+        <Text key={id} variant="subhead" tone="ink2">
+          {text}
+        </Text>
+      ))}
+      {canOpen && (
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void open()}
+          label={pt ? "Abrir no canvas" : "Open in canvas"}
+        />
+      )}
+    </View>
+  );
+}
+
 function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values; accent: AgentColorName }) {
   const c = useColors();
   const copy = useContext(Copy);
@@ -473,6 +589,8 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} values={values} />;
     case "heading":
       return (
         <Text variant="callout" style={styles.heading}>
@@ -486,7 +604,10 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
         </Text>
       );
     case "note":
-      return (
+      if (p.solid) return <SolidNote key={JSON.stringify(p.solid)} solid={p.solid} />;
+      return p.science ? (
+        <ScienceNote key={JSON.stringify(p.science)} science={p.science} />
+      ) : (
         <Text variant="footnote" tone="faint">
           {p.text}
         </Text>
@@ -558,12 +679,18 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
                   {s.sub}
                 </Text>
               ) : null}
+              <PinPart path={s.key} />
             </View>
           ))}
         </View>
       );
     case "result":
-      return <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />;
+      return (
+        <>
+          <Result label={p.label} text={p.text} change={p.name ? values.changes[p.name] : undefined} />
+          <PinPart path={p.key} />
+        </>
+      );
     case "progress":
       return (
         <View>
@@ -2017,6 +2144,155 @@ const THUMB = 22;
  * The kit's slider on the phone: a track that fills with ink and a cut-corner thumb, dragged sideways (a vertical
  * drag stays the conversation's scroll) or tapped. It snaps to the part's step and says each new value as it lands.
  */
+function ScienceNote({ science }: { science: ScienceSpec }) {
+  const { i18n } = useTranslation();
+  const c = useColors();
+  const pt = i18n.language?.startsWith("pt");
+  const [values, setValues] = useState<Record<string, number>>({});
+  const [step, setStep] = useState(0);
+  const last = science.steps.length - 1;
+  const points = useMemo(() => sampleScience(science, values), [science, values]);
+  const axis = sciencePlotRange(points);
+  const { width, height } = SCIENCE_PLOT;
+  const xLabel = scienceAxis(science.domain.label, science.domain.unit);
+  const yLabel = scienceAxis(science.output.label, science.output.unit);
+  const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: science.output.precision });
+  const xNum = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 17 });
+  return (
+    <View style={scienceStyles.body}>
+      <Text variant="subhead">{science.summary}</Text>
+      <Text variant="footnote" tone="faint">
+        {yLabel} = {science.formula}
+      </Text>
+      {science.parameters.map((p) => {
+        const value = values[p.name] ?? p.value;
+        const shown = scienceAxis(xNum.format(value), p.unit);
+        return (
+          <View key={p.name}>
+            <Label text={p.label} value={shown} />
+            <Slider
+              part={{ ...p, kind: "slider", key: p.name, value, shown }}
+              onChange={(next) => setValues((old) => ({ ...old, [p.name]: next }))}
+            />
+          </View>
+        );
+      })}
+      {axis && (
+        <Text variant="footnote" tone="faint">
+          {pt
+            ? `Escala de ${yLabel}: ${xNum.format(axis.low)} a ${xNum.format(axis.high)}`
+            : `${yLabel} scale: ${xNum.format(axis.low)} to ${xNum.format(axis.high)}`}
+        </Text>
+      )}
+      <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+        <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
+        {sciencePlot(science, points).map(({ x, cx, cy }) => (
+          <Circle key={x} cx={cx} cy={cy} r={3} fill={c.ink} />
+        ))}
+      </Svg>
+      <Table
+        header={[xLabel, yLabel].map((text) => [{ kind: "text", text }])}
+        rows={points.map(({ x, y }) =>
+          [xNum.format(x), y === null ? (pt ? "Indefinido" : "Undefined") : num.format(y)].map((text) => [
+            { kind: "text", text },
+          ]),
+        )}
+        align={["left", "left"]}
+        surface={c.raised}
+      />
+      {points.some(({ y }) => y === null) && (
+        <Text variant="footnote" tone="faint">
+          {pt ? "Pontos sem valor finito não aparecem no gráfico." : "Points without a finite value are not plotted."}
+        </Text>
+      )}
+      <Text variant="subhead" accessibilityLiveRegion="polite">
+        {step + 1}/{last + 1} · {science.steps[step]}
+      </Text>
+      {last > 0 && (
+        <View style={scienceStyles.actions}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={step === 0}
+            label={pt ? "Voltar" : "Previous"}
+            onPress={() => setStep(step - 1)}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={step === last}
+            label={pt ? "Avançar" : "Next"}
+            onPress={() => setStep(step + 1)}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SolidNote({ solid }: { solid: SolidSpec }) {
+  const { i18n } = useTranslation();
+  const c = useColors();
+  const pt = i18n.language?.startsWith("pt");
+  const [dimensions, setDimensions] = useState(() => solidDefaults(solid));
+  const [face, setFace] = useState<SolidView>("front");
+  const names = pt ? { front: "Frente", top: "Topo", side: "Lado" } : { front: "Front", top: "Top", side: "Side" };
+  const num = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 });
+  const sizes = solidFace(dimensions, face);
+  const scale = 100 / Math.max(...sizes);
+  const w = sizes[0] * scale;
+  const h = sizes[1] * scale;
+  return (
+    <View style={scienceStyles.body}>
+      <Text variant="subhead">{solid.description}</Text>
+      {solid.dimensions.map((p, i) => {
+        const value = dimensions[i] ?? p.value;
+        const shown = `${num.format(value)} cm`;
+        return (
+          <View key={p.name}>
+            <Label text={p.label} value={shown} />
+            <Slider
+              part={{ ...p, kind: "slider", key: p.name, value, shown }}
+              onChange={(next) =>
+                setDimensions((old) => {
+                  const result: SolidDimensions = [...old];
+                  result[i] = next;
+                  return result;
+                })
+              }
+            />
+          </View>
+        );
+      })}
+      <Text variant="subhead">
+        {dimensions.map((n) => num.format(n)).join(" × ")} cm · Volume: {num.format(solidVolume(dimensions))} cm³
+      </Text>
+      <View style={scienceStyles.actions}>
+        {SOLID_VIEWS.map((side) => (
+          <Button
+            key={side}
+            variant={face === side ? "secondary" : "ghost"}
+            size="sm"
+            onPress={() => setFace(side)}
+            label={solid.points.find((point) => point.face === side)?.label ?? names[side]}
+          />
+        ))}
+      </View>
+      <Text variant="footnote" tone="faint">
+        {names[face]}: {sizes.map((n) => num.format(n)).join(" × ")} cm
+      </Text>
+      <Svg accessible={false} width="100%" height={120} viewBox="0 0 240 120">
+        <Rect x={(240 - w) / 2} y={(120 - h) / 2} width={w} height={h} fill="none" stroke={c.ink} />
+      </Svg>
+    </View>
+  );
+}
+
+const scienceStyles = StyleSheet.create({
+  body: { gap: 12 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+});
+
 function Slider({
   part,
   onChange,
@@ -2222,10 +2498,13 @@ function Result({ label, text, change }: { label: string; text: string; change: 
   );
 }
 
-/** A chart in the block, drawn like a message's chart. Too few points to draw shows nothing. */
+/** A chart in the block, drawn like a message's chart, with a table fallback. */
 function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "chart" }>; accent: AgentColorName }) {
   const copy = useContext(Copy);
-  const values = part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values;
+  const { t } = useTranslation();
+  const c = useColors();
+  const [table, setTable] = useState(false);
+  const values = part.values;
   const spec: ChartSpec = {
     type: part.chart,
     title: part.label,
@@ -2237,11 +2516,33 @@ function BlockChart({ part, accent }: { part: Extract<BlockViewPart, { kind: "ch
     part.chart === "bar"
       ? values.length >= 1
       : values.length >= 2 && (part.chart !== "pie" || values.some((v) => v > 0));
-  if (!enough) return null;
+  if (!values.length) return null;
   return (
     <View>
       {part.label ? <Label text={part.label} /> : null}
-      <ChartView spec={spec} accent={copy.accent || accent} still />
+      <PinPart path={part.key} />
+      {enough ? (
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityLabel={t("mobile.chart.table")}
+          accessibilityState={{ checked: table }}
+          onPress={() => {
+            haptics.selection();
+            setTable((show) => !show);
+          }}
+          style={styles.switch}
+        >
+          <Text variant="subhead" tone="ink2" style={[styles.flex, styles.semi]}>
+            {t("mobile.chart.table")}
+          </Text>
+          <ToggleSwitch value={table} />
+        </Pressable>
+      ) : null}
+      {table || !enough ? (
+        <ChartTable spec={spec} surface={c.sunken} bare />
+      ) : (
+        <ChartView spec={spec} accent={copy.accent || accent} still />
+      )}
     </View>
   );
 }

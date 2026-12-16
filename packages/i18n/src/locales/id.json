@@ -1382,6 +1382,15 @@
       "open": "Buka"
     },
     "run": {
+      "callState": {
+        "run": "Sedang berlangsung",
+        "done": "Selesai",
+        "fail": "Gagal",
+        "stop": "Belum selesai",
+        "waiting": "Menunggu keputusan",
+        "refused": "Ditolak",
+        "unconfirmed": "Hasil belum dikonfirmasi"
+      },
       "planAt": "{{at}} dari {{of}}",
       "outcome": {
         "cards_created_other": "{{count}} kartu dibuat",
@@ -1835,6 +1844,9 @@
       "agentUnreachable": "Kamu tidak bisa bicara dengan agen ini.",
       "agentArchived": "Agen ini sudah diarsipkan.",
       "blockNotFound": "Grafik itu sudah tidak ada di pesan.",
+      "blockChanged": "Blok telah berubah. Tutup dialog ini dan sematkan hasil terkini.",
+      "blockAudience": "Sebagian orang yang dapat melihat dasbor ini tidak dapat melihat blok sumber. Pilih dasbor lain.",
+      "blockPart": "Hasil ini tidak dapat disematkan.",
       "notAgentMessage": "Hanya grafik dari agen yang bisa disematkan.",
       "promptRequired": "Sebutkan apa yang harus ditampilkan widget.",
       "notTested": "Uji dulu: widget dibuat setelah ujinya berhasil.",
@@ -10175,6 +10187,7 @@
       "unapproved": "Tidak ada yang menyetujuinya sebelum waktunya, jadi tidak ada yang dilakukan."
     },
     "titles": {
+      "activate_diagram_flow": "Aktifkan alur pesanan",
       "run_code": "Jalankan tindakan di komputer",
       "execute_bash": "Jalankan tindakan di komputer",
       "run_as_admin": "Jalankan tindakan administrator di komputer",
@@ -10243,7 +10256,22 @@
       "client": "Klien",
       "caption": "Keterangan",
       "date": "Tanggal",
-      "channel": "Grup"
+      "channel": "Grup",
+      "flowSteps": "Langkah alur",
+      "diagram": "Bagan",
+      "version": "Versi",
+      "revision": "Revisi",
+      "graphHash": "Hash graf"
+    },
+    "diagramFlow": {
+      "reason": "Sebelum mengaktifkan alur, tinjau graf yang dibekukan dan tabel stoknya di Drive.",
+      "order_received": "Terima pesanan",
+      "read_stock": "Baca stok",
+      "stock_at_least": "Bandingkan stok",
+      "draft_reply": "Simpan draf internal",
+      "finish": "Selesai",
+      "yes": "Ya",
+      "no": "Tidak"
     },
     "summary_other": "{{count}} permintaan menunggumu",
     "nothing": "Tidak ada yang menunggumu saat ini.",
@@ -27271,6 +27299,11 @@
       "done": "Disematkan ke {{where}}",
       "doneUpdating": "Disematkan ke {{where}} · {{name}} membuatnya ulang {{schedule}}",
       "subtitle": "Data grafiknya tetap tersimpan. Agennya juga bisa menjaganya tetap terbaru.",
+      "snapshot": "Cuplikan",
+      "snapshotHint": "Menyimpan hasil saat ini. Hasil tidak diperbarui saat blok berubah.",
+      "linkedHint": "Menghitung ulang dari blok sumber tanpa menggunakan AI. Biaya AI per pembaruan: US$0.",
+      "timezone": "Zona waktu: {{timezone}}",
+      "zeroCost": "Biaya AI: US$0",
       "open": "Buka"
     },
     "home": "Berandaku",

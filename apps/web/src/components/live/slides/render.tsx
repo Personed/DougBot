@@ -281,7 +281,7 @@ function ChartBody({ chart, theme }: { chart: SlideChart; theme: SlideTheme }) {
       <div className="sl-chart__plot">
         <div className="sl-chart__zoom" style={{ "--chart-zoom": CHART_ZOOM } as CSSProperties}>
           <ChartAccent.Provider value={theme.colors.accent as `#${string}`}>
-            <ChartView spec={chart} big />
+            <ChartView spec={chart} big pieLabelTitles />
           </ChartAccent.Provider>
         </div>
       </div>

@@ -237,6 +237,7 @@ export function routeArrow(
   line: Segment,
   route: Route = "straight",
   trim: { start?: number; end?: number } = {},
+  labelT?: number,
 ): RoutedArrow {
   const s = { x: line.x1, y: line.y1 };
   const e = { x: line.x2, y: line.y2 };
@@ -245,6 +246,7 @@ export function routeArrow(
   const len = Math.hypot(dx, dy);
   const ts = trim.start ?? 0;
   const te = trim.end ?? 0;
+  const t = labelT ?? 0.5;
   const along = (p: Point, dir: Point, by: number): Point => ({ x: p.x + dir.x * by, y: p.y + dir.y * by });
   if (route === "curve" && len > 1e-9) {
     const c = { x: (s.x + e.x) / 2 + dy * CURVE_BOW, y: (s.y + e.y) / 2 - dx * CURVE_BOW };
@@ -252,9 +254,10 @@ export function routeArrow(
     const endDir = unit(e.x - c.x, e.y - c.y);
     const a = along(s, startDir, ts);
     const b = along(e, endDir, -te);
+    const q = 1 - t;
     return {
       d: `M${pt(a)} Q${pt(c)} ${pt(b)}`,
-      mid: { x: 0.25 * s.x + 0.5 * c.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * e.y },
+      mid: { x: q * q * s.x + 2 * q * t * c.x + t * t * e.x, y: q * q * s.y + 2 * q * t * c.y + t * t * e.y },
       startDir,
       endDir,
       start: s,
@@ -269,9 +272,29 @@ export function routeArrow(
     const dir = across ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
     const a = along(s, dir, Math.min(ts, Math.abs(across ? dx : dy) / 2));
     const b = along(e, dir, -Math.min(te, Math.abs(across ? dx : dy) / 2));
+    // The label's point walks the three legs by length, so a fanned lane's staggered `t` lands on the path.
+    const legs: [Point, Point][] = [
+      [s, p1],
+      [p1, p2],
+      [p2, e],
+    ];
+    const lengths = legs.map(([u, v]) => Math.hypot(v.x - u.x, v.y - u.y));
+    const total = lengths[0]! + lengths[1]! + lengths[2]!;
+    let want = total * t;
+    let mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+    for (let i = 0; i < 3; i++) {
+      const leg = lengths[i]!;
+      if (want <= leg || i === 2) {
+        const [u, v] = legs[i]!;
+        const f = leg > 1e-9 ? Math.min(1, want / leg) : 0;
+        mid = { x: u.x + (v.x - u.x) * f, y: u.y + (v.y - u.y) * f };
+        break;
+      }
+      want -= leg;
+    }
     return {
       d: `M${pt(a)} L${pt(p1)} L${pt(p2)} L${pt(b)}`,
-      mid: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 },
+      mid,
       startDir: dir,
       endDir: dir,
       start: s,
@@ -284,11 +307,49 @@ export function routeArrow(
   const b = along(e, dir, -Math.min(te, room / 2));
   return {
     d: `M${pt(a)} L${pt(b)}`,
-    mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 },
+    mid: { x: s.x + dx * t, y: s.y + dy * t },
     startDir: dir,
     endDir: dir,
     start: s,
     end: e,
+  };
+}
+
+/** A loop's line: both ends on one shape, with the outward normals and bulge of `resolveArrowLine` (ADR 0281). */
+export interface LoopLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  n1: Point;
+  n2: Point;
+  bulge: number;
+}
+
+/**
+ * A loop's path (ADR 0281): a cubic leaving its start along the start normal and arriving at its end against the end
+ * normal, bulging `bulge` world units out — around the corner between the two sides, never through the shape.
+ */
+export function routeLoop(line: LoopLine, trim: { end?: number } = {}): RoutedArrow {
+  const a = { x: line.x1, y: line.y1 };
+  const b = { x: line.x2, y: line.y2 };
+  const c1 = { x: a.x + line.n1.x * line.bulge, y: a.y + line.n1.y * line.bulge };
+  const c2 = { x: b.x + line.n2.x * line.bulge, y: b.y + line.n2.y * line.bulge };
+  // The head's tip sits short of the shape along the way in.
+  const te = trim.end ?? 0;
+  const endIn = unit(b.x - c2.x, b.y - c2.y);
+  const tip = { x: b.x - endIn.x * te, y: b.y - endIn.y * te };
+  const mid = {
+    x: 0.125 * a.x + 0.375 * c1.x + 0.375 * c2.x + 0.125 * b.x,
+    y: 0.125 * a.y + 0.375 * c1.y + 0.375 * c2.y + 0.125 * b.y,
+  };
+  return {
+    d: `M${pt(a)} C${pt(c1)} ${pt(c2)} ${pt(tip)}`,
+    mid,
+    startDir: unit(c1.x - a.x, c1.y - a.y),
+    endDir: endIn,
+    start: a,
+    end: b,
   };
 }
 

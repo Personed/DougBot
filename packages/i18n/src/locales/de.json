@@ -1425,6 +1425,15 @@
       "open": "Öffnen"
     },
     "run": {
+      "callState": {
+        "run": "In Bearbeitung",
+        "done": "Abgeschlossen",
+        "fail": "Fehlgeschlagen",
+        "stop": "Nicht abgeschlossen",
+        "waiting": "Wartet auf eine Entscheidung",
+        "refused": "Abgelehnt",
+        "unconfirmed": "Ergebnis nicht bestätigt"
+      },
       "planAt": "{{at}} von {{of}}",
       "outcome": {
         "cards_created_one": "1 Karte erstellt",
@@ -1906,6 +1915,9 @@
       "agentUnreachable": "Du kannst nicht mit diesem Agenten sprechen.",
       "agentArchived": "Dieser Agent wurde archiviert.",
       "blockNotFound": "Dieses Diagramm ist nicht mehr in der Nachricht.",
+      "blockChanged": "Der Block wurde geändert. Schließe diesen Dialog und hefte das aktuelle Ergebnis an.",
+      "blockAudience": "Einige Personen mit Zugriff auf dieses Dashboard können den Quellblock nicht sehen. Wähle ein anderes Dashboard.",
+      "blockPart": "Dieses Ergebnis kann nicht angeheftet werden.",
       "notAgentMessage": "Nur das Diagramm eines Agenten kann angeheftet werden.",
       "promptRequired": "Sag, was das Widget zeigen soll.",
       "notTested": "Teste es zuerst: Das Widget wird erstellt, sobald sein Test klappt.",
@@ -10523,6 +10535,7 @@
       "unapproved": "Niemand hat es rechtzeitig freigegeben, also ist nichts passiert."
     },
     "titles": {
+      "activate_diagram_flow": "Bestellablauf aktivieren",
       "run_code": "Eine Aktion auf dem Computer ausführen",
       "execute_bash": "Eine Aktion auf dem Computer ausführen",
       "run_as_admin": "Eine Administratoraktion auf dem Computer ausführen",
@@ -10593,7 +10606,22 @@
       "client": "Kunde",
       "caption": "Bildunterschrift",
       "date": "Datum",
-      "channel": "Gruppe"
+      "channel": "Gruppe",
+      "flowSteps": "Ablaufschritte",
+      "diagram": "Diagramm",
+      "version": "Version",
+      "revision": "Revision",
+      "graphHash": "Hash des Graphen"
+    },
+    "diagramFlow": {
+      "reason": "Prüfe den eingefrorenen Graphen und seine Bestandstabelle in Drive vor der Aktivierung.",
+      "order_received": "Bestellung empfangen",
+      "read_stock": "Bestand abrufen",
+      "stock_at_least": "Bestand vergleichen",
+      "draft_reply": "Internen Entwurf speichern",
+      "finish": "Abschließen",
+      "yes": "Ja",
+      "no": "Nein"
     },
     "summary_one": "{{count}} Anfrage wartet auf dich",
     "summary_other": "{{count}} Anfragen warten auf dich",
@@ -27936,6 +27964,11 @@
       "done": "An {{where}} angeheftet",
       "doneUpdating": "An {{where}} angeheftet · {{name}} erstellt es {{schedule}} neu",
       "subtitle": "Es behält die Daten des Diagramms. Sein Agent kann es auch aktuell halten.",
+      "snapshot": "Momentaufnahme",
+      "snapshotHint": "Speichert das aktuelle Ergebnis. Änderungen am Block aktualisieren es nicht.",
+      "linkedHint": "Berechnet das Ergebnis ohne KI aus dem Quellblock neu. KI-Kosten pro Aktualisierung: 0 USD.",
+      "timezone": "Zeitzone: {{timezone}}",
+      "zeroCost": "KI-Kosten: 0 USD",
       "open": "Öffnen"
     },
     "home": "Mein Start",

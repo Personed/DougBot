@@ -342,6 +342,7 @@ export function applyMembershipEvent(qc: QueryClient, orgId: string, event: Chan
   )
     return false;
   refreshChannelMembers(qc, orgId, event.channelId);
+  void qc.invalidateQueries({ queryKey: keys.dashboards(orgId) });
   return true;
 }
 
@@ -583,6 +584,7 @@ export function applyWorkspaceEvent(qc: QueryClient, orgId: string, event: { typ
   if (applyLocalAppsEvent(qc, orgId, event)) return true;
   // The Drive's lists and its trash; a file's own content follows its conversation (`applyConversationEvent`).
   if (event.type === "artifacts.changed") {
+    void qc.invalidateQueries({ queryKey: keys.dashboards(orgId) });
     readList(qc, `${orgId}:drive`, {
       predicate: ({ queryKey: k }) =>
         k[0] === "org" && k[1] === orgId && k[2] === "artifacts" && (k[3] === "list" || k[3] === "trash"),

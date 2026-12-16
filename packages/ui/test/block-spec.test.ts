@@ -4,6 +4,7 @@ import {
   type BlockSpec,
   BlockSpecError,
   blockSpecText,
+  blockWidgetAt,
   compileBlock,
   copyStudioWords,
   dryRunBlock,
@@ -19,6 +20,104 @@ const run = (src: string, values: Record<string, Value> = {}) =>
   evalExpr(parseExpr(src), (n) => (Object.hasOwn(values, n) ? values[n] : undefined));
 
 const words = { locale: "pt-BR", thousand: "mil" };
+
+describe("illustrative diagrams", () => {
+  const nodes = [
+    { id: "start", role: "start", label: "Solicitação", x: 0, y: 100 },
+    { id: "check", role: "decision", label: "Há estoque?", x: 50, y: 30 },
+  ];
+  const edges = [
+    { id: "stock", from: "start", to: "check", label: "Conferir" },
+    { id: "restart", from: "check", to: "start", label: "Tentar novamente" },
+  ];
+  const flow = { type: "diagram", name: "pedido", label: "Pedido", description: "Decida se há estoque.", nodes, edges };
+  const parse = (part: Record<string, unknown>) => parseBlockSpec({ parts: [part] });
+
+  test("projects the same ordered reading for chat, search and agent history, preserving the cycle", () => {
+    const spec = parse(flow);
+    const part = viewBlock(compileBlock(spec), {}, words).parts[0];
+    if (part?.kind !== "diagram") throw new Error("expected diagram");
+    expect(part.reading.nodes.map((item) => item.text)).toEqual([
+      "1. Solicitação (Início)",
+      "2. Há estoque? (Decisão)",
+    ]);
+    expect(part.reading.edges.map((item) => item.text)).toEqual([
+      "1. Solicitação para 2. Há estoque?: Conferir",
+      "2. Há estoque? para 1. Solicitação: Tentar novamente",
+    ]);
+    expect(blockSpecText(spec).split("\n")).toEqual([
+      flow.label,
+      flow.description,
+      ...part.reading.nodes.map((item) => item.text),
+      ...part.reading.edges.map((item) => item.text),
+    ]);
+    expect(specActs(spec)).toEqual([]);
+    expect(parse({ ...flow, nodes: nodes.slice(0, 1), edges: [] }).parts).toHaveLength(1);
+  });
+
+  test("refuses invalid identifiers, extremes, coordinates and labels", () => {
+    expect(() => parse({ ...flow, nodes: [] })).toThrow("1 to 12");
+    expect(() => parse({ ...flow, nodes: [nodes[0], nodes[0]] })).toThrow("duplicate identifier");
+    expect(() => parse({ ...flow, edges: [edges[0], edges[0]] })).toThrow("duplicate identifier");
+    expect(() => parse({ ...flow, edges: [{ ...edges[0], to: "missing" }] })).toThrow("existing nodes");
+    expect(() => parse({ ...flow, nodes: [{ ...nodes[0], label: "á".repeat(81) }, nodes[1]] })).toThrow(
+      "80 characters",
+    );
+    expect(() => parse({ ...flow, nodes: [{ ...nodes[0], role: "send" }, nodes[1]] })).toThrow(".role");
+    for (const x of [-1, 101, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(() => parse({ ...flow, nodes: [{ ...nodes[0], x }, nodes[1]] })).toThrow("between 0 and 100");
+  });
+
+  test("accepts exactly 12 nodes and 24 edges, but rejects graphs above the element and UTF-8 budgets", () => {
+    const manyNodes = Array.from({ length: 12 }, (_, i) => ({ ...nodes[0], id: `n${i}` }));
+    const manyEdges = Array.from({ length: 24 }, (_, i) => ({ ...edges[0], id: `e${i}`, from: "n0", to: "n1" }));
+    expect(parse({ ...flow, nodes: manyNodes, edges: manyEdges }).parts).toHaveLength(1);
+    expect(() => parse({ ...flow, nodes: [...manyNodes, { ...nodes[0] }], edges: manyEdges })).toThrow("1 to 12");
+    expect(() => parse({ ...flow, nodes: manyNodes, edges: [...manyEdges, { ...edges[0] }] })).toThrow(
+      "24 connections",
+    );
+    expect(() =>
+      parse({
+        ...flow,
+        description: "語".repeat(1200),
+        nodes: manyNodes.map((node) => ({ ...node, label: "語".repeat(80) })),
+        edges: manyEdges.map((edge) => ({ ...edge, label: "語".repeat(80) })),
+      }),
+    ).toThrow("diagram is too large");
+    expect(() => parseBlockSpec({ parts: [flow, flow] })).toThrow("duplicate diagram");
+  });
+});
+
+test("widget sources resolve stable nested paths without clipping data or resolving hidden parts", () => {
+  const compiled = compileBlock(
+    parseBlockSpec({
+      data: { shown: true },
+      parts: [
+        { type: "stat", label: "Oculto", value: 12, when: "!shown" },
+        {
+          type: "row",
+          parts: [
+            { type: "result", label: "Total", value: "'R$ 950,57'" },
+            { type: "chart", label: "Gráfico", chart: "bar", unit: "R$", items: [{ label: "Cenário", value: 950.57 }] },
+            { type: "chart", chart: "pie", items: [{ label: "Cenário", value: 20 }] },
+            { type: "chart", chart: "bar", items: [{ label: "x".repeat(41), value: 950.57 }] },
+          ],
+        },
+      ],
+    }),
+  );
+  const { parts, errors } = viewBlock(compiled, {}, words);
+  expect(errors).toEqual([]);
+  expect(blockWidgetAt(parts, "parts.0")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.0")).toEqual({ title: "Total", spec: { kind: "text", items: ["R$ 950,57"] } });
+  expect(blockWidgetAt(parts, "parts.1.1")).toEqual({
+    title: "Gráfico",
+    spec: { kind: "bars", labels: ["Cenário"], values: [950.57], unit: "R$" },
+  });
+  expect(blockWidgetAt(parts, "parts.1.2")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.3")).toBeNull();
+  expect(blockWidgetAt(parts, "parts.1.4")).toBeNull();
+});
 
 describe("formulas (ADR 0113)", () => {
   test("arithmetic, power, comparisons and the ternary, as a spreadsheet reads them", () => {
@@ -100,6 +199,24 @@ const SIMULATOR: BlockSpec = {
 };
 
 describe("a block's spec", () => {
+  test("new specs cannot write server state, and old specs remain readable", () => {
+    const parts = [{ type: "text" as const, text: "Olá" }];
+    for (const name of ["_acted", "_pipeline"]) {
+      const legacy = { parts, state: { [name]: {} } };
+      expect(parseBlockSpec(legacy)).toEqual(legacy);
+      for (const raw of [
+        legacy,
+        { parts, data: { [name]: 1 } },
+        { parts, compute: { [name]: "1" } },
+        { parts: [{ type: "switch", name, label: "Mudar" }] },
+        { parts: [{ type: "card", name, value: "x" }] },
+        { parts: [{ type: "actions", buttons: [{ label: "Mudar", set: { [name]: "1" } }] }] },
+        { parts: [{ type: "actions", buttons: [{ label: "Sortear", draw: { name, options: ["A", "B"] } }] }] },
+      ]) {
+        expect(() => parseBlockSpec(raw, { reserveServerState: true })).toThrow(`"${name}" is the server's name`);
+      }
+    }
+  });
   test("checks names and formulas up front, and says where something is wrong", () => {
     expect(parseBlockSpec(SIMULATOR)).toEqual(SIMULATOR);
     expect(parseBlockSpec(JSON.stringify(SIMULATOR))).toEqual(SIMULATOR);
@@ -220,9 +337,64 @@ describe("a block's spec", () => {
     expect(formatBlockValue(null, undefined, undefined, words)).toBe("–");
   });
 
+  test("rounds only the final scenario total in centavos without altering the original price", () => {
+    const spec = compileBlock(
+      parseBlockSpec({
+        data: { quantity: 20, unit: 5000, preciseUnit: 5003 },
+        compute: {
+          base: "quantity * (precise ? preciseUnit : unit)",
+          total: "round(base*(10000-round(discount*100,0))/10000,0)",
+          totalText: "fmt(floor(total/100),'brl') + ',' + slice('0'+text(total%100),-2)",
+          unitEstimate: "precise ? total / installments : null",
+        },
+        parts: [
+          { type: "switch", name: "precise", label: "Use precise unit price" },
+          { type: "slider", name: "discount", label: "Discount", min: 0, max: 10, value: 5 },
+          { type: "field", name: "installments", input: "number", label: "Installments", when: "precise" },
+          { type: "stat", label: "Total", value: "totalText" },
+          { type: "stat", label: "Per installment", value: "unitEstimate", when: "precise" },
+        ],
+        send: { label: "Use estimate", text: "Total {totalText}" },
+      }),
+    );
+    for (const [discount, total] of [
+      [0, "1.000,00"],
+      [5, "950,00"],
+      [10, "900,00"],
+    ] as const) {
+      const view = viewBlock(spec, { discount, installments: "invalid" }, words);
+      expect(view.errors).toEqual([]);
+      expect(view.parts.some((part) => part.kind === "field")).toBe(false);
+      expect(view.send?.text).toBe(`Total R$ ${total}`);
+      expect(view.values.unit).toBe(5000);
+    }
+    const precise = viewBlock(spec, { precise: true, discount: 5 }, words);
+    expect(precise.send?.text).toBe("Total R$ 950,57");
+    expect(precise.parts.at(-1)).toMatchObject({ kind: "stats", items: [{ text: "–" }] });
+    const zero = viewBlock(spec, { precise: true, discount: 5, installments: 0 }, words);
+    expect(zero.errors).toEqual([]);
+    expect(zero.parts.at(-1)).toMatchObject({ kind: "stats", items: [{ text: "–" }] });
+    const discount = precise.parts.find((part) => part.kind === "slider");
+    if (!discount) throw new Error("Discount slider missing");
+    expect(inputValue(discount, "-1")).toBe(0);
+    expect(inputValue(discount, "11")).toBe(10);
+    const field = precise.parts.find((part) => part.kind === "field");
+    if (!field) throw new Error("Conditional installment field missing");
+    expect(inputValue(field, "1,5")).toBe(1.5);
+    const hidden = viewBlock(spec, { precise: false, installments: "invalid" }, words);
+    expect(hidden.values.unitEstimate).toBeNull();
+    expect(hidden.send?.text).toBe("Total R$ 950,00");
+  });
+
   test("its words are what search finds", () => {
     expect(blockSpecText(SIMULATOR)).toContain("Preço");
     expect(blockSpecText(SIMULATOR)).toContain("Usar este preço");
+  });
+
+  test("a decimal discount rounds a half-cent once, without floating-point loss on the percentage", () => {
+    const total = "round(base*(10000-round(discount*100,0))/10000,0)";
+    expect(run(total, { base: 10500, discount: 3.9 })).toBe(10091);
+    expect(run(total, { base: 10500, discount: 3.91 })).toBe(10089);
   });
 });
 

@@ -1,7 +1,20 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { orgTopic, userTopic } from "@talos/adapters";
 import { eq, schema } from "@talos/db";
-import { insertMessage, notify, proposeDashboardAudience } from "@talos/engine";
+import {
+  agentBudgetState,
+  claimJobs,
+  createArtifact,
+  deleteArtifact,
+  fireDueRoutines,
+  insertMessage,
+  monthStartUtc,
+  notify,
+  processOutbox,
+  proposeDashboardAudience,
+  restoreArtifact,
+  setBlockState,
+} from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** The boards and widgets routes (ADR 0135): who sees and changes what, and what each route answers. */
@@ -114,6 +127,342 @@ const chart = (title: string) =>
   JSON.stringify({ type: "bar", title, labels: ["Mon", "Tue"], series: [{ name: "Sales", values: [3, 5] }] });
 const withChart = (text: string, block: string) => `${text}\n\n\`\`\`chart\n${block}\n\`\`\``;
 const agentAuthor = (agentId: string) => ({ type: "agent" as const, agentId, runId: null, hop: 0, stretchId: null });
+
+test("pinning a block result locks its revision, replays by request ID and preserves the fixed value", async () => {
+  const s = await start();
+  const board = await s.newBoard(s.owner, { title: "Cenários", audience: "private" });
+  const file = await createArtifact(
+    t.engine.artifacts,
+    { type: "agent", agentId: s.agentId, channelId: s.channelId },
+    s.orgId,
+    {
+      title: "Orçamento",
+      content: {
+        kind: "block",
+        spec: {
+          parts: [
+            { type: "slider", name: "total", label: "Valor", min: 0, max: 1000, value: 950 },
+            {
+              type: "row",
+              parts: [
+                { type: "stat", label: "Total", value: "total", format: "brl" },
+                { type: "stat", label: "Oculto", value: "total", when: "false" },
+              ],
+            },
+          ],
+        },
+      },
+    },
+  );
+  const input = {
+    artifactId: file.id,
+    version: 1,
+    partPath: "parts.1.0",
+    rev: 0,
+    mode: "snapshot",
+    locale: "pt-BR",
+    clientRequestId: crypto.randomUUID(),
+  };
+  const pin = (extra = {}) => s.api(s.owner, `/dashboards/${board.id}/widgets/pin`, { json: { ...input, ...extra } });
+  const [first, duplicate] = await Promise.all([pin(), pin()]);
+  const fixed = await read<Widget>(first, 201);
+  expect(await read<Widget>(duplicate, 201)).toMatchObject({ id: fixed.id });
+  expect(fixed).toMatchObject({
+    spec: { kind: "text", items: ["R$ 950"] },
+    blockSource: { artifactId: file.id, version: 1, rev: 0, partPath: "parts.1.0", mode: "snapshot" },
+  });
+  expect(await codeOf(await pin({ partPath: "parts.1.1" }))).toBe("widget.block_request_conflict");
+  expect(await codeOf(await pin({ clientRequestId: crypto.randomUUID(), partPath: "parts.1.1" }))).toBe(
+    "widget.block_part",
+  );
+  expect(await codeOf(await pin({ clientRequestId: crypto.randomUUID(), partPath: "parts.9" }))).toBe(
+    "widget.block_part",
+  );
+  await setBlockState(t.engine.artifacts, s.ownerId, s.orgId, file.id, {
+    version: 1,
+    values: { total: 900 },
+    expectedRev: 0,
+  });
+  expect(await codeOf(await pin({ clientRequestId: crypto.randomUUID() }))).toBe("widget.block_changed");
+  const stored = await read<Detail>(await s.api(s.owner, `/widgets/${fixed.id}`));
+  expect(stored.spec).toEqual(fixed.spec);
+  expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((widget) => widget.id)).toEqual([fixed.id]);
+  expect(await codeOf(await s.api(s.owner, `/widgets/${fixed.id}/refresh`, { json: {} }))).toBe(
+    "widget.block_snapshot",
+  );
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await s.api(s.owner, `/widgets/${fixed.id}`)).status).toBe(404);
+  expect(await read<Board>(await s.board(s.owner, board.id))).toMatchObject({
+    widgets: [],
+    widgetCount: 0,
+    thumbs: [],
+  });
+});
+
+test("a linked block refreshes manually and by routine, keeps its last good result, and stops after source deletion", async () => {
+  const s = await start();
+  const board = await s.newBoard(s.owner, { title: "Indicators", audience: "private" });
+  const file = await createArtifact(
+    t.engine.artifacts,
+    { type: "agent", agentId: s.agentId, channelId: s.channelId },
+    s.orgId,
+    {
+      title: "Indicator",
+      content: {
+        kind: "block",
+        spec: {
+          parts: [
+            { type: "slider", name: "total", label: "Value", min: 0, max: 10, value: 5 },
+            { type: "stat", label: "Total", value: "total", when: "total < 10" },
+          ],
+        },
+      },
+    },
+  );
+  const widget = await read<Widget>(
+    await s.api(s.owner, `/dashboards/${board.id}/widgets/pin`, {
+      json: {
+        artifactId: file.id,
+        version: 1,
+        partPath: "parts.1",
+        rev: 0,
+        mode: "linked",
+        clientRequestId: crypto.randomUUID(),
+        locale: "en",
+        schedule: "hour",
+      },
+    }),
+    201,
+  );
+  const detail = async () => read<Detail>(await s.api(s.owner, `/widgets/${widget.id}`));
+  expect(
+    await codeOf(
+      await s.api(s.owner, `/widgets/${widget.id}`, {
+        method: "PATCH",
+        json: { alert: { enabled: true, condition: "Total changed" } },
+      }),
+    ),
+  ).toBe("widget.block_alert");
+  const refresh = async () => {
+    await read<Widget>(await s.api(s.owner, `/widgets/${widget.id}/refresh`, { json: {} }));
+    await t.drain();
+  };
+  const set = (total: number, expectedRev: number) =>
+    setBlockState(t.engine.artifacts, s.ownerId, s.orgId, file.id, {
+      version: 1,
+      values: { total },
+      expectedRev,
+    });
+  await set(10, 0);
+  await refresh();
+  expect(await detail()).toMatchObject({
+    status: "failed",
+    spec: { items: ["5"] },
+    lastCostUsd: 0,
+    history: [{ status: "failed", failureCode: "invalid_data", costUsd: 0 }],
+  });
+  await set(0, 1);
+  const slot = async () => {
+    const [routine] = await t.db
+      .select()
+      .from(schema.routines)
+      .where(eq(schema.routines.id, widget.routineId ?? ""));
+    expect(routine?.nextRunAt).toBeInstanceOf(Date);
+    const deps = { db: t.db, pubsub: t.adapters.pubsub };
+    const now = new Date((routine?.nextRunAt?.getTime() ?? 0) + 600_000);
+    expect(await fireDueRoutines(deps, now)).toBe(1);
+    expect(await fireDueRoutines(deps, now)).toBe(0);
+    await t.drain();
+  };
+  await slot();
+  expect(await detail()).toMatchObject({
+    status: "ok",
+    spec: { items: ["0"] },
+    timezone: "UTC",
+    history: [
+      { status: "ok", costUsd: 0 },
+      { status: "failed", costUsd: 0 },
+    ],
+  });
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  await slot();
+  expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
+  const [routine] = await t.db
+    .select()
+    .from(schema.routines)
+    .where(eq(schema.routines.id, widget.routineId ?? ""));
+  expect(routine).toMatchObject({ active: false, nextRunAt: null });
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await s.board(s.owner, board.id))).widgets.map((row) => row.id)).toContain(widget.id);
+  await refresh();
+  expect(await detail()).toMatchObject({ status: "ok", spec: { items: ["0"] } });
+  const [recovered] = await t.db
+    .select()
+    .from(schema.dashboardWidgets)
+    .where(eq(schema.dashboardWidgets.id, widget.id));
+  expect(recovered?.failureCode).toBeNull();
+});
+
+test("a linked slot survives a worker restart without duplicating the manual or scheduled update", async () => {
+  const s = await start();
+  const board = await s.newBoard(s.owner, { title: "Indicators", audience: "private" });
+  const file = await createArtifact(
+    t.engine.artifacts,
+    { type: "agent", agentId: s.agentId, channelId: s.channelId },
+    s.orgId,
+    { title: "Total", content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "0" }] } } },
+  );
+  const widget = await read<Widget>(
+    await s.api(s.owner, `/dashboards/${board.id}/widgets/pin`, {
+      json: {
+        artifactId: file.id,
+        version: 1,
+        partPath: "parts.0",
+        rev: 0,
+        mode: "linked",
+        clientRequestId: crypto.randomUUID(),
+        locale: "en",
+        schedule: "hour",
+      },
+    }),
+    201,
+  );
+  const routineId = widget.routineId ?? "";
+  const routine = async () => (await t.db.select().from(schema.routines).where(eq(schema.routines.id, routineId)))[0];
+  expect(await routine()).toMatchObject({ timezone: "UTC" });
+  expect((await s.api(s.owner, "/settings", { method: "PATCH", json: { timezone: "Asia/Kolkata" } })).status).toBe(200);
+  const scheduled = await read<Widget>(
+    await s.api(s.owner, `/widgets/${widget.id}`, { method: "PATCH", json: { schedule: "day" } }),
+  );
+  expect(scheduled.routineId).toBe(routineId);
+  const daily = await routine();
+  expect(daily).toMatchObject({ timezone: "Asia/Kolkata", cron: "0 8 * * *" });
+  const at = daily?.nextRunAt;
+  if (!at) throw new Error("Expected a scheduled slot");
+  expect(at.toISOString().slice(11, 16)).toBe("02:30");
+  await t.drain();
+  await t.db.update(schema.agents).set({ monthlyBudgetNanoUsd: 1 }).where(eq(schema.agents.id, s.agentId));
+  await t.db
+    .insert(schema.agentBudgetPeriods)
+    .values({
+      orgId: s.orgId,
+      agentId: s.agentId,
+      periodStart: monthStartUtc(new Date()).toISOString().slice(0, 10),
+      spentNanoUsd: 1,
+    })
+    .onConflictDoUpdate({
+      target: [schema.agentBudgetPeriods.agentId, schema.agentBudgetPeriods.periodStart],
+      set: { spentNanoUsd: 1 },
+    });
+  const spent = await agentBudgetState(t.db, s.orgId, s.agentId);
+  expect(spent.spentNanoUsd).toBe(1);
+  const deps = { db: t.db, pubsub: t.adapters.pubsub };
+  const now = new Date(+at + 600_000);
+  const results = await Promise.all([fireDueRoutines(deps, now), fireDueRoutines(deps, now)]);
+  expect(results.sort()).toEqual([0, 1]);
+  const jobs = await claimJobs(t.db, { workerId: "before-restart", now, leaseMs: 1000 });
+  const interrupted = jobs.find((job) => job.kind === "routine.run");
+  if (!interrupted) throw new Error("Expected a leased routine job");
+  const runId = String(interrupted.payload.routineRunId);
+  await t.db.update(schema.routineRuns).set({ status: "starting" }).where(eq(schema.routineRuns.id, runId));
+  await read<Widget>(await s.api(s.owner, `/widgets/${widget.id}/refresh`, { json: {} }));
+  expect(await fireDueRoutines(deps, now)).toBe(0);
+  await processOutbox(t.db, t.engine.handlers, { workerId: "after-restart", now: new Date(+now + 1001) });
+  const runs = await t.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, routineId));
+  expect(runs).toMatchObject([{ id: runId, at, trigger: "schedule", status: "reported", agentRunId: null }]);
+  expect(runs[0]?.finishedAt).toBeInstanceOf(Date);
+  const detail = await read<Detail>(await s.api(s.owner, `/widgets/${widget.id}`));
+  expect(detail).toMatchObject({
+    timezone: "Asia/Kolkata",
+    status: "ok",
+    spec: { items: ["0"] },
+    history: [{ status: "ok", costUsd: 0 }],
+  });
+  expect(await agentBudgetState(t.db, s.orgId, s.agentId)).toEqual(spent);
+});
+
+test("a snapshot of a private conversation cannot be pinned or published to a wider board", async () => {
+  const s = await start();
+  const { id: channelId } = await read<{ id: string }>(
+    await s.api(s.owner, "/channels", { json: { name: "private-data", visibility: "private" } }),
+    201,
+  );
+  const file = await createArtifact(t.engine.artifacts, { type: "agent", channelId, agentId: s.agentId }, s.orgId, {
+    title: "Private total",
+    content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "7" }] } },
+  });
+  const wide = await s.newBoard(s.owner, { title: "Shared" });
+  const narrow = await s.newBoard(s.owner, { title: "Private", audience: "private" });
+  const pin = (dashboardId: string, person = s.owner) =>
+    s.api(person, `/dashboards/${dashboardId}/widgets/pin`, {
+      json: {
+        artifactId: file.id,
+        version: 1,
+        partPath: "parts.0",
+        rev: 0,
+        mode: "snapshot",
+        locale: "en",
+        clientRequestId: crypto.randomUUID(),
+      },
+    });
+  expect(await codeOf(await pin(wide.id))).toBe("widget.block_audience");
+  expect((await pin(wide.id, s.ana)).status).toBe(403);
+  const widget = await read<Widget>(await pin(narrow.id), 201);
+  const share = () =>
+    s.api(s.owner, `/dashboards/${narrow.id}/share`, {
+      method: "PUT",
+      json: { audience: "workspace", editPolicy: "owner", roleIds: [] },
+    });
+  expect(await codeOf(await share())).toBe("widget.block_audience");
+  expect((await read<Board>(await s.board(s.owner, narrow.id))).audience).toBe("private");
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  expect((await read<Board>(await share())).audience).toBe("workspace");
+  await expect(restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id)).rejects.toMatchObject({
+    code: "widget.block_audience",
+  });
+  expect((await s.api(s.owner, `/widgets/${widget.id}`)).status).toBe(404);
+  expect((await s.api(s.owner, `/widgets/${widget.id}`, { method: "DELETE" })).status).toBe(204);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+});
+
+test("restoring a private block does not require readers of another person's private panels", async () => {
+  const s = await start();
+  const { id: channelId } = await read<{ id: string }>(
+    await s.api(s.owner, "/channels", { json: { name: "private-data", visibility: "private" } }),
+    201,
+  );
+  await t.db.insert(schema.channelMembers).values({ orgId: s.orgId, channelId, userId: s.anaId });
+  const file = await createArtifact(t.engine.artifacts, { type: "agent", channelId, agentId: s.agentId }, s.orgId, {
+    title: "Private total",
+    content: { kind: "block", spec: { parts: [{ type: "result", label: "Total", value: "7" }] } },
+  });
+  const home = await read<Board>(await s.api(s.ana, "/dashboards/home"));
+  const privateBoard = await s.newBoard(s.ana, { title: "Private", audience: "private" });
+  const widgets = await Promise.all(
+    [home, privateBoard].map(async (board) =>
+      read<Widget>(
+        await s.api(s.ana, `/dashboards/${board.id}/widgets/pin`, {
+          json: {
+            artifactId: file.id,
+            version: 1,
+            partPath: "parts.0",
+            rev: 0,
+            mode: "snapshot",
+            locale: "en",
+            clientRequestId: crypto.randomUUID(),
+          },
+        }),
+        201,
+      ),
+    ),
+  );
+  expect((await s.api(s.ana, `/channels/${channelId}/leave`, { json: {} })).status).toBe(204);
+  await deleteArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  await restoreArtifact(t.engine.artifacts, s.ownerId, s.orgId, file.id);
+  for (const widget of widgets) {
+    expect((await s.api(s.ana, `/widgets/${widget.id}`)).status).toBe(404);
+  }
+});
 
 test("the routes need a session and our origin; people outside the workspace see none of it", async () => {
   const s = await start();

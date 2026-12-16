@@ -93,9 +93,7 @@ export function unmarkStopping(state: StreamsState, runId: string): StreamsState
 
 /** Stopped: its row goes. What it wrote, and who stopped it, come whole in the message the server posts for it. */
 function cancel(state: StreamsState, runId: string): StreamsState {
-  if (!state.runs[runId]) return state;
-  const { [runId]: _gone, ...runs } = state.runs;
-  return { ...state, runs };
+  return finish(state, runId, true);
 }
 
 /**
@@ -233,6 +231,10 @@ export type LiveWork =
       code: LiveCode | null;
       output: LiveOutput[];
       running: boolean;
+      /** A legacy end did not identify the call; its outcome needs the persisted read. */
+      unconfirmed?: boolean;
+      /** This row has a local key only, not a tool-use identifier from the server. */
+      unidentified?: boolean;
       /** When the call started (the stop confirmation says "rodando código há 2 min"). */
       since?: number;
       /** How long it took, once it ended (its line says "1,2 s"). */
@@ -388,6 +390,8 @@ export interface StreamsState {
   runs: Record<string, LiveRun>;
   /** Runs heard to stop, and when: late deltas for them are ignored. */
   finished: Record<string, number>;
+  terminal?: Record<string, true>;
+  earlyToolEnds?: AgentToolEvent[];
   /** A routine's runs working in the background: never a row, never "trabalhando" (`isBackgroundEvent`). */
   background?: Record<string, true>;
   /** Runs whose message came without its body (too big for its event): it is on its way over HTTP. */
@@ -498,7 +502,7 @@ function upsert(
 
 /** A run resumed after an approval streams again, from a fresh text. */
 function reopen(state: StreamsState, runId: string): StreamsState {
-  if (!state.finished[runId]) return state;
+  if (state.terminal?.[runId] || !state.finished[runId]) return state;
   const { [runId]: _f, ...finished } = state.finished;
   return { ...state, finished };
 }
@@ -602,6 +606,7 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
       ) => ({
         ...w,
         running: false,
+        unconfirmed: undefined,
         ...(w.since !== undefined ? { ms: Math.max(0, Date.now() - w.since) } : {}),
         ...(how.failed ? { failed: true } : {}),
         ...(how.result ? { result: how.result } : {}),
@@ -621,13 +626,17 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
         return upsert(state, event, { work });
       }
       if (newCall) {
-        // A new call means the previous ones ended.
+        if (event.toolUseId && work.some((w) => w.kind === "call" && w.id === event.toolUseId)) return state;
+        const early = event.toolUseId
+          ? state.earlyToolEnds?.find((e) => e.runId === event.runId && e.toolUseId === event.toolUseId)
+          : undefined;
         work = [
-          ...work.map((w) => (w.kind === "call" && w.running ? end(w) : w)),
+          ...work,
           {
             kind: "call" as const,
             since: Date.now(),
             id: event.toolUseId ?? `call-${work.length}`,
+            ...(!event.toolUseId ? { unidentified: true } : {}),
             tool: event.tool ?? "",
             connector: event.connector ?? null,
             ...(event.service ? { service: event.service } : {}),
@@ -639,30 +648,41 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
             running: true,
           },
         ];
+        if (early) {
+          work = work.map((w) =>
+            w.kind === "call" && w.id === early.toolUseId ? { ...end(w, early), ms: undefined } : w,
+          );
+          state = { ...state, earlyToolEnds: state.earlyToolEnds?.filter((e) => e !== early) };
+        }
       } else {
-        // The call ended: that one (by id), else the last running one.
-        const named = event.toolUseId && work.some((w) => w.kind === "call" && w.id === event.toolUseId);
-        let done = false;
-        work = [...work].reverse().map((w) => {
-          if (!done && w.kind === "call" && w.running && (!named || w.id === event.toolUseId)) {
-            done = true;
-            return end(w, event);
-          }
-          return w;
-        });
-        work.reverse();
+        if (event.toolUseId && !work.some((w) => w.kind === "call" && w.id === event.toolUseId)) {
+          const early = state.earlyToolEnds ?? [];
+          if (early.some((e) => e.runId === event.runId && e.toolUseId === event.toolUseId)) return state;
+          return { ...state, earlyToolEnds: [...early.slice(-99), event] };
+        }
+        const pending = work.filter(
+          (w) =>
+            w.kind === "call" &&
+            (event.toolUseId ? w.id === event.toolUseId && (w.running || w.unconfirmed) : w.running),
+        );
+        const [call] = pending;
+        if (pending.length !== 1 || call?.kind !== "call") return state;
+        work = work.map((w) =>
+          w !== call ? w : event.toolUseId ? end(call, event) : { ...call, running: false, unconfirmed: true },
+        );
       }
+      const active = [...work].reverse().find((w) => w.kind === "call" && w.running);
       return upsert(state, event, {
         // A call means the provider answered: a retry it was on is over.
         retry: undefined,
         // At a call or between calls, not writing: its next `agent.typing` says it writes.
         status: "thinking",
         work,
-        tool: event.tool,
-        connector: event.connector ?? null,
-        service: event.service ?? null,
-        serviceIcon: event.serviceIcon ?? null,
-        toolDetail: event.detail ?? null,
+        tool: active?.kind === "call" ? active.tool : null,
+        connector: active?.kind === "call" ? active.connector : null,
+        service: (active?.kind === "call" ? active.service : null) ?? null,
+        serviceIcon: (active?.kind === "call" ? active.serviceIcon : null) ?? null,
+        toolDetail: active?.kind === "call" ? active.detail : null,
         ...(newCall ? { code: event.code ?? null, output: [] } : {}),
         // A new call is the step now: its own words, or none (the call's verb says it).
         ...(newCall ? { step: event.said ? { said: event.said } : undefined } : {}),
@@ -681,19 +701,19 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
       const current = state.runs[event.runId];
       if (!current) return state;
       const chunk = { stream: event.stream, text: event.text };
-      const output = appendOutput(current.output ?? [], chunk);
-      // Into its call (by id, else the last running one).
       const work = [...(current.work ?? [])];
-      let at = -1;
-      for (let i = work.length - 1; i >= 0; i--) {
-        const w = work[i];
-        if (w?.kind === "call" && (event.toolUseId ? w.id === event.toolUseId : w.running)) {
-          at = i;
-          break;
-        }
-      }
+      const pending = work.flatMap((w, i) => (w.kind === "call" && w.running ? [i] : []));
+      const at = event.toolUseId
+        ? work.findIndex((w) => w.kind === "call" && w.id === event.toolUseId)
+        : pending.length === 1
+          ? (pending[0] ?? -1)
+          : -1;
       const call = work[at];
-      if (call?.kind === "call") work[at] = { ...call, output: appendOutput(call.output, chunk) };
+      if (call?.kind !== "call") return state;
+      work[at] = { ...call, output: appendOutput(call.output, chunk) };
+      const latest = [...work].reverse().find((w) => w.kind === "call");
+      const output =
+        latest?.kind === "call" && latest.id === call.id ? appendOutput(current.output ?? [], chunk) : current.output;
       return { ...state, runs: { ...state.runs, [event.runId]: { ...current, output, work } } };
     }
     case "message.created": {
@@ -720,8 +740,12 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
       return { ...next, runs };
     }
     case "agent.run": {
+      if (state.terminal?.[event.runId]) return state;
       // A status update that says canceled works like `run.canceled`.
       if ((event.status as string) === "canceled") return cancel(state, event.runId);
+      if (event.status === "done") {
+        return finish(settleAfterRun(state, event), event.runId, true);
+      }
       let s = state;
       if (s.finished[event.runId]) {
         if (event.status !== "running") return state;
@@ -729,10 +753,6 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
       }
       // Waiting (an answer, or its computer to come back) isn't working: the row goes, the avatar rests.
       if ((event.status as string) === "waiting_input") return s.runs[event.runId] ? finish(s, event.runId) : s;
-      if (event.status === "done") {
-        const settled = settleProvisional(s, event.agentId, event.threadId);
-        return settled.runs[event.runId] ? finish(settled, event.runId) : settled;
-      }
       // No AI to think with, or its person at their limit: nothing ran, and its card says why.
       if (event.status === "failed" && carded(event.error)) return finish(settleAfterRun(s, event), event.runId);
       // Started, and not writing yet (`agent.typing`): thinking.
@@ -755,6 +775,7 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
     case "agent.thinking": {
       // Announced at post time, before the run exists.
       if (event.runId === null) return expectReply(state, event);
+      if (state.terminal?.[event.runId]) return state;
       const s = reopen(state, event.runId);
       return upsert(
         s,
@@ -807,21 +828,31 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
     case "agent.idle": {
       const settled = settleAfterRun(state, event);
       // A failure is reported by run.finished; keep a failed row visible.
-      if (settled.runs[event.runId]?.status === "failed") return settled;
+      const status = settled.runs[event.runId]?.status;
+      if (status === "failed" || status === "waiting_approval") return settled;
       return settled.runs[event.runId] ? finish(settled, event.runId) : settled;
     }
     case "agent.passed":
       // It had nothing to add: its "pensando…" goes at once, and nothing of it comes after.
-      return finish(settleAfterRun(state, event), event.runId);
+      return finish(settleAfterRun(state, event), event.runId, true);
     case "run.finished": {
+      if (state.terminal?.[event.runId]) return state;
       const settled = settleAfterRun(state, event);
-      if (event.status === "failed" && carded(event.error)) return finish(settled, event.runId);
+      if (event.status === "failed" && carded(event.error)) return finish(settled, event.runId, true);
       if (event.status === "failed") {
         const { error, errorCode, errorParams } = event;
-        return upsert(settled, event, { status: "failed", error, errorCode, errorParams });
+        return upsert(tombstone(settled, event.runId, true), event, {
+          status: "failed",
+          error,
+          errorCode,
+          errorParams,
+        });
       }
-      // done: the message replaces the row; waiting_approval: the approval card does.
-      return settled.runs[event.runId] ? finish(settled, event.runId) : settled;
+      if (event.status === "waiting_approval") {
+        return upsert(reopen(settled, event.runId), event, { status: "waiting_approval" });
+      }
+      // The final message replaces the row.
+      return finish(settled, event.runId, event.status === "done" || event.status === "canceled");
     }
     case "message.routed": {
       // Agents the router didn't pick won't answer: drop their "pensando…".
@@ -843,9 +874,18 @@ function applyEvent(state: StreamsState, event: StreamEvent): StreamsState {
   }
 }
 
-function finish(state: StreamsState, runId: string): StreamsState {
+function tombstone(state: StreamsState, runId: string, terminal: boolean): StreamsState {
+  return {
+    ...state,
+    finished: { ...state.finished, [runId]: Date.now() },
+    ...(terminal ? { terminal: { ...state.terminal, [runId]: true } } : {}),
+    ...(state.earlyToolEnds?.length ? { earlyToolEnds: state.earlyToolEnds.filter((e) => e.runId !== runId) } : {}),
+  };
+}
+
+function finish(state: StreamsState, runId: string, terminal = false): StreamsState {
   const { [runId]: _done, ...runs } = state.runs;
-  return { ...state, runs, finished: { ...state.finished, [runId]: Date.now() } };
+  return tombstone({ ...state, runs }, runId, terminal);
 }
 
 /**
@@ -859,6 +899,7 @@ function finish(state: StreamsState, runId: string): StreamsState {
 const postedOnTheWay = (state: StreamsState, m: Pick<Message, "agentRunId" | "meta">) =>
   Boolean(m.meta?.talker) ||
   Boolean(m.meta?.ack) ||
+  Boolean(m.meta?.approvalId) ||
   Boolean(m.agentRunId && state.runs[m.agentRunId]?.work?.some((w) => w.kind === "call" && w.running));
 
 /** No event for this long: the row says "sem notícias há 3 min · Atualizar". */
@@ -905,18 +946,20 @@ export function reconcileRuns(
   // A routine's background runs show nowhere in the conversation.
   const known = new Set(active.filter((a) => isActiveStatus(a.status) && !a.background).map((a) => a.runId));
   let s = state;
-  for (const r of runsInChannel(state, channelId)) {
+  for (const r of Object.values(state.runs)) {
+    if (r.channelId !== channelId) continue;
     if (r.provisional || r.status === "failed" || known.has(r.runId)) continue;
     // News after we asked: the list may be older than this run.
     if ((r.lastEventAt ?? 0) > askedAt) continue;
     s = finish(s, r.runId);
   }
   for (const a of active) {
-    if (!known.has(a.runId) || a.channelId !== channelId) continue;
+    if (!known.has(a.runId) || a.channelId !== channelId || s.terminal?.[a.runId]) continue;
+    if (s.runs[a.runId]?.status === "failed") continue;
     // Heard to stop, yet listed by a read asked since: it stopped to wait, and went on while we weren't listening.
     const stopped = s.finished[a.runId];
     if (stopped) {
-      if (stopped >= askedAt || a.status === "waiting_approval") continue;
+      if (stopped >= askedAt) continue;
       s = reopen(s, a.runId);
     }
     const startedAt = a.startedAt ? Date.parse(a.startedAt) : undefined;
@@ -931,6 +974,19 @@ export function reconcileRuns(
       const heardSince = served !== undefined && (r.lastEventAt ?? 0) >= served;
       const missed = served !== undefined && (mine === undefined || (served - mine > WORK_MISSED_MS && !heardSince));
       const workingSince = missed ? served : mine;
+      const recorded = liveWorkOf(a.work ?? []);
+      const heardAfterRead = (r.lastEventAt ?? 0) > askedAt;
+      const work = r.work?.slice() ?? [];
+      if (!heardAfterRead) {
+        for (const call of recorded) {
+          const index = work.findIndex((item) => item.kind === "call" && !item.unidentified && item.id === call.id);
+          const item = work[index];
+          if (!item && (!r.work?.length || a.status === "waiting_approval")) work.push(call);
+          else if (item?.kind === "call" && (item.running || item.unconfirmed) && !call.running) {
+            work[index] = { ...call, code: item.code, output: item.output };
+          }
+        }
+      }
       // What the server knows better: where it started, and that it's alive.
       const lastEventAt = Math.max(r.lastEventAt ?? 0, heartbeat ?? 0) || r.lastEventAt;
       s = {
@@ -939,8 +995,11 @@ export function reconcileRuns(
           ...s.runs,
           [a.runId]: {
             ...r,
-            // Its steps so far, when this device heard none of them (a reload, a reconnect after a long gap).
-            ...(!r.work?.length && a.work?.length ? { work: liveWorkOf(a.work) } : {}),
+            ...(!heardAfterRead && (a.status === "waiting_approval" || r.status === "waiting_approval")
+              ? { status: a.status === "waiting_approval" ? "waiting_approval" : "thinking" }
+              : {}),
+            // Its steps so far, including calls the device missed while disconnected.
+            ...(work.length ? { work } : {}),
             ...(!r.plan?.length && a.plan?.length ? { plan: a.plan } : {}),
             ...(a.triggerMessageId ? { triggerMessageId: a.triggerMessageId } : {}),
             ...(a.replyInThread !== undefined ? { replyInThread: a.replyInThread } : {}),
@@ -952,10 +1011,8 @@ export function reconcileRuns(
       };
       continue;
     }
-    // Waiting for an approval: the card shows it, not a live row.
-    if (a.status === "waiting_approval") continue;
     s = upsert(s, a, {
-      status: "thinking",
+      status: a.status === "waiting_approval" ? "waiting_approval" : "thinking",
       startedAt: startedAt ?? now,
       // A server from before `workingMs` only knows the run's first start.
       workingSince: served ?? startedAt ?? now,
@@ -970,7 +1027,7 @@ export function reconcileRuns(
 }
 
 /** A run's calls as the server listed them, as the live events would have built them (`ActiveRun.work`). */
-const liveWorkOf = (calls: NonNullable<ActiveRun["work"]>): LiveWork[] =>
+const liveWorkOf = (calls: NonNullable<ActiveRun["work"]>): Extract<LiveWork, { kind: "call" }>[] =>
   calls.map((c) => ({
     kind: "call" as const,
     id: c.id,
@@ -1027,7 +1084,10 @@ export function replyingUnder(
 
 /** Runs to show in a channel, oldest first. */
 export const runsInChannel = (state: StreamsState, channelId: string) =>
-  Object.values(state.runs).filter((r) => r.channelId === channelId);
+  Object.values(state.runs).filter((r) => r.channelId === channelId && r.status !== "waiting_approval");
+
+export const approvalWaitsIn = (state: StreamsState, channelId: string) =>
+  Object.values(state.runs).filter((r) => r.channelId === channelId && r.status === "waiting_approval");
 
 /**
  * A channel's runs that aren't over: a failed one stays in memory for its card in the conversation, and anything that

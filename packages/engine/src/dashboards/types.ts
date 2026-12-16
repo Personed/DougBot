@@ -9,6 +9,7 @@ import type {
   WidgetStatus,
 } from "@talos/ui/widgets/spec";
 import type { AiStatusDeps } from "../ai-status";
+import type { ArtifactDeps } from "../artifacts";
 import type { ModelScope } from "../brains/select";
 import type { ContextDeps } from "../context/summaries";
 
@@ -134,6 +135,7 @@ export const WIDGET_FAILURES = {
 
 export interface DashboardDeps {
   db: Database;
+  artifacts?: ArtifactDeps;
   pubsub: PubSub;
   /** The cheap model for suggestions and the schedule's time zone helpers; absent: suggestions are empty. */
   context?: ContextDeps;
@@ -225,6 +227,8 @@ export interface WidgetView {
   nextRunAt: string | null;
   routineId: string | null;
   sourceMessageId: string | null;
+  blockSource?: NonNullable<WidgetRow["blockSource"]>;
+  timezone?: string;
   createdBy: { kind: "person" | "agent"; id: string } | null;
   /** A test not created yet (ADR 0135 §16): only its creator sees it, on no board. */
   draft: boolean;
@@ -402,6 +406,13 @@ export interface PinWidgetInput {
   size?: WidgetSize;
   title?: string;
 }
+
+export type PinBlockWidgetInput = NonNullable<WidgetRow["blockSource"]> & {
+  schedule?: WidgetSchedule;
+  clientRequestId: string;
+  size?: WidgetSize;
+  title?: string;
+};
 
 export interface UpdateWidgetInput {
   title?: string;

@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { estimateWidgetCost } from "@talos/engine/dashboards/cost";
-import { listPinnableBlocks, pinMessageAsWidget } from "@talos/engine/dashboards/pin";
+import { listPinnableBlocks, pinBlockAsWidget, pinMessageAsWidget } from "@talos/engine/dashboards/pin";
 import { decideDashboardProposal } from "@talos/engine/dashboards/proposals";
 import { askWidgetChange, refreshWidgetNow } from "@talos/engine/dashboards/refresh";
 import {
@@ -75,6 +75,7 @@ export function dashboardRoutes(deps: AppDeps) {
   app.use("/organizations/*", requireSession(deps.auth));
   const boards: DashboardDeps = {
     db: deps.db,
+    artifacts: deps.extras?.artifacts,
     pubsub: deps.adapters.pubsub,
     context: deps.extras?.context,
     ai: aiCheckOf(deps),
@@ -318,15 +319,19 @@ export function dashboardRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/dashboards/{dashboardId}/widgets/pin",
       tags,
       security,
-      summary: "Pin a chart an agent sent in a conversation I read; it keeps its data, updating is optional",
+      summary: "Pin a chart or block result to the destination dashboard; updating is optional",
       request: { params: DashboardParams, body: body(PinWidgetBody) },
       responses: { 201: json(Widget, "Created"), ...errors },
     }),
     async (c) => {
       const { orgId, dashboardId } = c.req.valid("param");
       const input = c.req.valid("json");
-      const widget = await pinMessageAsWidget(boards, c.get("user").id, orgId, dashboardId, input);
-      if (input.schedule !== "manual") wake();
+      const actorId = c.get("user").id;
+      const widget =
+        "artifactId" in input
+          ? await pinBlockAsWidget(boards, actorId, orgId, dashboardId, input)
+          : await pinMessageAsWidget(boards, actorId, orgId, dashboardId, input);
+      if (widget.schedule !== "manual") wake();
       return c.json(widget, 201);
     },
   );
