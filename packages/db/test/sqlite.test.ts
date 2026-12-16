@@ -24,6 +24,25 @@ const scores = sqliteTable("compat_scores", {
 });
 
 describe("embedded SQLite PostgreSQL compatibility", () => {
+  test("now() is stable within an autocommit statement and advances between statements", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    const realNow = Date.now;
+    let time = realNow();
+    try {
+      handle.sqlite.exec("create table compat_clock (started_at integer); insert into compat_clock values (0)");
+      Date.now = () => ++time;
+      const update = sql`update compat_clock set started_at = now() returning started_at, now() as read_at`;
+      const [first] = await handle.db.execute(update);
+      const [second] = await handle.db.execute(update);
+      expect(first.started_at).toBe(first.read_at);
+      expect(second.started_at).toBe(second.read_at);
+      expect(second.started_at).toBeGreaterThan(first.started_at);
+    } finally {
+      Date.now = realNow;
+      await handle.close();
+    }
+  });
+
   test("database URLs round-trip POSIX and Windows file paths", () => {
     expect(sqliteFolder(sqliteUrl("/tmp/talos.db"))).toBe("/tmp/talos.db");
     expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\talos.db"))).toBe("C:/Users/ana/data/talos.db");
