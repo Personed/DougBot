@@ -515,7 +515,24 @@ jobs:
           git archive --format=tar --output=.source-offer/commit.tar HEAD
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "built_at=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      # Docker Hub rejects the runners' preconfigured login since 2026-12-16
+      # (actions/runner-images#15549), so docker.io pulls go through Google's
+      # pull-through cache: the daemon mirror covers the builder image and the
+      # compose services, and the inline buildkitd config covers the base
+      # images, which buildkitd fetches itself inside the builder container.
+      # Both fall back to docker.io directly when the mirror does not answer.
+      - name: Pull docker.io through the Google cache
+        run: |
+          (sudo test -f /etc/docker/daemon.json && sudo cat /etc/docker/daemon.json || echo '{}') \
+            | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
+            | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker pull busybox:latest >/dev/null
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -693,7 +710,24 @@ jobs:
           git archive --format=tar --output=.source-offer/commit.tar HEAD
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "built_at=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      # Docker Hub rejects the runners' preconfigured login since 2026-12-16
+      # (actions/runner-images#15549), so docker.io pulls go through Google's
+      # pull-through cache: the daemon mirror covers the builder image and the
+      # compose services, and the inline buildkitd config covers the base
+      # images, which buildkitd fetches itself inside the builder container.
+      # Both fall back to docker.io directly when the mirror does not answer.
+      - name: Pull docker.io through the Google cache
+        run: |
+          (sudo test -f /etc/docker/daemon.json && sudo cat /etc/docker/daemon.json || echo '{}') \
+            | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
+            | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker pull busybox:latest >/dev/null
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -820,7 +854,24 @@ jobs:
           path: /tmp/digests
           pattern: digests-*
           merge-multiple: true
+      # Docker Hub rejects the runners' preconfigured login since 2026-12-16
+      # (actions/runner-images#15549), so docker.io pulls go through Google's
+      # pull-through cache: the daemon mirror covers the builder image and the
+      # compose services, and the inline buildkitd config covers the base
+      # images, which buildkitd fetches itself inside the builder container.
+      # Both fall back to docker.io directly when the mirror does not answer.
+      - name: Pull docker.io through the Google cache
+        run: |
+          (sudo test -f /etc/docker/daemon.json && sudo cat /etc/docker/daemon.json || echo '{}') \
+            | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' \
+            | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker pull busybox:latest >/dev/null
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
