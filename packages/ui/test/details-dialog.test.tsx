@@ -43,6 +43,20 @@ function Harness({ onPage }: { onPage?: () => void }) {
 }
 
 describe("DetailsDialog", () => {
+  test("can focus the named dialog itself before its controls", async () => {
+    render(
+      <DetailsDialog open focusDialogOnOpen onOpenChange={() => {}} closeLabel="Fechar" title="Exportar agenda">
+        <button type="button">Aprovar</button>
+      </DetailsDialog>,
+    );
+    const dialog = body().getByRole("dialog", { name: "Exportar agenda" });
+    const title = within(dialog).getByRole("heading", { name: "Exportar agenda" });
+    expect(dialog.getAttribute("aria-labelledby")).toBe(title.id);
+    expect(document.activeElement).toBe(dialog);
+    await act(async () => fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true }));
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Aprovar" }));
+  });
+
   test("a centered modal named by its title, with the eyebrow, the page link and close", async () => {
     render(<Harness />);
     await act(async () => fireEvent.click(body().getByRole("button", { name: "Abrir detalhes" })));
