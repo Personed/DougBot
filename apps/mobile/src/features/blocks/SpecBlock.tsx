@@ -2188,7 +2188,8 @@ function ScienceNote({ science }: { science: ScienceSpec }) {
         </Text>
       )}
       <View accessible accessibilityLabel={scienceTableText(xLabel, yLabel, tableRows)}>
-        <View importantForAccessibility="no-hide-descendants">
+        {/* React Native collapses this layout-only view unless told otherwise, dropping its accessibility rule. */}
+        <View collapsable={false} importantForAccessibility="no-hide-descendants">
           <Svg accessible={false} width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
             <Path d={`M8 8V${height - 8}H${width - 8}`} fill="none" stroke={c.line2} />
             {sciencePlot(science, points).map(({ x, cx, cy }) => (
