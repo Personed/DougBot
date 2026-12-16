@@ -4860,6 +4860,10 @@ export interface BlockChange {
 }
 
 /** What a live block shows, the same for everyone in its conversation (ADR 0113). */
+export type DiagramChange =
+  | { type: "node"; id: string; expected: number; x?: number; y?: number; label?: string; remove?: true }
+  | { type: "edge"; id: string; expected: number; from?: string; to?: string; label?: string; remove?: true };
+
 export interface BlockState {
   id: string;
   version: number;
@@ -5227,6 +5231,27 @@ export interface MessageCards {
   choices: Choices[];
   blocks: BlockState[];
   approvals?: Approval[];
+}
+
+export interface DiagramSimulationInput {
+  version: number;
+  rev: number;
+  name: string;
+  nodes: { id: string; op: string; minimum?: number }[];
+  branches: Record<string, boolean>;
+  sample: { sku: string; quantity: number; stock: Record<string, number> };
+}
+
+export interface DiagramSimulationResult {
+  steps: { node: string; operation: string; cost: number; branch?: boolean }[];
+  drafts: { sku: string; requested: number; available: number }[];
+  cost: number;
+}
+
+export interface DiagramProposal {
+  id: string;
+  approvalId: string;
+  graphHash: string;
 }
 
 export interface ArtifactFilters {

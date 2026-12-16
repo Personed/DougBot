@@ -1,6 +1,6 @@
 import type { ImageFailure } from "@talos/client";
 import { useArtifact } from "@talos/client";
-import { arrowHeadPoints, type Point, routeArrow, type ShapeView, strokePath } from "@talos/live/canvas";
+import { arrowHeadPoints, type Point, routeArrow, routeLoop, type ShapeView, strokePath } from "@talos/live/canvas";
 import { Button, Icon, PixelSpinner, Tip } from "@talos/ui";
 import { type CSSProperties, memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -193,7 +193,12 @@ function GeometricShape({ shape, editing }: { shape: ShapeView; editing: boolean
       <svg className="cnv-geo__svg" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         {geoOutline(kind, w, h, shape.radius)}
       </svg>
-      <CanvasRich shape={shape} editing={editing} className="cnv-geo__text" />
+      <CanvasRich
+        shape={shape}
+        editing={editing}
+        className="cnv-geo__text"
+        style={shape.style?.size ? { fontSize: shape.style.size } : undefined}
+      />
     </div>
   );
 }
@@ -326,6 +331,12 @@ export interface ArrowLine {
   y1: number;
   x2: number;
   y2: number;
+  /** A loop back into one shape (ADR 0281): the outward normals at its ends and how far it bulges out. */
+  n1?: Point;
+  n2?: Point;
+  loop?: boolean;
+  bulge?: number;
+  labelT?: number;
 }
 
 /** Room around an arrow's line inside its own drawing (its head and its stroke). */
@@ -359,21 +370,41 @@ export const ArrowShape = memo(function ArrowShape({
   editingLabel: boolean;
   look?: ArrowLook;
 }) {
-  const x = Math.min(line.x1, line.x2) - ARROW_PAD;
-  const y = Math.min(line.y1, line.y2) - ARROW_PAD;
-  const w = Math.abs(line.x2 - line.x1) + 2 * ARROW_PAD;
-  const h = Math.abs(line.y2 - line.y1) + 2 * ARROW_PAD;
+  // A loop's drawing reaches past its ends, as far as it bulges along each normal.
+  const bulge = line.loop ? (line.bulge ?? 0) : 0;
+  const reach = (p: { x: number; y: number }, n?: Point) => [
+    p,
+    ...(n ? [{ x: p.x + n.x * bulge, y: p.y + n.y * bulge }] : []),
+  ];
+  const xs = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map(
+    (p) => p.x,
+  );
+  const ys = [...reach({ x: line.x1, y: line.y1 }, line.n1), ...reach({ x: line.x2, y: line.y2 }, line.n2)].map(
+    (p) => p.y,
+  );
+  const x = Math.min(...xs) - ARROW_PAD;
+  const y = Math.min(...ys) - ARROW_PAD;
+  const w = Math.max(...xs) - Math.min(...xs) + 2 * ARROW_PAD;
+  const h = Math.max(...ys) - Math.min(...ys) + 2 * ARROW_PAD;
   const local = { x1: line.x1 - x, y1: line.y1 - y, x2: line.x2 - x, y2: line.y2 - y };
   const len = Math.hypot(local.x2 - local.x1, local.y2 - local.y1);
   const width = look?.strokeWidth ?? 2;
   const head = 12 + width;
-  const atStart = look?.heads?.start === "arrow" && len > 1;
-  const atEnd = (look?.heads?.end ?? "arrow") === "arrow" && len > 1;
+  const isLoop = line.loop === true && line.n1 && line.n2;
+  const atStart = look?.heads?.start === "arrow" && (len > 1 || isLoop);
+  const atEnd = (look?.heads?.end ?? "arrow") === "arrow" && (len > 1 || isLoop);
   // The line stops at a head's base, so a thick stroke doesn't poke through its tip.
-  const routed = routeArrow(local, look?.route ?? "straight", {
-    start: atStart ? head * 0.8 : 0,
-    end: atEnd ? head * 0.8 : 0,
-  });
+  const routed = isLoop
+    ? routeLoop({ ...local, n1: line.n1 as Point, n2: line.n2 as Point, bulge }, { end: atEnd ? head * 0.8 : 0 })
+    : routeArrow(
+        local,
+        look?.route ?? "straight",
+        {
+          start: atStart ? head * 0.8 : 0,
+          end: atEnd ? head * 0.8 : 0,
+        },
+        line.labelT,
+      );
   const backwards = { x: -routed.startDir.x, y: -routed.startDir.y };
   return (
     <div

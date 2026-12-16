@@ -153,6 +153,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     "editor_delivery.final",
     "voice.transcribe",
     "storage.migrate",
+    "storyboard.render",
     "org.files.purge",
     "user.files.purge",
     "channel.delete",

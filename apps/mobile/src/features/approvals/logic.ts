@@ -3,7 +3,7 @@ import { approvalCards } from "@talos/client/lib/approval-card";
 import { approvalAction as actionOf } from "@talos/client/lib/approval-kind";
 import { approvalWhy } from "@talos/client/lib/approval-origin";
 import { type ApprovalChangeKind, approvalChange } from "@talos/client/lib/approval-review";
-import { approvalLetter, approvalValues } from "@talos/client/lib/approval-words";
+import { approvalFieldLabel, approvalLetter, approvalValues } from "@talos/client/lib/approval-words";
 import { plainLine } from "@talos/client/lib/markdown";
 import type { TFunction } from "i18next";
 import { genderOf } from "../shared/logic";
@@ -55,10 +55,17 @@ export function approvalTable(
   max = 3,
   connectorName: (id: string) => string = (id) => id,
   long = false,
+  translate?: TFunction,
 ): { label: string | null; value: string }[] {
   const via = a.connector ? [connectorName(a.connector), a.connectorAccount].filter(Boolean).join(" · ") : "";
   const rows: { label: string | null; value: string }[] = via ? [{ label: null, value: via }] : [];
-  for (const [label, value] of approvalValues(a, { max, long })) rows.push({ label, value });
+  for (const [label, value] of approvalValues(a, {
+    max,
+    long,
+    translate,
+    label: translate ? (key) => approvalFieldLabel(translate, key) : undefined,
+  }))
+    rows.push({ label, value });
   return rows.slice(0, max);
 }
 

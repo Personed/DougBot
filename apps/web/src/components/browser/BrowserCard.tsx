@@ -2004,7 +2004,8 @@ function ProfileWaitCover({ wait, waiter }: { wait: BrowserProfileWait; waiter: 
             )}
           </span>
           <small>
-            <Trans
+            <Trans<"browser.profiles.waitingNext", "translation", undefined, "female" | undefined>
+              t={t}
               i18nKey="browser.profiles.waitingNext"
               context={w.context}
               values={{ holder: holderName }}

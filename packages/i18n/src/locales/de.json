@@ -10535,6 +10535,7 @@
       "unapproved": "Niemand hat es rechtzeitig freigegeben, also ist nichts passiert."
     },
     "titles": {
+      "activate_diagram_flow": "Bestellablauf aktivieren",
       "run_code": "Eine Aktion auf dem Computer ausführen",
       "execute_bash": "Eine Aktion auf dem Computer ausführen",
       "run_as_admin": "Eine Administratoraktion auf dem Computer ausführen",
@@ -10605,7 +10606,22 @@
       "client": "Kunde",
       "caption": "Bildunterschrift",
       "date": "Datum",
-      "channel": "Gruppe"
+      "channel": "Gruppe",
+      "flowSteps": "Ablaufschritte",
+      "diagram": "Diagramm",
+      "version": "Version",
+      "revision": "Revision",
+      "graphHash": "Hash des Graphen"
+    },
+    "diagramFlow": {
+      "reason": "Prüfe den eingefrorenen Graphen und seine Bestandstabelle in Drive vor der Aktivierung.",
+      "order_received": "Bestellung empfangen",
+      "read_stock": "Bestand abrufen",
+      "stock_at_least": "Bestand vergleichen",
+      "draft_reply": "Internen Entwurf speichern",
+      "finish": "Abschließen",
+      "yes": "Ja",
+      "no": "Nein"
     },
     "summary_one": "{{count}} Anfrage wartet auf dich",
     "summary_other": "{{count}} Anfragen warten auf dich",

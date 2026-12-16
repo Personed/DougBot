@@ -14,10 +14,12 @@ import {
   schema,
   sql,
 } from "@talos/db";
+import type { z } from "zod";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { connectorCallPasses, connectorTriggerAllowed, sourceOf } from "./connector-triggers";
 import { openSecret, randomToken, routineHookToken, sealSecret, sha256 } from "./crypto";
+import { FlowOrder } from "./diagram-flow";
 import { ConflictError, TooManyError } from "./errors";
 import { publishRoutineRuns } from "./events";
 import { cutText } from "./format";
@@ -309,6 +311,9 @@ const SAMPLE = { test: true, text: "A sample call sent with Testar on the routin
  */
 export async function sendRoutineHookTest(deps: RoutineHookDeps, routine: RoutineRef & { active: boolean }) {
   if (!routine.active) throw new ConflictError("Turn the routine on to test it.", "routine.webhook_paused");
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(deps.db, routine.orgId, routine.id))
+    throw new ConflictError("Use the diagram simulation to test without reading Drive stock", "diagram.order_required");
   // "Teste enviado" would be false: a slot on hold passes without running.
   await assertCanWork(deps.db, routine.orgId);
   const hook = await hookRow(deps, routine);
@@ -324,6 +329,7 @@ export async function sendRoutineHookTest(deps: RoutineHookDeps, routine: Routin
 /** How the public endpoint answers. */
 export type HookAnswer =
   | { status: 202; runId: string | null; duplicate: boolean }
+  | { status: 400; code: "invalid_order" }
   | { status: 401 | 404 | 413 | 429; code: "invalid_signature" | "not_found" | "too_large" | "rate_limited" }
   | { status: 429; code: "usage_cap"; resetsAt: string; retryAfterSeconds: number }
   /** The workspace's kill switch holds autonomous work, every agent or this routine's agent (ADR doug-0136). */
@@ -371,6 +377,21 @@ export async function receiveRoutineHook(
     await logCall(deps.db, hook, { outcome: "bad_signature", status: 401, bytes: body.byteLength });
     return { status: 401, code: "invalid_signature" };
   }
+  let order: z.infer<typeof FlowOrder> | undefined;
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(deps.db, hook.orgId, hook.routineId)) {
+    try {
+      if (
+        method !== "POST" ||
+        body.byteLength > 1024 ||
+        !/^application\/json(?:\s*;|$)/i.test(input.headers.get("content-type") ?? "")
+      )
+        throw new Error();
+      order = FlowOrder.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body)));
+    } catch {
+      return { status: 400, code: "invalid_order" };
+    }
+  }
   // A connector's event (ADR 0130): what isn't that event, or that its filter leaves out, runs nothing.
   const source = sourceOf(hook.source);
   if (
@@ -401,6 +422,7 @@ export async function receiveRoutineHook(
     test: false,
     token: input.token,
     method,
+    order,
     ...(method === "GET" ? { query: input.query ?? {} } : {}),
   });
   if (!answer.duplicate) await publishRoutineRuns(deps.pubsub, hook.orgId, hook.routineId);
@@ -478,7 +500,7 @@ async function accept(
   hook: HookRow,
   call: CallInput,
 ): Promise<Extract<HookAnswer, { status: 202 }>> {
-  const key = call.test ? null : idempotencyKeyOf(call.headers);
+  const key = call.order ? `order:${call.order.orderId}` : call.test ? null : idempotencyKeyOf(call.headers);
   const bytes = call.body.byteLength;
   return deps.db.transaction(async (tx) => {
     // Two copies of the same call at once: the second waits here, then finds the first.
@@ -500,25 +522,29 @@ async function accept(
         return { status: 202 as const, runId: seen.runId, duplicate: true };
       }
     }
-    const { runId } = await queueEventRun(
+    const { runId, outcome } = await queueEventRun(
       { db: tx },
       { id: hook.routineId, orgId: hook.orgId },
       {
-        event: mergeWebhookCalls(NO_CALLS, { calls: [callOf(call)] }) as RoutineEventPayload,
-        merge: mergeWebhookCalls,
+        event: call.order
+          ? { type: WEBHOOK_EVENT, summary: "Order received", order: call.order }
+          : (mergeWebhookCalls(NO_CALLS, { calls: [callOf(call)] }) as RoutineEventPayload),
+        merge: call.order ? undefined : mergeWebhookCalls,
+        separate: !!call.order,
+        dedupeKey: call.order ? key : undefined,
         // Test is a person waiting: it doesn't wait for the routine's cooldown.
         immediate: call.test,
       },
     );
     await logCall(tx, hook, {
-      outcome: "accepted",
+      outcome: outcome === "duplicate" ? "duplicate" : "accepted",
       status: 202,
       bytes,
       routineRunId: runId,
       idempotencyKey: key,
       test: call.test,
     });
-    return { status: 202 as const, runId, duplicate: false };
+    return { status: 202 as const, runId, duplicate: outcome === "duplicate" };
   });
 }
 
@@ -548,6 +574,7 @@ interface CallInput {
   method?: string;
   /** A GET call's query string: its data, kept as its body. */
   query?: Record<string, string>;
+  order?: z.infer<typeof FlowOrder>;
 }
 
 function callOf(call: CallInput): HookCall {

@@ -8,7 +8,7 @@
     "build": "vite build && bun scripts/build-landing.tsx && bun scripts/check-dist.ts dist",
     "preview": "vite preview",
     "bench:chat-switch": "bun scripts/bench-chat-switch.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
+    "typecheck": "tsc -p tsconfig.json --checkers 1 && tsc -p tsconfig.node.json"
   },
   "license": "AGPL-3.0-only",
   "devDependencies": {

@@ -1,4 +1,5 @@
 import {
+  type ArrowLineInfo,
   type ArrowRoute,
   type Box,
   center,
@@ -7,7 +8,7 @@ import {
   type ImageCrop,
   type Point,
   rectsIntersect,
-  resolveEnd,
+  resolveArrowLine,
   routeArrow,
   type ShapeView,
   shapeBounds,
@@ -177,13 +178,28 @@ export function strokePoints(s: Pick<ShapeView, "x" | "y" | "points">): Point[] 
 /** Points a curve is drawn through, to take and outline it (`routeArrow`'s path, which every app draws). */
 const CURVE_STEPS = 16;
 
-/** The points along an arrow's route: its two ends, the corners of an elbow, or a curve's points. */
+/** The points along an arrow's route: its two ends, the corners of an elbow, a curve's points — or a loop's cubic (ADR 0281). */
 export function routePoints(
-  line: { x1: number; y1: number; x2: number; y2: number },
+  line: { x1: number; y1: number; x2: number; y2: number; n1?: Point; n2?: Point; loop?: boolean; bulge?: number },
   route: ArrowRoute | undefined,
 ): Point[] {
   const a = { x: line.x1, y: line.y1 };
   const b = { x: line.x2, y: line.y2 };
+  if (line.loop && line.n1 && line.n2) {
+    const bulge = line.bulge ?? 0;
+    const c1 = { x: a.x + line.n1.x * bulge, y: a.y + line.n1.y * bulge };
+    const c2 = { x: b.x + line.n2.x * bulge, y: b.y + line.n2.y * bulge };
+    const out: Point[] = [];
+    for (let i = 0; i <= CURVE_STEPS; i++) {
+      const t = i / CURVE_STEPS;
+      const u = 1 - t;
+      out.push({
+        x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+        y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y,
+      });
+    }
+    return out;
+  }
   if (!route || route === "straight") return [a, b];
   const d = routeArrow(line, route).d;
   const n = (d.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []).map(Number);
@@ -290,34 +306,12 @@ export function cropFrom(rect: Box, full: Box): { box: Box; crop: ImageCrop | nu
   return { box: { x: rect.x, y: rect.y, w: rect.w, h: rect.h }, crop: whole ? null : { x, y, w, h } };
 }
 
-/** An arrow's line now: its ends' boxes from border to border (bound ends follow their shapes), or null. */
-export function arrowLine(
-  arrow: ShapeView,
-  byId: ReadonlyMap<string, ShapeView>,
-): { x1: number; y1: number; x2: number; y2: number } | null {
-  const from = resolveEnd(arrow.from, byId);
-  const to = resolveEnd(arrow.to, byId);
-  if (!from || !to) return null;
-  const a = "w" in from ? center(from) : from;
-  const b = "w" in to ? center(to) : to;
-  const start = "w" in from ? exitPoint(from, b) : a;
-  const end = "w" in to ? exitPoint(to, a) : b;
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
-}
-
-/** Where the line from a box's center towards `toward` leaves the box, a little outside it. */
-function exitPoint(box: Box, toward: Point): Point {
-  const c = center(box);
-  const dx = toward.x - c.x;
-  const dy = toward.y - c.y;
-  if (dx === 0 && dy === 0) return c;
-  const tx = dx === 0 ? Number.POSITIVE_INFINITY : Math.abs(box.w / 2 / dx);
-  const ty = dy === 0 ? Number.POSITIVE_INFINITY : Math.abs(box.h / 2 / dy);
-  const t = Math.min(tx, ty, 1);
-  const len = Math.hypot(dx, dy);
-  // A few units of air between the shape and the arrow's end.
-  const gap = t < 1 ? 6 / len : 0;
-  return { x: c.x + dx * (t + gap), y: c.y + dy * (t + gap) };
+/**
+ * An arrow's line now: its ends' boxes from border to border (bound ends follow their shapes), or null. Anchors,
+ * loops back into one shape and the fan of parallel arrows are the shared resolution's (ADR 0281).
+ */
+export function arrowLine(arrow: ShapeView, byId: ReadonlyMap<string, ShapeView>): ArrowLineInfo | null {
+  return resolveArrowLine(arrow, byId, [...byId.values()]);
 }
 
 /** The filled head of an arrow ending at (x2, y2), as polygon points, `size` world units long. */

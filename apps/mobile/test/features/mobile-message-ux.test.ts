@@ -92,7 +92,7 @@ describe("mobile hybrid Vidro message UX", () => {
     const blocksTs = readRepo("packages/engine/src/blocks.ts");
 
     expect(capabilitiesTs).toContain("`show_block` (`channel_draft`, `compare`, `checklist`, `meeting_actions`)");
-    expect(blocksTs).toContain("an email/WhatsApp/post draft with `channel_draft`");
+    expect(blocksTs).toContain("editable channel-shaped approval preview");
     expect(blocksTs).toContain(
       '{"type":"channel_draft","channel":"email|linkedin|whatsapp","from","to","subject","attachment","tones":[{"label","text"}],"text","editable":true}',
     );

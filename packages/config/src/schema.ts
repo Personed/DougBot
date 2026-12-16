@@ -642,6 +642,12 @@ export const envVars = {
       "Absolute path to `ffmpeg` (POSIX or Windows) for video previews, audio durations, animated agent pictures and WhatsApp media prep. Unset: `ffmpeg` on the PATH, a `bin/` beside the running program, Homebrew (`/opt/homebrew/bin/ffmpeg`, `/usr/local/bin/ffmpeg`) on macOS, or standard install folders on Windows.",
     section: "Server",
   },
+  STORYBOARD_PREVIEWS: {
+    schema: z.stringbool().default(false),
+    description:
+      "Enable asynchronous storyboard previews. Requires Linux, prlimit and FFmpeg with drawtext and libx264.",
+    section: "Server",
+  },
   SERVER_BROWSER_SESSIONS: {
     schema: z.coerce.number().int().min(1).max(32).default(3),
     description:
@@ -1454,6 +1460,24 @@ export const envVars = {
   VOICE_LIMIT_ORG_MIN_MINUTES_PER_DAY: {
     schema: z.coerce.number().int().min(0).default(300),
     description: "TALOS's own servers: the least a workspace's limit above may be, however few its members.",
+    section: "Chat",
+  },
+  GENUI_SCIENCE_ORGS: {
+    schema: z
+      .string()
+      .regex(/^(?:off|\*|[a-f0-9-]{36}(?:,[a-f0-9-]{36})*)$/i)
+      .default("off"),
+    description:
+      "Workspace IDs (comma-separated, no spaces) allowed to create or revise scientific notes, or * for all. Off disables new writes; existing notes remain readable.",
+    section: "Chat",
+  },
+  GENUI_SOLID_ORGS: {
+    schema: z
+      .string()
+      .regex(/^(?:off|\*|[a-f0-9-]{36}(?:,[a-f0-9-]{36})*)$/i)
+      .default("off"),
+    description:
+      "Workspace IDs (comma-separated, no spaces) allowed to create or revise solid notes, or * for all. Off disables new writes; existing 2D and 3D views remain readable.",
     section: "Chat",
   },
   CONNECTOR_GITHUB_CLIENT_ID: {

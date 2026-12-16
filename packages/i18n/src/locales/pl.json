@@ -11328,6 +11328,7 @@
       "unapproved": "Nikt nie zatwierdził tego na czas, więc nic nie zrobiono."
     },
     "titles": {
+      "activate_diagram_flow": "Włącz przepływ zamówień",
       "run_code": "Wykonać działanie na komputerze",
       "execute_bash": "Wykonać działanie na komputerze",
       "run_as_admin": "Wykonać działanie administratora na komputerze",
@@ -11402,7 +11403,22 @@
       "client": "Klient",
       "caption": "Podpis",
       "date": "Data",
-      "channel": "Grupa"
+      "channel": "Grupa",
+      "flowSteps": "Kroki przepływu",
+      "diagram": "Schemat",
+      "version": "Wersja",
+      "revision": "Rewizja",
+      "graphHash": "Skrót grafu"
+    },
+    "diagramFlow": {
+      "reason": "Przed włączeniem przepływu sprawdź zamrożony graf i jego tabelę zapasów w Drive.",
+      "order_received": "Odbierz zamówienie",
+      "read_stock": "Odczytaj stan zapasów",
+      "stock_at_least": "Porównaj stan zapasów",
+      "draft_reply": "Zapisz wewnętrzny szkic",
+      "finish": "Zakończ",
+      "yes": "Tak",
+      "no": "Nie"
     },
     "summary_one": "{{count}} prośba czeka na ciebie",
     "summary_few": "{{count}} prośby czekają na ciebie",

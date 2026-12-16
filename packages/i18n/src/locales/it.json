@@ -10937,6 +10937,7 @@
       "unapproved": "Nessuno l'ha approvata in tempo, quindi non è stato fatto nulla."
     },
     "titles": {
+      "activate_diagram_flow": "Attiva il flusso degli ordini",
       "run_code": "Eseguire un'azione sul computer",
       "execute_bash": "Eseguire un'azione sul computer",
       "run_as_admin": "Eseguire un'azione da amministratore sul computer",
@@ -11009,7 +11010,22 @@
       "client": "Cliente",
       "caption": "Didascalia",
       "date": "Data",
-      "channel": "Gruppo"
+      "channel": "Gruppo",
+      "flowSteps": "Passaggi del flusso",
+      "diagram": "Diagramma",
+      "version": "Versione",
+      "revision": "Revisione",
+      "graphHash": "Hash del grafo"
+    },
+    "diagramFlow": {
+      "reason": "Prima di attivarlo, controlla il grafo bloccato e la relativa tabella delle scorte in Drive.",
+      "order_received": "Ricevi l’ordine",
+      "read_stock": "Consulta le scorte",
+      "stock_at_least": "Confronta le scorte",
+      "draft_reply": "Salva una bozza interna",
+      "finish": "Termina",
+      "yes": "Sì",
+      "no": "No"
     },
     "summary_one": "{{count}} richiesta ti aspetta",
     "summary_many": "{{count}} richieste ti aspettano",

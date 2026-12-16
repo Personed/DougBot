@@ -3,14 +3,14 @@ import { LIVE_LIMITS } from "../limits";
 import { overwriteMap } from "../restore";
 import { richLength, richText } from "../rich/text";
 import { readRich } from "../rich/yjs";
-import { arrowPath, union } from "./geometry";
+import { resolveArrowLine } from "./arrows";
+import { union } from "./geometry";
 import {
   canvasBackground,
   canvasMapOf,
   cleanProp,
   finite,
   readShapes,
-  resolveEnd,
   shapeBounds,
   shapeIndex,
   shapesMapOf,
@@ -88,9 +88,9 @@ export function canvasPreview(doc: Y.Doc): CanvasPreview {
     const words = wordsOf(shape).replace(/\s+/g, " ").trim();
     if (words) item.text = words.slice(0, PREVIEW_TEXT);
     if (shape.type === "arrow") {
-      const from = resolveEnd(shape.from, byId);
-      const to = resolveEnd(shape.to, byId);
-      if (from && to) item.line = arrowPath(from, to);
+      // The shared resolution (ADR 0281): loops and parallel lanes read apart even small in the preview.
+      const line = resolveArrowLine(shape, byId, all);
+      if (line) item.line = { x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2 };
       if (shape.route && shape.route !== "straight") item.route = shape.route;
       if (shape.heads) item.heads = shape.heads;
     }
