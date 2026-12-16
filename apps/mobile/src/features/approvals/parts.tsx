@@ -614,7 +614,7 @@ export function ApprovalDetails({
   const { t } = useTranslation();
   const c = useColors();
   const nameOf = useConnectorNamer(a);
-  const rows = approvalTable(a, max, nameOf, long);
+  const rows = approvalTable(a, max, nameOf, long, t);
   if (rows.length === 0) return null;
   return (
     // Stacked it opens inside a request card: flat on it, divided by hairlines (never a plate in a card).

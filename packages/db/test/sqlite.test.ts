@@ -382,21 +382,25 @@ test("the packaged fallback embeds every committed SQLite migration", () => {
   }
 });
 
-test("upgrades a database that already applied the original storyboard migration", async () => {
+test.each([
+  { folderMillis: 1797329641036, precedingMigrations: 5 },
+  { folderMillis: 1797332704825, precedingMigrations: 6 },
+])("upgrades a database that already applied storyboard migration $folderMillis", async (legacy) => {
   const handle = openSqliteDatabase(":memory:");
   try {
     const migrations = readMigrationFiles({ migrationsFolder: sqliteMigrationsFolder });
-    const original = readFileSync(join(sqliteMigrationsFolder, "0006_storyboard_previews.sql"), "utf8").replaceAll(
-      " IF NOT EXISTS",
-      "",
-    );
+    const original = readFileSync(join(sqliteMigrationsFolder, "0007_storyboard_previews.sql"), "utf8")
+      .split("--> statement-breakpoint")
+      .filter((statement) => statement.includes("`storyboard_previews`"))
+      .join("--> statement-breakpoint")
+      .replaceAll(" IF NOT EXISTS", "");
     await handle.db.dialect.migrate(
       [
-        ...migrations.slice(0, 5),
+        ...migrations.slice(0, legacy.precedingMigrations),
         {
           sql: original.split("--> statement-breakpoint"),
           bps: true,
-          folderMillis: 1797329641036,
+          folderMillis: legacy.folderMillis,
           hash: createHash("sha256").update(original).digest("hex"),
         },
       ],
@@ -418,6 +422,9 @@ test("upgrades a database that already applied the original storyboard migration
     ]);
     expect(handle.sqlite.query("PRAGMA table_info(dashboard_widgets)").all()).toEqual(
       expect.arrayContaining([expect.objectContaining({ name: "block_source" })]),
+    );
+    expect(handle.sqlite.query("PRAGMA table_info(diagram_flow_proposals)").all()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "approval_id" })]),
     );
     expect(handle.sqlite.query("SELECT hash FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1").get()).toEqual(
       {

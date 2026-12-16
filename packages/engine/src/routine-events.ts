@@ -183,6 +183,7 @@ export async function queueEventRun(
     merge?: EventMerge;
     at?: Date;
     immediate?: boolean;
+    separate?: boolean;
   },
 ): Promise<{ outcome: EventOutcome; runId: string | null }> {
   const merge = input.merge ?? mergeEvents;
@@ -219,7 +220,8 @@ export async function queueEventRun(
         .set({ event: withState(merge(current, input.event), keys, state) })
         .where(eq(routineRuns.id, row.id));
     };
-    const live = waiting.find((w) => w.alive && !flag(w.event, "gathered") && !flag(w.event, "held"));
+    const live =
+      !input.separate && waiting.find((w) => w.alive && !flag(w.event, "gathered") && !flag(w.event, "held"));
     if (live) {
       await join(live, {});
       return { outcome: "merged" as const, runId: live.id };
@@ -227,7 +229,7 @@ export async function queueEventRun(
     const waits =
       (await routineInFlight(tx, routine.id)) ||
       (!input.immediate && (await routineCooling(tx, routine.id, input.at ?? new Date())));
-    const pending = waiting.find((w) => flag(w.event, "gathered") || flag(w.event, "held"));
+    const pending = !input.separate && waiting.find((w) => flag(w.event, "gathered") || flag(w.event, "held"));
     if (pending) {
       await join(pending, { gathered: waits });
       if (waits) return { outcome: "gathered" as const, runId: pending.id };

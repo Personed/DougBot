@@ -21,7 +21,7 @@ import { getAgent } from "./agents";
 import { type AiStatusDeps, rightHandWorkAi } from "./ai-status";
 import { decidesAgentApprovals, MAX_OWN_ACTIONS, OWN_ACTION_NAME } from "./approval-rules";
 import { cancelRoutineAhead, type RoutineAheadView, routinesAhead } from "./approvals";
-import type { ArtifactDeps } from "./artifacts";
+import { type ArtifactDeps, personReadsDriveArtifact } from "./artifacts";
 import {
   audienceError,
   audienceSql,
@@ -56,9 +56,11 @@ import { canReadWidgetBlock, dashboardRights, viewerOf } from "./dashboards/acce
 import { refreshLinkedBlock } from "./dashboards/block-source";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
+import { executeDiagramFlow, FlowOrder } from "./diagram-flow";
 import { openDm } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishListChanged, publishMessageCreated, publishRoutineRuns, publishUserEvent } from "./events";
+import { agentBudgetState } from "./gateway";
 import { checkGuardrailPause } from "./guardrails";
 import { releaseRoutineEmails } from "./mail/inbound";
 import {
@@ -127,6 +129,7 @@ import { describeWhen, parseSchedule, parseScheduleOrOnce, readSchedule, type Sc
 import { deliverSectorCards, type SectorCardDeps } from "./sector-cards/cards";
 import { assertCanWork, closedRefusal, deletionPending, orgStanding, standingRefusal } from "./standing";
 import { alwaysAsks } from "./tools/gateway";
+import { effectiveAgentBudget } from "./usage";
 import { checkUsageCap } from "./usage-caps";
 import {
   assertMayContinuePause,
@@ -155,6 +158,7 @@ const {
   webhookEndpoints,
   dashboards,
   dashboardWidgets,
+  diagramFlowProposals,
   connectorConnections,
 } = schema;
 
@@ -771,7 +775,7 @@ async function runDetails(db: Database, orgId: string, runs: RunRow[]): Promise<
 }
 
 /** One run; `detailed`: the viewer reads the routine's records (else only its outcome). */
-function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRunView {
+function runView(run: RunRow, details: RunDetails, detailed: boolean, readsStock: boolean): RoutineRunView {
   const agentRun = run.agentRunId ? details.agentRuns.get(run.agentRunId) : undefined;
   const status = runStatus(run, agentRun);
   // Stopped by a person: their name (the stop cancels the agent run in their name; a run that never
@@ -801,7 +805,8 @@ function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRu
               : "waiting_plan"
             : run.code,
     ...(by ? { codeParams: { by } } : cause ? { codeParams: cause.errorParams } : {}),
-    summary: detailed && run.status !== "canceled" ? run.summary : "",
+    summary:
+      detailed && run.status !== "canceled" && (run.code !== "diagram_review_draft" || readsStock) ? run.summary : "",
     brain: run.brain,
     link: link && run.messageId ? { ...link, messageId: run.messageId } : null,
     ...(status === "waiting" ? { approvalId } : {}),
@@ -813,13 +818,13 @@ function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRu
  * A routine's recent runs, each with its weight in the run strip: its cost as a share of the priciest
  * of them, or its tokens when none cost anything (a computer brain's plan pays).
  */
-function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean): RoutineRunView[] {
+function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean, readsStock: boolean): RoutineRunView[] {
   const used = (r: RunRow) => details.usage.get(r.agentRunId ?? "") ?? { cost: 0, tokens: 0 };
   const byCost = runs.some((r) => used(r).cost > 0);
   const amount = (r: RunRow) => (byCost ? used(r).cost : used(r).tokens);
   const max = Math.max(0, ...runs.map(amount));
   return runs.map((r) => {
-    const view = runView(r, details, detailed);
+    const view = runView(r, details, detailed, readsStock);
     return {
       ...view,
       summary: replyExcerpt(view.summary, RECORD_EXCERPT),
@@ -830,6 +835,21 @@ function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean): Ro
 
 /** The conversation a routine reports to (a channel, a thread's, a DM); null for DM and Drive routines. */
 const conversationOf = (t: RoutineTarget) => (t.type === "channel" || t.type === "conversation" ? t.channelId : null);
+
+async function readableFlowRecords(db: Database, orgId: string, runs: RunRow[], viewerId: string | null) {
+  const ids = [...new Set(runs.filter((r) => r.code === "diagram_review_draft").map((r) => r.routineId))];
+  if (!viewerId || !ids.length) return new Set<string>();
+  const sources = await db
+    .select({ routineId: diagramFlowProposals.routineId, artifactId: diagramFlowProposals.stockArtifactId })
+    .from(diagramFlowProposals)
+    .where(and(eq(diagramFlowProposals.orgId, orgId), inArray(diagramFlowProposals.routineId, ids)));
+  const readable = await Promise.all(
+    sources.map(async (p) =>
+      (await personReadsDriveArtifact(db, viewerId, orgId, p.artifactId)) ? p.routineId : null,
+    ),
+  );
+  return new Set(readable.filter((id): id is string => id !== null));
+}
 
 const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
@@ -1119,10 +1139,11 @@ async function views(
     const reason = await pauseContinuesPastPlan(db, orgId, a.id);
     if (reason) pastPlan.set(a.id, reason);
   }
+  const flowRecords = await readableFlowRecords(db, orgId, recentRows, model ? null : viewerId);
   return rows.map((r): RoutineView => {
     const right = rights.get(r.id) as ViewerRights;
     const lastRuns = recent.get(r.id) ?? [];
-    const runs = recentViews(lastRuns, details, right.reads);
+    const runs = recentViews(lastRuns, details, right.reads, flowRecords.has(r.id));
     // Its runs in progress: queued or being started (held emails are left out above), or whose agent run
     // still works or waits. A run that already handed off is not at work: its report is out and the turn
     // left of it (its own record) says nothing new for the routine, so only a wait of it shows.
@@ -1608,6 +1629,7 @@ export async function createRoutine(
   actorId: string,
   orgId: string,
   input: RoutineInput,
+  options?: { publish: boolean },
 ): Promise<RoutineView> {
   const { db } = deps;
   const membership = await requireRoutineManager(db, actorId, orgId, input.agentId);
@@ -1681,7 +1703,7 @@ export async function createRoutine(
       ownActions: row.ownActions,
     },
   });
-  await publishListChanged(deps.pubsub, orgId, "routines");
+  if (options?.publish !== false) await publishListChanged(deps.pubsub, orgId, "routines");
   const [view] = await views(db, [row], actorId, deps.hooks);
   return view as RoutineView;
 }
@@ -1904,6 +1926,11 @@ export async function updateRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, id);
   const membership = await requireRoutineEditor(db, actorId, orgId, current);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, id)) {
+    if (Object.entries(patch).some(([key, value]) => value !== undefined && key !== "active"))
+      throw new ForbiddenError("Review a new diagram proposal to change this routine");
+  }
   // A widget's routine follows its widget (ADR 0135 §4): only pausing and resuming it happen here.
   if (
     targetOf(current).type === "widget" &&
@@ -2310,6 +2337,9 @@ export async function duplicateRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, id);
   const membership = await requireRoutineManager(db, actorId, orgId, current.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, id))
+    throw new ForbiddenError("Review a new diagram proposal to create another routine");
   // A widget has one routine (ADR 0135 §4): a copy would redo it twice.
   if (targetOf(current).type === "widget") throw new ForbiddenError(WIDGET_ROUTINE_FIXED, "routine.widget_fixed");
   const agent = await getAgent(db, orgId, current.agentId);
@@ -2501,6 +2531,9 @@ export async function queueRoutineRun(
 export async function runRoutineNow(deps: RoutineDeps, actorId: string, orgId: string, id: string) {
   const routine = await loadRoutine(deps.db, orgId, id);
   await requireRoutineManager(deps.db, actorId, orgId, routine.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(deps.db, orgId, id))
+    throw new ConflictError("This routine needs an order from its webhook", "diagram.order_required");
   // A person is waiting on this one: told now, where a scheduled slot just passes.
   await assertCanWork(deps.db, orgId, routine.agentId);
   // A try queued for later after a failure (`retryOutsideFailure`, the only scheduled run queued ahead of its time)
@@ -2548,9 +2581,12 @@ export async function listRoutineRuns(
       .limit(100),
     viewerRights(db, orgId, [routine], actorId),
   ]);
-  const details = await runDetails(db, orgId, runs);
   const reads = rights.get(routine.id)?.reads ?? false;
-  return runs.map((r) => runView(r, details, reads));
+  const [details, flowRecords] = await Promise.all([
+    runDetails(db, orgId, runs),
+    readableFlowRecords(db, orgId, runs, reads ? actorId : null),
+  ]);
+  return runs.map((r) => runView(r, details, reads, flowRecords.has(routine.id)));
 }
 
 /**
@@ -2785,6 +2821,59 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     }
   };
   const ref = { orgId: routine.orgId, routineId: routine.id, routineRunId: run.id };
+  const { diagramFlowProposalOf, readFlowStock } = await import("./diagram-flow-proposals");
+  const flow = await diagramFlowProposalOf(db, routine.orgId, routine.id);
+  if (flow) {
+    if (!routine.active) return skip("paused");
+    const parsed = FlowOrder.safeParse(run.event?.order);
+    if (run.event?.type !== WEBHOOK_EVENT || !parsed.success) return skip("diagram_order_required");
+    const gate = await makeWayForRun(deps, routine, run);
+    if (gate === "gathered") return;
+    if (gate) return skip(gate);
+    if (!deps.artifacts) throw new Error("Drive stock is not configured");
+    const budget = await effectiveAgentBudget(db, agent);
+    const { spentNanoUsd, reservedNanoUsd } = await agentBudgetState(db, flow.orgId, flow.agentId);
+    if (budget >= 0 && spentNanoUsd + reservedNanoUsd >= budget) return skip("budget_exceeded");
+    if (
+      creator !== flow.requestedBy ||
+      routine.agentId !== flow.agentId ||
+      !(await personCanPost(db, flow.orgId, creator, flow.channelId))
+    )
+      return paused("creator_no_access");
+    await checkTarget(
+      db,
+      flow.orgId,
+      flow.agentId,
+      { type: "conversation", channelId: flow.channelId, threadId: flow.threadId },
+      creator,
+    );
+    const { stock, version } = await readFlowStock(deps.artifacts, flow, creator);
+    const order = parsed.data;
+    const { drafts, steps, cost } = executeDiagramFlow(flow.graph, order, stock);
+    const text = JSON.stringify({ stockVersion: version, orderId: order.orderId, steps, cost, drafts });
+    const completed = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ active: routines.active, deletedAt: routines.deletedAt })
+        .from(routines)
+        .where(eq(routines.id, routine.id))
+        .for("update");
+      if (!current?.active || current.deletedAt) return false;
+      const [row] = await tx
+        .update(routineRuns)
+        .set({ status: "reported", code: "diagram_review_draft", summary: text, finishedAt: new Date() })
+        .where(and(eq(routineRuns.id, run.id), eq(routineRuns.status, "starting"), isNull(routineRuns.finishedAt)))
+        .returning({ id: routineRuns.id });
+      if (!row) return false;
+      await tx
+        .update(routines)
+        .set({ lastRunAt: new Date(), updatedAt: new Date() })
+        .where(eq(routines.id, routine.id));
+      return true;
+    });
+    if (!completed) return skip("paused");
+    await afterRoutineRunEnded(deps, { ...ref, status: "reported", code: "diagram_review_draft", event: null });
+    return;
+  }
 
   if (target.type === "conversation" && target.reminder) {
     // A plain reminder: the agent's own message, mentioning the person; no run.
@@ -3068,6 +3157,9 @@ export async function takeOverRoutine(
   const { db } = deps;
   const current = await loadRoutine(db, orgId, routineId);
   await requireRoutineManager(db, actorId, orgId, current.agentId);
+  const { diagramFlowProposalOf } = await import("./diagram-flow-proposals");
+  if (await diagramFlowProposalOf(db, orgId, routineId))
+    throw new ForbiddenError("Review a new diagram proposal to change its owner");
   const agent = await getAgent(db, orgId, current.agentId);
   if (!agent || agent.archivedAt) throw new NotFoundError("Agent not found");
   if (!canTalkTo(agent, actorId, await speakerFor(db, orgId, actorId))) throw await audienceError(db, agent);

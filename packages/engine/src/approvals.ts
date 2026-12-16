@@ -39,6 +39,7 @@ import { exposedToolName } from "./connectors/mcp";
 import { auditLabel } from "./connectors/personal";
 import { learnFromRefusal } from "./context/feedback";
 import type { MemoryJudging } from "./context/items";
+import { diagramFlowReview, legacyDiagramFlowReview } from "./diagram-flow";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishUserEvent } from "./events";
 import { cutMarked } from "./format";
@@ -74,6 +75,7 @@ const {
   agentRunSteps,
   connectorConnections,
   customTools,
+  diagramFlowProposals,
   issues,
   mailAccounts,
   messages,
@@ -497,13 +499,21 @@ async function viewsOf(
   trail = false,
   viewer?: string,
 ) {
-  const [contexts, cardThreads, routine, drafts, posts] = await Promise.all([
+  const flowIds = rows.filter((r) => r.tool === "activate_diagram_flow").map((r) => r.id);
+  const [contexts, cardThreads, routine, drafts, posts, flows] = await Promise.all([
     approvalContexts(db, rows).catch(() => new Map<string, ApprovalContext>()),
     approvalCardThreads(db, rows).catch(() => new Map<string, string | null>()),
     routineIds(db, rows).catch(() => new Set<string>()),
     editableDrafts(db, rows.filter(canDecide)).catch(() => new Map<string, ApprovalDraft>()),
     postDrafts(db, rows).catch(() => new Map<string, PostDraft>()),
+    flowIds.length
+      ? db
+          .select({ approvalId: diagramFlowProposals.approvalId, graph: diagramFlowProposals.graph })
+          .from(diagramFlowProposals)
+          .where(inArray(diagramFlowProposals.approvalId, flowIds))
+      : [],
   ]);
+  const graphs = new Map(flows.map((flow) => [flow.approvalId, flow.graph]));
   return rows.map((r) => {
     const {
       trail: steps,
@@ -517,6 +527,12 @@ async function viewsOf(
       trail: [],
     };
     const view = approvalView(r, canDecide(r), routine.has(r.id));
+    const graph = graphs.get(r.id);
+    if (graph) {
+      view.why = "";
+      const flowPlan = diagramFlowReview(graph);
+      view.params = { ...view.params, flowSteps: legacyDiagramFlowReview(flowPlan), flowPlan };
+    }
     const threadId = cardThreads.has(r.id) ? (cardThreads.get(r.id) ?? null) : view.threadId;
     if (own && own.userId === viewer) {
       context.connectorAccount = own.account;
@@ -1093,6 +1109,10 @@ export async function decideApproval(
     const [row] = await tx.select().from(approvals).where(eq(approvals.id, approvalId)).for("update");
     if (row?.status !== "pending") return { error: "This request was already decided" as const };
     const expired = row.expiresAt <= at;
+    if (!expired && input.decision === "approve" && row.tool === "activate_diagram_flow") {
+      const { assertFlowApprovalCurrent } = await import("./diagram-flow-proposals");
+      await assertFlowApprovalCurrent(tx, row.id, orgId);
+    }
     // Read under the row's lock: what is hashed is these edits on the call as it waits.
     const edit = !expired && input.edits ? await applyDraftEdits(tx, row, input.edits) : null;
     const rewritten = edit
@@ -1211,6 +1231,15 @@ export async function decideApprovals(
     const routine = input.only ? await routineIds(tx, mine) : null;
     for (const row of routine ? mine.filter((r) => routine.has(r.id)) : mine) {
       const expired = row.expiresAt <= at;
+      if (!expired && input.decision === "approve" && row.tool === "activate_diagram_flow") {
+        const { assertFlowApprovalCurrent } = await import("./diagram-flow-proposals");
+        try {
+          await assertFlowApprovalCurrent(tx, row.id, orgId);
+        } catch (error) {
+          if (error instanceof ConflictError || error instanceof NotFoundError) continue;
+          throw error;
+        }
+      }
       const [updated] = await tx
         .update(approvals)
         .set(

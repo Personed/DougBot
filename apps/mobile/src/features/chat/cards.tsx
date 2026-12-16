@@ -32,6 +32,7 @@ import {
   alwaysRoutineName,
   approvalAskLine,
   approvalGroupWaitsFor,
+  approvalReason,
   approvalWaitsFor,
   decisionOutcome,
 } from "@talos/client/lib/approval-words";
@@ -665,7 +666,7 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
         mark: where.marked ? <ApprovalMark approval={a} size={WHERE_MARK} bare /> : null,
       }}
       // The agent's why only (its marks kept: code drawn as code), never a generic line under the head.
-      lead={decided ? "" : (approvalLeadRest(a, title) ?? "")}
+      lead={decided ? "" : (approvalReason(t, a) ?? approvalLeadRest(a, title) ?? "")}
       notice={<ApprovalWarningLine approval={a} />}
       preview={preview}
       body={!decided && aheadPhase(a) === "asking" && a.runAt ? <ApprovalAheadLine approval={a} /> : undefined}

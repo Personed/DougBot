@@ -224,6 +224,7 @@ export const RESET_ERASES = [
   "db_agent_policies",
   "db_queries",
   "device_access_requests",
+  "diagram_flow_proposals",
   "drive_folders",
   "forum_participants",
   "forum_topics",

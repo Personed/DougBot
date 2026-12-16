@@ -46,6 +46,33 @@
 .spec-block__list li::marker {
   color: var(--faint);
 }
+.spec-diagram {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.spec-diagram form {
+  display: grid;
+  gap: var(--space-4);
+}
+.spec-diagram ol {
+  padding-inline-start: var(--space-6);
+}
+.spec-diagram ol button {
+  display: block;
+}
+.spec-diagram__canvas {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: 34rem;
+  overflow: hidden;
+}
+.spec-diagram li button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .spec-block__label {
   display: flex;
   justify-content: space-between;

@@ -1,5 +1,6 @@
 import type { AskToJoinResult, InvitationPreview } from "@talos/client";
 import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@talos/client";
+import { boldRuns } from "@talos/client/lib/actions";
 import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@talos/client/lib/errors";
 import { formatShortDate, joinNames } from "@talos/client/lib/format";
 import { INVITATION_MAIL_PARAM, signInPath } from "@talos/client/lib/guards";
@@ -28,7 +29,7 @@ import { Button, cx, type Expression, Field, Icon, Input, Locked, overLimit, Pix
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useAuth } from "@/auth/context";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -39,7 +40,6 @@ import { prepareBurst } from "@/components/Sky";
 import { rememberSignIn, SocialButtons, useSocialProviders } from "@/components/SocialButtons";
 import { useNow } from "@/hooks/useNow";
 import { useTextLimit } from "@/hooks/useTextLimit";
-import { TYPED_VALUES } from "@/i18n";
 import { copyText } from "@/lib/context-menu";
 import { inDesktopApp } from "@/lib/desktop";
 import { useHumanCheck } from "@/lib/human-check";
@@ -331,9 +331,13 @@ function WaitCard({ host, title, sub }: { host?: Agentish | null; title: string;
 
 /** The admin's note to someone turned down, in their words, as typed. */
 function Reason({ text }: { text: string }) {
+  const { t } = useTranslation();
   return (
     <p className="invite__reason">
-      <Trans i18nKey="invite.ask.reasonSaid" values={{ reason: text }} components={{ b: <b /> }} {...TYPED_VALUES} />
+      {boldRuns(t("invite.ask.reasonSaid", { reason: "{reason}" })).map(({ bold, text: run }) => {
+        const content = run.replaceAll("{reason}", () => text);
+        return bold ? <b key={run}>{content}</b> : content;
+      })}
     </p>
   );
 }

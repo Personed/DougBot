@@ -26,6 +26,7 @@ import {
   aheadEndLine,
   approvalDoing,
   approvalGroupWaitsFor,
+  approvalReason,
   approvalWaitsFor,
   requesterDecidesLine,
 } from "@talos/client/lib/approval-words";
@@ -877,7 +878,7 @@ function ReviewBody({ approval: a, channel }: { approval: Approval; channel: str
   const text = approvalText(a);
   // The why's opening sentence is the request's title (`shownTitle`): the rest is the reason.
   const lead = approvalLead(a);
-  const why = lead ? lead.rest : approvalLeadRest(a, shownTitle(t, a));
+  const why = approvalReason(t, a) ?? (lead ? lead.rest : approvalLeadRest(a, shownTitle(t, a)));
   const pr = prLink(a);
   const waits = approvalWaitsFor(a, dir.memberById.get(a.ownerUserId ?? agent?.ownerUserId ?? "")?.name);
   const facts: Fact[] = [

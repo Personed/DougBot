@@ -34,8 +34,22 @@ import {
   updateArtifact,
   withPersonFacts,
 } from "@talos/engine/artifacts";
-import { BLOCK_STATE_KEYS, DRAW_OPTIONS, drawBlock, getBlockState, setBlockState } from "@talos/engine/block-state";
+import {
+  BLOCK_STATE_KEYS,
+  DRAW_OPTIONS,
+  drawBlock,
+  editBlockDiagram,
+  expandBlockDiagram,
+  getBlockState,
+  setBlockState,
+  simulateBlockDiagram,
+} from "@talos/engine/block-state";
 import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@talos/engine/blocks";
+import {
+  activateDiagramFlow,
+  currentDiagramFlowProposal,
+  proposeDiagramFlow,
+} from "@talos/engine/diagram-flow-proposals";
 import { createFolder, deleteFolder, listFolders, updateFolder } from "@talos/engine/drive-folders";
 import { ValidationError } from "@talos/engine/errors";
 import { openFileConversation } from "@talos/engine/live/conversation";
@@ -52,6 +66,7 @@ import {
   body,
   createAppRouter,
   errors,
+  hookConfig,
   json,
   MULTIPART_SLACK_BYTES,
   noContent,
@@ -62,6 +77,27 @@ import {
 import { exportLive, exportsLive } from "./live-engine";
 
 const tags = ["Drive"];
+const DiagramInput = z.strictObject({
+  version: z.number().int().min(1),
+  rev: z.number().int().min(0),
+  name: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+  nodes: z
+    .array(
+      z.strictObject({
+        id: z.string().max(24),
+        op: z.string().max(40),
+        minimum: z.number().int().min(1).max(100_000).optional(),
+      }),
+    )
+    .min(1)
+    .max(12),
+  branches: z.record(z.string().regex(/^[a-z][a-z0-9_]{0,23}$/), z.boolean()),
+  sample: z.strictObject({
+    sku: z.string().max(32),
+    quantity: z.number().int().min(1).max(100_000),
+    stock: z.record(z.string().max(32), z.number().int().min(0).max(100_000)),
+  }),
+});
 const Kind = z.enum([
   "document",
   "table",
@@ -1124,6 +1160,186 @@ export function artifactRoutes(deps: AppDeps) {
       const limit = await deps.adapters.rateLimiter.consume(`block:${user.id}`, { limit: 60, windowMs: 10_000 });
       if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
       return c.json(await setBlockState(artifacts(), user.id, orgId, artifactId, c.req.valid("json")), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram",
+      tags,
+      security,
+      summary: "Edit a compact diagram or open its collaborative canvas",
+      request: {
+        params: ArtifactParams,
+        body: body(
+          z
+            .object({
+              version: z.number().int().min(1),
+              name: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+              change: z
+                .discriminatedUnion("type", [
+                  z.object({
+                    type: z.literal("node"),
+                    id: z.string().max(24),
+                    expected: z.number().int().min(0),
+                    x: z.number().min(0).max(100).optional(),
+                    y: z.number().min(0).max(100).optional(),
+                    label: z.string().trim().min(1).max(80).optional(),
+                    remove: z.literal(true).optional(),
+                  }),
+                  z.object({
+                    type: z.literal("edge"),
+                    id: z.string().regex(/^[a-z][a-z0-9_]{0,23}$/),
+                    expected: z.number().int().min(0),
+                    from: z.string().max(24).optional(),
+                    to: z.string().max(24).optional(),
+                    label: z.string().trim().min(1).max(80).optional(),
+                    remove: z.literal(true).optional(),
+                  }),
+                ])
+                .optional(),
+            })
+            .strict(),
+        ),
+      },
+      responses: {
+        200: json(z.object({ block: BlockState, canvasId: z.uuid().optional() }), "Updated"),
+        429: errorResponse("Too many changes"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const { version, name, change } = c.req.valid("json");
+      const userId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`block:${userId}`, { limit: 60, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      return c.json(
+        change
+          ? await editBlockDiagram(artifacts(), userId, orgId, artifactId, version, name, change)
+          : await expandBlockDiagram(artifacts(), userId, orgId, artifactId, version, name),
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/simulation",
+      tags,
+      security,
+      summary: "Simulate a compact diagram using synthetic data only",
+      request: {
+        params: ArtifactParams,
+        body: body(DiagramInput),
+      },
+      responses: {
+        200: json(
+          z.object({
+            mode: z.literal("simulation"),
+            version: z.number(),
+            rev: z.number(),
+            input: z.object({ sku: z.string(), quantity: z.number() }),
+            steps: z.array(
+              z.object({ node: z.string(), operation: z.string(), cost: z.number(), branch: z.boolean().optional() }),
+            ),
+            drafts: z.array(z.object({ sku: z.string(), requested: z.number(), available: z.number() })),
+            cost: z.number(),
+            decisions: z.array(z.string()),
+          }),
+        ),
+        429: errorResponse("Too many simulations"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`block:${userId}`, { limit: 60, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      return c.json(await simulateBlockDiagram(artifacts(), userId, orgId, artifactId, c.req.valid("json")), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/proposals",
+      tags,
+      security,
+      summary: "Read the caller's saved proposal for this diagram revision",
+      request: {
+        params: ArtifactParams,
+        query: DiagramInput.pick({ name: true }).extend({
+          version: z.coerce.number().int().min(1),
+          rev: z.coerce.number().int().min(0),
+        }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            proposal: z
+              .object({ id: z.uuid(), approvalId: z.uuid(), graphHash: z.string(), routineId: z.uuid().nullable() })
+              .nullable(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const proposal = await currentDiagramFlowProposal(
+        artifacts(),
+        c.get("user").id,
+        orgId,
+        artifactId,
+        c.req.valid("query"),
+      );
+      return c.json({ proposal }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/proposals",
+      tags,
+      security,
+      summary: "Freeze a diagram flow and request human approval",
+      request: { params: ArtifactParams, body: body(DiagramInput.extend({ stockArtifactId: z.uuid() })) },
+      responses: { 201: json(z.object({ id: z.uuid(), approvalId: z.uuid(), graphHash: z.string() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const p = await proposeDiagramFlow(artifacts(), c.get("user").id, orgId, artifactId, c.req.valid("json"));
+      return c.json({ id: p.id, approvalId: p.approvalId, graphHash: p.graphHash }, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/blocks/{artifactId}/diagram/proposals/{proposalId}/activate",
+      tags,
+      security,
+      summary: "Activate an approved diagram flow once",
+      request: { params: ArtifactParams.extend({ proposalId: z.uuid() }) },
+      responses: { 200: json(z.object({ routineId: z.uuid() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, artifactId, proposalId } = c.req.valid("param");
+      return c.json(
+        await activateDiagramFlow(
+          { ...artifacts(), pubsub: deps.adapters.pubsub, hooks: hookConfig(deps.config) },
+          c.get("user").id,
+          orgId,
+          artifactId,
+          proposalId,
+        ),
+        200,
+      );
     },
   );
 

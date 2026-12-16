@@ -50,6 +50,7 @@ import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { DiagramPart } from "./DiagramPart";
 import { SourceMark } from "./SourceMark";
 import { StoryboardPreview } from "./StoryboardPreview";
 import {
@@ -173,7 +174,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
-  const values = useBlockValues(org.id, id, version);
+  const values = { ...useBlockValues(org.id, id, version), oldVersion: version !== currentVersion };
   const reply = useBlockReply(org.id, id);
   const acting = useBlockAct(org.id, id);
   const navigate = useNavigate();
@@ -372,7 +373,7 @@ export function SpecBlock({
   );
 }
 
-type Values = ReturnType<typeof useBlockValues>;
+type Values = ReturnType<typeof useBlockValues> & { oldVersion: boolean };
 
 /** A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step. */
 function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean }, key: string, label: string) {
@@ -403,6 +404,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     if (v !== undefined) values.set({ [name]: v });
   };
   switch (p.kind) {
+    case "diagram":
+      return <DiagramPart part={p} values={values} oldVersion={values.oldVersion} />;
     case "heading":
       return <h3 className="spec-block__heading">{p.text}</h3>;
     case "text":

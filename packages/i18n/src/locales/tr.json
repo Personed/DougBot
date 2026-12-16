@@ -10503,6 +10503,7 @@
       "unapproved": "Zamanı gelmeden kimse onaylamadı, bu yüzden hiçbir şey yapılmadı."
     },
     "titles": {
+      "activate_diagram_flow": "Sipariş akışını etkinleştir",
       "run_code": "Bilgisayarda bir işlem yap",
       "execute_bash": "Bilgisayarda bir işlem yap",
       "run_as_admin": "Bilgisayarda yönetici işlemi yap",
@@ -10573,7 +10574,22 @@
       "client": "Müşteri",
       "caption": "Altyazı",
       "date": "Tarih",
-      "channel": "Grup"
+      "channel": "Grup",
+      "flowSteps": "Akış adımları",
+      "diagram": "Diyagram",
+      "version": "Sürüm",
+      "revision": "Revizyon",
+      "graphHash": "Graf özeti"
+    },
+    "diagramFlow": {
+      "reason": "Etkinleştirmeden önce dondurulmuş grafı ve Drive’daki stok tablosunu inceleyin.",
+      "order_received": "Siparişi al",
+      "read_stock": "Stoku oku",
+      "stock_at_least": "Stoku karşılaştır",
+      "draft_reply": "Dahili taslağı kaydet",
+      "finish": "Bitir",
+      "yes": "Evet",
+      "no": "Hayır"
     },
     "summary_one": "Sizi bekleyen {{count}} istek",
     "summary_other": "Sizi bekleyen {{count}} istek",

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9d63eab0-84c3-43fa-b41a-4d8b2b3c31ad",
+  "id": "293bf206-b648-440c-9f63-4a96f4293054",
   "prevId": "99c9cbf3-9624-476a-803d-82e889e492d8",
   "tables": {
     "agent_ai_fallbacks": {
@@ -32469,6 +32469,164 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "diagram_flow_proposals": {
+      "name": "diagram_flow_proposals",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "artifact_id": {
+          "name": "artifact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "channel_id": {
+          "name": "channel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "graph_hash": {
+          "name": "graph_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "graph": {
+          "name": "graph",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stock_artifact_id": {
+          "name": "stock_artifact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requested_by": {
+          "name": "requested_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "approval_id": {
+          "name": "approval_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "routine_id": {
+          "name": "routine_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(pg_now())"
+        }
+      },
+      "indexes": {
+        "diagram_flow_proposals_approval_id_unique": {
+          "name": "diagram_flow_proposals_approval_id_unique",
+          "columns": ["approval_id"],
+          "isUnique": true
+        },
+        "diagram_flow_proposals_routine_id_unique": {
+          "name": "diagram_flow_proposals_routine_id_unique",
+          "columns": ["routine_id"],
+          "isUnique": true
+        },
+        "diagram_flow_proposals_org_id_artifact_id_name_idx": {
+          "name": "diagram_flow_proposals_org_id_artifact_id_name_idx",
+          "columns": ["org_id", "artifact_id", "name"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "diagram_flow_proposals_org_id_organizations_id_fk": {
+          "name": "diagram_flow_proposals_org_id_organizations_id_fk",
+          "tableFrom": "diagram_flow_proposals",
+          "tableTo": "organizations",
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "diagram_flow_proposals_routine_id_routines_id_fk": {
+          "name": "diagram_flow_proposals_routine_id_routines_id_fk",
+          "tableFrom": "diagram_flow_proposals",
+          "tableTo": "routines",
+          "columnsFrom": ["routine_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "drive_folders": {
       "name": "drive_folders",
       "columns": {
@@ -32995,233 +33153,6 @@
           "tableFrom": "storage_migrations",
           "tableTo": "users",
           "columnsFrom": ["started_by_user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "storyboard_previews": {
-      "name": "storyboard_previews",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "org_id": {
-          "name": "org_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "source_id": {
-          "name": "source_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "client_request_id": {
-          "name": "client_request_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "digest": {
-          "name": "digest",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "channel_id": {
-          "name": "channel_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "thread_id": {
-          "name": "thread_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "rev": {
-          "name": "rev",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "part": {
-          "name": "part",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "format": {
-          "name": "format",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "composition": {
-          "name": "composition",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'queued'"
-        },
-        "attempt": {
-          "name": "attempt",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lease_until": {
-          "name": "lease_until",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "staged": {
-          "name": "staged",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "artifact_id": {
-          "name": "artifact_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "error": {
-          "name": "error",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(pg_now())"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(pg_now())"
-        }
-      },
-      "indexes": {
-        "storyboard_previews_org_id_status_idx": {
-          "name": "storyboard_previews_org_id_status_idx",
-          "columns": ["org_id", "status"],
-          "isUnique": false
-        },
-        "storyboard_previews_status_lease_until_idx": {
-          "name": "storyboard_previews_status_lease_until_idx",
-          "columns": ["status", "lease_until"],
-          "isUnique": false
-        },
-        "storyboard_previews_updated_at_idx": {
-          "name": "storyboard_previews_updated_at_idx",
-          "columns": ["updated_at"],
-          "isUnique": false
-        },
-        "storyboard_previews_org_id_user_id_client_request_id_unique": {
-          "name": "storyboard_previews_org_id_user_id_client_request_id_unique",
-          "columns": ["org_id", "user_id", "client_request_id"],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "storyboard_previews_org_id_organizations_id_fk": {
-          "name": "storyboard_previews_org_id_organizations_id_fk",
-          "tableFrom": "storyboard_previews",
-          "tableTo": "organizations",
-          "columnsFrom": ["org_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "storyboard_previews_user_id_users_id_fk": {
-          "name": "storyboard_previews_user_id_users_id_fk",
-          "tableFrom": "storyboard_previews",
-          "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "storyboard_previews_source_id_artifacts_id_fk": {
-          "name": "storyboard_previews_source_id_artifacts_id_fk",
-          "tableFrom": "storyboard_previews",
-          "tableTo": "artifacts",
-          "columnsFrom": ["source_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "storyboard_previews_channel_id_channels_id_fk": {
-          "name": "storyboard_previews_channel_id_channels_id_fk",
-          "tableFrom": "storyboard_previews",
-          "tableTo": "channels",
-          "columnsFrom": ["channel_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "storyboard_previews_artifact_id_artifacts_id_fk": {
-          "name": "storyboard_previews_artifact_id_artifacts_id_fk",
-          "tableFrom": "storyboard_previews",
-          "tableTo": "artifacts",
-          "columnsFrom": ["artifact_id"],
           "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
