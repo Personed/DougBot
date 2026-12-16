@@ -141,7 +141,8 @@ export function NavDrawerProvider({ children }: { children: ReactNode }) {
           touch.current = null;
           if (!open || !start || !t) return;
           const dx = t.clientX - start.x;
-          if ((right ? dx > SWIPE : dx < -SWIPE) && Math.abs(dx) > Math.abs(t.clientY - start.y)) close();
+          const towardEdge = right ? dx : -dx;
+          if (towardEdge > SWIPE && towardEdge > Math.abs(t.clientY - start.y)) close();
         },
       },
     }),
