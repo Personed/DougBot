@@ -23,7 +23,7 @@ export async function provisionServerSandboxes(
   const page = await listMachineRequests(deps.db, "server", { limit });
   const started: string[] = [];
   for (const request of page.requests) {
-    if (deps.launcher.running(request.orgId)) continue;
+    if (await deps.launcher.running(request.orgId)) continue;
     const issued = await issueManagedMachine(
       { db: deps.db, ...(deps.now ? { now: deps.now } : {}) },
       request.orgId,
@@ -193,12 +193,12 @@ export async function reconcileServerSandboxes(
       const machine = { id: row.id, orgId: row.orgId };
       try {
         const activity = await activityOf(machine);
-        const running = deps.launcher.running(row.orgId, row.id);
+        const running = await deps.launcher.running(row.orgId, row.id);
         if (row.standbyAt) {
           if (activity.busy && !running) {
             if (await startRunner(deps.launcher, row, at)) waking.push(row.orgId);
           } else if (!activity.busy && running) {
-            deps.launcher.stop(row.orgId, row.id);
+            await deps.launcher.stop(row.orgId, row.id);
           }
           continue;
         }
@@ -228,7 +228,7 @@ export async function reconcileServerSandboxes(
             );
             continue;
           }
-          deps.launcher.stop(row.orgId, row.id);
+          await deps.launcher.stop(row.orgId, row.id);
           slept.push(row.orgId);
           continue;
         }
