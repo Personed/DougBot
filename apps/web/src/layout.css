@@ -1811,6 +1811,16 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   flex: 1 1 260px;
   min-width: 0;
 }
+@media (max-width: 680px) {
+  .memory-item > .row:last-child {
+    flex-wrap: wrap;
+  }
+  .memory-item > .row:last-child .ac-acts {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+}
 .struck {
   text-decoration: line-through;
 }
@@ -14603,6 +14613,10 @@ html:not([data-pointer]) .sidebar__bell:focus-visible {
 }
 /* No room beside the name on a phone: the arrows stay on its line, the choices go under it. */
 @media (max-width: 680px) {
+  /* Entries outside the rail have no move actions, so they need no empty first-line control. */
+  [data-rail-setup] .sidebar-setup__moves:not(:has(> button:not([data-idle]))) {
+    display: none;
+  }
   .sidebar-setup {
     grid-template-columns: auto 1fr auto;
     row-gap: 8px;
