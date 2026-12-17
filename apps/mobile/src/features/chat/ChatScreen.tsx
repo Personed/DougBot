@@ -9,6 +9,7 @@ import {
   type ConnectionStatus,
   heldTakeoversHere,
   inMainTimeline,
+  inThreadTimeline,
   keys,
   type LateReply,
   type LiveRun,
@@ -675,11 +676,8 @@ function Chat({
   // Every run of this conversation, in any session: the header says an agent works while any of its runs does (a
   // report asked for before the pencil goes on, and so does the agent).
   const runsHere = useMemo(
-    () =>
-      live.runs.filter((r) =>
-        isThread ? r.replyInThread !== false && r.threadId === threadId : inMainTimeline(r, topIds),
-      ),
-    [live.runs, isThread, threadId, topIds],
+    () => live.runs.filter((r) => (threadId ? inThreadTimeline(r, threadId) : inMainTimeline(r, topIds))),
+    [live.runs, threadId, topIds],
   );
   // The timeline's: a run still working from before the pencil stays in the session it began in, with no working line
   // in the new one; reopening that session brings it back (the server holds only the runs from outside what a

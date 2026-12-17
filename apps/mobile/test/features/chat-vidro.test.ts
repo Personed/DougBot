@@ -170,7 +170,7 @@ describe("Nova sessão (the redesign's pencil)", () => {
     // carries, so its line is back too (#24's `openSession`).
     const screen = readFileSync(join(import.meta.dir, "../../src/features/chat/ChatScreen.tsx"), "utf8");
     expect(screen).toContain(
-      "isThread ? r.replyInThread !== false && r.threadId === threadId : inMainTimeline(r, topIds)",
+      "live.runs.filter((r) => (threadId ? inThreadTimeline(r, threadId) : inMainTimeline(r, topIds)))",
     );
     expect(screen).toContain("workingEntries(runsHere, lineConsults");
     expect(screen).toContain("const own = runsHere.find((r) => r.agentId === dmAgentId");

@@ -1,6 +1,7 @@
 import { DIAGRAM_STATE_PREFIX } from "@talos/ui/blocks/spec";
 import { type DehydratedState, dehydrate, hydrate, type Query, type QueryClient } from "@tanstack/react-query";
 import { artifactRefs } from "../lib/artifacts";
+import { readPendingBlockWrites } from "../lib/block-pending";
 import { sendWaits } from "../lib/error-checks";
 import { ME_HASH } from "./keys";
 import { MISSIONS_WAITING_COUNT } from "./mission-keys";
@@ -87,6 +88,12 @@ export interface SavedSnapshot {
   state: DehydratedState;
 }
 
+/** Cached data (including older snapshots) need not have the shape of the current account response. */
+function snapshotUser(data: unknown): Me["user"] | undefined {
+  const user = (data as Partial<Me> | null | undefined)?.user;
+  return typeof user?.id === "string" && user.id.trim() !== "" ? user : undefined;
+}
+
 /**
  * Parses and validates a saved snapshot string; returns `null` if missing, malformed, stale past `SNAPSHOT_MAX_AGE_MS`,
  * or belonging to an account pending deletion.
@@ -101,8 +108,8 @@ export function readSnapshot(raw: string | null, now = Date.now()): SavedSnapsho
   }
   if (!snapshot || snapshot.v !== SNAPSHOT_VERSION || !(now - snapshot.savedAt <= SNAPSHOT_MAX_AGE_MS)) return null;
   if (!Array.isArray(snapshot.state?.queries) || typeof snapshot.owner !== "string") return null;
-  const saved = snapshot.state.queries.find((q) => q.queryHash === ME_HASH)?.state.data as Me | null | undefined;
-  if (saved?.user.deletion) return null;
+  const saved = snapshot.state.queries.find((q) => q.queryHash === ME_HASH)?.state.data;
+  if (snapshotUser(saved)?.deletion) return null;
   return snapshot;
 }
 
@@ -160,14 +167,19 @@ const isDmLookup = (key: readonly unknown[]) =>
 /** Always kept (a chat's parts only for the most recent chats). */
 const isKept = (key: readonly unknown[]) => isMe(key) || isOrgList(key) || isWaitingCount(key) || isDmLookup(key);
 
-/** A card's own reads: its artifact, the live answer/state, and this device's unconfirmed write. */
+const isBlockPending = (key: readonly unknown[]) =>
+  key.length === 5 &&
+  key[0] === "org" &&
+  typeof key[1] === "string" &&
+  key[2] === "block-pending" &&
+  typeof key[3] === "string" &&
+  typeof key[4] === "number";
+
+/** A card's own reads: its artifact and the live answer/state. */
 const isCardQuery = (key: readonly unknown[]) => {
   if (key[0] !== "org" || typeof key[1] !== "string") return false;
   if (key[2] === "artifacts") return key[3] === "one" && typeof key[4] === "string";
-  return (
-    (key[2] === "polls" || key[2] === "choices" || key[2] === "blocks" || key[2] === "block-pending") &&
-    typeof key[3] === "string"
-  );
+  return (key[2] === "polls" || key[2] === "choices" || key[2] === "blocks") && typeof key[3] === "string";
 };
 
 function cardQueries(loaded: Query[], chats: Query[]): Query[] {
@@ -202,13 +214,10 @@ function cardQueries(loaded: Query[], chats: Query[]): Query[] {
             ((ids.has(b as string) && isCardKind(kind)) || (canvasIds.has(b as string) && kind === "canvas"))
           );
         }
-        return (
-          (list === "polls" || list === "choices" || list === "blocks" || list === "block-pending") &&
-          ids.has(a as string)
-        );
+        return (list === "polls" || list === "choices" || list === "blocks") && ids.has(a as string);
       })
-      // An artifact, its live state, this device's pending write and a diagram's canvas are four entries for one card.
-      .slice(0, SNAPSHOT_CARDS * 4)
+      // An artifact, its live state and a diagram's canvas are three entries for one card.
+      .slice(0, SNAPSHOT_CARDS * 3)
   );
 }
 
@@ -227,8 +236,14 @@ export function pickSnapshotQueries(queries: Query[], chats = SNAPSHOT_CHATS): Q
     .slice(0, chats)
     .map((q) => chatPart(q.queryKey)?.chat);
   const kept = new Set(recent);
+  const owner = snapshotUser(loaded.find((q) => isMe(q.queryKey))?.state.data)?.id;
   const picked = loaded.filter((q) => {
     if (isKept(q.queryKey)) return true;
+    if (isBlockPending(q.queryKey)) {
+      // Pending writes belong to their author, not to the chat reading cache or its card quota.
+      const pending = readPendingBlockWrites(q.state.data);
+      return pending.owner === owner && pending.writes.length > 0;
+    }
     const c = chatPart(q.queryKey);
     return c !== null && kept.has(c.chat);
   });
@@ -272,10 +287,12 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
   let wipes = 0;
   let dirty = true;
   let following = false;
+  let saving: Promise<void> | null = null;
+  let saveAgain = false;
   let written = new Map<string, { state: unknown; json: string }>();
   let restored = new Set<string>();
 
-  const currentOwner = () => qc.getQueryData<Me | null>(["me"])?.user.id ?? null;
+  const currentOwner = () => snapshotUser(qc.getQueryData(["me"]))?.id ?? null;
 
   const cancel = () => {
     if (timer) clearTimeout(timer);
@@ -316,20 +333,39 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
     return `{"v":${SNAPSHOT_VERSION},"savedAt":${Date.now()},"owner":${JSON.stringify(who)},"state":{"mutations":[],"queries":[${parts.join(",")}]}}`;
   };
 
-  const save = async () => {
+  const saveOnce = async () => {
     dirty = false;
-    const me = qc.getQueryData<Me | null>(["me"]);
-    if (!me) return;
+    const user = snapshotUser(qc.getQueryData(["me"]));
+    if (!user) return;
     // Waiting for its deletion: the server alone says so at every opening, never a copy from disk whose session may
     // have ended since.
-    if (me.user.deletion) return wipe();
-    const who = me.user.id;
+    if (user.deletion) return wipe();
+    const who = user.id;
     owner = who;
     const text = serialize(who);
     const at = wipes;
     await storage.write(text).catch(() => {});
     // Signed out while it was being written: nothing of that person stays.
     if (wipes !== at) await storage.remove().catch(() => {});
+  };
+
+  /** Serialize writes, and coalesce updates that arrive while the disk is busy. */
+  const save = (): Promise<void> => {
+    if (saving) {
+      saveAgain = true;
+      return saving;
+    }
+    saving = (async () => {
+      try {
+        do {
+          saveAgain = false;
+          await saveOnce();
+        } while (saveAgain);
+      } finally {
+        saving = null;
+      }
+    })();
+    return saving;
   };
 
   /** Time for the save that waited: it runs at the thread's next quiet moment. */
@@ -418,6 +454,16 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
         // Only new data is worth a save: a request starting, failing or marked stale changes nothing kept.
         if (event.type !== "updated" || (event.action.type !== "success" && event.action.type !== "setState")) return;
         if (event.action.type === "success" && !event.action.manual) restored.delete(q.queryHash);
+        if (isBlockPending(q.queryKey)) {
+          // Start writing now. An app can be killed or reloaded before the usual chat snapshot idle save.
+          // Persist removals too, so acknowledged writes don't stay in the next snapshot.
+          const pending = readPendingBlockWrites(q.state.data);
+          if (pending.owner && pending.owner === currentOwner()) {
+            cancel();
+            void save();
+          }
+          return;
+        }
         if (!isKept(q.queryKey) && !chatPart(q.queryKey) && !isCardQuery(q.queryKey)) return;
         dirty = true;
         if (!timer && !idle) timer = setTimeout(due, saveAfterMs);
@@ -431,7 +477,7 @@ export function createSnapshot(qc: QueryClient, storage: SnapshotStorage, option
     /** Saves now (the page is being hidden or the app goes to the background) if anything kept changed. */
     flush: () => {
       cancel();
-      return dirty || !following ? save() : Promise.resolve();
+      return dirty || !following ? save() : (saving ?? Promise.resolve());
     },
 
     wipe,

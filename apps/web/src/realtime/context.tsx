@@ -897,36 +897,44 @@ export async function reconcileChannelRuns(
     (r) => !r.provisional && r.status !== "failed" && (!runIds || runIds.includes(r.runId)),
   );
   const askedAt = Date.now();
+  const applyRunStatus = (original: (typeof live)[number], stillActive: boolean) => {
+    const current = store.get().streams;
+    // A socket event or fresher read can update this row while we wait, even in the same clock tick.
+    if (current.runs[original.runId] !== original || (current.reconciledThrough?.[channelId] ?? -Infinity) > askedAt)
+      return false;
+    if (stillActive) {
+      store.touch(original.runId);
+      return false;
+    }
+    store.dismiss(original.runId);
+    return true;
+  };
   const active = await api.agents.activeRuns(orgId, channelId).catch(() => undefined);
   if (active === undefined) return false;
   if (active) {
-    if (runIds) {
-      const known = new Set(active.map((a) => a.runId));
-      for (const r of live) if (!known.has(r.runId)) store.dismiss(r.runId);
-      for (const r of live) if (known.has(r.runId)) store.touch(r.runId);
-    } else store.reconcile(channelId, active, askedAt);
-    return live.some((r) => !active.some((a) => a.runId === r.runId));
+    if (!runIds) {
+      const before = runsInChannel(store.get().streams, channelId);
+      store.reconcile(channelId, active, askedAt);
+      const after = store.get().streams.runs;
+      return before.some((r) => !after[r.runId]);
+    }
+    const known = new Set(active.map((a) => a.runId));
+    let dropped = false;
+    for (const r of live) if (applyRunStatus(r, known.has(r.runId))) dropped = true;
+    return dropped;
   }
   // No endpoint yet: ask about each live run.
-  let dropped = false;
-  await Promise.all(
+  const dropped = await Promise.all(
     live.map(async (r) => {
       try {
         const { run } = await api.agents.run(orgId, r.runId);
-        if (isActiveStatus(run.status)) store.touch(r.runId);
-        else {
-          store.dismiss(r.runId);
-          dropped = true;
-        }
+        return applyRunStatus(r, isActiveStatus(run.status));
       } catch (err) {
-        if (err instanceof ApiError && err.status === 404) {
-          store.dismiss(r.runId);
-          dropped = true;
-        }
+        return err instanceof ApiError && err.status === 404 && applyRunStatus(r, false);
       }
     }),
   );
-  return dropped;
+  return dropped.some(Boolean);
 }
 
 /**

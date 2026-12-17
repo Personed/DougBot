@@ -240,6 +240,70 @@ describe("the prompt", () => {
     expect(next.version).toBe(2);
   });
 
+  test("reverses solid writes independently without changing saved notes or ordinary blocks", async () => {
+    f = await setup();
+    const orgId = f.org.id;
+    const actor = { type: "agent" as const, agentId: f.agent.id, channelId: f.general.id };
+    const deps = (science: boolean, solid: boolean) => ({
+      ...f.artifactDeps,
+      blockPilot: { science: new Set(science ? [orgId] : []), solid: new Set(solid ? [orgId] : []) },
+    });
+    const dimension = (name: string, value: number) => ({
+      name,
+      label: name,
+      unit: "cm" as const,
+      min: 1,
+      max: 12,
+      step: 1,
+      value,
+    });
+    const input = {
+      title: "Volume",
+      content: {
+        kind: "block" as const,
+        spec: {
+          parts: [
+            {
+              type: "note" as const,
+              text: "",
+              solid: {
+                shape: "cuboid" as const,
+                description: "Bloco de exemplo",
+                dimensions: [dimension("width", 1), dimension("height", 2), dimension("depth", 3)],
+                camera: { yaw: 30, pitch: 20 },
+                points: [],
+              },
+            },
+          ],
+        },
+      },
+    } satisfies Parameters<typeof createConversationArtifact>[3];
+
+    const solidOnly = deps(false, true);
+    const scienceOnly = deps(true, false);
+    const saved = await createConversationArtifact(solidOnly, actor, orgId, input);
+    // The same editor can still read the saved version, but the disabled capability cannot replace it.
+    await expect(createConversationArtifact(scienceOnly, actor, orgId, input)).rejects.toThrow("not enabled");
+    await expect(
+      updateArtifact(scienceOnly, actor, orgId, saved.id, { content: input.content, baseVersion: 1 }),
+    ).rejects.toThrow("not enabled");
+    const rolledBack = await getArtifact(scienceOnly, person(f.owner.id), orgId, saved.id);
+    expect(rolledBack.version).toBe(1);
+    expect(rolledBack.content.kind === "block" && rolledBack.content.spec?.parts[0]).toMatchObject({
+      text: expect.stringContaining("1 × 2 × 3 cm → 6 cm³"),
+    });
+    const ordinary = await createConversationArtifact(deps(false, false), actor, orgId, {
+      title: "Total",
+      content: { kind: "block", spec: { parts: [{ type: "stat", label: "Total", value: "1" }] } },
+    });
+    expect(ordinary.version).toBe(1);
+
+    const fresh = await updateArtifact(solidOnly, actor, orgId, saved.id, { content: input.content, baseVersion: 1 });
+    expect(fresh.version).toBe(2);
+    const old = await getArtifact(deps(false, false), person(f.owner.id), orgId, saved.id, 1);
+    expect(old.content).toEqual(rolledBack.content);
+  });
+
   test("says when to show a block on the tool itself, only where the tools are and never in a routine's run", async () => {
     f = await setup({ blockTools: true, reply: () => ({ chunks: ["ok"] }) });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev oi" });

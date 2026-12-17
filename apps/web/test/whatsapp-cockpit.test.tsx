@@ -890,11 +890,21 @@ describe("what the composer writes for a person", () => {
     expect(app.of("send")).toEqual([]);
   });
 
-  test("a file picked from the Drive is sent", async () => {
+  test("picking a Drive file does not send it, and pressing confirm twice sends it only once", async () => {
     const app = await go();
     await menu(plus(), "Arquivo do Drive");
+    const picker = () => dialog("Enviar do Drive");
     const first = screen().getByRole("dialog", { name: "Enviar do Drive" }).querySelector(".wa-drive-list__item");
     await click(first as HTMLElement);
+    expect(app.of("drive")).toEqual([]);
+    expect(picker().getByText(/Cliente Exemplo/)).toBeDefined();
+
+    const confirm = picker().getByRole("button", { name: /^Enviar$/ });
+    await act(async () => {
+      fireEvent.click(confirm);
+      fireEvent.click(confirm);
+    });
+    await settle(8);
     expect(app.of("drive")).toHaveLength(1);
     expect(screen().queryByRole("dialog", { name: "Enviar do Drive" })).toBeNull();
   });
