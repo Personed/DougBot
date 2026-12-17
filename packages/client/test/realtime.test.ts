@@ -10,6 +10,7 @@ import {
   botStateOfRun,
   emptyStreams,
   expectReply,
+  inMainTimeline,
   MISSED_MESSAGE_GRACE_MS,
   parseServerFrame,
   RealtimeConnection,
@@ -825,6 +826,39 @@ describe("live agent runs: their words show whole, once posted", () => {
       { type: "run.finished", ...base, status: "waiting_approval" },
     ]);
     expect(approvalWaitsIn(state, base.channelId)[0]?.work).toMatchObject([{ id: "t1", held: true }]);
+  });
+
+  test("a flat-channel run restored by the active-runs read belongs to the main timeline", () => {
+    const now = Date.now();
+    const restored = reconcileRuns(
+      emptyStreams,
+      base.channelId,
+      [
+        {
+          ...base,
+          triggerMessageId: base.threadId,
+          replyInThread: false,
+          status: "running",
+          startedAt: new Date(now - 1000).toISOString(),
+          work: [
+            {
+              id: "t1",
+              tool: "github_list_prs",
+              connector: null,
+              detail: "PRs abertos",
+              since: now - 1000,
+              running: true,
+            },
+          ],
+        },
+      ],
+      now,
+    );
+    const run = runsInChannel(restored, base.channelId)[0];
+    if (!run) throw new Error("active run was not restored");
+    expect(run.work).toMatchObject([{ id: "t1", running: true }]);
+    expect(inMainTimeline(run, new Set([base.threadId]))).toBe(true);
+    expect(inMainTimeline({ ...run, replyInThread: true }, new Set([base.threadId]))).toBe(false);
   });
 
   test("reconnecting restores the approval call missed while a run already had steps", () => {
