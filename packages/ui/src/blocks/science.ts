@@ -183,6 +183,10 @@ export function scienceAxis(label: string, units: Unit): string {
   return units === "1" ? label : `${label} (${units})`;
 }
 
+export function scienceTableText(xLabel: string, yLabel: string, rows: readonly (readonly [string, string])[]) {
+  return `${xLabel} → ${yLabel}: ${rows.map(([x, y]) => `${x} → ${y}`).join("; ")}`;
+}
+
 export function scienceFallback(s: ScienceSpec): string {
   const samples = sampleScience(s);
   const points = samples.map(({ x, y }) => `(${x}; ${y === null ? "—" : Number(y.toFixed(s.output.precision))})`);

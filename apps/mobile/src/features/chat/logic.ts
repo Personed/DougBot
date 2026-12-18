@@ -2,6 +2,7 @@ import {
   type Agent,
   type AgentQuestion,
   inMainTimeline,
+  inThreadTimeline,
   type LiveConsult,
   type LiveRun,
   type Message,
@@ -70,8 +71,7 @@ export function approvalWaitsHere(
 ): LiveRun[] {
   return waits.filter((run) => {
     if (keptBefore.has(run.runId)) return false;
-    const flat = run.replyInThread === false && run.threadId === run.triggerMessageId;
-    return threadId ? !flat && run.threadId === threadId : flat || inMainTimeline(run, topIds);
+    return threadId ? inThreadTimeline(run, threadId) : inMainTimeline(run, topIds);
   });
 }
 

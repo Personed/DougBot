@@ -1,5 +1,6 @@
 import { type DiagramChange, useArtifact, type useBlockValues } from "@talos/client";
 import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { sendWaits } from "@talos/client/lib/error-checks";
 import { Button, Field, Input } from "@talos/ui";
 import type { BlockViewPart } from "@talos/ui/blocks/spec";
 import { useNavigate } from "@tanstack/react-router";
@@ -37,7 +38,9 @@ export function DiagramPart({
   const nodeButtons = useRef(new Map<string, HTMLButtonElement>());
   const canvasId = !oldVersion ? part.canvasId : undefined;
   const canvas = useArtifact(org.id, canvasId ?? null);
-  const preview = !canvas.isError && canvas.data?.content.kind === "canvas" ? canvas.data.content.preview : null;
+  // A network/proxy failure doesn't erase the canvas this card already drew; the server's own refusal does.
+  const gone = canvas.isError && !sendWaits(canvas.error);
+  const preview = !gone && canvas.data?.content.kind === "canvas" ? canvas.data.content.preview : null;
   const selectedNode = part.diagram.nodes.find(({ id }) => id === selected);
   const mayEdit = !oldVersion && values.loaded && org.permissions?.includes("post") && !part.canvasId;
   const editingDiagram = mayEdit && editing;
@@ -253,7 +256,7 @@ export function DiagramPart({
           )}
         </p>
       )}
-      {((canvasId && !canvas.isError) || (mayEdit && org.permissions?.includes("upload_files"))) && (
+      {((canvasId && !gone) || (mayEdit && org.permissions?.includes("upload_files"))) && (
         <div className="ac-acts">
           <Button size="sm" disabled={busy} onClick={() => void commit()}>
             {say("Abrir no canvas", "Open in canvas")}

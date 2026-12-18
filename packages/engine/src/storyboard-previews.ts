@@ -12,7 +12,13 @@ import { insertMessageWithRuns, messageView } from "./messages";
 import { can } from "./organizations";
 import { enqueue, type JobHandler } from "./outbox";
 import { closedRefusal } from "./standing";
-import { composeStoryboard, storyboardPart, storyboardTemplate } from "./storyboard-composition";
+import {
+  composeScienceStoryboard,
+  composeStoryboard,
+  sciencePart,
+  storyboardPart,
+  storyboardTemplate,
+} from "./storyboard-composition";
 
 const { storyboardPreviews: previews, artifacts, blockStates, channelMembers, channels, messages, threads } = schema;
 type Preview = typeof previews.$inferSelect;
@@ -126,8 +132,11 @@ export async function reviewStoryboard(
   const { rev, values } = await stateOf(deps.db, orgId, sourceId, selection.version);
   const { parts } = viewBlock(compileBlock(source.content.spec), values, { locale: "en", thousand: "k" });
   const timeline = storyboardPart(parts, selection.part);
-  if (!timeline) throw new NotFoundError();
-  const composition = composeStoryboard(timeline, storyboardTemplate);
+  const science = timeline ? null : sciencePart(parts, selection.part);
+  let composition: StoryboardComposition;
+  if (timeline) composition = composeStoryboard(timeline, storyboardTemplate);
+  else if (science) composition = composeScienceStoryboard(science.science, storyboardTemplate);
+  else throw new NotFoundError();
   const digest = fingerprint(composition);
   return { origin, rev, digest, composition };
 }

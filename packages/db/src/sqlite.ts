@@ -992,7 +992,14 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
 
   const executeScheduled = (text: string, params: unknown[], method: string, objectRows = false) => {
     if (transactionContext.getStore()) return executeDirect(text, params, method, objectRows);
-    return mutex.runExclusive(() => executeDirect(text, params, method, objectRows));
+    return mutex.runExclusive(() => {
+      const unpinNow = pinSqliteNow(sqlite);
+      try {
+        return executeDirect(text, params, method, objectRows);
+      } finally {
+        unpinNow();
+      }
+    });
   };
 
   const db = (drizzleSqliteProxy as any)(

@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { hashKey, QueryClient, QueryObserver } from "@tanstack/react-query";
 import {
   type ApiClient,
+  ApiError,
   type Approval,
   type ArtifactDetail,
   type BlockState,
@@ -145,6 +146,31 @@ test("seedCards seeds versioned/latest artifacts, polls, choices, blocks, and ap
   expect((qc.getQueryData(keys.choices("o1", "ch1")) as Choices).id).toBe("ch1");
   expect((qc.getQueryData(keys.blockState("o1", "b1", 1)) as BlockState).state).toEqual({ step: 2 });
   expect((qc.getQueryData(keys.approval("o1", "ap1")) as Approval).id).toBe("ap1");
+});
+
+test("seedCards does not revive an artifact a direct read found gone or forbidden", () => {
+  const qc = new QueryClient();
+  const old = { id: "art1", kind: "block", title: "old", version: 2, shownVersion: 2 } as ArtifactDetail;
+  const fresh = { ...old, title: "fresh" };
+  qc.setQueryData(keys.artifact("o1", "art1", 2), old);
+  qc.setQueryData(keys.artifact("o1", "art1"), old);
+  for (const key of [keys.artifact("o1", "art1", 2), keys.artifact("o1", "art1")])
+    qc.getQueryCache()
+      .get(hashKey(key))
+      ?.setState({ status: "error", error: new ApiError(404, "not_found", "missing"), fetchStatus: "idle" });
+
+  seedCards(qc, "o1", {
+    artifacts: [fresh],
+    polls: [],
+    choices: [],
+    blocks: [],
+    approvals: [],
+  });
+
+  expect((qc.getQueryData(keys.artifact("o1", "art1", 2)) as ArtifactDetail).title).toBe("old");
+  expect((qc.getQueryData(keys.artifact("o1", "art1")) as ArtifactDetail).title).toBe("old");
+  expect(qc.getQueryState(keys.artifact("o1", "art1", 2))?.status).toBe("error");
+  expect(qc.getQueryState(keys.artifact("o1", "art1"))?.status).toBe("error");
 });
 
 test("withNewer merges incremental pages and keptLive gates incremental vs whole reads", async () => {

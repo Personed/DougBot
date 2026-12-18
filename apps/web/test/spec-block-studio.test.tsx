@@ -102,6 +102,99 @@ test("scientific table and plot react locally and expose manual steps in reduced
   expect(replies).toEqual([]);
 });
 
+test("a science note queues its conceptual preview only after confirmation", async () => {
+  const requests: Parameters<StoryboardApi["request"]>[2][] = [];
+  const queued = { id: "science-preview", status: "queued", format: "mp4", artifactId: null, error: null } as const;
+  await renderSpecBlock(
+    "Uma reta",
+    {
+      parts: [
+        {
+          type: "note",
+          science: {
+            summary: "A reta tem inclinação e intercepto.",
+            formula: "a*x+1",
+            domain: { label: "x", unit: "1", min: -1, max: 1, step: 1 },
+            output: { label: "y", unit: "1", precision: 1 },
+            parameters: [{ name: "a", label: "Inclinação", unit: "1", min: 1, max: 4, step: 1, value: 2 }],
+            steps: ["Multiplique pela inclinação.", "Some o intercepto."],
+          },
+        },
+      ],
+    },
+    {
+      get: async () => ({ available: true, stale: false, blocked: false, job: requests.length ? queued : null }),
+      review: async () => ({
+        rev: 0,
+        digest: "science-review",
+        composition: {
+          template: { id: "portrait-captions", version: 1 },
+          seconds: 12,
+          scenes: [
+            {
+              position: 0,
+              seconds: 4,
+              title: "y",
+              caption: "A reta tem inclinação e intercepto.",
+              transition: "cut",
+              asset: null,
+            },
+            {
+              position: 1,
+              seconds: 4,
+              title: "1/2",
+              caption: "Multiplique pela inclinação.",
+              transition: "cut",
+              asset: null,
+            },
+            {
+              position: 2,
+              seconds: 4,
+              title: "y",
+              caption: "y = a*x+1\nx: -1–1",
+              transition: "cut",
+              asset: null,
+            },
+          ],
+        },
+      }),
+      request: async (_org, _id, input) => {
+        requests.push(input);
+        return queued;
+      },
+      change: async () => ({ ...queued, status: "canceled" }),
+    },
+  );
+  fireEvent.click(await screen().findByRole("button", { name: "Revisar prévia" }));
+  expect(await screen().findByText("Prévia da explicação")).toBeTruthy();
+  fireEvent.click(await screen().findByRole("button", { name: "Gerar prévia" }));
+  expect(await screen().findByText("Na fila para gerar")).toBeTruthy();
+  expect(requests).toEqual([
+    expect.objectContaining({ part: "parts.0", version: 1, rev: 0, digest: "science-review", format: "mp4" }),
+  ]);
+});
+
+test("a finished preview is a lone attachment, so a portrait GIF is not cropped", async () => {
+  const job = { id: "preview", status: "succeeded", format: "gif", artifactId: "preview-file", error: null } as const;
+  const unexpected = async () => {
+    throw new Error("a finished preview must not request another render");
+  };
+  await renderSpecBlock(
+    "Café Aurora",
+    { parts: [{ type: "timeline", items: [{ time: "0–3", text: "Roteiro original" }] }] },
+    {
+      get: async () => ({ available: true, stale: false, blocked: false, job }),
+      review: unexpected,
+      request: unexpected,
+      change: unexpected,
+    },
+  );
+  await waitFor(() => {
+    const cards = document.querySelector(".sb-preview > .artifact-cards");
+    expect(cards?.childElementCount).toBe(1);
+  });
+});
+
 test("solid keeps dimensions when the lazily loaded projection closes and opens", async () => {
   const { block, replies } = await renderSpecBlock("Um sólido", {
     parts: [
@@ -131,6 +224,19 @@ test("solid keeps dimensions when the lazily loaded projection closes and opens"
   fireEvent.click(scope.getByRole("button", { name: "Abrir em 3D" }));
   await settle(10);
   expect(block.querySelectorAll("svg polygon")).toHaveLength(6);
+  const viewState = scope.getByText(/Giro: 30°/);
+  expect(scope.getAllByRole("status")).toContain(viewState);
+  expect(viewState.textContent).toContain("Inclinação: 20°");
+  expect(viewState.textContent).toContain("Zoom: 100%");
+  fireEvent.click(scope.getByRole("button", { name: "Girar à direita" }));
+  fireEvent.click(scope.getByRole("button", { name: "Inclinar para cima" }));
+  fireEvent.click(scope.getByRole("button", { name: "Aproximar" }));
+  expect(viewState.textContent).toContain("Giro: 45°");
+  expect(viewState.textContent).toContain("Inclinação: 35°");
+  expect(viewState.textContent).toContain("Zoom: 125%");
+  fireEvent.click(scope.getByRole("button", { name: "Vista inicial" }));
+  expect(viewState.textContent).toContain("Giro: 30°");
+  expect(viewState.textContent).toContain("Zoom: 100%");
   fireEvent.change(scope.getByRole("slider", { name: /width/ }), { target: { value: "5" } });
   fireEvent.click(scope.getByRole("button", { name: "Voltar para 2D" }));
   expect(block.querySelectorAll("svg polygon")).toHaveLength(0);
@@ -421,9 +527,11 @@ test("expanded diagram shows the current canvas preview and hides it if access i
   const canvasId = "expanded-canvas";
   const get = api.artifacts.get;
   let canRead = true;
+  let unreachable = false;
   let text = "Etapa no canvas";
   api.artifacts.get = async (orgId, id, version) => {
     if (id !== canvasId) return get(orgId, id, version);
+    if (unreachable) throw new TypeError("offline");
     if (!canRead) throw new ApiError(403, "forbidden", "Forbidden");
     return {
       ...(await get(orgId, created.id)),
@@ -454,6 +562,13 @@ test("expanded diagram shows the current canvas preview and hides it if access i
   text = "Etapa alterada no canvas";
   await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
   await card.findByText(text, { selector: "li" });
+  unreachable = true;
+  await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
+  await waitFor(() => expect(client.getQueryState(keys.artifact(ORG_ID, canvasId))?.status).toBe("error"));
+  expect(card.getByText(text, { selector: "li" })).toBeTruthy();
+  expect(card.getByRole("button", { name: "Abrir no canvas" })).toBeTruthy();
+  expect(card.queryByText("Não foi possível carregar a prévia do canvas.")).toBeNull();
+  unreachable = false;
   canRead = false;
   await act(() => client.invalidateQueries({ queryKey: keys.artifact(ORG_ID, canvasId) }));
   await card.findByText("Não foi possível carregar a prévia do canvas.");

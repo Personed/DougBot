@@ -7,7 +7,13 @@ import { setBlockState } from "../src/block-state";
 import { openDm } from "../src/dms";
 import { createOrganization } from "../src/organizations";
 import { blockPerson } from "../src/safety";
-import { composeStoryboard, storyboardPart, storyboardTemplate } from "../src/storyboard-composition";
+import {
+  composeScienceStoryboard,
+  composeStoryboard,
+  sciencePart,
+  storyboardPart,
+  storyboardTemplate,
+} from "../src/storyboard-composition";
 import {
   changeStoryboard,
   latestStoryboard,
@@ -31,6 +37,22 @@ const specOf = (ranges: string[]) => ({
     },
   ],
 });
+const scienceSpec = () => ({
+  parts: [
+    {
+      type: "note",
+      text: "",
+      science: {
+        summary: "A reta tem inclinação e intercepto.",
+        steps: ["Multiplique pela inclinação.", "Some o intercepto."],
+        formula: "a*x+1",
+        domain: { label: "x", unit: "1", min: -1, max: 1, step: 1 },
+        output: { label: "y", unit: "1", precision: 1 },
+        parameters: [{ name: "a", label: "Inclinação", unit: "1", min: 1, max: 4, step: 1, value: 2 }],
+      },
+    },
+  ],
+});
 const read = (ranges: string[]) => {
   const { parts } = viewBlock(compileBlock(parseBlockSpec(specOf(ranges))), {}, { locale: "en", thousand: "k" });
   const timeline = storyboardPart(parts, selection.part);
@@ -45,13 +67,24 @@ afterEach(async () => {
   f = undefined;
 });
 
-async function source(renderer: StoryboardRenderer, { thread = false, dm = false } = {}) {
+async function source(
+  renderer: StoryboardRenderer,
+  {
+    thread = false,
+    dm = false,
+    spec = specOf(["0–2", "2–4"]),
+  }: { thread?: boolean; dm?: boolean; spec?: Record<string, unknown> } = {},
+) {
   f = await setup();
   const { db, org, owner, general, agent, artifactDeps, platformBlobs } = f;
   const recipient = dm ? await addMember(db, org.id, "member", "Recipient") : null;
   const channel = recipient ? await openDm(db, owner.id, org.id, { userId: recipient.id }) : general;
   const actor = { type: "person" as const, userId: owner.id };
-  const deps = { ...artifactDeps, storyboard: renderer };
+  const deps = {
+    ...artifactDeps,
+    storyboard: renderer,
+    blockPilot: { science: new Set(["*"]), solid: new Set<string>() },
+  };
   const [root] = thread
     ? await db
         .insert(messages)
@@ -68,7 +101,7 @@ async function source(renderer: StoryboardRenderer, { thread = false, dm = false
     title: "Story",
     channelId: channel.id,
     threadId: root?.id ?? null,
-    content: { kind: "block", spec: specOf(["0–2", "2–4"]) },
+    content: { kind: "block", spec },
   });
   const review = () => reviewStoryboard(deps, owner.id, org.id, artifact.id, selection);
   const input = async () => {
@@ -143,6 +176,79 @@ test("rejects ambiguous times, unavailable media, unsupported templates and over
   expect(() =>
     composeStoryboard({ ...one, items: [{ ...scene, text: "a\n".repeat(25) }] }, storyboardTemplate),
   ).toThrow(/captions do not fit/);
+});
+
+test("composes a science note as bounded conceptual scenes", () => {
+  const { parts } = viewBlock(compileBlock(parseBlockSpec(scienceSpec())), {}, { locale: "en", thousand: "k" });
+  const note = sciencePart(parts, selection.part);
+  if (!note) throw new Error("missing science note");
+  const composition = composeScienceStoryboard(note.science, storyboardTemplate);
+  expect(composition.seconds).toBe(20);
+  expect(composition.scenes.map(({ position, title, seconds }) => [position, title, seconds])).toEqual([
+    [0, "y", 4],
+    [1, "Inclinação", 4],
+    [2, "1/2", 4],
+    [3, "2/2", 4],
+    [4, "y", 4],
+  ]);
+  expect(composition.scenes[0]?.caption).toBe("A reta tem inclinação e intercepto.");
+  expect(composition.scenes[1]?.caption).toBe("Inclinação = 2");
+  expect(composition.scenes.at(-1)?.caption).toBe("y = a*x+1\nx: -1–1");
+});
+
+test("the largest valid science note still fits the preview template", () => {
+  const long = "a".repeat(120);
+  const names = ["a", "b", "c", "d"].map((letter) => letter.repeat(24));
+  const spec = {
+    parts: [
+      {
+        type: "note",
+        text: "",
+        science: {
+          summary: "s".repeat(360),
+          steps: Array.from({ length: 6 }, (_, i) => `passo ${i + 1}`),
+          formula: `${names.join("+")}+x`,
+          domain: { label: long, unit: "1", min: -1, max: 1, step: 1 },
+          output: { label: long, unit: "1", precision: 1 },
+          parameters: names.map((name) => ({
+            name,
+            label: long,
+            unit: "1",
+            min: 1,
+            max: 4,
+            step: 1,
+            value: 2,
+          })),
+        },
+      },
+    ],
+  };
+  const { parts } = viewBlock(compileBlock(parseBlockSpec(spec)), {}, { locale: "en", thousand: "k" });
+  const note = sciencePart(parts, selection.part);
+  if (!note) throw new Error("missing science note");
+  const composition = composeScienceStoryboard(note.science, storyboardTemplate);
+  expect(composition.scenes).toHaveLength(12);
+  expect(composition.seconds).toBe(48);
+});
+
+test("renders a science note through the same confirmed preview flow", async () => {
+  const rendered: StoryboardComposition[] = [];
+  const s = await source(
+    {
+      render: async (composition) => {
+        rendered.push(composition);
+        return fakeBytes;
+      },
+    },
+    { spec: scienceSpec() },
+  );
+  const input = await s.input();
+  await s.request(input);
+  await s.run();
+  expect((await s.latest()).job?.status).toBe("succeeded");
+  expect(rendered).toHaveLength(1);
+  expect(rendered[0]?.scenes).toHaveLength(5);
+  expect(rendered[0]?.scenes[2]?.caption).toBe("Multiplique pela inclinação.");
 });
 
 test("queues simultaneous repeats once, rejects a reused key, freezes captions and publishes one attachment to the same thread", async () => {

@@ -429,6 +429,31 @@ describe("dashboard events", () => {
     expect(qc.getQueryState(keys.widget("o1", "w9"))?.isInvalidated).toBe(true);
   });
 
+  test("a source access change immediately clears just that widget from displayed caches", () => {
+    const qc = new QueryClient();
+    const linked = widget("w1", 0);
+    const other = widget("w2", 1);
+    const board: Dashboard = { ...summary({ id: "d", widgetCount: 2 }), widgets: [linked, other], tiles: [] };
+    qc.setQueryData(keys.dashboard("o1", "d"), board);
+    qc.setQueryData(keys.dashboardHome("o1"), board);
+    qc.setQueryData(keys.widget("o1", linked.id), linked);
+    qc.setQueryData(keys.widget("o1", other.id), other);
+    qc.setQueryData(keys.dashboard("o2", "d"), board);
+    const event = {
+      type: "dashboard.widget",
+      orgId: "o1",
+      dashboardId: "d",
+      widgetId: linked.id,
+      status: "source_changed",
+    };
+    expect(applyDashboardEvent(qc, "o1", event)).toBe(true);
+    expect(qc.getQueryData(keys.dashboard("o1", "d"))).toMatchObject({ widgets: [other], widgetCount: 1 });
+    expect(qc.getQueryData(keys.dashboardHome("o1"))).toMatchObject({ widgets: [other], widgetCount: 1 });
+    expect(qc.getQueryData(keys.widget("o1", linked.id))).toBeUndefined();
+    expect(qc.getQueryData(keys.widget("o1", other.id))).toEqual(other);
+    expect(qc.getQueryData(keys.dashboard("o2", "d"))).toEqual(board);
+  });
+
   test("refetch what the event touches; other events pass", () => {
     const qc = new QueryClient();
     const board = { id: "d1", widgets: [] } as unknown as Dashboard;

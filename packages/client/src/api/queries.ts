@@ -18,6 +18,14 @@ import { cardSendsMail } from "../lib/action-card-mail";
 import { moveInGroups } from "../lib/agent-groups";
 import { type LevelsBefore, levelsBefore, undoNeedsReason } from "../lib/approvals-level";
 import { artifactRefs } from "../lib/artifacts";
+import {
+  addPendingBlockWrite,
+  emptyPendingBlockWrites,
+  markPendingBlockWriteSending,
+  pendingBlockValues,
+  readPendingBlockWrites,
+  removePendingBlockWrite,
+} from "../lib/block-pending";
 import { newerBlockState, stateChanges, stateForPage } from "../lib/blocks";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { ChoiceAnswer } from "../lib/choices";
@@ -1780,11 +1788,21 @@ export function withNewer(kept: readonly Message[], newer: readonly Message[]): 
   );
 }
 
+/** A direct read's gone/forbidden answer is stronger than a card payload racing it: don't seed over it. */
+const refusedArtifact = (error: unknown) => isGone(error) || (error instanceof ApiError && error.status === 403);
+
+const seedArtifact = (qc: QueryClient, orgId: string, artifact: ArtifactDetail, version?: number) => {
+  const key = keys.artifact(orgId, artifact.id, version);
+  const state = qc.getQueryState(key);
+  if (state?.status === "error" && refusedArtifact(state.error)) return;
+  qc.setQueryData(key, artifact);
+};
+
 /** Seeds inline card details, poll/choice/block states, and approval cards from `include=cards` responses. */
 export function seedCards(qc: QueryClient, orgId: string, cards: MessageCards) {
   for (const a of cards.artifacts) {
-    qc.setQueryData(keys.artifact(orgId, a.id, a.shownVersion), a);
-    if (a.shownVersion === a.version) qc.setQueryData(keys.artifact(orgId, a.id), a);
+    seedArtifact(qc, orgId, a, a.shownVersion);
+    if (a.shownVersion === a.version) seedArtifact(qc, orgId, a);
   }
   for (const p of cards.polls) qc.setQueryData(keys.poll(orgId, p.id), p);
   for (const c of cards.choices) qc.setQueryData(keys.choices(orgId, c.id), c);
@@ -4838,6 +4856,102 @@ export function useBlockPipelineExecute(orgId: string, id: string) {
 
 /** How long a block's changes gather before they go: a dragged slider sends a few values, not one per step. */
 const BLOCK_SEND_MS = 250;
+/** Between retries while a write still has no answer. */
+const BLOCK_RETRY_MS = 10_000;
+
+const pendingBlockRuns = new Map<string, Promise<boolean>>();
+
+/**
+ * Sends the oldest unconfirmed write of one block, then the next. A write keeps its `clientRequestId`, so a retry
+ * after a lost answer reads the server's stored result instead of writing twice. True while something still waits.
+ */
+export function flushPendingBlock(
+  api: ApiClient,
+  qc: QueryClient,
+  orgId: string,
+  id: string,
+  version: number,
+): Promise<boolean> {
+  const pendingKey = keys.blockPending(orgId, id, version);
+  const runKey = hashKey(pendingKey);
+  const running = pendingBlockRuns.get(runKey);
+  if (running) return running;
+  const run = (async () => {
+    for (;;) {
+      const pending = readPendingBlockWrites(qc.getQueryData(pendingKey));
+      const write = pending.writes[0];
+      if (!write) return false;
+      const me = qc.getQueryData<Me | null>(keys.me)?.user.id;
+      if (!me || pending.owner !== me) return true;
+      if (!write.sending) {
+        qc.setQueryData(pendingKey, (old: unknown) =>
+          markPendingBlockWriteSending(readPendingBlockWrites(old), write.id),
+        );
+      }
+      try {
+        const next = await answerWithin(
+          api.artifacts.setBlockState(orgId, id, version, write.values, { clientRequestId: write.id }),
+          SEND_ANSWER_MS,
+        );
+        qc.setQueryData<BlockState>(keys.blockState(orgId, id, version), (old) => newerBlockState(old, next));
+        qc.setQueryData(pendingKey, (old: unknown) => removePendingBlockWrite(readPendingBlockWrites(old), write.id));
+      } catch (error) {
+        if (sendWaits(error)) return true;
+        // The server itself refused it: no retry can make this write valid, so the block goes back to its state.
+        qc.setQueryData(pendingKey, (old: unknown) => removePendingBlockWrite(readPendingBlockWrites(old), write.id));
+        void qc.invalidateQueries({ queryKey: keys.blockState(orgId, id, version) });
+      }
+    }
+  })().finally(() => pendingBlockRuns.delete(runKey));
+  pendingBlockRuns.set(runKey, run);
+  return run;
+}
+
+/** Sends every pending block write in an organization. True while something still waits. */
+export async function flushPendingBlocks(api: ApiClient, qc: QueryClient, orgId: string): Promise<boolean> {
+  const entries = qc.getQueriesData<unknown>({ queryKey: ["org", orgId, "block-pending"] });
+  const sent = await Promise.all(
+    entries.flatMap(([key, data]) => {
+      const [, , , id, version] = key;
+      return typeof id === "string" && typeof version === "number" && readPendingBlockWrites(data).writes.length > 0
+        ? [flushPendingBlock(api, qc, orgId, id, version)]
+        : [];
+    }),
+  );
+  return sent.some(Boolean);
+}
+
+/** Pending block writes go out when realtime opens, and retry while it stays open and something waits. */
+export function useSendPendingBlocks(orgId: string, connection: RealtimeConnection | null) {
+  const api = useApi();
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!connection) return;
+    const live = connection;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const later = () => {
+      if (!stopped && timer === null) timer = setTimeout(run, BLOCK_RETRY_MS);
+    };
+    function run() {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      if (stopped || live.status !== "open") return;
+      void flushPendingBlocks(api, qc, orgId).then((waits) => {
+        if (waits) later();
+      });
+    }
+    const off = live.onStatus((status) => {
+      if (status === "open") run();
+    });
+    run();
+    return () => {
+      stopped = true;
+      if (timer !== null) clearTimeout(timer);
+      off();
+    };
+  }, [api, qc, orgId, connection]);
+}
 
 /**
  * A live block's state, one for everyone in the conversation (ADR 0113): what the person changes in the page goes
@@ -4847,15 +4961,22 @@ const BLOCK_SEND_MS = 250;
 export function useSharedBlock(orgId: string, id: string, version: number) {
   const api = useApi();
   const qc = useQueryClient();
+  const meId = useMe().data?.user.id ?? null;
   const query = useQuery({
     queryKey: keys.blockState(orgId, id, version),
     queryFn: () => api.artifacts.blockState(orgId, id, version),
     structuralSharing: (old, next) =>
       replaceEqualDeep(old, newerBlockState(old as BlockState | undefined, next as BlockState)),
   });
-  /** Changed in the page and not sent yet, and sent with no answer yet. */
-  const queued = useRef<Record<string, unknown>>({});
-  const sending = useRef<Record<string, unknown>>({});
+  const pendingKey = useMemo(() => keys.blockPending(orgId, id, version), [orgId, id, version]);
+  // Cache-backed, never fetched: a snapshot can restore it, edits write it, and this observer keeps it alive.
+  const pendingQuery = useQuery({
+    queryKey: pendingKey,
+    queryFn: () => emptyPendingBlockWrites(),
+    enabled: false,
+    gcTime: CHAT_KEPT_MS,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const keep = useCallback(
@@ -4867,39 +4988,39 @@ export function useSharedBlock(orgId: string, id: string, version: number) {
   const flush = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    const values = queued.current;
-    if (Object.keys(values).length === 0) return;
-    queued.current = {};
-    Object.assign(sending.current, values);
-    const done = () => {
-      for (const key of Object.keys(values)) if (sending.current[key] === values[key]) delete sending.current[key];
-    };
-    api.artifacts.setBlockState(orgId, id, version, values).then(
-      (next) => {
-        done();
-        keep(next);
-      },
-      () => {
-        done();
-        // Not kept: the page goes back to what everyone sees.
-        void qc.invalidateQueries({ queryKey: keys.blockState(orgId, id, version) });
-      },
-    );
-  }, [api, qc, keep, orgId, id, version]);
+    void flushPendingBlock(api, qc, orgId, id, version).then((waits) => {
+      if (waits && !timer.current) timer.current = setTimeout(() => flush(), BLOCK_RETRY_MS);
+    });
+  }, [api, qc, orgId, id, version]);
 
   useEffect(() => () => flush(), [flush]);
+
+  // Writes restored by the snapshot go at once; ones just edited wait their short batching timer instead.
+  const restored = useRef(true);
+  useEffect(() => {
+    if (!restored.current) return;
+    restored.current = false;
+    if (readPendingBlockWrites(qc.getQueryData(pendingKey)).writes.length > 0) flush();
+  }, [qc, pendingKey, flush]);
 
   /** What the page holds now; only what the person changed (`used`) is shared. */
   const fromPage = useCallback(
     (local: Record<string, unknown>, used: boolean) => {
       const shared = qc.getQueryData<BlockState>(keys.blockState(orgId, id, version));
-      if (!used || !shared) return;
-      const changes = stateChanges(local, { ...shared.state, ...sending.current, ...queued.current });
+      if (!used || !shared || !meId) return;
+      const pending = readPendingBlockWrites(qc.getQueryData(pendingKey));
+      if (pending.owner && pending.owner !== meId) return;
+      const mine = pending.owner === meId ? pending : emptyPendingBlockWrites(meId);
+      const changes = stateChanges(local, { ...shared.state, ...pendingBlockValues(mine) });
       if (!changes) return;
-      Object.assign(queued.current, changes);
+      qc.setQueryData(pendingKey, (old: unknown) => {
+        const current = readPendingBlockWrites(old);
+        const base = current.owner === meId ? current : emptyPendingBlockWrites(meId);
+        return addPendingBlockWrite(base, meId, changes, newClientId());
+      });
       timer.current ??= setTimeout(flush, BLOCK_SEND_MS);
     },
-    [qc, flush, orgId, id, version],
+    [qc, flush, orgId, id, version, pendingKey, meId],
   );
 
   const draw = useCallback(
@@ -4909,13 +5030,18 @@ export function useSharedBlock(orgId: string, id: string, version: number) {
   );
 
   const block = query.data;
-  const changing = new Set([...Object.keys(queued.current), ...Object.keys(sending.current)]);
+  const pending = readPendingBlockWrites(pendingQuery.data);
+  const mine = meId && pending.owner === meId ? pending : emptyPendingBlockWrites();
+  const values = pendingBlockValues(mine);
+  const changing = new Set(Object.keys(values));
   return {
     block,
     /** The state came, or can't: a page waits for it, so it never starts from its own defaults over everyone's. */
     loaded: query.isSuccess || query.isError,
     forPage: block ? stateForPage(block, changing) : null,
-    /** Values this person changed that the server hasn't taken yet. */
+    /** Values this person changed that the server hasn't confirmed yet. */
+    pending: values,
+    /** Keys of `pending`, kept out of what a running page is handed so they don't jump back under the person. */
     changing,
     fromPage,
     draw,
@@ -4940,7 +5066,7 @@ export function useBlockValues(orgId: string, id: string, version: number) {
     [fromPage],
   );
   const base = block?.state;
-  const state: Record<string, unknown> = { ...(base ?? {}) };
+  const state: Record<string, unknown> = { ...(base ?? {}), ...shared.pending };
   for (const [key, value] of Object.entries(mine)) if (changing.has(key)) state[key] = value;
   return {
     state,

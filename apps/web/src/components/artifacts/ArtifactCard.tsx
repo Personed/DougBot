@@ -1,6 +1,7 @@
 import type { Artifact, ArtifactContent, ArtifactFileContent, ArtifactRef } from "@talos/client";
 import { isLiveFileKind, useArtifact } from "@talos/client";
 import { documentStart, KIND_ICON, parseDelimited, patchCounts } from "@talos/client/lib/artifacts";
+import { sendWaits } from "@talos/client/lib/error-checks";
 import { fileIcon, formatBytes, pictureRatio, previewKind, previewKindOfName } from "@talos/client/lib/files";
 import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@talos/client/lib/preview-wait";
 import { Button, Icon, type IconName, Menu, Tip } from "@talos/ui";
@@ -77,10 +78,11 @@ export function ArtifactCard({ artifact: ref }: { artifact: ArtifactRef }) {
   // A live file is the file as it is now (ADR 0196 §7), whichever version the message named: its head's preview.
   const live = Boolean(a && isLiveFileKind(a.kind));
   const head = useArtifact(org.id, live && ref.version ? ref.id : null).data;
+  const unanswered = query.isError && sendWaits(query.error);
   // Details that keep not coming give way to the file's tile, which opens the viewer (it loads the file itself):
   // never a card on "loading" that does nothing under the pointer (`usePreviewGivesWay`).
   const gaveWay = usePreviewGivesWay(
-    !ref.deleted && !a && !query.isError,
+    !ref.deleted && !a && (!query.isError || unanswered),
     false,
     PREVIEW_WAIT_MS,
     `tile:${ref.id}@${ref.version ?? "latest"}`,
@@ -94,7 +96,8 @@ export function ArtifactCard({ artifact: ref }: { artifact: ArtifactRef }) {
       </div>
     );
   }
-  if (query.isError) {
+  // A cached file still shows while the network or the proxy is only unreachable; the server's own refusal doesn't.
+  if (query.isError && !unanswered) {
     return (
       <div className="artifact-card artifact-card--missing">
         <span className="small muted">{t("artifacts.notFound")}</span>

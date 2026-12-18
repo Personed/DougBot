@@ -47,6 +47,11 @@ export default function SolidScene({
     setAimedAt(selection);
     setAngles(selection ? FACE_ANGLES[face] : spec.camera);
   }
+  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(i18n.language, { style: "percent" });
+  const viewState = pt
+    ? `Giro: ${number.format(angles.yaw)}°. Inclinação: ${number.format(angles.pitch)}°. Zoom: ${percent.format(zoom)}`
+    : `Rotation: ${number.format(angles.yaw)}°. Tilt: ${number.format(angles.pitch)}°. Zoom: ${percent.format(zoom)}`;
   const yaw = (angles.yaw * Math.PI) / 180;
   const pitch = (angles.pitch * Math.PI) / 180;
   const scale = (43 / Math.hypot(...dimensions)) * zoom;
@@ -142,6 +147,7 @@ export default function SolidScene({
           {pt ? "Vista inicial" : "Reset view"}
         </Button>
       </div>
+      <output className="ac-visually-hidden">{viewState}</output>
     </>
   );
 }

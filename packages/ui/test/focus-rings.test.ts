@@ -70,5 +70,9 @@ describe("focus rings only for the keys", () => {
     expect(css).toContain(
       "html:not([data-pointer]) .ac-btn:focus-visible {\n  outline: none;\n  box-shadow: var(--focus-ring);",
     );
+    const vidro = await styles("vidro.css");
+    expect(vidro).toContain(
+      "[data-theme] :is(.sidebar, .shell__pages, .dm-side) {\n  --focus-ring: 0 0 0 1px var(--vd-base), 0 0 0 3px var(--focus-color);",
+    );
   });
 });
