@@ -25,6 +25,8 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { SidebarSideChoice } from "@/components/SidebarSideChoice";
+import { useNavigationSide } from "@/lib/navigation-side";
 import { useOrg } from "./org-context";
 import { sectionName, useSectionOrder } from "./SidebarOrder";
 import {
@@ -179,6 +181,7 @@ export function ToolList({
  * Reset to default goes back to, is the workspace's mode's (ADR 0159).
  */
 export function SidebarSetupDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { right, choose } = useNavigationSide();
   const { t } = useTranslation();
   const { org } = useOrg();
   const personal = isPersonal(org);
@@ -216,6 +219,7 @@ export function SidebarSetupDialog({ open, onClose }: { open: boolean; onClose: 
       width={640}
     >
       <DialogBody>
+        <SidebarSideChoice />
         <ul className="sidebar-setup">
           {shown.map((id, i) => (
             <li key={id} className="sidebar-setup__row">
@@ -307,9 +311,12 @@ export function SidebarSetupDialog({ open, onClose }: { open: boolean; onClose: 
         <Button
           variant="ghost"
           icon="undo"
-          disabled={Object.keys(items ?? {}).length === 0 && sameOrder(tools.order, sidebarItemOrder(personal))}
+          disabled={
+            !right && Object.keys(items ?? {}).length === 0 && sameOrder(tools.order, sidebarItemOrder(personal))
+          }
           onClick={() => {
-            save.mutate(null);
+            choose("left");
+            if (Object.keys(items ?? {}).length) save.mutate(null);
             tools.put([...sidebarItemOrder(personal)]);
           }}
         >

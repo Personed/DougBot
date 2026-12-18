@@ -26,3 +26,12 @@ export function whatsappWaiting(overview: Overview): number {
   if (!whatsappShown(overview)) return 0;
   return (overview?.accounts ?? []).reduce((n, a) => n + (a.unreadCount ?? 0) + (a.needsPersonCount ?? 0), 0);
 }
+
+/** The queue for one usable number. A missing reading or a revoked selection must never look like an empty queue. */
+export function whatsappQueue(overview: Overview, selected?: string | null) {
+  if (!overview?.on) return null;
+  const account = selected ? overview.accounts.find((a) => a.id === selected) : overview.accounts.find((a) => a.mine);
+  if (!account?.mine || account.status !== "connected") return null;
+  const count = account.needsPersonCount;
+  return count != null && Number.isSafeInteger(count) && count >= 0 ? { account: account.id, count } : null;
+}

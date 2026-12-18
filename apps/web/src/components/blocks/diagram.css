@@ -31,3 +31,27 @@
   stroke: var(--surface);
   stroke-width: 3;
 }
+
+.spec-diagram-drawing svg[data-named] {
+  max-width: 35rem;
+}
+.spec-diagram-drawing svg[data-named] text {
+  font-size: 14px;
+  font-weight: 500;
+}
+.spec-diagram-drawing [data-path="false"] .spec-diagram-drawing__edge {
+  stroke-dasharray: 4 4;
+}
+.spec-diagram-drawing [data-path="true"] .spec-diagram-drawing__edge,
+.spec-diagram-drawing__node[data-path="true"] {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+.spec-diagram-drawing__node[data-path="true"] {
+  fill: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spec-diagram-drawing [data-path="true"] {
+    animation: ac-tab-select var(--dur-base) var(--out);
+  }
+}

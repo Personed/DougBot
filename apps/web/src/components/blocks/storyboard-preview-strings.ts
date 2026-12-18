@@ -1,5 +1,7 @@
 const en = {
   title: "Storyboard preview",
+  enlarge: "Enlarge scene",
+  shrink: "Shrink scene",
   review: "Review preview",
   render: "Generate preview",
   retry: "Try again",
@@ -27,6 +29,8 @@ const en = {
 
 const ptBR: typeof en = {
   title: "Prévia do roteiro",
+  enlarge: "Ampliar cena",
+  shrink: "Reduzir cena",
   review: "Revisar prévia",
   render: "Gerar prévia",
   retry: "Tentar de novo",

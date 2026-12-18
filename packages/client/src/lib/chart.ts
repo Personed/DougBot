@@ -126,3 +126,30 @@ export function chartTable(
   });
   return { header, rows };
 }
+
+/** Compare only successive readings of one labelled series, never unrelated cards or different periods. */
+export function compareBars(before: ChartSpec, after: ChartSpec) {
+  const old = before.series[0];
+  const next = after.series[0];
+  if (
+    before.type !== "bar" ||
+    after.type !== "bar" ||
+    before.title !== after.title ||
+    before.subtitle !== after.subtitle ||
+    before.unit !== after.unit ||
+    before.series.length !== 1 ||
+    after.series.length !== 1 ||
+    !old ||
+    !next ||
+    old.name !== next.name ||
+    before.labels.length !== after.labels.length ||
+    after.labels.some((label, i) => label !== before.labels[i]) ||
+    old.values.length !== after.labels.length ||
+    next.values.length !== after.labels.length ||
+    [...old.values, ...next.values].some((v) => !Number.isFinite(v) || v < 0)
+  )
+    return null;
+  const deltas = next.values.map((value, i) => Number((value - (old.values[i] ?? 0)).toPrecision(12)));
+  if (!deltas.some(Boolean)) return null;
+  return { previous: old.values, deltas, max: Math.max(...old.values, ...next.values) };
+}

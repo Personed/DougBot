@@ -565,6 +565,7 @@ export {
   useHoverCard,
 } from "./hooks/useHoverCard";
 export { HOVERLESS, matchesNow, TOUCH, useMatchMedia } from "./hooks/useMatchMedia";
+export { useMotionCue } from "./hooks/useMotionCue";
 export { useNow } from "./hooks/useNow";
 export { type ScrollSides, useScrollSides } from "./hooks/useScrollSides";
 export { useStripScroll } from "./hooks/useStripScroll";

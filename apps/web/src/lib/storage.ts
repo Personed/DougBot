@@ -72,6 +72,9 @@ export const STORAGE_KEYS = {
   routinesView: "agentes.routines.view",
   /** "1" when the person shrank the sidebar to its icon rail (desktop). */
   sidebarCollapsed: "agentes.sidebar.collapsed",
+  /** Last WhatsApp number chosen in this tab, scoped to the person and workspace. */
+  whatsappNumber: "talos.wa.number",
+  sidebarSide: "talos.sidebar.side",
   /** Prefix (`.lab` or `.classic`): the sidebar's width in px the person dragged it to (desktop widths). */
   sidebarWidth: "agentes.sidebar.width",
   /** The width in px the person dragged the pane beside a conversation to (an agent's side, a docked thread). */

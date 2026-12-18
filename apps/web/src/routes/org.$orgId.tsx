@@ -1,6 +1,7 @@
 import { keys, labShape, type Me, useBoot, useMe } from "@talos/client/boot";
 import { membershipIn, settingUp } from "@talos/client/lib/guards";
 import { can } from "@talos/client/lib/permissions";
+import { useMotionCue } from "@talos/ui/boot";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -28,6 +29,7 @@ import { useServerLocale } from "@/i18n";
 import { useAfterBoot } from "@/lib/after-boot";
 import { inDesktopApp } from "@/lib/desktop-env";
 import { inExtension } from "@/lib/extension-env";
+import { NavigationPosition, useNavigationPosition } from "@/lib/navigation-side";
 import { notePlace } from "@/lib/return-to";
 import { rememberNonSettings } from "@/lib/settings-return";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
@@ -227,10 +229,23 @@ function OrgLayout() {
   useEffect(() => {
     if (restart) void navigate({ to: "/onboarding", replace: true });
   }, [restart, navigate]);
-  // The lab's shape (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): the conversations on the left, the pages
-  // in a slim rail on the right, flat panes. Everyone's by default; Modo Dev keeps the full sidebar, and so does a
-  // personal workspace (its own simpler sidebar, ADR 0159) and a server from before the choice (`showsAdvanced`).
+  // The current layout places the shortcuts opposite the conversations. Legacy workspaces have only one bar.
   const lab = labShape(membership);
+  const navigation = useNavigationPosition(me.user.id, orgId);
+  const shellCue = useRef<HTMLDivElement>(null);
+  const pageCue = useRef<HTMLDivElement>(null);
+  useMotionCue(shellCue, navigation.right, "panel");
+  // Session switches can reuse the very same route. Do not animate typing, search or hash changes.
+  const selection = useRouterState({
+    select: (s) => {
+      const { pathname, search } = s.resolvedLocation ?? s.location;
+      // Newly mounted pages already have page-in. Conversations and in-place tabs reuse their host.
+      const conversation = /\/(?:c|dm|whatsapp)(?:\/|$)/.test(pathname);
+      const query = search as Record<string, unknown>;
+      return JSON.stringify([conversation ? pathname : null, query.tab, query.view, query.chat, query.account]);
+    },
+  });
+  useMotionCue(pageCue, selection, "tab");
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (lab) root.dataset.shape = "lab";
@@ -283,80 +298,88 @@ function OrgLayout() {
         )}
         <DeferredHeaderSearchProvider>
           <ArtifactViewerProvider>
-            <NavDrawerProvider>
-              {inDesktopApp() && (
-                <Suspense fallback={null}>
-                  <LazyDesktopTitleBar focused={focused} />
-                  <LazyMenuBarActions orgId={membership.id} />
-                </Suspense>
-              )}
-              {/* One invite dialog for the workspace (ADR 0090): the menu, ⌘K, Members and a channel open it. */}
-              <InviteDialogProvider>
-                <RemoveMemberProvider>
-                  {/* Connect AI for every page, and over the new agent's dialog (ADR 0164), which sits under it. */}
-                  <ConnectAiProvider>
-                    {/* One new agent's dialog for every way in (ADR 0164): the sidebar, the pages and the menus. */}
-                    <NewAgentProvider>
-                      <div className="shell" data-shape={lab ? "lab" : undefined} data-arrives={arrives || undefined}>
-                        <RefetchBar />
-                        <PaletteHost />
-                        <LeaveChannelHost />
-                        {!focused && (
-                          <>
-                            <NavScrim />
-                            {lab ? (
-                              <OrgLabSidebarSlot />
-                            ) : (
-                              <Suspense fallback={null}>
-                                <LazySidebar />
-                              </Suspense>
-                            )}
-                            {/* Its edge: dragged, the sidebar's width (the owner, 28 November 2026). */}
-                            <SidebarResizer shape={lab ? "lab" : "classic"} />
-                            <ShellBar />
-                            <PlacesTabBar />
-                          </>
-                        )}
-                        {/* The work area: notices on top (agents paused, the workspace's computer on its way, a computer
+            <NavigationPosition.Provider value={navigation}>
+              <NavDrawerProvider>
+                {inDesktopApp() && (
+                  <Suspense fallback={null}>
+                    <LazyDesktopTitleBar focused={focused} />
+                    <LazyMenuBarActions orgId={membership.id} />
+                  </Suspense>
+                )}
+                {/* One invite dialog for the workspace (ADR 0090): the menu, ⌘K, Members and a channel open it. */}
+                <InviteDialogProvider>
+                  <RemoveMemberProvider>
+                    {/* Connect AI for every page, and over the new agent's dialog (ADR 0164), which sits under it. */}
+                    <ConnectAiProvider>
+                      {/* One new agent's dialog for every way in (ADR 0164): the sidebar, the pages and the menus. */}
+                      <NewAgentProvider>
+                        <div
+                          ref={shellCue}
+                          className="shell"
+                          data-sidebar-side={navigation.right ? "right" : "left"}
+                          data-shape={lab ? "lab" : undefined}
+                          data-arrives={arrives || undefined}
+                        >
+                          <RefetchBar />
+                          <PaletteHost />
+                          <LeaveChannelHost />
+                          {!focused && (
+                            <>
+                              <NavScrim />
+                              {lab ? (
+                                <OrgLabSidebarSlot />
+                              ) : (
+                                <Suspense fallback={null}>
+                                  <LazySidebar />
+                                </Suspense>
+                              )}
+                              {/* Its edge: dragged, the sidebar's width (the owner, 28 November 2026). */}
+                              <SidebarResizer shape={lab ? "lab" : "classic"} />
+                              <ShellBar />
+                              <PlacesTabBar />
+                            </>
+                          )}
+                          {/* The work area: notices on top (agents paused, the workspace's computer on its way, a computer
                     the agents run on went offline), then the page. Being deleted, it reads as ever under one line that
                     says so (ADR 0088 §7), in the Criar agente flow too: its work stopped, nothing else is news. */}
-                        <div className={focused ? "shell__work shell__work--bare" : "shell__work"}>
-                          {membership.deletion && (
-                            <Suspense fallback={null}>
-                              <LazyDeletingBanner />
-                            </Suspense>
-                          )}
-                          {deferredReady && !focused && !membership.deletion && (
-                            <Suspense fallback={null}>
-                              <LazyShellTopBanners />
-                            </Suspense>
-                          )}
-                          <div className="shell__pages">
-                            {/* Voice rooms and Ouvir (ADR doug-0006): a call goes on while the person moves around. */}
-                            <DeferredLiveVoiceProvider>
-                              <ComputerDialogProvider>
-                                <DetailsHost>
-                                  {deferredReady && (
-                                    <Suspense fallback={null}>
-                                      <LazyShellWorkOverlays focused={focused} />
-                                    </Suspense>
-                                  )}
-                                  {/* The last conversations stay mounted beside the page, hidden (chat/channel-keep-alive.tsx). */}
-                                  <KeptChannels orgId={membership.id}>
-                                    <Outlet />
-                                  </KeptChannels>
-                                </DetailsHost>
-                              </ComputerDialogProvider>
-                            </DeferredLiveVoiceProvider>
+                          <div className={focused ? "shell__work shell__work--bare" : "shell__work"}>
+                            {membership.deletion && (
+                              <Suspense fallback={null}>
+                                <LazyDeletingBanner />
+                              </Suspense>
+                            )}
+                            {deferredReady && !focused && !membership.deletion && (
+                              <Suspense fallback={null}>
+                                <LazyShellTopBanners />
+                              </Suspense>
+                            )}
+                            <div ref={pageCue} className="shell__pages">
+                              {/* Voice rooms and Ouvir (ADR doug-0006): a call goes on while the person moves around. */}
+                              <DeferredLiveVoiceProvider>
+                                <ComputerDialogProvider>
+                                  <DetailsHost>
+                                    {deferredReady && (
+                                      <Suspense fallback={null}>
+                                        <LazyShellWorkOverlays focused={focused} />
+                                      </Suspense>
+                                    )}
+                                    {/* The last conversations stay mounted beside the page, hidden (chat/channel-keep-alive.tsx). */}
+                                    <KeptChannels orgId={membership.id}>
+                                      <Outlet />
+                                    </KeptChannels>
+                                  </DetailsHost>
+                                </ComputerDialogProvider>
+                              </DeferredLiveVoiceProvider>
+                            </div>
                           </div>
+                          {lab && !focused && <OrgLabRailSlot />}
                         </div>
-                        {lab && !focused && <OrgLabRailSlot />}
-                      </div>
-                    </NewAgentProvider>
-                  </ConnectAiProvider>
-                </RemoveMemberProvider>
-              </InviteDialogProvider>
-            </NavDrawerProvider>
+                      </NewAgentProvider>
+                    </ConnectAiProvider>
+                  </RemoveMemberProvider>
+                </InviteDialogProvider>
+              </NavDrawerProvider>
+            </NavigationPosition.Provider>
           </ArtifactViewerProvider>
         </DeferredHeaderSearchProvider>
       </DeferredRealtimeProvider>

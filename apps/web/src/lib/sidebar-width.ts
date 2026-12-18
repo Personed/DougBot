@@ -61,9 +61,16 @@ export function dragTo(raw: number, limits: WidthLimits): SidebarSize {
 export const KEY_STEP = 16;
 export const KEY_STEP_BIG = 64;
 
-export function keyTo(key: string, shift: boolean, now: SidebarSize, limits: WidthLimits): SidebarSize | null {
+export function keyTo(
+  key: string,
+  shift: boolean,
+  now: SidebarSize,
+  limits: WidthLimits,
+  right = false,
+): SidebarSize | null {
   const step = shift ? KEY_STEP_BIG : KEY_STEP;
-  switch (key) {
+  const direction = right && key === "ArrowLeft" ? "ArrowRight" : right && key === "ArrowRight" ? "ArrowLeft" : key;
+  switch (direction) {
     case "ArrowLeft":
       if (now.rail) return null;
       if (now.width <= limits.min) return { width: limits.min, rail: true };
@@ -88,10 +95,9 @@ export function parseWidth(value: string | null): number | null {
 
 const keyOf = (shape: SidebarShape) => `${STORAGE_KEYS.sidebarWidth}.${shape}`;
 const EVENT = "agentes:sidebar-width";
-const chosen: Record<SidebarShape, number | null> = {
-  lab: parseWidth(storage.get(keyOf("lab"))),
-  classic: parseWidth(storage.get(keyOf("classic"))),
-};
+// Login can evaluate the shell before the entry chunk has created storage. Read on the first
+// width request only. An explicitly reset width (null) stays distinct from a cache miss.
+const chosen: Partial<Record<SidebarShape, number | null>> = {};
 
 /** Keeps a width the person chose, or forgets it (`null`, a double click on the edge: the default again). */
 export function setChosenWidth(shape: SidebarShape, width: number | null) {
@@ -101,10 +107,10 @@ export function setChosenWidth(shape: SidebarShape, width: number | null) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** As a page load finds them (the test harness starts a fresh app in the same process). */
+/** Start a fresh page in the same process. Each shape reads its setting on first use. */
 export function loadSidebarWidths() {
-  chosen.lab = parseWidth(storage.get(keyOf("lab")));
-  chosen.classic = parseWidth(storage.get(keyOf("classic")));
+  delete chosen.lab;
+  delete chosen.classic;
 }
 
 const subscribe = (cb: () => void) => {
@@ -119,6 +125,7 @@ const subscribe = (cb: () => void) => {
 /** The shape's width now: the chosen one (or the default) inside this window's limits. */
 export function currentWidth(shape: SidebarShape): number {
   const limits = widthLimits(shape, window.innerWidth);
+  if (chosen[shape] === undefined) chosen[shape] = parseWidth(storage.get(keyOf(shape)));
   return clampWidth(chosen[shape] ?? limits.def, limits);
 }
 

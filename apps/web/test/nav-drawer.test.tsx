@@ -6,6 +6,7 @@ setupDom();
 import type { ApiClient, VideoReviewSummary } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { COMPACT_QUERY } from "@/components/NavDrawer";
+import { STORAGE_KEYS } from "@/lib/storage";
 import { ADA_ID, createFakeApi, ENG_ID, GENERAL_ID, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle } from "./render";
@@ -88,6 +89,30 @@ describe("the sidebar drawer in a narrow desktop window", () => {
     expect(main.inert).toBe(false);
     expect(document.activeElement === button).toBe(true);
   });
+
+  for (const side of ["left", "right"] as const) {
+    test(`only a horizontal swipe toward the ${side} edge dismisses its drawer`, async () => {
+      onCompact(true);
+      const id = seedState().me?.user.id;
+      localStorage.setItem(`${STORAGE_KEYS.sidebarSide}.${id}.${ORG_ID}`, side);
+      await go(`c/${GENERAL_ID}`);
+      await click(menuButton());
+      const swipe = (dx: number, dy = 0) =>
+        act(async () => {
+          fireEvent.touchStart(nav(), { touches: [{ clientX: 150, clientY: 200 }] });
+          fireEvent.touchEnd(nav(), { changedTouches: [{ clientX: 150 + dx, clientY: 200 + dy }] });
+        });
+      const sign = side === "right" ? 1 : -1;
+      await swipe(-90 * sign);
+      expect(nav().getAttribute("data-open")).toBe("true");
+      await swipe(32 * sign);
+      expect(nav().getAttribute("data-open")).toBe("true");
+      await swipe(65 * sign, 80);
+      expect(nav().getAttribute("data-open")).toBe("true");
+      await swipe(90 * sign);
+      expect(nav().getAttribute("data-open")).toBe("false");
+    });
+  }
 
   test("a tap on the dimmed page closes it", async () => {
     onCompact(true);

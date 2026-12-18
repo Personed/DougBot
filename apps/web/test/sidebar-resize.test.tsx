@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { DESKTOP_QUERY } from "@/components/NavDrawer";
 import {
   clampWidth,
+  currentWidth,
   dragTo,
   keyTo,
   loadSidebarWidths,
@@ -73,6 +74,10 @@ describe("the limits", () => {
   test("the keys: arrows by 16 (64 with Shift), past the narrowest to the rail and back; Home and End", () => {
     const open = (width: number) => ({ width, rail: false });
     expect(keyTo("ArrowRight", false, open(300), lab)).toEqual(open(316));
+    expect(keyTo("ArrowLeft", false, open(300), lab, true)).toEqual(open(316));
+    expect(keyTo("ArrowRight", false, open(300), lab, true)).toEqual(open(284));
+    expect(keyTo("ArrowRight", false, open(240), lab, true)).toEqual({ width: 240, rail: true });
+    expect(keyTo("ArrowLeft", false, { width: 240, rail: true }, lab, true)).toEqual(open(240));
     expect(keyTo("ArrowRight", true, open(300), lab)).toEqual(open(364));
     expect(keyTo("ArrowLeft", false, open(250), lab)).toEqual(open(240));
     expect(keyTo("ArrowLeft", false, open(240), lab)).toEqual({ width: 240, rail: true });
@@ -82,6 +87,16 @@ describe("the limits", () => {
     expect(keyTo("End", false, open(300), lab)).toEqual(open(480));
     expect(keyTo("a", false, open(300), lab)).toBeNull();
   });
+  test("login does not snapshot widths before a sidebar needs them", () => {
+    loadSidebarWidths();
+    localStorage.setItem(LAB_KEY, "315");
+    expect(currentWidth("lab")).toBe(315);
+    localStorage.setItem("agentes.sidebar.width.classic", "325");
+    expect(currentWidth("classic")).toBe(325);
+    setChosenWidth("lab", null);
+    expect(currentWidth("lab")).toBe(300);
+  });
+
   test("kept per device: a stored width read back, anything else ignored", () => {
     expect(parseWidth("320")).toBe(320);
     expect(parseWidth(null)).toBeNull();

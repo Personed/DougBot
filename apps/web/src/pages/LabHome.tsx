@@ -35,6 +35,7 @@ import { channelTitle } from "@talos/client/lib/channel-name";
 import { HOME_SECTIONS, type HomeSection } from "@talos/client/lib/chat-look";
 import { capitalize, formatTime } from "@talos/client/lib/format";
 import { askStandsFor } from "@talos/client/lib/home";
+import { homeWidgetsOf, toggleWidget } from "@talos/client/lib/home-widgets";
 import { previewBody } from "@talos/client/lib/message-body";
 import { can } from "@talos/client/lib/permissions";
 import { portalClientName, portalWhen } from "@talos/client/lib/portal";
@@ -65,6 +66,7 @@ import {
   useAfterSkeleton,
   useNow,
 } from "@talos/ui";
+import { useMotionCue } from "@talos/ui/boot";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
@@ -77,6 +79,7 @@ import { useQueueDrag } from "@/components/queue-drag";
 import { usePortalOn } from "@/components/sidebar-setup-hooks";
 import { useReviewWords } from "@/components/video-review/words";
 import { HomeRoster } from "@/components/widgets/HomeRoster";
+import { HomeWidgets } from "@/components/widgets/HomeWidgets";
 
 const LazyNewWidgetDialog = lazy(() =>
   import("@/components/dashboards/NewWidgetDialog").then((m) => ({ default: m.NewWidgetDialog })),
@@ -91,6 +94,7 @@ const LazyWidgetPanel = lazy(() =>
   import("@/components/widgets/WidgetPanel").then((m) => ({ default: m.WidgetPanel })),
 );
 
+import { useDecisionsCount } from "@/hooks/useDecisionsCount";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useOpenParam } from "@/lib/open-param";
 import { useToast } from "@/lib/toast";
@@ -275,7 +279,14 @@ export function LabHome() {
   const portalToday = mine?.today.length ?? 0;
   const lateTotal = admin && agenda ? agendaLate : portalLate;
   const todayTotal = admin && agenda ? agendaToday : portalToday;
-  const waitingTotal = waitRows.length + toSchedule.length + unreadDms.length + unreadChannels.length;
+  const showQueues = !org.hiddenTools?.includes("whatsapp") && org.chatPrefs?.homeWidgets?.includes("whatsapp");
+  const decisions = useDecisionsCount();
+  // A decision may already have a row in the list. Never add those two counts together.
+  const waitingTotal =
+    Math.max(waitRows.length, showQueues ? (decisions ?? 0) : 0) +
+    toSchedule.length +
+    unreadDms.length +
+    unreadChannels.length;
 
   const dateLabel = capitalize(
     new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "short" }).format(new Date(now)),
@@ -290,10 +301,12 @@ export function LabHome() {
   ].filter(Boolean);
   const subtitle = loading
     ? t("lab.home.subtitle")
-    : summaryParts.length > 1
+    : showQueues || summaryParts.length > 1
       ? summaryParts.join(" · ")
       : [dateLabel, t("home.summary.calm")].join(" · ");
 
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  useMotionCue(summaryRef, loading ? null : subtitle, "tab");
   const showTeamAgenda = admin && shows("team") && Boolean(agenda) && (weeks > 0 || everyone.length > 0);
   const showPortalTasks =
     portalOn &&
@@ -306,7 +319,9 @@ export function LabHome() {
         <header className="lab-home__header">
           <div className="lab-home__greet">
             <h1 className="lab-home__title">{t("ux.dashboardTitle")}</h1>
-            <p className="lab-home__status">{subtitle}</p>
+            <p ref={summaryRef} className="lab-home__status">
+              {subtitle}
+            </p>
           </div>
           <div className="lab-home__actions">
             <HomeCustomize hidden={hidden} admin={admin} portalOn={portalOn} />
@@ -335,6 +350,7 @@ export function LabHome() {
         </header>
 
         <CommandCenterNav orgId={orgId} />
+        {showQueues && <HomeWidgets queuesOnly />}
 
         {/* On a phone browser (where the sidebar is absent), Conversas starts with the conversations list. */}
         <HomeRoster />
@@ -504,6 +520,16 @@ function HomeCustomize({ hidden, admin, portalOn }: { hidden: Set<HomeSection>; 
         </Button>
       }
     >
+      {!org.hiddenTools?.includes("whatsapp") && (
+        <MenuCheckboxItem
+          checked={org.chatPrefs?.homeWidgets?.includes("whatsapp") ?? false}
+          onCheckedChange={() =>
+            save.mutate({ homeWidgets: toggleWidget(homeWidgetsOf(org.chatPrefs, portalOn), "whatsapp") })
+          }
+        >
+          {t("common.whatsAppQueue")}
+        </MenuCheckboxItem>
+      )}
       {offered.map((section) => (
         <MenuCheckboxItem
           key={section}

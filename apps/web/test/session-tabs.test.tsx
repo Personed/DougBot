@@ -474,8 +474,6 @@ describe("renaming a tab", () => {
  * messages each, and a list that measures: 3000px tall in a 500px window, glides recorded.
  */
 async function openLong(lastReadAt?: string) {
-  const device = domWindow().happyDOM.settings.device;
-  device.prefersReducedMotion = "no-preference";
   const state = seedState();
   withChatPrefs(state, { advanced: false });
   const dmId = seedDm(state, { type: "agent", id: ADA_ID });
@@ -516,8 +514,26 @@ async function openLong(lastReadAt?: string) {
 }
 
 describe("going to another tab", () => {
+  const device = domWindow().happyDOM.settings.device;
+  let previous = device.prefersReducedMotion;
+  beforeEach(() => {
+    previous = device.prefersReducedMotion;
+    device.prefersReducedMotion = "no-preference";
+  });
+  afterEach(() => {
+    device.prefersReducedMotion = previous;
+  });
+
   test("its conversation opens at its end at once, never gliding down through all of it", async () => {
     const { log, box, glides } = await openLong();
+    const durations: number[] = [];
+    log.style.setProperty("--dur-base", "200ms");
+    Object.assign(log, {
+      animate: (_: unknown, options: { duration: number }) => {
+        durations.push(options.duration);
+        return { cancel() {} };
+      },
+    });
     await press(plus("Ada"));
     expect(active()).toBe("Nova sessão");
     // The new tab is empty: the list swapped to nothing, as a browser leaves its scroll at the top.
@@ -533,6 +549,8 @@ describe("going to another tab", () => {
     expect(document.querySelector(".channel__unread")).toBeNull();
     expect(glides.filter((g) => g === "smooth")).toEqual([]);
     expect(log.scrollTop).toBe(3000);
+    // One cue per tab change, with no extra entrance when the server confirms the selection.
+    expect(durations).toEqual([200, 200]);
   });
 
   test("with something it never showed since the last read, it opens at the 'Novas' line", async () => {

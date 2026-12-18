@@ -3,6 +3,8 @@ import { moveRailPage, RAIL_FIXED, railSplit, withRailPage } from "@talos/client
 import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName, Segmented } from "@talos/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SidebarSideChoice } from "@/components/SidebarSideChoice";
+import { useNavigationSide } from "@/lib/navigation-side";
 
 /** A page the rail can hold: its id (`RAIL_PAGES`), name and icon (or a brand's mark). */
 export interface RailSetupPage {
@@ -28,6 +30,7 @@ export function RailSetupDialog({
   pages: readonly RailSetupPage[];
   onClose: () => void;
 }) {
+  const { right, choose } = useNavigationSide();
   const { t } = useTranslation();
   const view = useSidebarView(orgId);
   const setView = useSetSidebarView(orgId);
@@ -46,6 +49,7 @@ export function RailSetupDialog({
       width={640}
     >
       <DialogBody>
+        <SidebarSideChoice paired />
         <ul className="sidebar-setup" data-rail-setup>
           {rows.map((p) => {
             const on = barIds.includes(p.id);
@@ -98,7 +102,15 @@ export function RailSetupDialog({
         </ul>
       </DialogBody>
       <DialogFooter>
-        <Button variant="ghost" icon="undo" disabled={!view.rail} onClick={() => save(() => null)}>
+        <Button
+          variant="ghost"
+          icon="undo"
+          disabled={!view.rail && !right}
+          onClick={() => {
+            choose("left");
+            if (view.rail) save(() => null);
+          }}
+        >
           {t("shell.sidebarSetup.reset")}
         </Button>
       </DialogFooter>

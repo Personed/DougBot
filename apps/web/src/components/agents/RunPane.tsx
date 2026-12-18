@@ -7,9 +7,9 @@ import { shownName } from "@talos/client/lib/shown-name";
 import { simpleScreens } from "@talos/client/lib/simple-mode";
 import { formatDuration, toolItemsLive, toolPhrase } from "@talos/client/lib/work";
 import { type SheetPreview, sheetLocale } from "@talos/live/spreadsheet";
-import { Button, Icon, Segmented } from "@talos/ui";
+import { Button, Icon, type IconName, Segmented, useMotionCue } from "@talos/ui";
 import type { TFunction } from "i18next";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ArtifactCard } from "@/components/artifacts/ArtifactCard";
@@ -79,6 +79,8 @@ export function RunPane({
       (r) => r.agentId === agent.id && !r.provisional,
     ),
   );
+  const pane = useRef<HTMLDivElement>(null);
+  useMotionCue(pane, tab, "tab");
   const approvals = useApprovals(org.id);
   const { canStop, stop } = useStopRun();
   const simple = simpleScreens(org);
@@ -91,7 +93,7 @@ export function RunPane({
   const subject = useAgentPresence(agent.id)?.line?.subject?.trim() || making?.title.trim();
   const title = subject ? subject.charAt(0).toLocaleUpperCase(i18n.language) + subject.slice(1) : shownName(agent.name);
   return (
-    <div className="vd-runpane vd-runpane--execution">
+    <div ref={pane} className="vd-runpane vd-runpane--execution">
       <div className="vd-runpane__tabs">
         <Segmented
           size="sm"
@@ -146,13 +148,25 @@ export function RunPane({
                 const call = calls.get(item.key);
                 const approval = approvalForCall(approvals.data, run.runId, call);
                 const decision = approval ? asOfNow(approval).status : undefined;
-                const state = decision === "pending" ? "stop" : item.line.state;
+                const signal =
+                  decision === "pending"
+                    ? "waiting"
+                    : decision && decision !== "approved"
+                      ? "refused"
+                      : call?.unconfirmed
+                        ? "unconfirmed"
+                        : call?.refusal
+                          ? "refused"
+                          : call?.held && !decision
+                            ? "waiting"
+                            : item.line.state;
+                const state =
+                  signal === "waiting" || signal === "unconfirmed" || signal === "refused" ? "stop" : signal;
+                // An approval gives permission. The call itself may still fail or lack a receipt.
                 const label =
-                  decision && decision !== "pending"
+                  decision && decision !== "pending" && (decision !== "approved" || signal === "done")
                     ? t(`approvals.status.${decision}`)
-                    : t(
-                        `places.run.callState.${decision === "pending" || call?.held ? "waiting" : call?.unconfirmed ? "unconfirmed" : call?.refusal ? "refused" : state}`,
-                      );
+                    : t(`places.run.callState.${signal}`);
                 const duration = item.line.ms === null ? null : formatDuration(t, item.line.ms);
                 const own = layWords(call?.detail);
                 const where =
@@ -160,10 +174,8 @@ export function RunPane({
                   call?.result ??
                   (own ? (call?.service ?? null) : null);
                 return (
-                  <li key={item.key} className="vd-timeline__step" data-state={state}>
-                    <span className="vd-timeline__dot" aria-hidden="true">
-                      {state === "done" && <Icon name="check" size={14} />}
-                    </span>
+                  <li key={item.key} className="vd-timeline__step" data-state={state} data-signal={signal}>
+                    <StepMark signal={signal} />
                     <span className="vd-timeline__text">
                       <span>{own ?? toolPhrase(t, item.line, i18n.language, simple)}</span>
                       {where && <small>{where}</small>}
@@ -173,7 +185,8 @@ export function RunPane({
                       </small>
                       {approval ? (
                         <DetailsLink item={{ kind: "approval", id: approval.id }} className="ac-link ac-link--action">
-                          {t("approval.seeRequest")}
+                          {t(decision === "pending" ? "common.reviewRequest" : "approval.seeRequest")}
+                          {decision === "pending" && <Icon name="arrowRight" size={14} />}
                         </DetailsLink>
                       ) : null}
                     </span>
@@ -350,5 +363,25 @@ function RunFiles({ channelId }: { channelId: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const marks = {
+  waiting: "waiting",
+  refused: "alert",
+  unconfirmed: "info",
+  fail: "alert",
+  stop: "info",
+  done: "check",
+  run: null,
+} satisfies Record<string, IconName | null>;
+function StepMark({ signal }: { signal: keyof typeof marks }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useMotionCue(ref, signal);
+  const icon = marks[signal];
+  return (
+    <span ref={ref} className="vd-timeline__dot" aria-hidden="true">
+      {icon && <Icon name={icon} size={signal === "done" ? 14 : 18} />}
+    </span>
   );
 }
