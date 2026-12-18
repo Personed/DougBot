@@ -74,7 +74,7 @@ describe("the agent's look", () => {
     expect((within(block).getByRole("button", { name: /Usar avatar do TALOS/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(block.querySelector(".ac-avatar--bot .ac-boop")).not.toBeNull();
+    expect(block.querySelector(".ac-avatar--bot .ac-bot")).not.toBeNull();
   });
 
   test("Configurações: editing BoopFace head shape on a regular agent enables Save and persists appearance.boop", async () => {
