@@ -386,7 +386,7 @@ function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean
 }
 
 function ScienceStoryboard({ part }: { part: string }) {
-  const source = useContext(StoryboardSource);
+  const source = useContext(BlockSource);
   return source ? <StoryboardPreview {...source} part={part} subject="science" /> : null;
 }
 
