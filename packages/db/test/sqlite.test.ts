@@ -29,6 +29,19 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\talos.db"))).toBe("C:/Users/ana/data/talos.db");
   });
 
+  test("now() is stable across one statement", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      const rows = (await handle.db.execute(sql`
+        with recursive x(n) as (select 1 union all select n + 1 from x where n < 50000)
+        select count(distinct now()) as clocks from x
+      `)) as unknown as { clocks: number }[];
+      expect(rows[0]?.clocks).toBe(1);
+    } finally {
+      await handle.close();
+    }
+  });
+
   test("a file database opens again after its compatibility catalog exists", async () => {
     const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-reopen-"));
     try {

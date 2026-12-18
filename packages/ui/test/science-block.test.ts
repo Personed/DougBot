@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type ScienceSpec, sampleScience, sciencePlot } from "../src/blocks/science";
+import { type ScienceSpec, sampleScience, sciencePlot, scienceTableText } from "../src/blocks/science";
 import { blockSpecText, compileBlock, parseBlockSpec, viewBlock } from "../src/blocks/spec";
 
 const linear: ScienceSpec = {
@@ -49,6 +49,16 @@ describe("science notes in declarative blocks", () => {
     expect(pts.map(({ y }) => y)).toEqual([-1, null, 1]);
     expect(sciencePlot(p.science, pts).map(({ x }) => x)).toEqual([-1, 1]);
     expect(p.text).toContain("(0; —)");
+  });
+
+  test("the phone's graph/table fallback names every visible row", () => {
+    expect(
+      scienceTableText("x", "y", [
+        ["-1", "-1"],
+        ["0", "Indefinido"],
+        ["1", "3"],
+      ]),
+    ).toBe("x → y: -1 → -1; 0 → Indefinido; 1 → 3");
   });
 
   test("samples a decimal singularity on its exact grid point", () => {

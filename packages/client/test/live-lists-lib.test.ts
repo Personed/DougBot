@@ -66,6 +66,16 @@ test("a file saved or changed in the open conversation: its cards and viewer rea
   expect(stale(qc, keys.messages("o1", "c1"))).toBe(false);
 });
 
+test("a file created in the open conversation refreshes an open storyboard preview", () => {
+  const preview = ["storyboard", "o1", "block1", 1, "parts.0"];
+  const other = ["storyboard", "o2", "block1", 1, "parts.0"];
+  const qc = filled([preview, other]);
+  const event = { type: "artifact.created", channelId: "c1", artifact: { id: "f1" } } as unknown as ChannelEvent;
+  expect(applyConversationEvent(qc, "o1", event)).toBe(true);
+  expect(stale(qc, preview)).toBe(true);
+  expect(stale(qc, other)).toBe(false);
+});
+
 test("a file deleted in the open conversation: its cards say so in place, the loaded lists kept (ADR 0268)", () => {
   const qc = filled([keys.messages("o1", "c1"), keys.messages("o1", "c2")]);
   qc.setQueryData(keys.messages("o1", "c1"), [{ id: "m1", meta: { artifacts: [{ id: "f1", title: "Relatório" }] } }]);

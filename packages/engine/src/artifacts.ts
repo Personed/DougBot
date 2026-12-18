@@ -45,6 +45,7 @@ import { routineBriefOfRun } from "./background";
 import { rangePart } from "./byte-range";
 import { answersAgentsOnly, peopleSee } from "./consultations";
 import { requireRestoredBlockAudience } from "./dashboards/access";
+import { publishBlockWidgetSourceChanges } from "./dashboards/events";
 import { isAgentOnlyDm, openDm } from "./dms";
 import { markdownToDocx } from "./docx";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
@@ -3102,6 +3103,7 @@ export async function setFileSharing(
   }
   // Who sees it changed: the Drive lists, and the open pages of a file of the Drive itself, read it again.
   await publishListChanged(deps.pubsub, orgId, "artifacts");
+  if (row.kind === "block") await publishBlockWidgetSourceChanges(db, deps.pubsub, orgId, [row.id]);
   return artifact;
 }
 
@@ -3173,7 +3175,10 @@ export async function trashRows(
       await publishChannelEvent(deps.pubsub, { type: "artifact.deleted", channelId: a.channelId, artifactId: a.id });
     }
   }
-  if (moved.size > 0) await publishListChanged(deps.pubsub, orgId, "artifacts");
+  if (moved.size > 0) {
+    await publishListChanged(deps.pubsub, orgId, "artifacts");
+    await publishBlockWidgetSourceChanges(deps.db, deps.pubsub, orgId, [...moved]);
+  }
   return [...moved];
 }
 
@@ -3289,6 +3294,7 @@ export async function restoreArtifact(deps: ArtifactDeps, userId: string, orgId:
   });
   if (!row) throw new NotFoundError("Artifact not found", "artifact.not_found");
   await publishListChanged(deps.pubsub, orgId, "artifacts");
+  if (row.kind === "block") await publishBlockWidgetSourceChanges(deps.db, deps.pubsub, orgId, [row.id]);
   return view(row, true);
 }
 

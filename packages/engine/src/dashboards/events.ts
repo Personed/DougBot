@@ -1,4 +1,5 @@
 import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { publishOrgEvent, publishUserEvent } from "../events";
 import type { DashboardRow, WidgetStatus } from "./types";
 
@@ -14,6 +15,8 @@ export const DASHBOARD_CHANGED = "dashboard.changed";
 /** A widget's data or status changed (a refresh started, ended or failed). */
 export const DASHBOARD_WIDGET = "dashboard.widget";
 
+type WidgetEventStatus = WidgetStatus | "removed" | "source_changed";
+
 export type DashboardEvent =
   | { type: typeof DASHBOARD_CHANGED; orgId: string; dashboardId: string; deleted?: true }
   | {
@@ -21,7 +24,7 @@ export type DashboardEvent =
       orgId: string;
       dashboardId: string;
       widgetId: string;
-      status: WidgetStatus | "removed";
+      status: WidgetEventStatus;
     };
 
 type Target = Pick<DashboardRow, "id" | "orgId" | "kind" | "audience" | "ownerUserId">;
@@ -60,7 +63,7 @@ export function publishDashboardChanged(
 export async function publishWidgetChanged(
   pubsub: PubSub | undefined,
   board: Target,
-  widget: { id: string; status: WidgetStatus | "removed"; draft?: boolean; createdByUserId?: string | null },
+  widget: { id: string; status: WidgetEventStatus; draft?: boolean; createdByUserId?: string | null },
 ) {
   const event: DashboardEvent = {
     type: DASHBOARD_WIDGET,
@@ -79,5 +82,33 @@ export async function publishWidgetChanged(
 /** A widget row's event fields (its draft flag and creator included). */
 export const widgetEvent = (
   row: { id: string; draft: boolean; createdByUserId: string | null },
-  status: WidgetStatus | "removed",
+  status: WidgetEventStatus,
 ) => ({ id: row.id, status, draft: row.draft, createdByUserId: row.createdByUserId });
+
+/** Recheck affected views after a block moves out of or back into a viewer's reach. No source or value is broadcast. */
+export async function publishBlockWidgetSourceChanges(
+  db: Database,
+  pubsub: PubSub | undefined,
+  orgId: string,
+  artifactIds: readonly string[],
+) {
+  if (!pubsub || artifactIds.length === 0) return;
+  const { dashboards, dashboardWidgets } = schema;
+  const rows = await db
+    .select({ board: dashboards, widget: dashboardWidgets })
+    .from(dashboardWidgets)
+    .innerJoin(
+      dashboards,
+      and(eq(dashboards.id, dashboardWidgets.dashboardId), eq(dashboards.orgId, dashboardWidgets.orgId)),
+    )
+    .where(
+      and(
+        eq(dashboardWidgets.orgId, orgId),
+        isNull(dashboards.deletedAt),
+        inArray(sql<string>`${dashboardWidgets.blockSource}->>'artifactId'`, artifactIds),
+      ),
+    );
+  await Promise.all(
+    rows.map(({ board, widget }) => publishWidgetChanged(pubsub, board, widgetEvent(widget, "source_changed"))),
+  );
+}

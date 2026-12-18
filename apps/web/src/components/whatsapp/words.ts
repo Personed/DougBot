@@ -194,6 +194,8 @@ const en = {
     pixUnconfigured: "Configure a Pix key in Number settings first.",
     drivePlus: "File from Drive",
     driveTitle: "Send from Drive",
+    driveConfirm: (file: string, recipient: string, account: string) =>
+      `Send “${file}” to ${recipient} from ${account}?`,
     driveSearch: "Search Drive files",
     driveEmpty: "No Drive files found.",
     driveSent: "File sent from Drive",
@@ -592,6 +594,8 @@ const ptBR: typeof en = {
     pixUnconfigured: "Configure uma chave Pix nas configurações do número primeiro.",
     drivePlus: "Arquivo do Drive",
     driveTitle: "Enviar do Drive",
+    driveConfirm: (file: string, recipient: string, account: string) =>
+      `Enviar “${file}” para ${recipient} pelo número ${account}?`,
     driveSearch: "Buscar arquivos no Drive",
     driveEmpty: "Nenhum arquivo encontrado no Drive.",
     driveSent: "Arquivo enviado do Drive",
