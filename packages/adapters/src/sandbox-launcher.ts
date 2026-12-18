@@ -14,13 +14,13 @@ export interface SandboxLauncher {
   /** Starts a workspace's already paired runner; already running: nothing. */
   start(orgId: string, machineId?: string): Promise<void>;
   /** Asks the workspace's runner to stop; not running: nothing. */
-  stop(orgId: string, machineId?: string): void;
+  stop(orgId: string, machineId?: string): Promise<void> | void;
   /** Whether the workspace's runner is running now (started and not exited, nor asked to stop) or being paired. */
-  running(orgId: string, machineId?: string): boolean;
+  running(orgId: string, machineId?: string): Promise<boolean> | boolean;
   /** Removes one computer's runtime and persistent files after its workspace is deleted, when the launcher owns them. */
   purge?(orgId: string, machineId?: string): Promise<void> | void;
   /** Stops every runner it started (the server is stopping). */
-  stopAll(): void;
+  stopAll(): Promise<void> | void;
 }
 
 /** A started process: when it ends, and how to stop it. */

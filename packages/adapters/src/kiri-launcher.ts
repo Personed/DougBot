@@ -22,6 +22,8 @@ export type KiriRun = (argv: string[], env: Record<string, string>) => Promise<K
 export interface KiriLauncherOptions {
   image: string;
   serverUrl: string;
+  /** Stable, opaque scope for this installation on a potentially shared Kiri daemon. */
+  installationId: string;
   /** Where one-time enrollment files are written on the host. */
   root: string;
   socket?: string;
@@ -33,22 +35,19 @@ export interface KiriLauncherOptions {
   command?: string;
   log?: (line: string) => void;
   run?: KiriRun;
-  runSync?: (argv: string[], env: Record<string, string>) => KiriCommandResult;
   env?: Record<string, string>;
 }
 
 const LABEL = "talos.agent-computer";
-
-const decode = (value: unknown): string => {
-  if (typeof value === "string") return value;
-  if (value instanceof Uint8Array) return Buffer.from(value).toString("utf8");
-  return String(value ?? "");
-};
-
-const systemRunSync = (argv: string[], env: Record<string, string>): KiriCommandResult => {
-  const out = Bun.spawnSync(argv, { env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
-  return { exitCode: out.exitCode, stdout: decode(out.stdout), stderr: decode(out.stderr) };
-};
+const INSTALLATION_LABEL = `${LABEL}.installation`;
+const ORG_LABEL = `${LABEL}.org`;
+const MACHINE_LABEL = `${LABEL}.machine`;
+const REQUEST_TIMEOUT_MS = 3_000;
+// Kiri gives an in-flight start 10s and a forced exit another 10s after the requested 2s grace.
+const LIFECYCLE_TIMEOUT_MS = 30_000;
+const IMAGE_PULL_TIMEOUT_MS = 90_000;
+const SHUTDOWN_TIMEOUT_MS = 6_000;
+const SHUTDOWN_CONCURRENCY = 8;
 
 const systemRun: KiriRun = async (argv, env) => {
   const proc = Bun.spawn(argv, { env, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
@@ -122,22 +121,38 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
   const socket = opts.socket ?? "/run/kiri/docker.sock";
   const command = opts.command ?? "curl";
   const run = opts.run ?? systemRun;
-  const runSync = opts.runSync ?? systemRunSync;
   const env = (opts.env ?? process.env) as Record<string, string>;
+  if (!/^[a-f0-9]{64}$/.test(opts.installationId)) throw new Error("Kiri requires an opaque installation id");
+
+  const resourceLabels = (orgId: string, machineId: string) => ({
+    [LABEL]: "true",
+    [INSTALLATION_LABEL]: opts.installationId,
+    [ORG_LABEL]: orgId,
+    [MACHINE_LABEL]: machineId,
+  });
+  const owned = (labels: Record<string, unknown> | undefined, orgId: string, machineId: string) =>
+    Object.entries(resourceLabels(orgId, machineId)).every(([key, value]) => labels?.[key] === value);
 
   const curl = async (
     method: string,
     path: string,
     body?: unknown,
-    sync = false,
+    timeoutMs = REQUEST_TIMEOUT_MS,
     raw?: { file: string; type: string },
   ) => {
     const args = [
       command,
+      "--disable",
       "--silent",
+      "--connect-timeout",
+      "1",
+      "--max-time",
+      String(timeoutMs / 1000),
       "--show-error",
       "--unix-socket",
       socket,
+      "--noproxy",
+      "*",
       "-X",
       method,
       "-H",
@@ -148,7 +163,7 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
     if (raw) args.push("--data-binary", `@${raw.file}`);
     else if (body !== undefined) args.push("--data-binary", JSON.stringify(body));
     args.push(`http://localhost${path}`);
-    const out = sync ? runSync(args, env) : await run(args, env);
+    const out = await run(args, env);
     if (out.exitCode !== 0) throw new Error(out.stderr.trim() || `curl to Kiri failed (${out.exitCode})`);
     const cut = out.stdout.lastIndexOf("\n");
     const status = Number(out.stdout.slice(cut + 1).trim());
@@ -162,14 +177,53 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
     }
     return { status, body: text, message };
   };
-  const api = async (method: string, path: string, ok: number[], body?: unknown, sync = false) => {
-    const out = await curl(method, path, body, sync);
+  const api = async (
+    method: string,
+    path: string,
+    ok: number[],
+    body?: unknown,
+    timeoutMs = method === "GET" ? REQUEST_TIMEOUT_MS : LIFECYCLE_TIMEOUT_MS,
+  ) => {
+    const out = await curl(method, path, body, timeoutMs);
     if (!ok.includes(out.status)) throw new EngineError(out.status, out.message || `Kiri answered ${out.status}`);
     return out;
   };
 
   const containerName = (machineId: string) => `talos-computer-${safePart(machineId)}`;
   const volumeName = (machineId: string) => `talos-computer-${safePart(machineId)}`;
+
+  type Container = { Id: string; Image?: string; State: { Running: boolean } };
+  const readContainer = async (orgId: string, machineId: string): Promise<Container | null> => {
+    const name = encodeURIComponent(containerName(machineId));
+    const out = await api("GET", `/containers/${name}/json`, [200, 404]);
+    if (out.status === 404) return null;
+    const found = JSON.parse(out.body) as Partial<Container> & { Config?: { Labels?: Record<string, unknown> } };
+    if (!owned(found?.Config?.Labels, orgId, machineId)) throw new Error("Kiri container ownership does not match");
+    if (typeof found.Id !== "string" || !found.Id || typeof found.State?.Running !== "boolean") {
+      throw new Error("Kiri returned an incomplete container description");
+    }
+    return found as Container;
+  };
+
+  const readVolume = async (orgId: string, machineId: string): Promise<boolean> => {
+    const name = volumeName(machineId);
+    const out = await api("GET", `/volumes/${encodeURIComponent(name)}`, [200, 404]);
+    if (out.status === 404) return false;
+    const found = JSON.parse(out.body) as { Name?: unknown; Labels?: Record<string, unknown> };
+    if (found?.Name !== name || !owned(found.Labels, orgId, machineId)) {
+      throw new Error("Kiri volume ownership does not match");
+    }
+    return true;
+  };
+
+  const ensureVolume = async (orgId: string, machineId: string) => {
+    if (await readVolume(orgId, machineId)) return;
+    await api("POST", "/volumes/create", [201, 409], {
+      Name: volumeName(machineId),
+      Labels: resourceLabels(orgId, machineId),
+    });
+    if (!(await readVolume(orgId, machineId))) throw new Error("Kiri did not create the computer volume");
+  };
 
   const shellCommand = (server: string) =>
     [
@@ -201,14 +255,17 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
     } catch (error) {
       if (!(error instanceof EngineError) || error.status !== 404) throw error;
       opts.log?.(`kiri: pulling ${opts.image}`);
-      await api("POST", `/images/create?${imageQuery(opts.image)}`, [200, 201], {});
+      await api("POST", `/images/create?${imageQuery(opts.image)}`, [200, 201], {}, IMAGE_PULL_TIMEOUT_MS);
       return imageId();
     }
   };
 
   const createAndStart = async (input: { orgId: string; machineId: string; enrollCode?: string }) => {
+    const { orgId, machineId } = input;
+    let existing = await readContainer(orgId, machineId);
+    await ensureVolume(orgId, machineId);
     const currentImage = await ensureImage();
-    const name = containerName(input.machineId);
+    const name = containerName(machineId);
     const server = containerServerUrl(opts.serverUrl);
     const mounts: Record<string, unknown>[] = [
       { Type: "volume", Source: volumeName(input.machineId), Target: "/home/bun" },
@@ -224,11 +281,7 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
         Cmd: ["-lc", shellCommand(server.url)],
         // The image's server healthcheck would only report every agent computer as unhealthy: the runner serves no HTTP.
         Healthcheck: { Test: ["NONE"] },
-        Labels: {
-          [LABEL]: "true",
-          [`${LABEL}.org`]: input.orgId,
-          [`${LABEL}.machine`]: input.machineId,
-        },
+        Labels: resourceLabels(orgId, machineId),
         HostConfig: {
           Mounts: mounts,
           ...(server.hostGateway ? { ExtraHosts: ["host.docker.internal:host-gateway"] } : {}),
@@ -236,34 +289,30 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
           RestartPolicy: { Name: "no" },
         },
       });
-    let existed = false;
-    try {
-      await create();
-    } catch (error) {
-      // A stopped container is the computer asleep, not an error: start it again in place.
-      if (!(error instanceof EngineError) || error.status !== 409) throw error;
-      existed = true;
-      if (currentImage) {
-        const existing = await api("GET", `/containers/${encodeURIComponent(name)}/json`, [200]);
-        try {
-          const parsed = JSON.parse(existing.body) as { Image?: unknown; State?: { Running?: unknown } };
-          // The computer's pairing, files and desktop state live in its volume. Once it is asleep its container is
-          // disposable, so an outdated one is replaced with the current image instead of pinning every old image.
-          if (parsed.State?.Running !== true && typeof parsed.Image === "string" && parsed.Image !== currentImage) {
-            await api("DELETE", `/containers/${encodeURIComponent(name)}?force=true`, [204, 404]);
-            await create();
-            existed = false;
-          }
-        } catch (parseError) {
-          if (parseError instanceof EngineError) throw parseError;
-          // An unreadable inspect answer is not a reason to lose the existing computer: start it as it is.
-        }
-      }
+    if (existing && currentImage && !existing.State.Running && existing.Image && existing.Image !== currentImage) {
+      // The volume is retained. Never delete by name after checking an immutable container id.
+      await api("DELETE", `/containers/${encodeURIComponent(existing.Id)}?force=true`, [204, 404]);
+      existing = null;
     }
-    // Containers created before limits existed keep their volume and pairing, but their HostConfig is immutable;
-    // Docker's update endpoint applies the current limits to them without recreating the computer.
-    if (existed && Object.keys(limits).length > 0) {
-      await api("POST", `/containers/${encodeURIComponent(name)}/update`, [200], limits);
+    let container: string;
+    if (!existing) {
+      try {
+        const out = await create();
+        const created = JSON.parse(out.body) as { Id?: unknown };
+        if (typeof created?.Id !== "string" || !created.Id) throw new Error("Kiri did not return a container id");
+        container = encodeURIComponent(created.Id);
+      } catch (error) {
+        // Another launch might win the name race. Ownership must still be verified.
+        if (!(error instanceof EngineError) || error.status !== 409) throw error;
+        existing = await readContainer(orgId, machineId);
+        if (!existing) throw error;
+        container = encodeURIComponent(existing.Id);
+      }
+    } else {
+      container = encodeURIComponent(existing.Id);
+    }
+    if (existing && Object.keys(limits).length > 0) {
+      await api("POST", `/containers/${container}/update`, [200], limits);
     }
     if (input.enrollCode) {
       // The Docker archive API copies the one-time code into the stopped container. Unlike a bind mount, this
@@ -276,7 +325,7 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
       writeFileSync(tar, tarSingleFile("home/bun/enroll", `${input.enrollCode}\n`), { mode: 0o600 });
       chmodSync(tar, 0o600);
       try {
-        await curl("PUT", `/containers/${encodeURIComponent(name)}/archive?path=/`, undefined, false, {
+        await curl("PUT", `/containers/${container}/archive?path=/`, undefined, LIFECYCLE_TIMEOUT_MS, {
           file: tar,
           type: "application/x-tar",
         }).then((out) => {
@@ -286,7 +335,7 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
         rmSync(tar, { force: true });
       }
     }
-    await api("POST", `/containers/${encodeURIComponent(name)}/start`, [204, 304]);
+    await api("POST", `/containers/${container}/start`, [204, 304]);
   };
 
   return {
@@ -298,103 +347,72 @@ export function createKiriSandboxLauncher(opts: KiriLauncherOptions): SandboxLau
       if (!machineId) throw new Error("Kiri agent computers need their machine id");
       await createAndStart({ orgId, machineId });
     },
-    stop(orgId, machineId) {
+    async stop(orgId, machineId) {
       if (!machineId) return;
-      try {
-        const query = encodeURIComponent(containerName(machineId));
-        // The reconciler is synchronous here; a local Unix-socket stop request returns immediately enough for it.
-        const out = runSync(
-          [
-            command,
-            "--silent",
-            "--show-error",
-            "--unix-socket",
-            socket,
-            "-X",
-            "POST",
-            "-w",
-            "\n%{http_code}",
-            `http://localhost/containers/${query}/stop?t=2`,
-          ],
-          env,
-        );
-        if (out.exitCode !== 0) throw new Error(out.stderr.trim() || `curl to Kiri failed (${out.exitCode})`);
-      } catch (err) {
-        opts.log?.(`kiri: stop ${containerName(machineId)}: ${err instanceof Error ? err.message : String(err)}`);
-      }
+      const found = await readContainer(orgId, machineId);
+      if (found) await api("POST", `/containers/${encodeURIComponent(found.Id)}/stop?t=2`, [204, 304, 404]);
     },
-    running(orgId, machineId) {
+    async running(orgId, machineId) {
       if (!machineId) return false;
-      try {
-        const query = encodeURIComponent(containerName(machineId));
-        const out = runSync(
-          [
-            command,
-            "--silent",
-            "--show-error",
-            "--unix-socket",
-            socket,
-            "-w",
-            "\n%{http_code}",
-            `http://localhost/containers/${query}/json`,
-          ],
-          env,
-        );
-        if (out.exitCode !== 0) return false;
-        const cut = out.stdout.lastIndexOf("\n");
-        if (Number(out.stdout.slice(cut + 1).trim()) !== 200) return false;
-        const parsed = JSON.parse(out.stdout.slice(0, cut)) as { State?: { Running?: unknown } };
-        return parsed.State?.Running === true;
-      } catch {
-        return false;
-      }
+      return (await readContainer(orgId, machineId))?.State.Running ?? false;
     },
-    async purge(_orgId, machineId) {
+    async purge(orgId, machineId) {
       if (!machineId) return;
-      const container = encodeURIComponent(containerName(machineId));
-      const volume = encodeURIComponent(volumeName(machineId));
-      // 404 is already gone: the purge job must be idempotent before it is retried.
-      await api("DELETE", `/containers/${container}?force=true`, [204, 404]);
-      await api("DELETE", `/volumes/${volume}`, [204, 404]);
+      // Inspect both resources before deleting either, even when one is absent.
+      const found = await readContainer(orgId, machineId);
+      const volume = await readVolume(orgId, machineId);
+      if (found) await api("DELETE", `/containers/${encodeURIComponent(found.Id)}?force=true`, [204, 404]);
+      if (volume) await api("DELETE", `/volumes/${encodeURIComponent(volumeName(machineId))}`, [204, 404]);
       rmSync(join(opts.root, safePart(machineId)), { recursive: true, force: true });
     },
-    stopAll() {
+    async stopAll() {
+      const deadline = performance.now() + SHUTDOWN_TIMEOUT_MS;
       try {
-        const listed = runSync(
-          [
-            command,
-            "--silent",
-            "--show-error",
-            "--unix-socket",
-            socket,
-            "-w",
-            "\n%{http_code}",
-            `http://localhost/containers/json?all=1&filters=${encodeURIComponent(JSON.stringify({ label: [LABEL] }))}`,
-          ],
-          env,
+        const filters = encodeURIComponent(JSON.stringify({ label: [`${INSTALLATION_LABEL}=${opts.installationId}`] }));
+        const listed = await api("GET", `/containers/json?filters=${filters}`, [200]);
+        const rows = JSON.parse(listed.body) as { Id?: unknown; Labels?: Record<string, unknown> }[];
+        if (!Array.isArray(rows)) throw new Error("Kiri returned an invalid container list");
+        const stopIds = rows.flatMap(({ Id, Labels }) => {
+          const orgId = Labels?.[ORG_LABEL];
+          const machineId = Labels?.[MACHINE_LABEL];
+          return typeof Id === "string" &&
+            Id &&
+            typeof orgId === "string" &&
+            orgId &&
+            typeof machineId === "string" &&
+            machineId &&
+            owned(Labels, orgId, machineId)
+            ? [Id]
+            : [];
+        });
+        let index = 0;
+        let stopped = 0;
+        await Promise.all(
+          Array.from({ length: Math.min(SHUTDOWN_CONCURRENCY, stopIds.length) }, async () => {
+            for (;;) {
+              const left = Math.floor(deadline - performance.now());
+              if (left <= 0) return;
+              const id = stopIds[index++];
+              if (!id) return;
+              try {
+                await api(
+                  "POST",
+                  `/containers/${encodeURIComponent(id)}/stop?t=2`,
+                  [204, 304, 404],
+                  undefined,
+                  Math.min(REQUEST_TIMEOUT_MS, left),
+                );
+                stopped++;
+              } catch {
+                // A failed stop must neither hold up the other runners nor be reported as a success.
+              }
+            }
+          }),
         );
-        if (listed.exitCode !== 0) return;
-        const cut = listed.stdout.lastIndexOf("\n");
-        if (Number(listed.stdout.slice(cut + 1).trim()) !== 200) return;
-        const rows = JSON.parse(listed.stdout.slice(0, cut)) as { Id?: unknown }[];
-        for (const row of rows) {
-          if (typeof row.Id !== "string") continue;
-          runSync(
-            [
-              command,
-              "--silent",
-              "--show-error",
-              "--unix-socket",
-              socket,
-              "-X",
-              "POST",
-              `http://localhost/containers/${encodeURIComponent(row.Id)}/stop?t=2`,
-            ],
-            env,
-          );
-        }
+        if (stopped !== stopIds.length)
+          opts.log?.("kiri: some installation-owned computers did not stop during shutdown");
       } catch {
-        // The server is stopping; a missing Kiri socket must never hold that up.
+        opts.log?.("kiri: could not list installation-owned computers during shutdown");
       }
     },
   };

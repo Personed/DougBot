@@ -28,3 +28,21 @@ Agent computers are single-user runners, not system-mode runners. System mode as
 - The official image originally contained the runner, XFCE/TigerVNC, Chromium and basic development tools, so the server image doubled as the Kiri computer image. ADR 0280 replaces that consequence with a separate minimal computer image using Obscura; the dedicated-container boundary and sleep/wake model here are unchanged.
 - Operators must expose Kiri's socket to the server and choose a `KIRI_SERVER_URL` the containers can reach. In a containerized install this is normally the installation's public URL or the host gateway.
 - Idle resource use is zero at the container level. Kiri itself and the server still consume their own resources, and disk state remains allocated so the computer can resume quickly.
+
+## Lifecycle ownership and deadlines
+
+The launcher labels both the Kiri container and its named volume with the
+installation, organization, and machine. The installation label is a
+purpose-specific HMAC, not the master key; installations sharing a daemon
+must use different master keys. Before reusing an existing name or performing
+a lifecycle change, the launcher checks ownership and uses the inspected
+container id for mutations. Resources made by older builds without the
+installation labels are not adopted or deleted automatically. Preserve and
+review those resources before enabling the updated launcher on an existing Kiri
+installation; no automatic data migration or labeling is attempted.
+
+Socket calls run asynchronously with a connect and request deadline. An
+unreachable daemon is different from a stopped computer, and a failed stop is
+not reported as completed. Shutdown only stops this installation's matching
+runners, with bounded parallelism and an overall budget; it does not stop the
+Kiri daemon or touch other installations' resources.

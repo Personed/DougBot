@@ -32,7 +32,9 @@ function fakeLauncher() {
     async start(orgId) {
       running.add(orgId);
     },
-    stop: (orgId) => running.delete(orgId),
+    stop: (orgId) => {
+      running.delete(orgId);
+    },
     running: (orgId) => running.has(orgId),
     stopAll: () => running.clear(),
   };

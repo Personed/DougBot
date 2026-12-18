@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { existsSync } from "node:fs";
 import { freemem, totalmem } from "node:os";
 import { join, resolve } from "node:path";
@@ -783,6 +784,8 @@ async function boot(
   const createKiriComputers = () =>
     createKiriSandboxLauncher({
       root: config.KIRI_STATE_DIR,
+      // A purpose-specific, non-secret label, stable across restarts of this installation.
+      installationId: createHmac("sha256", config.TALOS_SECRET).update("talos:kiri-installation:v1").digest("hex"),
       image: config.KIRI_AGENT_IMAGE,
       serverUrl: config.KIRI_SERVER_URL ?? loopbackSandboxUrl,
       socket: config.KIRI_SOCKET,
@@ -1221,7 +1224,7 @@ async function boot(
     log.info("shutting down", { signal });
     // No new jobs, from now on: one started during the delay below would be cut by the drain.
     workers.stop();
-    sandboxes?.stopAll();
+    await sandboxes?.stopAll();
     // The switch is the process's: a server started after this one sets its own.
     allowPrivateOutbound(false);
     setServerLending(false);
