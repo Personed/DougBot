@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { inDesktopApp } from "@/lib/desktop-env";
+import { useNavigationSide } from "@/lib/navigation-side";
 import {
   COMPACT_QUERY,
   DESKTOP_QUERY,
@@ -40,10 +41,11 @@ const SWIPE = 48;
 
 /**
  * The workspace navigation on narrow screens: the sidebar slides in over the
- * page. Closes on Esc, on the scrim, on a swipe to the left and whenever the
+ * page. Closes on Esc, on the scrim, on a swipe toward its edge and whenever the
  * page changes; the page behind is inert while it's open.
  */
 export function NavDrawerProvider({ children }: { children: ReactNode }) {
+  const { right } = useNavigationSide();
   const compact = useMediaQuery(COMPACT_QUERY);
   const mobileWeb = compact && !inDesktopApp();
   const [open, setOpen] = useState(false);
@@ -139,11 +141,12 @@ export function NavDrawerProvider({ children }: { children: ReactNode }) {
           touch.current = null;
           if (!open || !start || !t) return;
           const dx = t.clientX - start.x;
-          if (dx < -SWIPE && Math.abs(dx) > Math.abs(t.clientY - start.y)) close();
+          const towardEdge = right ? dx : -dx;
+          if (towardEdge > SWIPE && towardEdge > Math.abs(t.clientY - start.y)) close();
         },
       },
     }),
-    [compact, mobileWeb, open, show, close, toggle],
+    [compact, mobileWeb, open, show, close, toggle, right],
   );
   return <NavDrawerContext.Provider value={value}>{children}</NavDrawerContext.Provider>;
 }

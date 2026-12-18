@@ -3109,3 +3109,35 @@ html[data-shape="lab"] .ac-dialog.table-viewer {
     background-color: #f7f9fb;
   }
 }
+
+/* Swap only the shell's outer columns. Keep text, the work area and the order of tools untouched. */
+@media (min-width: 761px) {
+  .shell[data-sidebar-side="right"] {
+    flex-direction: row-reverse;
+  }
+  html[data-shape="lab"] .shell[data-sidebar-side="right"] {
+    padding-inline: 0 var(--space-3);
+  }
+  .shell[data-sidebar-side="right"] > .lab-rail {
+    margin-inline: 0 calc(-1 * var(--rail-air));
+  }
+  [data-theme] .shell[data-sidebar-side="right"]:not([data-shape="lab"]) > .sidebar {
+    margin-inline: 0 var(--space-3);
+  }
+  .shell[data-sidebar-side="right"]:has(> .sidebar[data-float="true"]) {
+    padding-inline: 0 68px;
+  }
+  .shell[data-sidebar-side="right"] > .sidebar[data-float="true"] {
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-width: 760px) {
+  .shell[data-sidebar-side="right"] > .sidebar {
+    left: auto;
+    right: calc(env(safe-area-inset-right, 0px) + var(--space-2));
+  }
+  .shell[data-sidebar-side="right"] > .sidebar:not([data-open="true"]) {
+    transform: translateX(calc(100% + var(--space-2) + env(safe-area-inset-right, 0px)));
+  }
+}

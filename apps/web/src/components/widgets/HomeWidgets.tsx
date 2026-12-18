@@ -10,6 +10,7 @@ import {
   useSetChatPrefs,
   useVideoReviews,
   useWaitingOnMe,
+  useWhatsApp,
   useWorkingRuns,
 } from "@talos/client";
 import { clientChangeRequests } from "@talos/client/lib/decisions";
@@ -25,15 +26,18 @@ import {
 } from "@talos/client/lib/home-widgets";
 import { portalClientName, portalTotals } from "@talos/client/lib/portal";
 import { shownName } from "@talos/client/lib/shown-name";
-import { Button, Dialog, DialogBody, Icon, type IconName } from "@talos/ui";
+import { whatsappQueue } from "@talos/client/lib/whatsapp-shown";
+import { Button, Dialog, DialogBody, Icon, type IconName, useMotionCue } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDecisionsCount } from "@/hooks/useDecisionsCount";
 import { useDirectory } from "@/hooks/useDirectory";
+import { STORAGE_KEYS, sessionStore } from "@/lib/storage";
 import { approvalPictureId, usePictureUrl } from "@/pages/Decisions";
 import { useOrg } from "../org-context";
 import { usePortalOn } from "../SidebarSetup";
+import { useWords } from "../whatsapp/words";
 
 /*
  * The home's widgets (docs/adr/doug-0055-redesign-vidro.md): a row that swipes sideways, two to a page, dots under it.
@@ -61,6 +65,8 @@ const LINKS: Record<HomeWidget, string> = {
 };
 
 interface Face {
+  account?: string;
+  unavailable?: boolean;
   /** Null while it loads: nothing is said until the count arrives, never "0 esperando" (a skeleton instead). */
   number: number | null;
   word: string;
@@ -81,7 +87,7 @@ function countOf<T>(q: { data: T | undefined; isLoading: boolean }, count: (data
 /** What each widget shows, from what the app already reads (no store of its own). */
 function useWidgetFaces(shown: readonly HomeWidget[]): Record<HomeWidget, Face | null> {
   const { t, i18n } = useTranslation();
-  const { org } = useOrg();
+  const { org, me } = useOrg();
   const dir = useDirectory(org.id);
   const askerName = (a: { type: string; id: string } | null) =>
     !a
@@ -90,6 +96,10 @@ function useWidgetFaces(shown: readonly HomeWidget[]): Record<HomeWidget, Face |
         ? shownName(dir.anyAgent(a.id)?.name ?? "")
         : (dir.memberById.get(a.id)?.name ?? null);
   const has = (w: HomeWidget) => shown.includes(w);
+  const wa = useWhatsApp(org.id, has("whatsapp"));
+  const words = useWords();
+  const selected = sessionStore.get(`${STORAGE_KEYS.whatsappNumber}.${me.user.id}.${org.id}`);
+  const queue = wa.isError || wa.isPaused ? null : whatsappQueue(wa.data, selected);
   const waiting = useWaitingOnMe(org.id).data?.items;
   // The first decision's piece and who asks: its picture (an approval's own), "Rosa · amanhã 10h".
   const firstApprovalId = waiting?.[0]?.source.approvalId;
@@ -102,18 +112,18 @@ function useWidgetFaces(shown: readonly HomeWidget[]): Record<HomeWidget, Face |
   // The clients' latest words for Alterações ("“Verde claro?”", "Ipê · há 1 h"), from the same read as Decisões'.
   const asked = clientChangeRequests(usePortalPipeline(org.id, portalOn && has("changes")).data?.entries)[0];
   const portal = portalQuery.data;
-  const workingQuery = useWorkingRuns(org.id, has("working"));
+  const workingQuery = useWorkingRuns(org.id, has("working") || has("aiUsage"));
   const weekQuery = useArtifactsWeek(org.id, "agents", has("deliveries"));
   const working = workingQuery.data;
-  const reviewsQuery = useVideoReviews(org.id);
+  const reviewsQuery = useVideoReviews(org.id, has("review"));
   const routinesQuery = useRoutines(org.id);
-  const missionsQuery = useMissionList(org.id, MISSIONS_WAITING_COUNT);
+  const missionsQuery = useMissionList(org.id, MISSIONS_WAITING_COUNT, has("tasks"));
   const day = useMemo(() => {
     const from = new Date();
     from.setHours(0, 0, 0, 0);
     return { from: from.toISOString(), to: new Date(from.getTime() + 86_400_000).toISOString() };
   }, []);
-  const agendaQuery = useCalendar(org.id, day.from, day.to);
+  const agendaQuery = useCalendar(org.id, day.from, day.to, has("agenda"));
   const agenda = agendaQuery.data;
   const clients = portal?.clients ?? [];
   const totals = portalTotals(clients);
@@ -184,7 +194,13 @@ function useWidgetFaces(shown: readonly HomeWidget[]): Record<HomeWidget, Face |
       line: null,
     },
     aiUsage: { number: countOf(workingQuery, (w) => w.length), word: t("places.widgets.working"), line: null },
-    whatsapp: { number: 0, word: t("places.widgets.new"), line: null },
+    whatsapp: {
+      number: queue?.count ?? null,
+      word: "",
+      account: queue?.account,
+      unavailable: !queue && !wa.isLoading,
+      line: queue ? words.filters.needs_person : null,
+    },
     tasks: {
       number: countOf(missionsQuery, (m) => m.counts.waitingYou),
       word: t("places.widgets.waiting"),
@@ -198,7 +214,20 @@ function useWidgetFaces(shown: readonly HomeWidget[]): Record<HomeWidget, Face |
   };
 }
 
-export function HomeWidgets() {
+function Count({ face, queue }: { face: Face | null; queue: boolean }) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLSpanElement>(null);
+  useMotionCue(ref, face?.unavailable ? "unknown" : face?.number);
+  if (face?.unavailable) return <span className="vd-widget__big">{t("common.queueUnknown")}</span>;
+  if (face?.number == null) return <span className="vd-widget__big vd-widget__big--wait" aria-hidden="true" />;
+  return (
+    <span className="vd-widget__big" ref={ref}>
+      <b>{face.number}</b> {queue ? t("common.queueChats", { count: face.number }) : face.word}
+    </span>
+  );
+}
+
+export function HomeWidgets({ queuesOnly = false }: { queuesOnly?: boolean } = {}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const save = useSetChatPrefs(org.id);
@@ -208,7 +237,12 @@ export function HomeWidgets() {
   // Editing, the person's whole list (what is saved keeps it).
   const portalUnknown = usePortalOverview(org.id, portalOn).isError;
   const [editing, setEditing] = useState(false);
-  const list = homeWidgetsOf(org.chatPrefs, portalOn).filter((w) => editing || !(portalUnknown && w === "changes"));
+  const allowed = (w: HomeWidget) => w !== "whatsapp" || !org.hiddenTools?.includes("whatsapp");
+  const list: HomeWidget[] = queuesOnly
+    ? ["decisions", "whatsapp"]
+    : homeWidgetsOf(org.chatPrefs, portalOn).filter(
+        (w) => allowed(w) && (editing || !(portalUnknown && w === "changes")),
+      );
   const faces = useWidgetFaces(list);
   const [adding, setAdding] = useState(false);
   const [page, setPage] = useState(0);
@@ -244,9 +278,16 @@ export function HomeWidgets() {
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
-  const goTo = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: "smooth" });
+  const goTo = (i: number) =>
+    track.current?.scrollTo({
+      left: i * track.current.clientWidth,
+      behavior:
+        typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+    });
   const startHold = (e: PointerEvent) => {
-    if (editing || e.button !== 0) return;
+    if (queuesOnly || editing || e.button !== 0) return;
     hold.current = window.setTimeout(() => setEditing(true), HOLD_MS);
   };
   const endHold = () => {
@@ -277,16 +318,10 @@ export function HomeWidgets() {
               const body = (
                 <>
                   <span className="vd-widget__label">
-                    <i aria-hidden="true" />
+                    {!queuesOnly && <i aria-hidden="true" />}
                     {t(`places.widgets.kind.${id}`)}
                   </span>
-                  {face?.number == null ? (
-                    <span className="vd-widget__big vd-widget__big--wait" aria-hidden="true" />
-                  ) : (
-                    <span className="vd-widget__big">
-                      <b>{face.number}</b> {face.word}
-                    </span>
-                  )}
+                  <Count face={face} queue={id === "whatsapp"} />
                   {face?.line && (
                     <span className="vd-widget__item">
                       {face.picture ? (
@@ -297,7 +332,10 @@ export function HomeWidgets() {
                         </span>
                       ) : null}
                       <span className="vd-widget__words">
-                        <span className="vd-widget__line">{face.line}</span>
+                        <span className="vd-widget__line">
+                          {face.line}
+                          {face.account && <Icon name="chevronRight" size={16} />}
+                        </span>
                         {face.sub && <small className="vd-widget__sub">{face.sub}</small>}
                       </span>
                     </span>
@@ -325,7 +363,7 @@ export function HomeWidgets() {
                   onPointerLeave={endHold}
                   onPointerCancel={endHold}
                   onContextMenu={(e) => {
-                    if (!editing) {
+                    if (!queuesOnly && !editing) {
                       e.preventDefault();
                       setEditing(true);
                     }
@@ -334,7 +372,12 @@ export function HomeWidgets() {
                   {editing ? (
                     <div className="vd-widget__inner">{body}</div>
                   ) : (
-                    <Link to={LINKS[id]} params={{ orgId: org.id }} className="vd-widget__inner">
+                    <Link
+                      to={LINKS[id]}
+                      params={{ orgId: org.id }}
+                      search={face?.account ? { account: face.account, filter: "needs_person" } : undefined}
+                      className="vd-widget__inner"
+                    >
                       {body}
                     </Link>
                   )}
@@ -361,29 +404,31 @@ export function HomeWidgets() {
           </div>
         )}
       </div>
-      <div className="vd-widgets__foot">
-        {pages.length > 1 && (
-          <div className="vd-widgets__dots" role="tablist" aria-label={t("places.widgets.pages")}>
-            {pages.map((_, i) => (
-              <button
-                // biome-ignore lint/suspicious/noArrayIndexKey: a dot is its page's place
-                key={i}
-                type="button"
-                role="tab"
-                aria-selected={i === page}
-                aria-label={t("places.widgets.page", { n: i + 1, count: pages.length })}
-                className="vd-widgets__dot"
-                onClick={() => goTo(i)}
-              />
-            ))}
-          </div>
-        )}
-        {!editing && (
-          <button type="button" className="vd-widgets__edit" onClick={() => setEditing(true)}>
-            {t("places.widgets.edit")}
-          </button>
-        )}
-      </div>
+      {!queuesOnly && (
+        <div className="vd-widgets__foot">
+          {pages.length > 1 && (
+            <div className="vd-widgets__dots" role="tablist" aria-label={t("places.widgets.pages")}>
+              {pages.map((_, i) => (
+                <button
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a dot is its page's place
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === page}
+                  aria-label={t("places.widgets.page", { n: i + 1, count: pages.length })}
+                  className="vd-widgets__dot"
+                  onClick={() => goTo(i)}
+                />
+              ))}
+            </div>
+          )}
+          {!editing && (
+            <button type="button" className="vd-widgets__edit" onClick={() => setEditing(true)}>
+              {t("places.widgets.edit")}
+            </button>
+          )}
+        </div>
+      )}
       {adding && (
         <Dialog
           open
@@ -395,29 +440,31 @@ export function HomeWidgets() {
           <DialogBody>
             <p className="vd-muted">{t("places.widgets.addHint")}</p>
             <div className="vd-widgets__sheet">
-              {widgetChoices(portalOn).map((id) => {
-                const on = list.includes(id);
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="vd-pick vd-card"
-                    aria-pressed={on}
-                    onClick={() => put(toggleWidget(list, id))}
-                  >
-                    <span className="vd-pick__icon">
-                      <Icon name={WIDGET_ICONS[id] as IconName} size={16} />
-                    </span>
-                    {on && (
-                      <span className="vd-pick__on" aria-hidden="true">
-                        <Icon name="check" size={14} />
+              {widgetChoices(portalOn)
+                .filter(allowed)
+                .map((id) => {
+                  const on = list.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="vd-pick vd-card"
+                      aria-pressed={on}
+                      onClick={() => put(toggleWidget(list, id))}
+                    >
+                      <span className="vd-pick__icon">
+                        <Icon name={WIDGET_ICONS[id] as IconName} size={16} />
                       </span>
-                    )}
-                    <b>{t(`places.widgets.kind.${id}`)}</b>
-                    <small>{t(`places.widgets.what.${id}`)}</small>
-                  </button>
-                );
-              })}
+                      {on && (
+                        <span className="vd-pick__on" aria-hidden="true">
+                          <Icon name="check" size={14} />
+                        </span>
+                      )}
+                      <b>{t(`places.widgets.kind.${id}`)}</b>
+                      <small>{t(`places.widgets.what.${id}`)}</small>
+                    </button>
+                  );
+                })}
             </div>
           </DialogBody>
         </Dialog>

@@ -40,6 +40,7 @@ export {
 export { cx } from "./cx";
 export { composes, OPEN_LAYER, trackInput, typingInField } from "./device";
 export { matchesNow, TOUCH, useMatchMedia } from "./hooks/useMatchMedia";
+export { useMotionCue } from "./hooks/useMotionCue";
 export { BootIcon as Icon } from "./icons/BootIcon";
 export { initialsOf } from "./names";
 export { onSight, sight, watchSight } from "./sight";

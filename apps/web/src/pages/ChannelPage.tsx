@@ -275,6 +275,7 @@ import {
   PixelSpinner,
   SavedNote,
   Spinner,
+  useMotionCue,
   type VoiceNotice,
 } from "@talos/ui";
 import { answerRefs, withoutStrayDirectives } from "@talos/ui/answer/cards";
@@ -2246,6 +2247,8 @@ function ChannelView({
   // while the person goes back and forth): the tab shows before the server answers, and its answer, a session of the
   // same tab, lands nothing again.
   const sessionTab = session && sessionList ? sessionRootKey(session, sessionList) : null;
+  // The server can rotate sessions within one tab. Only a different tab root should fade the list.
+  useMotionCue(scroller, thread ? null : sessionTab, "tab");
   const shownTab = useRef<string | null>(sessionTab);
   // When the person left each tab: what came in it after that is new to them.
   const tabLeftAt = useRef(new Map<string, string>());

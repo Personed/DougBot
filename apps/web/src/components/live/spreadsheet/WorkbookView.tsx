@@ -312,6 +312,7 @@ export function WorkbookView({ workbook, locale: tag, notice, className }: Workb
         }}
       />
       <Grid
+        sheetKey={current}
         ref={grid}
         source={source}
         selection={{ range, active, ...(sel.whole ? { whole: sel.whole } : {}) }}

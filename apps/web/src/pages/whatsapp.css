@@ -1938,3 +1938,17 @@ html:not([data-pointer]) .wa-dossier__media-tile:focus-visible {
     display: none;
   }
 }
+
+.wa-tick--last {
+  align-items: center;
+  min-width: 10ch;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  font-weight: 550;
+}
+.wa-tick--last[data-status="read"] {
+  color: var(--ink);
+}
+.wa-tick--last[data-status="read"] .ac-icon {
+  color: var(--agent);
+}

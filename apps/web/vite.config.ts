@@ -151,11 +151,13 @@ export default defineConfig(({ mode }) => {
               },
               {
                 // Consolidate tiny non-login org.$orgId shell leaves into one chunk to eliminate HTTP/1.1 RTT stalls on mobile.
+                // The resizer and drawer must not pull the workspace route into the login entry through
+                // their shared sidebar helpers. Keep the helpers with the components that use them.
                 name: "org-shell",
                 includeDependenciesRecursively: false,
                 test: (id) =>
                   !/\.css(?:\?|$)/.test(id) &&
-                  /(?:apps[\\/]web[\\/]src[\\/](?:components[\\/](?:NavDrawer|nav-id|PlacesTabBar|mobile-tab-items|PhoneNotices|phone-places|WorkspaceSwitcher|ProfilePhotoView|ConnectAiProvider|RemoveMember|LoadingPrimitives|DetailsHost|details-link|SidebarResizer|ShellGhost|shell-events|org-context|web-push-hooks|new-agent[\\/](?:NewAgentDialog|new-agent-resume)|artifacts[\\/]artifact-viewer-context|invite[\\/]InviteDialog|computer[\\/](?:ComputerDialogProvider|open))|realtime[\\/](?:DeferredRealtimeProvider|live-context)|live-voice[\\/](?:DeferredLiveVoiceProvider|live-voice-context)|hooks[\\/](?:DeferredHeaderSearchProvider|header-search-context)|chat[\\/]page-text-size|lib[\\/](?:extension-env|return-to|open-param))|packages[\\/]client[\\/]src[\\/](?:api[\\/]types|lib[\\/](?:workspace-mode|permissions|seat-context|places|channel-name))|packages[\\/]ui[\\/]src[\\/](?:names|components[\\/]MobileTabBar)|packages[\\/]tokens[\\/]src[\\/]names)\.(?:ts|tsx)(?:\?|$)/.test(
+                  /(?:apps[\\/]web[\\/]src[\\/](?:components[\\/](?:NavDrawer|nav-id|PlacesTabBar|mobile-tab-items|PhoneNotices|phone-places|WorkspaceSwitcher|ProfilePhotoView|ConnectAiProvider|RemoveMember|LoadingPrimitives|DetailsHost|details-link|SidebarResizer|ShellGhost|shell-events|org-context|web-push-hooks|new-agent[\\/](?:NewAgentDialog|new-agent-resume)|artifacts[\\/]artifact-viewer-context|invite[\\/]InviteDialog|computer[\\/](?:ComputerDialogProvider|open))|realtime[\\/](?:DeferredRealtimeProvider|live-context)|live-voice[\\/](?:DeferredLiveVoiceProvider|live-voice-context)|hooks[\\/](?:DeferredHeaderSearchProvider|header-search-context)|chat[\\/]page-text-size|lib[\\/](?:extension-env|return-to|open-param|sidebar-width|navigation-side))|packages[\\/]client[\\/]src[\\/](?:api[\\/]types|lib[\\/](?:workspace-mode|permissions|seat-context|places|channel-name))|packages[\\/]ui[\\/]src[\\/](?:names|components[\\/]MobileTabBar)|packages[\\/]tokens[\\/]src[\\/]names)\.(?:ts|tsx)(?:\?|$)/.test(
                     id,
                   ),
                 priority: 10,

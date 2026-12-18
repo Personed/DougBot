@@ -4,6 +4,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 setupDom();
 
 import type { ApiClient, WhatsAppAccount, WhatsAppChat, WhatsAppMessage } from "@talos/client";
+import { whatsappQueue } from "@talos/client/lib/whatsapp-shown";
 import { act, cleanup, within } from "@testing-library/react";
 import { atRule, builtCss, declarations, topLevel } from "./built-css";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
@@ -108,12 +109,12 @@ const MESSAGES = [
   ),
 ];
 
-async function go(open: WhatsAppChat = chat) {
+async function go(open: WhatsAppChat = chat, messages = MESSAGES) {
   const api = createFakeApi(seedState());
   const calls: Record<string, (...args: unknown[]) => Promise<unknown>> = {
     overview: async () => ({ on: true, manage: true, accounts: [account] }),
     chats: async () => ({ chats: [open], next: null }),
-    messages: async () => ({ chat: open, messages: MESSAGES, next: null }),
+    messages: async () => ({ chat: open, messages, next: null }),
     stickers: async () => ({ stickers: [] }),
     read: async () => ({}),
   };
@@ -277,4 +278,31 @@ describe("the conversation's header", () => {
     expect(group.querySelector(".wa-conv__name")?.textContent).toBe("Equipe de vendas");
     expect(group.querySelector(".wa-conv__phone")).toBeNull();
   });
+});
+
+test("the selected number's handovers are separate from unread, missing and revoked data", () => {
+  const first = { ...account, needsPersonCount: 0, unreadCount: 8 };
+  const second = { ...account, id: "second", needsPersonCount: 3 };
+  const overview = { on: true, manage: true, accounts: [first, second] };
+  expect(whatsappQueue(overview)).toEqual({ account: account.id, count: 0 });
+  expect(whatsappQueue(overview, "second")).toEqual({ account: "second", count: 3 });
+  expect(whatsappQueue(overview, "revoked")).toBeNull();
+  expect(whatsappQueue({ ...overview, accounts: [account] })).toBeNull();
+  expect(whatsappQueue({ ...overview, accounts: [{ ...first, mine: false }] })).toBeNull();
+  expect(whatsappQueue({ ...overview, on: false })).toBeNull();
+  expect(whatsappQueue(undefined)).toBeNull();
+});
+
+test("only the last outgoing message spells out its actual receipt, even with a later reply", async () => {
+  const sent = (id: string, status: WhatsAppMessage["status"], at: string) =>
+    message(id, "text", null, at, { fromMe: true, body: id, status, file: false });
+  await go(chat, [
+    message("answer", "text", null, "2026-11-21T10:02:00.000Z", { body: "Obrigado", file: false }),
+    sent("second", "delivered", "2026-11-21T10:01:30.000Z"),
+    sent("first", "read", "2026-11-21T10:00:30.000Z"),
+  ]);
+  const labels = document.querySelectorAll(".wa-tick--last");
+  expect(labels).toHaveLength(1);
+  expect(labels[0]?.textContent).toContain("Entregue");
+  expect(labels[0]?.getAttribute("role")).toBe("status");
 });

@@ -1811,6 +1811,16 @@ html:not([data-pointer]) .member-row--add:focus-visible {
   flex: 1 1 260px;
   min-width: 0;
 }
+@media (max-width: 680px) {
+  .memory-item > .row:last-child {
+    flex-wrap: wrap;
+  }
+  .memory-item > .row:last-child .ac-acts {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+}
 .struck {
   text-decoration: line-through;
 }
@@ -3192,7 +3202,33 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   inset: 0 auto 0 0;
   overflow: hidden;
   border-radius: 5px;
-  transition: width 0.6s var(--out);
+  width: 100%;
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--out);
+}
+.chart-bar__prior {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--pane);
+}
+.chart-delta {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.chart-delta b {
+  color: var(--ink);
+  margin-right: var(--space-2);
 }
 .chart-bar__value {
   min-width: 44px;
@@ -14577,6 +14613,10 @@ html:not([data-pointer]) .sidebar__bell:focus-visible {
 }
 /* No room beside the name on a phone: the arrows stay on its line, the choices go under it. */
 @media (max-width: 680px) {
+  /* Entries outside the rail have no move actions, so they need no empty first-line control. */
+  [data-rail-setup] .sidebar-setup__moves:not(:has(> button:not([data-idle]))) {
+    display: none;
+  }
   .sidebar-setup {
     grid-template-columns: auto 1fr auto;
     row-gap: 8px;
@@ -16704,4 +16744,46 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.sidebar-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+}
+.sidebar-position > small {
+  flex-basis: 100%;
+}
+
+.mutation-feedback {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  opacity: 0;
+  background: var(--primary);
+  z-index: var(--z-sticky);
+  pointer-events: none;
+}
+.mutation-feedback[data-error] {
+  background: var(--danger);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Press feedback also reaches custom links and icon buttons outside the kit. */
+  :where(.shell button, .shell a[href], .shell [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
+    opacity: 0.78;
+    transition: opacity var(--dur-fast) var(--out);
+  }
+  :where(
+    .shell [role="alert"],
+    .shell [role="option"][aria-selected="true"],
+    .lab-rail__dot,
+    .lab-side__tab-count,
+    .shell [aria-pressed="true"] > .ac-icon,
+    .shell [aria-expanded="true"] > .ac-icon
+  ) {
+    animation: ac-tab-select var(--dur-fast) var(--out);
+  }
 }

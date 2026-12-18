@@ -6,6 +6,7 @@ import {
   ffmpegStoryboardRenderer,
   type StoryboardComposition,
   type StoryboardRenderer,
+  storyboardCaptionLines,
   storyboardLimits,
 } from "../src/storyboard";
 
@@ -42,6 +43,18 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 const leftovers = async () => (await readdir(root)).length;
+
+test("the vertical preview keeps words together when the same rows can fit them", () => {
+  expect(storyboardCaptionLines("Café em grãos, torrado esta semana.")).toEqual([
+    "Café em grãos, torrado",
+    "esta semana.",
+  ]);
+  expect(storyboardCaptionLines("Início\r\n\r\nFim")).toEqual(["Início", "", "Fim"]);
+  expect(storyboardCaptionLines("🟠".repeat(26))).toEqual(["🟠".repeat(25), "🟠"]);
+  const full = `A ${"x".repeat(48)}`;
+  expect(storyboardCaptionLines(full)).toEqual([full.slice(0, 25), full.slice(25)]);
+  expect(storyboardCaptionLines(Array(24).fill(dense).join("\n"))).toEqual(Array(24).fill(dense));
+});
 
 test.skipIf(!renderer)(
   "the densest legal storyboard renders in both formats under the size limit",

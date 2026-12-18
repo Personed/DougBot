@@ -184,6 +184,40 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
   });
 
+  test("the sidebar position changes by keyboard without remounting the agent's face", async () => {
+    await go("dashboards/home");
+    const shell = document.querySelector(".shell");
+    const side = screen().getByRole("navigation", { name: "Navegação do workspace" });
+    const face = () => side.querySelector(`a[href$="/dm/agent/${ADA_ID}"] [data-kind="agent"]`);
+    const ada = face();
+    expect(ada).toBeTruthy();
+    const capture = () => (globalThis as { geometrySnapshot?: () => void }).geometrySnapshot?.();
+    capture();
+
+    await act(async () =>
+      fireEvent.click(within(await more()).getByRole("menuitem", { name: "Personalizar a barra lateral" })),
+    );
+    const dialog = screen().getByRole("dialog", { name: "Personalizar a barra lateral" });
+    const choices = within(dialog).getByRole("radiogroup", { name: "Lado das conversas" });
+    const left = within(choices).getByRole("radio", { name: "Esquerda" });
+    const right = within(choices).getByRole("radio", { name: "Direita" });
+    try {
+      expect(shell?.getAttribute("data-sidebar-side")).toBe("left");
+      left.focus();
+      await act(async () => fireEvent.keyDown(left, { key: "ArrowRight" }));
+      expect(document.activeElement).toBe(right);
+      expect(right.getAttribute("aria-checked")).toBe("true");
+      expect(shell?.getAttribute("data-sidebar-side")).toBe("right");
+      expect(face()).toBe(ada);
+      capture();
+    } finally {
+      await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Restaurar o padrão" })));
+    }
+    expect(shell?.getAttribute("data-sidebar-side")).toBe("left");
+    expect(left.getAttribute("aria-checked")).toBe("true");
+    expect(face()).toBe(ada);
+  });
+
   test("a saved choice opens as it was, a page under … still one click away", async () => {
     const state = withChatPrefs(seedState(), {});
     state.sidebarView = { agentSort: "recent", showAllAgents: false, pins: null, rail: ["routines", "issues"] };

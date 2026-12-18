@@ -1,3 +1,4 @@
+import { storyboardCaptionLines } from "@talos/adapters/storyboard-layout";
 import {
   newClientId,
   type StoryboardApi,
@@ -6,9 +7,9 @@ import {
   type StoryboardReview,
 } from "@talos/client";
 import { errorCode } from "@talos/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Segmented } from "@talos/ui";
+import { Button, Dialog, DialogBody, DialogFooter, Segmented, useMotionCue } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { ArtifactCard } from "../artifacts/ArtifactCard";
@@ -160,17 +161,7 @@ function Preview({ orgId, id, version, part, subject = "storyboard", api }: Sour
             <>
               <p>{copy.summary(confirmation.composition.scenes.length, confirmation.composition.seconds)}</p>
               <p>{copy.destination}</p>
-              <ol className="sb-preview__scenes">
-                {confirmation.composition.scenes.map((scene) => (
-                  <li key={scene.position}>
-                    <strong>
-                      {scene.title ? `${scene.title} · ` : ""}
-                      {scene.seconds}s
-                    </strong>
-                    <div>{scene.caption}</div>
-                  </li>
-                ))}
-              </ol>
+              <SceneReview key={confirmation.digest} composition={confirmation.composition} />
               <Segmented
                 label={copy.format}
                 options={[
@@ -204,5 +195,63 @@ function Preview({ orgId, id, version, part, subject = "storyboard", api }: Sour
         </DialogFooter>
       </Dialog>
     </section>
+  );
+}
+
+/** Only the reviewed, immutable composition. A scene selection never requests a render. */
+function SceneReview({ composition }: { composition: StoryboardReview["composition"] }) {
+  const { i18n } = useTranslation();
+  const copy = storyboardPreviewStrings(i18n.language);
+  const [index, select] = useState(0);
+  const [large, expand] = useState(false);
+  const ref = useRef<SVGSVGElement>(null);
+  useMotionCue(ref, index, "tab");
+  const scene = composition.scenes[index];
+  if (!scene) return null;
+  const start = composition.scenes.slice(0, index).reduce((sum, s) => sum + s.seconds, 0);
+  return (
+    <div className="sb-preview__review" data-large={large || undefined}>
+      <ol className="sb-preview__scenes">
+        {composition.scenes.map((s, i) => (
+          <li key={s.position}>
+            <button type="button" aria-pressed={i === index} onClick={() => select(i)}>
+              <strong>
+                {s.title ? `${s.title} · ` : ""}
+                {s.seconds}s
+              </strong>
+              <span>{s.caption}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <figure className="sb-frame">
+        <button
+          type="button"
+          onClick={() => expand(!large)}
+          aria-expanded={large}
+          aria-label={large ? copy.shrink : copy.enlarge}
+        >
+          <svg ref={ref} viewBox="0 0 360 640" aria-hidden="true">
+            <rect width="360" height="640" fill="#171419" />
+            {storyboardCaptionLines(scene.title).map((line, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row in the renderer
+              <text key={i} x="20" y={52 + i * 24} fill="#e9b678" fontSize="20">
+                {line}
+              </text>
+            ))}
+            {storyboardCaptionLines(scene.caption).map((line, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row in the renderer
+              <text key={i} x="20" y={118 + i * 20} fill="white" fontSize="17">
+                {line}
+              </text>
+            ))}
+          </svg>
+          <span>{large ? copy.shrink : copy.enlarge}</span>
+        </button>
+        <figcaption aria-live="polite">
+          {start}–{start + scene.seconds} s
+        </figcaption>
+      </figure>
+    </div>
   );
 }

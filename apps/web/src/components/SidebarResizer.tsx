@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigationSide } from "@/lib/navigation-side";
 import {
   dragTo,
   keyTo,
@@ -45,6 +46,7 @@ export function SidebarResizer({ shape }: { shape: SidebarShape }) {
 function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
+  const { right } = useNavigationSide();
   const fine = useMediaQuery(FINE_POINTER);
   const width = useSidebarWidth(shape);
   const [collapsed] = useSidebarCollapsed();
@@ -64,7 +66,19 @@ function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
     };
   }, [width]);
 
-  // Over the gap: from the sidebar's right edge to the page's left one, measured whenever either moves.
+  // A compact layout or a side change in another window can interrupt a drag before pointerup.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each side owns its pointer capture and frame.
+  useLayoutEffect(() => {
+    if (!drag.current) setDragging(false);
+    return () => {
+      if (!drag.current) return;
+      cancelAnimationFrame(drag.current.frame);
+      drag.current = null;
+      delete document.documentElement.dataset.sidebarResizing;
+    };
+  }, [right]);
+
+  // Measure the gap between the two facing edges whenever either moves.
   useLayoutEffect(() => {
     const el = ref.current?.parentElement;
     if (!el || !fine) {
@@ -82,8 +96,8 @@ function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
       const side = sidebar.getBoundingClientRect();
       const page = work.getBoundingClientRect();
       const next: Place = {
-        left: side.right - box.left,
-        gap: Math.max(0, page.left - side.right),
+        left: (right ? page.right : side.right) - box.left,
+        gap: Math.max(0, right ? side.left - page.right : page.left - side.right),
         top: side.top - box.top,
         height: side.height,
       };
@@ -105,7 +119,7 @@ function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
       sizes.disconnect();
       children.disconnect();
     };
-  }, [fine]);
+  }, [fine, right]);
 
   const limits = () => widthLimits(shape, window.innerWidth);
   const now = (): SidebarSize => ({ width, rail: collapsed });
@@ -128,7 +142,7 @@ function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
-    d.raw = d.from + (e.clientX - d.x);
+    d.raw = d.from + (right ? d.x - e.clientX : e.clientX - d.x);
     if (d.frame) return;
     d.frame = requestAnimationFrame(() => {
       d.frame = 0;
@@ -151,7 +165,7 @@ function DesktopSidebarResizer({ shape }: { shape: SidebarShape }) {
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = now();
-    const to = keyTo(e.key, e.shiftKey, at, limits());
+    const to = keyTo(e.key, e.shiftKey, at, limits(), right);
     if (!to) return;
     e.preventDefault();
     apply(to, at);

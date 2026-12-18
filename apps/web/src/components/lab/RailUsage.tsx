@@ -13,6 +13,7 @@ import { lazy, type RefObject, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useNavigationSide } from "@/lib/navigation-side";
 import { planMeterText } from "@/lib/plan-usage";
 import { useOrg } from "../org-context";
 import { useMediaOn } from "../sidebar-setup-hooks";
@@ -202,6 +203,7 @@ function RailCardButton({
   const { t } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
+  const { right } = useNavigationSide();
   const hover = useHoverCard(OPEN_MS);
 
   // Looking at a ring's card: refresh live account usage (delivered via `machine.updated`).
@@ -213,7 +215,7 @@ function RailCardButton({
   return (
     <Popover
       hover={hover}
-      side={inline ? "top" : "left"}
+      side={inline ? "top" : right ? "right" : "left"}
       align="end"
       sideOffset={12}
       label={t("lab.aiUsage")}

@@ -135,6 +135,7 @@ import { requestChannelDetails } from "@/lib/channel-details";
 import type { MenuEntry } from "@/lib/context-menu";
 import { inDesktopApp, thisMac, useWarmDesktopDmRoutes } from "@/lib/desktop";
 import { entityMenu } from "@/lib/entity-menu";
+import { useNavigationSide } from "@/lib/navigation-side";
 import { markOpen } from "@/lib/perf";
 import { useKeepWithNext, useScrollEdges } from "@/lib/scroll-edges";
 import { rightHandSeen } from "@/lib/storage";
@@ -1993,6 +1994,7 @@ function MoreTools({
   /** At a personal workspace's end (ADR 0159): Início and Go to… open its list, and it opens upward. */
   home?: boolean;
 }) {
+  const { right } = useNavigationSide();
   const { t } = useTranslation();
   const { org } = useOrg();
   const personal = isPersonal(org);
@@ -2004,7 +2006,7 @@ function MoreTools({
         open={open}
         onOpenChange={setOpen}
         label={t("shell.more")}
-        side="right"
+        side={right ? "left" : "right"}
         align={home ? "end" : "start"}
         className="sidebar__more-menu"
         trigger={

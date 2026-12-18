@@ -5454,9 +5454,24 @@ html:not([data-pointer]) .ac-switch:focus-visible {
       transform: translateY(4px);
     }
   }
-  /* A tab's content fades in (no slide: arrow keys switch tabs too). */
-  .ac-tabpanel[data-state="active"] {
-    animation: ac-fade-in var(--dur-fast) var(--out);
+  /* The panel, never the tab strip or a scrolling parent, marks a change of selection. */
+  .ac-tabpanel[data-state="active"],
+  [role="tabpanel"]:not([hidden], .ac-tabpanel) {
+    animation: ac-tab-arrive var(--dur-base) var(--out);
+  }
+  :where([role="tab"][aria-selected="true"], .ac-seg [role="radio"][aria-checked="true"]) {
+    animation: ac-tab-select var(--dur-fast) var(--out);
+  }
+  :where(.ac-menu__item, .ac-list__item, .ac-tab, .ac-seg__item, .ac-link):active:not(:disabled) {
+    opacity: 0.72;
+  }
+  :where(
+    .ac-btn[aria-busy="true"] .ac-icon,
+    .ac-field [role="alert"],
+    .ac-empty-state,
+    .ac-chip[aria-selected="true"]
+  ) {
+    animation: ac-tab-arrive var(--dur-fast) var(--out);
   }
   /* Chips, cards and pills changing state change color, never jump. */
   .ac-chip {
@@ -14611,5 +14626,24 @@ html:not([data-pointer]) .ac-slide:focus-visible {
   }
   .ac-slide:hover:not(.is-disabled):not(.is-dragging):not(.is-pending):not(.is-confirmed) .ac-slide__thumb > .ac-icon {
     transform: none;
+  }
+}
+
+@keyframes ac-tab-arrive {
+  from {
+    opacity: 0.52;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ac-tab-select {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
   }
 }

@@ -56,6 +56,7 @@ import {
   SwapLabel,
   type VoiceNotice,
 } from "@talos/ui";
+import { useMotionCue } from "@talos/ui/boot";
 import { type DragEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsAppCrmPanel } from "@/components/kanban/WhatsAppCrmPanel";
@@ -77,6 +78,7 @@ import { useWhatsAppError } from "@/components/whatsapp/whatsapp-errors";
 import { showPhone, useWords, type WhatsAppWords } from "@/components/whatsapp/words";
 import { useDirectory } from "@/hooks/useDirectory";
 import { copyText } from "@/lib/context-menu";
+import { STORAGE_KEYS, sessionStore } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import "./whatsapp.css";
 
@@ -620,6 +622,7 @@ function Bubble({
   transcribing,
   group,
   firstOfRun,
+  latestSent,
   answered,
   author,
   w,
@@ -635,6 +638,7 @@ function Bubble({
   transcribing?: boolean;
   group: boolean;
   firstOfRun: boolean;
+  latestSent: boolean;
   answered: WhatsAppMessage | undefined;
   author: string | undefined;
   w: WhatsAppWords;
@@ -645,7 +649,7 @@ function Bubble({
   const tick = message.fromMe ? w.tick[message.status] : "";
   const words = Boolean(message.body) && !saidByCard(message);
   // Words alone (a quoted message over them at most): the time may share their last line (`placeTimes`).
-  const timeOnLine = words && !file && !message.pix && !failed && message.kind !== "deleted";
+  const timeOnLine = !latestSent && words && !file && !message.pix && !failed && message.kind !== "deleted";
   const originTag = message.autoRule
     ? { kind: "auto", label: w.message.autoBadge }
     : message.sentByAgentId
@@ -718,14 +722,29 @@ function Bubble({
             </span>
           )}
           <time dateTime={message.at}>{formatTime(i18n.language, message.at)}</time>
-          {message.fromMe && (
-            <span className="wa-tick" data-status={message.status} title={tick} role="img" aria-label={tick}>
-              <Icon name={failed ? "alert" : message.status === "sent" ? "check" : "checks"} size={16} />
-            </span>
+          {latestSent && !failed && tick ? (
+            <LastReceipt status={message.status} label={tick} />
+          ) : (
+            message.fromMe && (
+              <span className="wa-tick" data-status={message.status} title={tick} role="img" aria-label={tick}>
+                <Icon name={failed ? "alert" : message.status === "sent" ? "check" : "checks"} size={16} />
+              </span>
+            )
           )}
         </span>
       </div>
     </div>
+  );
+}
+
+function LastReceipt({ status, label }: { status: WhatsAppMessage["status"]; label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useMotionCue(ref, status, "receipt");
+  return (
+    <span ref={ref} role="status" aria-atomic="true" className="wa-tick wa-tick--last" data-status={status}>
+      <Icon name={status === "sent" ? "check" : "checks"} size={16} />
+      {label}
+    </span>
   );
 }
 
@@ -818,6 +837,7 @@ function Conversation({
     () => (query.data?.pages.flatMap((page) => page.messages) ?? []).slice().reverse(),
     [query.data],
   );
+  const lastSentId = messages.findLast((message) => message.fromMe && message.kind !== "deleted")?.id;
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   const gallery = useMemo(
     () => messages.filter((m) => (mediaKindOf(m) === "image" || mediaKindOf(m) === "video") && m.file),
@@ -1277,6 +1297,7 @@ function Conversation({
                   <div key={message.id} className="wa-conv__item" data-run={firstOfRun ? "first" : "next"}>
                     {divider && <DayDivider day={message.at}>{label}</DayDivider>}
                     <Bubble
+                      latestSent={message.id === lastSentId}
                       message={message}
                       fileUrl={whatsappFileUrl(org.id, account.id, message.id)}
                       thumbUrl={whatsappThumbUrl(org.id, account.id, message.id)}
@@ -1467,7 +1488,7 @@ function Conversation({
 }
 
 const DOSSIER_STORAGE_KEY = "talos.wa.dossier";
-const CHAT_FILTERS: readonly WhatsAppChatFilter[] = [
+export const CHAT_FILTERS: readonly WhatsAppChatFilter[] = [
   "all",
   "suggestions",
   "needs_person",
@@ -1517,17 +1538,21 @@ function matchesChatFilter(chat: WhatsAppChat, chatFilter: WhatsAppChatFilter): 
  * address, so a number and a conversation can be linked and survive a reload.
  */
 export function WhatsAppPage({
+  chatFilter,
+  setChatFilter,
   accountId,
   chatId,
   onPick,
 }: {
   accountId?: string;
   chatId?: string;
+  chatFilter: WhatsAppChatFilter;
+  setChatFilter: (filter: WhatsAppChatFilter) => void;
   onPick: (next: { account?: string; chat?: string }) => void;
 }) {
   const w = useWords();
   const { t } = useTranslation();
-  const { org } = useOrg();
+  const { org, me } = useOrg();
   const [sideCollapsed, toggleSide] = useSidebarCollapsed();
   const overview = useWhatsApp(org.id);
   const accounts = overview.data?.accounts ?? [];
@@ -1537,8 +1562,12 @@ export function WhatsAppPage({
   const say = useWhatsAppError();
   const [filter, setFilter] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [chatFilter, setChatFilter] = useState<WhatsAppChatFilter>("all");
+  const selectedNumber = account?.id;
+  useEffect(() => {
+    if (selectedNumber) sessionStore.set(`${STORAGE_KEYS.whatsappNumber}.${me.user.id}.${org.id}`, selectedNumber);
+  }, [me.user.id, org.id, selectedNumber]);
   const listRef = useRef<HTMLDivElement>(null);
+  useMotionCue(listRef, chatFilter, "tab");
   const positions = useRef(new Map<string, number>());
   const positionKey = JSON.stringify([account?.id, chatFilter, filter]);
   useLayoutEffect(() => {

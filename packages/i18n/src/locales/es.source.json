@@ -170,6 +170,27 @@
       "other": "{{count}} rows"
     }
   },
+  "common.whatsAppQueue": {
+    "value": "WhatsApp queue"
+  },
+  "common.queueUnknown": {
+    "value": "Unavailable"
+  },
+  "common.queueChats": {
+    "value": {
+      "one": "conversation",
+      "other": "conversations"
+    }
+  },
+  "common.chartSince": {
+    "value": "Since the previous reading"
+  },
+  "common.chartChange": {
+    "value": "Change"
+  },
+  "common.reviewRequest": {
+    "value": "Review request"
+  },
   "common.chartItem": {
     "value": "Item"
   },
@@ -859,6 +880,24 @@
   },
   "shell.sidebarMenu.agentSettings": {
     "value": "{{name}} settings"
+  },
+  "shell.sidebarSetup.side": {
+    "value": "Sidebar position"
+  },
+  "shell.sidebarSetup.conversationSide": {
+    "value": "Conversation sidebar"
+  },
+  "shell.sidebarSetup.left": {
+    "value": "Left"
+  },
+  "shell.sidebarSetup.right": {
+    "value": "Right"
+  },
+  "shell.sidebarSetup.shortcutsLeft": {
+    "value": "Shortcuts on the left on this device."
+  },
+  "shell.sidebarSetup.shortcutsRight": {
+    "value": "Shortcuts on the right on this device."
   },
   "shell.sidebarSetup.description": {
     "value": "Choose what stays in sight at the top of your sidebar. Just for you, in this workspace."

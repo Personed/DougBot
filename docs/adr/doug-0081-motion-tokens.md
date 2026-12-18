@@ -64,3 +64,23 @@ plain fade of the main column (View Transitions froze the sidebar mid-slide, as 
   site.
 - A new motion picks a token; a raw duration or curve in a sheet is a review comment.
 - The phone app (React Native) keeps its own numbers (doug-0060); its sheets and new messages already move this way.
+
+## Addendum · 2026-12-16 · Activity and navigation
+
+The web shell and the desktop renderer use the same motion cues. A control responds to a press, a pending
+write can light the progress bar, and a short highlight marks its result. A burst of writes gets one cue.
+Silent mutations and background polling stay quiet. Errors keep their text and recovery action.
+
+- Use `useMotionCue(ref, value, cue)` for an element that stays mounted. Pass the semantic value that changed,
+  such as the root of a conversation tab or the delivery receipt. A timer tick or a new object with the same data
+  must leave the content still. Use the kit's selected tab and panel styles for ordinary tab lists.
+- A step icon or a receipt uses `--dur-fast`. A view, chart or tab uses `--dur-base`. Swapping the outer columns
+  uses `--dur-panel`. The interface applies the new state immediately. Interrupting an animation never interrupts
+  the action. Initial history, reduced motion and a hidden document skip the programmatic cue.
+- In the sidebar customization dialog, the person picks the edge for conversations. The page shortcuts occupy
+  the other edge. In the classic layout the choice moves the single sidebar. The local preference is scoped to
+  the viewer and workspace on this device. Reset restores the left edge. The mobile web tab bar stays at the bottom.
+- Numeric changes require a previous reading from the same mounted series with compatible labels, units and
+  period. The previous mark, text and table all use the same raw data. A diagram uses the ordered simulation
+  result for the reviewed revision. A new input clears the path. Previewing a scene uses the reviewed composition
+  and shares line breaks with the renderer. Choosing a scene never starts an export.

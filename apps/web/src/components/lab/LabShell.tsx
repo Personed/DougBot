@@ -83,6 +83,7 @@ import {
   TIP_HOLD_SLOP,
   useAfterSkeleton,
 } from "@talos/ui";
+import { useMotionCue } from "@talos/ui/boot";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -113,6 +114,7 @@ import { useAfterBoot } from "@/lib/after-boot";
 import { type MenuEntry, openContextMenu } from "@/lib/context-menu";
 import { inDesktopApp } from "@/lib/desktop-env";
 import { entityMenu } from "@/lib/entity-menu";
+import { useNavigationSide } from "@/lib/navigation-side";
 import { markOpen } from "@/lib/perf";
 import { useStreams } from "@/realtime/context";
 import { AgentAvatar } from "../AgentAvatar";
@@ -617,6 +619,7 @@ export function LabSidebar() {
   // The pinned faces, moved by hand (`side-drag.ts`): on Todas at rest, where the strip is. It listens on the list's
   // scroller and asks here what it may do; once the strip shows what was let go, the hand's arrangement gives way.
   const scrollRef = useRef<HTMLDivElement>(null);
+  useMotionCue(scrollRef, tab, "tab");
   const dragRef = useRef<SideDrag | null>(null);
   const dragWith = useRef<SideDragOptions>(NO_DRAG);
   useLayoutEffect(() => {
@@ -1529,6 +1532,7 @@ function ConversationsRail({
   creating: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { right } = useNavigationSide();
   const navRef = useRef<HTMLElement>(null);
   const move = (e: KeyboardEvent<HTMLUListElement>) => {
     const faces = [...e.currentTarget.querySelectorAll<HTMLElement>(".lab-side__rail-face")];
@@ -1566,7 +1570,7 @@ function ConversationsRail({
       </ul>
       <Menu
         align="end"
-        side="right"
+        side={right ? "left" : "right"}
         label={t("lab.new")}
         trigger={
           <Button
@@ -1583,7 +1587,7 @@ function ConversationsRail({
         {createItems}
       </Menu>
       {creating}
-      <RailLabel rail={navRef} side="right" />
+      <RailLabel rail={navRef} side={right ? "left" : "right"} />
     </nav>
   );
 }
@@ -1760,6 +1764,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   const whatsappHere = whatsappShown(whatsapp) && shown("whatsapp");
   const whatsappCount = whatsappHere ? whatsappWaiting(whatsapp) : 0;
   const unread = useNotificationCount(orgId).data?.unread ?? 0;
+  const { right } = useNavigationSide();
   const railChoice = useSidebarView(orgId).rail;
   const usageButton = useRailUsageShown();
   const [customizing, setCustomizing] = useState(false);
@@ -1848,7 +1853,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
 
   return (
     <nav ref={railRef} className={cx("lab-rail", inline && "lab-rail--inline")} aria-label={t("lab.pages")}>
-      {!inline && <RailLabel rail={railRef} />}
+      {!inline && <RailLabel rail={railRef} side={right ? "right" : "left"} />}
       <div ref={mainGroupRef} className="lab-rail__group" data-has-lens={(!inline && mainLens.active) || undefined}>
         {!inline && <RailLens lens={mainLens} />}
         {pages.map((p) => (
@@ -1866,7 +1871,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           </Link>
         ))}
         <Menu
-          side={inline ? "top" : "left"}
+          side={inline ? "top" : right ? "right" : "left"}
           align={inline ? "end" : "start"}
           label={t("shell.more")}
           className="profile-menu"

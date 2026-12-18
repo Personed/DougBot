@@ -6,9 +6,10 @@ import {
   SkeletonList,
   TopProgress,
   useDelayed,
+  useMotionCue,
 } from "@talos/ui/boot";
-import { notifyManager, type Query, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { notifyManager, type Query, useIsMutating, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 /** Placeholder rows for a list (members, routines, PCs, search results…). */
@@ -123,6 +124,36 @@ export function RefetchBar() {
     },
     [cache],
   );
+  const saving =
+    useIsMutating({ predicate: (mutation) => !mutation.state.isPaused && mutation.meta?.silent !== true }) > 0;
   const refreshing = useSyncExternalStore(subscribe, () => cache.getAll().some(refreshShows));
-  return <TopProgress active={refreshing} label={t("common.refreshing")} />;
+  return (
+    <>
+      <TopProgress active={refreshing || saving} label={t(saving ? "common.loading" : "common.refreshing")} />
+      <MutationFeedback />
+    </>
+  );
+}
+
+/** A short acknowledgement for writes, including ones that finish before TopProgress appears.
+ * Keep the actual result and any instructions in their original control. Never replay background reads. */
+function MutationFeedback() {
+  const cache = useQueryClient().getMutationCache();
+  const pulse = useRef<HTMLSpanElement>(null);
+  const [result, setResult] = useState({ id: 0, failed: false });
+  useMotionCue(pulse, result.id, "result");
+  useEffect(() => {
+    let last = -Infinity;
+    return cache.subscribe((event) => {
+      if (event.type !== "updated" || event.mutation.meta?.silent === true || document.hidden) return;
+      const state = event.action.type;
+      if (state !== "success" && state !== "error") return;
+      // Coalesce a burst of saves. Never let a rapid sequence strobe.
+      const now = performance.now();
+      if (now - last < 400) return;
+      last = now;
+      setResult((previous) => ({ id: previous.id + 1, failed: state === "error" }));
+    });
+  }, [cache]);
+  return <span className="mutation-feedback" ref={pulse} data-error={result.failed || undefined} aria-hidden="true" />;
 }

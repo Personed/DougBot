@@ -23,3 +23,16 @@ test("a block's sentence buttons, the landing's last card and a guide's long add
     expect({ selector, written }).toEqual({ selector, written: expect.arrayContaining(wanted) });
   }
 });
+
+test("narrow sidebar customization rows leave no empty space for unavailable move buttons", async () => {
+  const css = await Bun.file(src("layout.css")).text();
+  const selector = "[data-rail-setup] .sidebar-setup__moves:not(:has(> button:not([data-idle])))";
+  expect(declarations(css, selector)).toContainEqual(["display", "none"]);
+});
+
+test("the memory footer and its actions can wrap inside a 320 px card", async () => {
+  const css = await Bun.file(src("layout.css")).text();
+  for (const selector of [".memory-item > .row:last-child", ".memory-item > .row:last-child .ac-acts"]) {
+    expect(declarations(css, selector)).toContainEqual(["flex-wrap", "wrap"]);
+  }
+});

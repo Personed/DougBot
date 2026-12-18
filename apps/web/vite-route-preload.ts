@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+import { pageTags } from "./vite-html-integrity";
 
 /** Where index.html's inline script takes each route's files: empty in development, where it preloads nothing. */
 export const ROUTE_FILES = '/* ROUTE_FILES */ { "files": [], "routes": [] }';
@@ -67,6 +68,12 @@ export function preloadRoutes(): Plugin {
           for (const dep of chunks.get(name)?.imports ?? []) walk(dep, into, skip);
         };
         if (entry) walk(entry.fileName, first);
+        // A split route may import the same CSS as the entry, even through an unrelated JS chunk.
+        // Keep its stylesheet out of the preload table when the initial HTML or its graph already owns it.
+        const firstCss = new Set(pageTags(html).stylesheets);
+        for (const name of first) {
+          for (const css of chunks.get(name)?.viteMetadata?.importedCss ?? []) firstCss.add(base + css);
+        }
         // One list of files and each route's places in it: the routes share most of their files.
         const files: string[] = [];
         const place = new Map<string, number>();
@@ -92,7 +99,9 @@ export function preloadRoutes(): Plugin {
           }
           const mine = [...own].flatMap((name) => [
             at(base + name),
-            ...[...(chunks.get(name)?.viteMetadata?.importedCss ?? [])].map((css) => at(base + css)),
+            ...[...(chunks.get(name)?.viteMetadata?.importedCss ?? [])]
+              .filter((css) => !firstCss.has(base + css))
+              .map((css) => at(base + css)),
           ]);
           routes.push([pattern, mine]);
         }

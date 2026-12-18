@@ -69,6 +69,19 @@ test("the pages and main.tsx stay in their entry chunks, out of app-initial", ()
   }
 });
 
+test("the shell can load the drawer and resizer without importing the workspace route at login", () => {
+  const shell = group("org-shell");
+  for (const name of [
+    "components/NavDrawer.tsx",
+    "components/SidebarResizer.tsx",
+    "lib/navigation-side.ts",
+    "lib/sidebar-width.ts",
+  ]) {
+    expect(shell.test(`/repo/apps/web/src/${name}`)).toBe(true);
+  }
+  expect(shell.test("/repo/apps/web/src/routes/org.$orgId.tsx")).toBe(false);
+});
+
 test("the build checks its pages last, after the stylesheet split", () => {
   const names = (resolved.plugins ?? [])
     .flat(Number.POSITIVE_INFINITY)
