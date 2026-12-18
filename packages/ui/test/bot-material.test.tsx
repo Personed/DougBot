@@ -3,6 +3,7 @@
  * look, read by the drawing, and kept at rest where a face may not move (the still portrait, never the flat SVG).
  */
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { fileURLToPath } from "node:url";
 import { setupDom } from "../testing/dom";
 
 setupDom();
@@ -29,6 +30,7 @@ import { createElement } from "react";
 import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/talos-avatares.js";
 import { botDoAgente, lookDoBot } from "../src/brand/talos-time";
 import { Avatar } from "../src/components/Avatar";
+import { BoopFaceAvatar } from "../src/components/BoopFaceAvatar";
 import { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "../src/components/BotPortrait";
 import { resetCanDrawPortraits } from "../src/person/PersonPortrait";
 
@@ -97,20 +99,25 @@ describe("a face at rest keeps its material (BotPortrait)", () => {
     expect(img?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
   });
 
-  test("agent Avatar renders BoopFace with configured options", () => {
-    const view = render(
-      createElement(Avatar, {
-        kind: "agent",
-        name: "Talos",
-        appearance: {
-          color: "teal",
-          eyes: "round",
-          accessory: "none",
-          boop: { view: "2d", skin: "301", headShape: "cat", eyeStyle: "sharp", voiceLook: "ocean" },
-        },
-      }),
-    );
-    const el = view.container.querySelector("boop-face");
+  test("agent Avatar shows the light face until BoopFace is ready, which then uses its options", () => {
+    const appearance = {
+      color: "teal" as const,
+      eyes: "round" as const,
+      accessory: "none" as const,
+      boop: {
+        view: "2d" as const,
+        skin: "301" as const,
+        headShape: "cat" as const,
+        eyeStyle: "sharp" as const,
+        voiceLook: "ocean" as const,
+      },
+    };
+    const view = render(createElement(Avatar, { kind: "agent", name: "Talos", appearance }));
+    expect(view.container.querySelector("boop-face")).toBeNull();
+    expect(view.container.querySelector(".ac-bot .ac-bot__img")).toBeTruthy();
+
+    const direct = render(createElement(BoopFaceAvatar, { appearance, fallbackColor: "#0d9488" }));
+    const el = direct.container.querySelector("boop-face");
     expect(el).toBeTruthy();
     expect(el?.getAttribute("view")).toBe("2d");
     expect(el?.getAttribute("skin")).toBe("301");
@@ -184,12 +191,18 @@ describe("a face at rest keeps its material (BotPortrait)", () => {
     }
   });
 
-  test("Avatar and BotVivo enforce desktop stillOnly, Windows WARP detection, and tierSettled guards", async () => {
-    const avatarSrc = await Bun.file(new URL("../src/components/Avatar.tsx", import.meta.url).pathname).text();
-    const botVivoSrc = await Bun.file(new URL("../src/components/BotVivo.tsx", import.meta.url).pathname).text();
+  test("Avatar and BotVivo enforce desktop stillOnly and tierSettled guards without a synchronous WebGL probe", async () => {
+    const avatarSrc = await Bun.file(fileURLToPath(new URL("../src/components/Avatar.tsx", import.meta.url))).text();
+    const botVivoSrc = await Bun.file(fileURLToPath(new URL("../src/components/BotVivo.tsx", import.meta.url))).text();
     expect(avatarSrc).toContain('vivo === "pedindo"');
-    expect(avatarSrc).toMatch(/microsoft basic\|warp/i);
+    expect(avatarSrc).not.toContain("failIfMajorPerformanceCaveat");
     expect(botVivoSrc).toContain("tierSettled");
     expect(botVivoSrc).toContain("seguir");
+  });
+
+  test("BoopFace's live kit waits for the first screen's quiet moment", async () => {
+    const src = await Bun.file(fileURLToPath(new URL("../src/components/BoopFaceAvatar.tsx", import.meta.url))).text();
+    expect(src).toContain("BOOP_FACE_FIRST_SCREEN_MS");
+    expect(src).toContain("requestIdleCallback");
   });
 });

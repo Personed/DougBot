@@ -59,7 +59,7 @@ import { State, Who, whenWords } from "@/components/invite/InviteRows";
 import { LoadingList } from "@/components/Loading";
 import { CreateAgentLink } from "@/components/new-agent/CreateAgentTrigger";
 import { useOrg } from "@/components/org-context";
-import { ProfileTrigger } from "@/components/ProfileCard";
+import { ProfileTrigger } from "@/components/ProfileTrigger";
 import { MailLoss, mailTitle } from "@/components/roles/RolePeople";
 import { RoleChoices } from "@/components/roles/RolesPicker";
 import { RoleChip } from "@/components/roles/RolesSection";

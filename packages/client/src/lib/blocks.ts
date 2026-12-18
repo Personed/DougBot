@@ -41,6 +41,14 @@ export function blockPage(html: string, host: BlockHost): string {
   );
 }
 
+/**
+ * How tall a block is in a conversation: unmeasured or taller than the card it takes the cap (opened, its whole
+ * height); a shorter page takes its own height, so no blank room is left under it.
+ */
+export function inlineBlockHeight(measured: number, cap: number, open: boolean): number {
+  return measured <= 0 || (!open && measured > cap) ? cap : measured;
+}
+
 export type BlockEvent =
   | { type: "ready" }
   | { type: "height"; height: number }

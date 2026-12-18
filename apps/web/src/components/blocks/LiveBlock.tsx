@@ -1,5 +1,12 @@
 import { type BlockChange, newClientId, useArtifact, useBlockReply, useKeepBlock, useSharedBlock } from "@talos/client";
-import { type BlockEvent, type BlockHost, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@talos/client/lib/blocks";
+import {
+  type BlockEvent,
+  type BlockHost,
+  blockEvent,
+  blockPage,
+  DRAFT_SETTLE_MS,
+  inlineBlockHeight,
+} from "@talos/client/lib/blocks";
 import { formatTime } from "@talos/client/lib/format";
 import { PAGE_SANDBOX } from "@talos/client/lib/isolated-page";
 import { Button, Menu, MenuItem, Spinner } from "@talos/ui";
@@ -24,8 +31,8 @@ import "./blocks.css";
 const LazySpecBlock = lazy(() => import("./SpecBlock").then((m) => ({ default: m.SpecBlock })));
 
 /**
- * In the conversation a block is always this tall, from its first frame: the chat never jumps while it loads or
- * grows. A taller page is cut with a fade and "Show all" opens it in place; "Open large" shows it in the viewer.
+ * In the conversation a block starts this tall while its page is measured: the chat never jumps while it loads.
+ * A shorter page then takes its own height; a taller one is cut here with a fade and "Show all" opens it in place.
  */
 const INLINE_HEIGHT = 420;
 
@@ -67,6 +74,7 @@ function BlockFrame({
   initialHeight,
   shared,
   rev,
+  scrolls,
   onEvent,
   onFailed,
 }: {
@@ -79,6 +87,8 @@ function BlockFrame({
   /** Everyone's state; the page starts from it and is told each time it moves (`rev`). */
   shared: ForPage | null;
   rev: number;
+  /** Only its own screen scrolls the page; in the conversation the fade and "Ver mais" do that instead. */
+  scrolls: boolean;
   onEvent: (e: BlockEvent) => void;
   onFailed: () => void;
 }) {
@@ -163,6 +173,7 @@ function BlockFrame({
       title={title}
       sandbox={PAGE_SANDBOX}
       referrerPolicy="no-referrer"
+      scrolling={scrolls ? undefined : "no"}
       style={{ height: height || initialHeight }}
     />
   );
@@ -194,11 +205,13 @@ export function LiveBlock({
   const dir = useDirectory(org.id);
   const agent = dir.anyAgent(agentId);
   const blockKey = `${id}@${version}`;
+  // The same page can measure differently in the conversation and in the viewer, whose widths are not the same.
+  const heightKey = `${blockKey}:${big ? "big" : "inline"}`;
   const { ref, near } = useNearScreen<HTMLDivElement>();
   const [draft, setDraft] = useState<Extract<BlockEvent, { type: "draft" }> | null>(null);
   const [broken, setBroken] = useState(false);
   const [sent, setSent] = useState(keptOf(blockKey).sent ?? null);
-  const [height, setHeight] = useState(keptOf(blockKey).height ?? 0);
+  const [height, setHeight] = useState(keptOf(heightKey).height ?? 0);
   const [open, setOpen] = useState(keptOf(blockKey).open ?? false);
   const shown = useRef<HTMLDivElement>(null);
   const reveal = useReveal(shown, open);
@@ -279,28 +292,33 @@ export function LiveBlock({
   }
 
   const same = sent !== null && sent.text === draft?.text;
+  const inlineHeight = inlineBlockHeight(height, INLINE_HEIGHT, open);
   return (
     <div ref={ref}>
       <div
         ref={shown}
         className="live-block__view"
         data-cut={(tall && !open) || undefined}
-        style={big ? undefined : { height: tall && open ? height : INLINE_HEIGHT }}
+        style={big ? undefined : { height: inlineHeight }}
       >
         {(near || big) && shared.loaded ? (
           <BlockFrame
-            blockKey={blockKey}
+            blockKey={heightKey}
             html={html}
             title={title}
             color={colorOf(agent)}
-            initialHeight={big ? 120 : INLINE_HEIGHT}
+            initialHeight={INLINE_HEIGHT}
             shared={shared.forPage}
             rev={shared.block?.rev ?? 0}
+            scrolls={big}
             onEvent={onEvent}
             onFailed={() => setBroken(true)}
           />
         ) : (
-          <div className="live-block__room" style={{ height: big ? (keptOf(blockKey).height ?? 120) : "100%" }} />
+          <div
+            className="live-block__room"
+            style={{ height: big ? (keptOf(heightKey).height ?? INLINE_HEIGHT) : "100%" }}
+          />
         )}
       </div>
       {tall && !open && (

@@ -10,23 +10,25 @@ import {
   ChatGif,
   drawSticker,
   type EmojiPickerLabels,
-  EmojiPickerPopover,
-  GifPicker,
-  type GifPickerLabels,
   liveStickerCount,
-  masonryColumns,
   type PickerGif,
   type PickerTab,
   STICKER_MOODS,
   STICKER_STILL_T,
-  StickerPicker,
-  type StickerPickerLabels,
-  stickerMoodsFor,
   stickerSeed,
   WAVE_SECONDS,
 } from "../src";
 import type { Ctx2D } from "../src/agent/engine.js";
 import { PIXEL_ART } from "../src/brand/doug";
+import { EmojiPickerPopover } from "../src/components/EmojiPicker";
+import {
+  GifPicker,
+  type GifPickerLabels,
+  masonryColumns,
+  StickerPicker,
+  type StickerPickerLabels,
+  stickerMoodsFor,
+} from "../src/components/MediaPicker";
 
 afterEach(() => {
   cleanup();

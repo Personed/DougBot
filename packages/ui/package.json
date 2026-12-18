@@ -87,7 +87,10 @@
     "./blocks/pipeline": "./src/blocks/pipeline.ts",
     "./blocks/source-marks": "./src/blocks/source-marks.ts",
     "./widgets/spec": "./src/widgets/spec.ts",
-    "./emoji-data": "./src/emoji-data.ts"
+    "./emoji-data": "./src/emoji-data.ts",
+    "./components/EmojiPicker": "./src/components/EmojiPicker.tsx",
+    "./components/MediaPicker": "./src/components/MediaPicker.tsx",
+    "./components/BotVivo": "./src/components/BotVivo.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

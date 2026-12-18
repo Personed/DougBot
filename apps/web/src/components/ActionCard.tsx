@@ -59,7 +59,7 @@ import { useConnectedById } from "@/components/AccessLevels";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOpenAgentPanel } from "@/components/agent-panel-context";
 import { useConnectAi } from "@/components/ConnectAi";
-import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
+import type { FlowState } from "@/components/ConnectFlow";
 import { CostlyProposalCardView } from "@/components/CostlyProposalCard";
 import { CalendarProposalCardView } from "@/components/calendar/ProposalCard";
 import { ConnectorIcon } from "@/components/connector-icon";
@@ -94,6 +94,24 @@ import { PhoneCallCardView } from "./PhoneCallCard";
 
 /** "Criar agente" in the card's review, loaded when it opens. */
 const NewAgentPage = lazy(() => import("@/pages/NewAgentPage").then((m) => ({ default: m.NewAgentPage })));
+const LazyConnectFlow = lazy(() => import("@/components/ConnectFlow").then((m) => ({ default: m.ConnectFlow })));
+
+function ConnectFlowHost({
+  flow,
+  onChange,
+  onClose,
+}: {
+  flow: FlowState | null;
+  onChange: (flow: FlowState | null) => void;
+  onClose: () => void;
+}) {
+  if (!flow) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyConnectFlow flow={flow} onChange={onChange} onClose={onClose} />
+    </Suspense>
+  );
+}
 
 /**
  * An agent's action card (ADR 0061, `meta.actionCard`) in place of its text: what needs a person's credentials or
@@ -256,7 +274,7 @@ function ConnectAppCardView({ card }: { card: ConnectAppCard }) {
             </Button>
           ) : null}
         </section>
-        <ConnectFlow flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
+        <ConnectFlowHost flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
       </>
     );
   }
@@ -309,7 +327,7 @@ function ConnectAppCardView({ card }: { card: ConnectAppCard }) {
       >
         {title}
       </RequestOpen>
-      <ConnectFlow flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
+      <ConnectFlowHost flow={flow} onChange={setFlow} onClose={() => setFlow(null)} />
     </>
   );
 }

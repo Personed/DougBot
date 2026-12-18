@@ -33,12 +33,15 @@ import {
 } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
-import { MeetingJoinDialog } from "@/meetings/MeetingJoinDialog";
 import { useOrg } from "./org-context";
+
+const LazyMeetingJoinDialog = lazy(() =>
+  import("@/meetings/MeetingJoinDialog").then((m) => ({ default: m.MeetingJoinDialog })),
+);
 
 /**
  * The conversation's glass pill at the header's right end (docs/adr/doug-0055-redesign-vidro.md), as in a chat app: the
@@ -74,7 +77,10 @@ export function ConversationPill({
   const meetingAvailable = useQuery({
     queryKey: ["meetings", org.id, "status"],
     enabled: phoneCalls && Boolean(api.meetings),
-    queryFn: () => api.meetings!.status(org.id),
+    queryFn: () => {
+      if (!api.meetings) throw new Error("meetings unavailable");
+      return api.meetings.status(org.id);
+    },
     staleTime: 60_000,
   }).data?.available;
   // Empty while nothing was said since it started: the conversation's own messages say so the moment one arrives (the
@@ -146,7 +152,9 @@ export function ConversationPill({
         <PhoneCallDialog target={open} channelId={channelId} onClose={() => setOpen(null)} />
       )}
       {phoneCalls && meetingAvailable && open === "meeting" && (
-        <MeetingJoinDialog channelId={channelId} onClose={() => setOpen(null)} />
+        <Suspense fallback={null}>
+          <LazyMeetingJoinDialog channelId={channelId} onClose={() => setOpen(null)} />
+        </Suspense>
       )}
     </div>
   );

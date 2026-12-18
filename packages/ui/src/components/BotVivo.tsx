@@ -7,7 +7,7 @@
  * kit falls back to the flat material by itself.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FIGURA_DA_FORMA, opcoesDoBot } from "../brand/bot-kit";
+import { FIGURA_DA_FORMA, opcoesDoBot } from "../brand/bot-options";
 import type { TALOSOpcoes } from "../brand/talos-avatar.js";
 import {
   type AvatarVivo,

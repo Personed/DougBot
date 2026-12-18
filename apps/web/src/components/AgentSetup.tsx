@@ -30,7 +30,6 @@ import {
   audienceModeTextKey,
   audienceOf,
   audiencePatch,
-  editsAgent,
   managesAgent,
 } from "@talos/client/lib/audience";
 import { channelTitle } from "@talos/client/lib/channel-name";
@@ -52,7 +51,6 @@ import {
   setupDone,
   setupRole,
   setupRow,
-  setupSteps,
   suggestedChannels,
 } from "@talos/client/lib/setup-checklist";
 import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
@@ -78,7 +76,7 @@ import {
 } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, type RefObject, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LevelRow,
@@ -90,17 +88,17 @@ import {
 } from "@/components/AccessLevels";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ModelSelect, modelOptions, NO_OWNER, OwnerSelect } from "@/components/AgentFields";
+import { useSetupSteps } from "@/components/agent-setup-steps";
 import { PlanReplies } from "@/components/ai/PlanReplies";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useConnectAi } from "@/components/ConnectAi";
-import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
+import type { FlowState } from "@/components/ConnectFlow";
 import { ConnectorIcon } from "@/components/connector-icon";
 import { SetupBand } from "@/components/new-agent/SetupBand";
 import { PersonalChip } from "@/components/OwnerScope";
 import { useOrg } from "@/components/org-context";
 import { useWidenAsk } from "@/components/ReachLines";
 import { useDirectory } from "@/hooks/useDirectory";
-import { usePersonalView } from "@/hooks/usePersonalView";
 import { useToast } from "@/lib/toast";
 import { useVisibleChannels } from "@/pages/agent/pieces";
 import "./agent-setup.css";
@@ -112,6 +110,8 @@ import "./agent-setup.css";
  * manages it all the steps, its owner the ones they may change. Its profile shows the same card while one is left.
  */
 
+const LazyConnectFlow = lazy(() => import("@/components/ConnectFlow").then((m) => ({ default: m.ConnectFlow })));
+
 const STEP_ICON: Record<AgentSetupStep, IconName> = {
   ai: "bolt",
   apps: "plug",
@@ -119,20 +119,6 @@ const STEP_ICON: Record<AgentSetupStep, IconName> = {
   who: "members",
   how: "document",
 };
-
-/**
- * The steps this person sees for this agent (none: the checklist isn't theirs, or the agent has none). Alone in a
- * personal workspace there is nobody else to talk to it: "who" waits until someone joins (ADR 0159), read live.
- */
-export function useSetupSteps(agent: Agent | undefined): AgentSetupStep[] {
-  const { me } = useOrg();
-  const { solo } = usePersonalView();
-  const steps = agent
-    ? setupSteps(agent, { meId: me.user.id, admin: managesAgent(agent), edits: editsAgent(agent) })
-    : [];
-  // Alone in a personal workspace there are no group conversations in sight either: no "where" (ADR 0164).
-  return solo ? steps.filter((s) => s !== "who" && s !== "where") : steps;
-}
 
 /**
  * What its checklist reads for this person (ADR 0155 §2): their steps, the ones done (confirmed, or done as its data
@@ -816,12 +802,16 @@ function AppsDialog({
         </Button>
       </StepDialog>
       {/* Signing in elsewhere comes back to this conversation. */}
-      <ConnectFlow
-        flow={flow}
-        onChange={setFlow}
-        onClose={() => setFlow(null)}
-        returnTo={typeof window === "undefined" ? undefined : window.location.pathname}
-      />
+      {flow && (
+        <Suspense fallback={null}>
+          <LazyConnectFlow
+            flow={flow}
+            onChange={setFlow}
+            onClose={() => setFlow(null)}
+            returnTo={typeof window === "undefined" ? undefined : window.location.pathname}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

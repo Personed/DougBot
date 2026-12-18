@@ -213,10 +213,11 @@ E("ac-card",class extends Base{build(){var n=this.a("name"),self=this;if(this.a(
   sync(v){var n=this.a("name");if(!n)return;var on=String(v[n])===this.a("value");on?this.dataset.on="":delete this.dataset.on;this.setAttribute("aria-pressed",on)}});
 E("ac-result",class extends Base{build(){this.innerHTML='<div class="ac-result"><span>'+esc(this.a("label",""))+'</span><b></b></div>'}sync(v){var x=this.a("bind")?v[this.a("bind")]:this.a("value");this.querySelector("b").textContent=fmt(x,this.a("format"),this.a("unit"))}});
 E("ac-table",class extends Base{sync(v){var c=opts(this.a("columns")).map(function(x){var p=x.split(":");return{t:p[0],k:p[1],f:p[2]}}),d=v[this.a("bind")]||[];this.innerHTML='<table class="ac-t"><thead><tr>'+c.map(function(x){return'<th>'+esc(x.t)+'</th>'}).join("")+'</tr></thead><tbody>'+d.map(function(r){return'<tr>'+c.map(function(x){return'<td>'+esc(fmt(r[x.k],x.f))+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table>'}});
-function height(){post({type:"height",height:Math.ceil(document.body.getBoundingClientRect().height)})}
+var lastH=-1,lastView=null,changed=true;
+function height(){var r=document.body.getBoundingClientRect().height,h=Math.ceil(Math.max(r,document.body.scrollHeight||0));if(h<1)return;var view=window.innerHeight||0,more=lastView===null?0:view-lastView,grew=h-lastH,follows=more>0&&grew>=more&&(!changed||grew-more<=1),moved=h!==lastH;lastH=h;lastView=view;changed=false;if(moved&&!follows)post({type:"height",height:h})}
 function host(m){if(!m)return;if(m.theme){theme(m.theme,1);repaint.forEach(function(f){f()})}if(m.state&&typeof m.state==="object"){Object.assign(state,m.state);Object.keys(m.state).forEach(function(k){seen[k]=json(m.state[k])});if(m.who)who=m.who;touch()}}
 window.__agentesHost=host;
 addEventListener("message",function(e){if(e.source===parent&&e.source!==window)host(e.data)});
 addEventListener("error",function(e){post({type:"error",message:String(e.message||"").slice(0,200)})});
-addEventListener("DOMContentLoaded",function(){touch();if(window.ResizeObserver)new ResizeObserver(height).observe(document.body);height();post({type:"ready"})});
+addEventListener("DOMContentLoaded",function(){touch();if(window.ResizeObserver)new window.ResizeObserver(height).observe(document.body);if(window.MutationObserver)new window.MutationObserver(function(){changed=true;height()}).observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});height();post({type:"ready"})});
 })();`;

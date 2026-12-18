@@ -120,8 +120,8 @@
 .live-block__room {
   width: 100%;
 }
-/* The block's one height in the conversation (`INLINE_HEIGHT`): the frame inside is as tall as its page, the rest is
-   cut with a fade at the foot until "Show all" opens it in place. */
+/* In the conversation the block takes its page's height up to `INLINE_HEIGHT`; a taller page is cut with a fade at
+   the foot until "Show all" opens it in place. */
 .live-block__view {
   overflow: hidden;
   transition: height 0.22s var(--ease-out, ease-out);

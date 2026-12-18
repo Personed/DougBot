@@ -8,7 +8,7 @@
  * Until the picture is ready (and where the kit can't draw at all) the face is `BotFace`, the same figure in SVG.
  */
 import { useLayoutEffect, useRef, useState } from "react";
-import { opcoesDoBot } from "../brand/bot-kit";
+import { opcoesDoBot } from "../brand/bot-options";
 import type { TALOSEstado, TALOSOpcoes } from "../brand/talos-avatar.js";
 import type { EstadoDoKit, FundoDoKit, MaterialDoKit } from "../brand/talos-avatares.js";
 import { cx } from "../cx";

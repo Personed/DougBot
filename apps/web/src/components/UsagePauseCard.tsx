@@ -20,7 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ButtonHTMLAttributes, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
+import { ChangeAiDialogHost } from "@/components/ai/ChangeAiDialogHost";
 import { useOrg } from "@/components/org-context";
 import { RequestDone, RequestOpen } from "@/components/RequestCard";
 import { SeeUsageQueue } from "@/components/UsageQueue";
@@ -127,7 +127,7 @@ export function UsageWaitCancel({ message, wait }: { message: Message; wait: Usa
           {t("aiPanel.change")}
         </Button>
       )}
-      {changing && agent && <ChangeAiDialog agent={agent} onClose={() => setChanging(false)} />}
+      {changing && agent && <ChangeAiDialogHost agent={agent} onClose={() => setChanging(false)} />}
       {fix && fix !== "changeAi" && message.author.id && (
         <Link
           to="/org/$orgId/agents/$agentId"

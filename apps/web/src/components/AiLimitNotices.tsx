@@ -13,7 +13,7 @@ import { Button, Dialog, DialogBody, ProviderLogo, useNow } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
+import { ChangeAiDialogHost } from "@/components/ai/ChangeAiDialogHost";
 import { useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -201,7 +201,7 @@ function AiLimitNotice({ alert: a, now, onDismiss }: { alert: AiLimit; now: numb
           </DialogBody>
         </Dialog>
       )}
-      {changing && agent && <ChangeAiDialog agent={agent} onClose={() => setChanging(false)} />}
+      {changing && agent && <ChangeAiDialogHost agent={agent} onClose={() => setChanging(false)} />}
     </div>
   );
 }

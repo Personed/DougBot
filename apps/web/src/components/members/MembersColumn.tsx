@@ -22,7 +22,7 @@ import { AgentComputerBadge } from "@/components/computer/CrossMachine";
 import { useNow } from "@/components/missions/MissionBits";
 import { useOrg } from "@/components/org-context";
 import { StatusLine } from "@/components/Presence";
-import { ProfileTrigger } from "@/components/ProfileCard";
+import { ProfileTrigger } from "@/components/ProfileTrigger";
 import { AgentTrail, colorOf } from "@/components/Sky";
 import { unshownRow } from "@/components/sidebar-helpers";
 import { ChannelThreadsButton } from "@/components/threads/ThreadLines";

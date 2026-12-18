@@ -167,8 +167,9 @@ describe("Avatar", () => {
     expect(agent?.className).toContain("ac-avatar--agent");
     expect(agent?.className).not.toContain("ac-avatar--framed");
     expect(person?.textContent).toBe("M");
-    // Agents render BoopFace (<boop-face>), with state derived from running/mood.
-    expect(agent?.querySelector(".ac-bot > boop-face")).not.toBeNull();
+    // Agents render their TALOS drawn by code: the kit's still SVG face first, the live
+    // <boop-face> once its kit loads (never in a headless DOM, covered in bot-material.test).
+    expect(agent?.querySelector(".ac-bot")).not.toBeNull();
     expect(agent?.querySelector("canvas, img")).toBeNull();
     expect(agent?.getAttribute("data-state")).toBe("thinking");
     expect(agent?.getAttribute("data-estado")).toBe("trabalhando");
@@ -189,8 +190,8 @@ describe("Avatar", () => {
     expect(xs?.className).not.toContain("ac-avatar--framed");
     expect(xl?.className).not.toContain("ac-avatar--framed");
     expect(talos?.className).not.toContain("ac-avatar--framed");
-    expect(talos?.querySelector(".ac-bot > boop-face")).not.toBeNull();
-    expect(xs?.querySelector(".ac-bot > boop-face")).not.toBeNull();
+    expect(talos?.querySelector(".ac-bot")).not.toBeNull();
+    expect(xs?.querySelector(".ac-bot")).not.toBeNull();
     expect(person?.className).not.toContain("ac-avatar--framed");
   });
 

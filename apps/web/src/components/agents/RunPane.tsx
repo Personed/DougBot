@@ -17,13 +17,14 @@ import { DetailsLink } from "@/components/details-link";
 import { relocalize } from "@/components/live/live-cover-helpers";
 
 const LazyLiveCover = lazy(() => import("@/components/live/LiveCover").then((m) => ({ default: m.LiveCover })));
+const LazyAgentMailPane = lazy(() => import("@/pages/agent/AgentInbox").then((m) => ({ default: m.AgentMailPane })));
+const LazyAgentScreenLive = lazy(() => import("./AgentScreenLive").then((m) => ({ default: m.AgentScreenLive })));
 
 import { useOrg } from "@/components/org-context";
 import { useStopRun } from "@/components/StopRun";
 import { useAgentPresence } from "@/hooks/usePresence";
-import { AgentMailPane, useMailTab } from "@/pages/agent/AgentInbox";
+import { useMailTab } from "@/pages/agent/agent-inbox-state";
 import { useStreams } from "@/realtime/context";
-import { AgentScreenLive } from "./AgentScreenLive";
 
 export type RunPaneTab = "now" | "screen" | "files" | "mail" | "settings";
 type Tab = RunPaneTab;
@@ -231,9 +232,17 @@ export function RunPane({
         ) : (
           idle
         ))}
-      {tab === "screen" && <AgentScreenLive agent={agent} />}
+      {tab === "screen" && (
+        <Suspense fallback={null}>
+          <LazyAgentScreenLive agent={agent} />
+        </Suspense>
+      )}
       {tab === "files" && <RunFiles channelId={channelId} />}
-      {tab === "mail" && <AgentMailPane agent={agent} />}
+      {tab === "mail" && (
+        <Suspense fallback={null}>
+          <LazyAgentMailPane agent={agent} />
+        </Suspense>
+      )}
       {tab === "settings" && <div className="vd-runpane__settings">{settings}</div>}
     </div>
   );
